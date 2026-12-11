@@ -128,6 +128,12 @@ def build(data, cfg, gcfg, out):
         (out / "boundaries.js").write_text("window.AGEWS_BOUNDARIES = " + bnd.read_text("utf-8") + ";\n", "utf-8")
     else:
         (out / "boundaries.js").write_text("window.AGEWS_BOUNDARIES = null;\n", "utf-8")
-    tmpl = Path(__file__).resolve().parent.parent / "inputs" / "observations_template.csv"
-    if tmpl.exists():
-        shutil.copy(tmpl, out / "observations_template.csv")
+    inputs_dir = Path(__file__).resolve().parent.parent / "inputs"
+    for template_name in (
+        "observations_template.csv",
+        "station_registry_template.csv",
+        "station_observations_template.csv",
+    ):
+        tmpl = inputs_dir / template_name
+        if tmpl.exists():
+            shutil.copy(tmpl, out / template_name)

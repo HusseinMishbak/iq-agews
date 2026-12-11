@@ -388,6 +388,12 @@
         '<p class="muted">' + esc(registry.policy_ar || 'حالة المصدر تصف ما تم التحقق منه في IQ-AgEWS فقط.') + '</p>' +
         (sourceRows ? '<table><tr><th>المؤسسة والمجال</th><th>حالة الوصول</th><th>ما تم التحقق منه</th><th>الخطوة المطلوبة</th><th>الرابط</th></tr>' + sourceRows + '</table>' : '<p class="muted">لم يُحمّل سجل المؤسسات بعد.</p>') +
       '</section>' +
+      '<section class="card" style="margin-top:18px"><h2>استقبال بيانات المحطات</h2>' +
+        '<p>يمكن لكل جهة إعداد سجل محطاتها ثم إرسال القياسات الزمنية وفق القالب الموحد. الملفات التالية قوالب فارغة؛ لا تتضمن بيانات حكومية حقيقية.</p>' +
+        '<p><a href="station_registry_template.csv" download>تنزيل قالب سجل المحطات</a> · <a href="station_observations_template.csv" download>تنزيل قالب القياسات الزمنية</a></p>' +
+        '<p class="muted">1) فحص سجل المحطات: <code>python3 ingest.py stations station_registry.csv --stage</code><br>2) فحص القراءات وربطها بالسجل: <code>python3 ingest.py validate station_observations.csv --stations data/staging/station_registry_accepted.csv --stage</code></p>' +
+        '<p class="muted">يُحفظ المقبول والمرفوض في منطقة التجهيز؛ لا تدخل القياسات محرك الإنذار قبل الاعتماد والمعايرة.</p>' +
+      '</section>' +
       '<section class="card" style="margin-top:18px"><h2>مجموعات البيانات الرسمية ذات الصلة</h2>' +
         (dsRows ? '<table><tr><th>مجموعة البيانات</th><th>الجهة</th><th>آخر تحديث للفهرس</th><th>الموارد</th><th>الاستخدام في الإنذار</th><th>الرخصة</th><th>الروابط والملفات</th></tr>' + dsRows + '</table>' : '<p class="muted">لا توجد نسخة فهرس بعد. شغّل python3 run.py مع الاتصال بالإنترنت.</p>') +
         '<p class="muted">' + esc(N.catalog_scope_note || '') + '</p><p class="muted">' + esc(N.integration_note || '') + '</p>' +

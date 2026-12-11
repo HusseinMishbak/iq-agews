@@ -59,8 +59,8 @@
 
 ## 5. عقد القياسات الموحد للمحطات
 
-القالب في `inputs/station_observations_template.csv`، وقاموس الوحدات في
-`config/data_variables.json`.
+سجل المحطات في `inputs/station_registry_template.csv`، وقياسات المحطات في
+`inputs/station_observations_template.csv`، وقاموس الوحدات في `config/data_variables.json`.
 
 الحقول:
 `observed_at, received_at, source_org, source_system, station_id, governorate_id, district, variable, value, unit, quality_flag, license, source_record_id`
@@ -74,11 +74,16 @@
 - منع تكرار السجل وفق النظام المصدر ومعرف السجل والمتغير ووقت الرصد.
 - رخصة/أساس مشاركة موثق، مع الاحتفاظ بهوية المصدر.
 
-فحص الملف:
+فحص سجل المحطات والقياسات:
 ```bash
-python3 ingest.py validate /path/to/station_observations.csv
-python3 ingest.py validate /path/to/station_observations.csv --stage
+python3 ingest.py stations /path/to/station_registry.csv --stage
+python3 ingest.py validate /path/to/station_observations.csv --stations data/staging/station_registry_accepted.csv --stage
 ```
+
+يتحقق سجل المحطات من معرف المحطة، وموقعها التقريبي داخل العراق، والمحافظة، والمتغيرات،
+والحالة التشغيلية وتواريخ النشاط. ويجب أن يطابق كل station_id سجلاً معتمداً للمحطة
+قبل استخدام قراءاته في أي تحليل مكاني. يتأكد فاحص القياسات كذلك من تطابق الجهة والمحافظة،
+وأن المتغير مسجل للمحطة، وأن وقت القياس يقع ضمن فترة نشاطها؛ ويتطلب `--stage` تقديم سجل المحطات.
 
 يكتب `--stage` المقبول والمرفوض وملخصاً داخل `data/staging/`، ولا يغيّر
 `inputs/observations.csv` أو محرك الإنذار. كل `engine_indicator` يبقى null

@@ -36,7 +36,9 @@ python3 run.py --serve
 
 ## عقد بيانات المحطات
 
-القالب: `inputs/station_observations_template.csv`
+القوالب:
+- سجل المحطات: `inputs/station_registry_template.csv`
+- قياسات المحطات: `inputs/station_observations_template.csv`
 
 الحقول الأساسية:
 `observed_at, received_at, source_org, source_system, station_id, governorate_id, district, variable, value, unit, quality_flag, license, source_record_id`
@@ -44,11 +46,11 @@ python3 run.py --serve
 قاموس المتغيرات ووحداتها في `config/data_variables.json`. افحص ملفاً قبل إدخاله إلى منطقة التجهيز:
 
 ```bash
-python3 ingest.py validate /path/to/station_observations.csv
-python3 ingest.py validate /path/to/station_observations.csv --stage
+python3 ingest.py stations /path/to/station_registry.csv --stage
+python3 ingest.py validate /path/to/station_observations.csv --stations data/staging/station_registry_accepted.csv --stage
 ```
 
-الأمر `--stage` يكتب الملفات المقبولة والمرفوضة والتقرير في `data/staging/`. لا يحدّث هذا المسار محرك الإنذار. لا تتم ترقية أي متغير لمحرك الإنذار إلا بعد فحص الجودة والتغطية والمعايرة وموافقة مالك المصدر.
+يجب فحص سجل المحطات أولاً؛ وعند تجهيز القياسات يشترط توفير سجل محطات صالح حتى تطابق كل قراءة محطةً نشطةً ومتغيراً وموقعاً. الأمر `--stage` يكتب الملفات المقبولة والمرفوضة والتقرير في `data/staging/`. لا يحدّث هذا المسار محرك الإنذار. لا تتم ترقية أي متغير لمحرك الإنذار إلا بعد فحص الجودة والتغطية والمعايرة وموافقة مالك المصدر.
 
 ## القواعد العلمية
 
