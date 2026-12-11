@@ -80,6 +80,10 @@
       "label": "أيام حارة متتالية فوق المئين 95",
       "source": "ECMWF/GFS / Open-Meteo"
     },
+    "heat_run_p99": {
+      "label": "أيام حارة متتالية فوق المئين 99 (حر استثنائي محلياً)",
+      "source": "ECMWF/GFS / Open-Meteo"
+    },
     "tmax_fc_max": {
       "label": "أعلى حرارة عظمى متوقعة (°م)",
       "source": "ECMWF/GFS / Open-Meteo"
@@ -278,7 +282,7 @@
             {
               "ind": "heat_run_p90",
               "op": ">=",
-              "value": 3
+              "value": 5
             },
             {
               "ind": "tmax_fc_max",
@@ -293,7 +297,7 @@
             {
               "ind": "heat_run_p95",
               "op": ">=",
-              "value": 3
+              "value": 4
             },
             {
               "ind": "tmax_fc_max",
@@ -304,15 +308,46 @@
         },
         {
           "level": 3,
-          "any": [
+          "all": [
+            {
+              "ind": "heat_run_p99",
+              "op": ">=",
+              "value": 3
+            },
             {
               "ind": "tmax_fc_max",
               "op": ">=",
-              "value": 49
+              "value": 44
             }
           ]
         }
-      ]
+      ],
+      "calibration": {
+        "date": "2026-12-12",
+        "method": "calibrate_hazards.py: توقع كامل على السجل المرصود وشبكة عتبات، ترتيب بنسبة (المحافظة × المستوى) ضمن الأهداف",
+        "targets_return_period_years": {
+          "1": [
+            1.0,
+            2.0
+          ],
+          "2": [
+            2.0,
+            4.0
+          ],
+          "3": [
+            5.0,
+            10.0
+          ]
+        },
+        "result_return_period_avg": {
+          "1": 1.4,
+          "2": 2.4,
+          "3": 9.2
+        },
+        "inside_targets": "49/54",
+        "previous_inside_targets": "19/54",
+        "caveat": "أهداف مقترحة؛ المعايرة على تكرار الظاهرة لا على أثرها"
+      }
     },
     "dust": {
       "name": "العواصف الترابية",
@@ -360,7 +395,7 @@
             {
               "ind": "flood_ratio_p95",
               "op": ">=",
-              "value": 1
+              "value": 1.4
             }
           ]
         },
@@ -370,7 +405,7 @@
             {
               "ind": "flood_ratio_p99",
               "op": ">=",
-              "value": 1
+              "value": 1.0
             }
           ]
         },
@@ -380,11 +415,37 @@
             {
               "ind": "flood_ratio_rp5",
               "op": ">=",
-              "value": 1
+              "value": 1.2
             }
           ]
         }
-      ]
+      ],
+      "calibration": {
+        "date": "2026-12-12",
+        "method": "calibrate_hazards.py: توقع كامل على السجل المرصود وشبكة عتبات، ترتيب بنسبة (المحافظة × المستوى) ضمن الأهداف",
+        "targets_return_period_years": {
+          "1": [
+            2.0,
+            3.5
+          ],
+          "2": [
+            3.0,
+            6.0
+          ],
+          "3": [
+            5.0,
+            10.0
+          ]
+        },
+        "result_return_period_avg": {
+          "1": 2.0,
+          "2": 3.2,
+          "3": 7.6
+        },
+        "inside_targets": "9/15",
+        "previous_inside_targets": "4/15",
+        "caveat": "أهداف مقترحة؛ المعايرة على تكرار الظاهرة لا على أثرها"
+      }
     },
     "salinity": {
       "name": "ملوحة المياه",

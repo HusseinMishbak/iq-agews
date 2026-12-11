@@ -1,0 +1,299 @@
+"""أداء المنظومة: اختبار رجعي لكل خطر، ومهارة الجفاف، وانتظام تغذية البيانات، والتحقق من التوقع الموسمي.
+
+- الحر والفيضان: "توقع كامل" (hindcast) على السجل المرصود. لكل يوم تُؤخذ الأيام التالية المرصودة
+  بدل التوقع (16 يوماً للحر، 30 للفيضان) وتُطبَّق القواعد نفسها. الناتج: فترة العودة بالسنوات لكل
+  مستوى، ومتوسط أيام الإنذار في السنة. هذا يقيس تكرار الإطلاق، لا خطأ التوقع نفسه.
+- الجفاف: نسبة التقاط المواسم المرجعية (POD) ونسبة المواسم غير المرجعية التي بلغت "إنذار".
+- التوقع الموسمي: يُحفظ كل توقع يصدر، ويُقارن بالهطول المرصود حين تكتمل أشهره الثلاثة.
+  لا توجد أرشيفات hindcast لـ SEAS5 في المصادر المفتوحة المستخدمة، فالمهارة تتراكم من الآن.
+"""
+import json
+from datetime import date, datetime
+from pathlib import Path
+
+from . import indicators as I
+from .triggers import evaluate
+
+ROOT = Path(__file__).resolve().parent.parent
+HEAT_WINDOW, FLOOD_WINDOW = 16, 30
+
+
+# ------------------------------------------------------------------ أدوات عامة
+
+def _years_summary(levels_by_day, times, base_years=None):
+    """من مستوى كل يوم: فترة العودة لكل مستوى وأيام الإنذار في السنة."""
+    by_year, days = {}, {}
+    for t, lv in zip(times, levels_by_day):
+        y = t[:4]
+        if base_years and not (base_years[0] <= int(y) <= base_years[1]):
+            continue
+        by_year[y] = max(by_year.get(y, 0), lv)
+        for k in (1, 2, 3):
+            if lv >= k:
+                days.setdefault(k, {}).setdefault(y, 0)
+                days[k][y] += 1
+    n = len(by_year) or 1
+    freq = {str(k): sum(1 for v in by_year.values() if v >= k) for k in (1, 2, 3)}
+    return {
+        "years": len(by_year),
+        "by_year": by_year,
+        "freq": freq,
+        "return_period": {k: (round(n / c, 1) if c else None) for k, c in freq.items()},
+        "days_per_year": {str(k): round(sum(days.get(k, {}).values()) / n, 1) for k in (1, 2, 3)},
+    }
+
+
+def _complete_years(times):
+    """السنوات الكاملة في السجل (تستبعد السنة الجارية الناقصة)."""
+    if not times:
+        return None
+    first, last = int(times[0][:4]), int(times[-1][:4])
+    if times[-1][5:] < "12-31":
+        last -= 1
+    if times[0][5:] > "01-01":
+        first += 1
+    return (first, last) if last >= first else None
+
+
+# ------------------------------------------------------------------ الحر
+
+def heat_hindcast(daily, hazard, labels, base, today=None):
+    """مستوى الحر لكل يوم لو كان التوقع مطابقاً للمرصود في الأيام الستة عشر التالية."""
+    today = (today or date.today()).isoformat()
+    clim = I.tmax_climatology(daily, base)
+    times, tmax = [], []
+    for t, v in zip(daily["time"], daily["temperature_2m_max"]):
+        if t < today:
+            times.append(t)
+            tmax.append(v)
+    p90 = [v is not None and v >= clim[t[5:7]]["p90"] for t, v in zip(times, tmax)]
+    p95 = [v is not None and v >= clim[t[5:7]]["p95"] for t, v in zip(times, tmax)]
+    p99 = [v is not None and v >= clim[t[5:7]]["p99"] for t, v in zip(times, tmax)]
+    levels, starts = [], []
+    for i in range(0, len(times) - HEAT_WINDOW + 1):
+        w = tmax[i:i + HEAT_WINDOW]
+        vals = [v for v in w if v is not None]
+        if not vals:
+            continue
+        ind = {"heat_run_p90": I._max_run(p90[i:i + HEAT_WINDOW]),
+               "heat_run_p95": I._max_run(p95[i:i + HEAT_WINDOW]),
+               "heat_run_p99": I._max_run(p99[i:i + HEAT_WINDOW]),
+               "tmax_fc_max": round(max(vals), 1)}
+        levels.append(evaluate(hazard, ind, labels)["level"])
+        starts.append(times[i])
+    return levels, starts
+
+
+# ------------------------------------------------------------------ الفيضان
+
+def flood_thresholds(river, base):
+    hist = [v for t, v in zip(river["time"], river["river_discharge"]) if v is not None and base[0] <= int(t[:4]) <= base[1]]
+    if len(hist) < 3650:
+        return None
+    ann = {}
+    for t, v in zip(river["time"], river["river_discharge"]):
+        if v is not None and base[0] <= int(t[:4]) <= base[1]:
+            ann[t[:4]] = max(ann.get(t[:4], 0), v)
+    return {"p95": I.quantile(hist, 0.95), "p99": I.quantile(hist, 0.99), "rp5": I.quantile(list(ann.values()), 0.8)}
+
+
+def flood_hindcast(river, hazard, labels, base, today=None):
+    """مستوى الفيضان لكل يوم لو كانت ذروة الثلاثين يوماً التالية معروفة (إعادة تحليل GloFAS)."""
+    today = (today or date.today()).isoformat()
+    th = flood_thresholds(river, base)
+    if not th:
+        return [], []
+    times, q = [], []
+    for t, v in zip(river["time"], river["river_discharge"]):
+        if t < today:
+            times.append(t)
+            q.append(v)
+    levels, starts = [], []
+    for i in range(0, len(times) - FLOOD_WINDOW + 1):
+        vals = [v for v in q[i:i + FLOOD_WINDOW] if v is not None]
+        if not vals:
+            continue
+        peak = max(vals)
+        ind = {"flood_ratio_p95": round(peak / th["p95"], 2), "flood_ratio_p99": round(peak / th["p99"], 2),
+               "flood_ratio_rp5": round(peak / th["rp5"], 2)}
+        levels.append(evaluate(hazard, ind, labels)["level"])
+        starts.append(times[i])
+    return levels, starts
+
+
+# ------------------------------------------------------------------ تغذية البيانات
+
+def _lag_days(last, today):
+    try:
+        return (today - date.fromisoformat(last[:10])).days
+    except (TypeError, ValueError):
+        return None
+
+
+def data_feeds(data, cache_dir=None, today=None):
+    """حداثة كل مصدر: آخر تاريخ متاح والتأخر بالأيام، لكل محافظة مشمولة."""
+    cache = Path(cache_dir or ROOT / "data" / "cache")
+    today = today or date.today()
+    rows = []
+
+    def last_time(name, observed_only=True):
+        p = cache / f"{name}.json"
+        if not p.exists():
+            return None
+        d = json.loads(p.read_text("utf-8"))
+        ts = d.get("time") or []
+        if observed_only:
+            ts = [t for t in ts if t <= today.isoformat()]
+        return ts[-1] if ts else None
+
+    for r in data["results"]:
+        if r.get("skipped"):
+            continue
+        gid = r["id"]
+        for kind, label, observed in (("archive_era5", "ERA5 (رصد)", True), ("river", "GloFAS (تصريف)", True),
+                                      ("fc16", "توقع 16 يوماً", False), ("dust", "CAMS (غبار)", False),
+                                      ("seas", "SEAS5 (موسمي)", False)):
+            last = last_time(f"{kind}_{gid}", observed)
+            if last is None and kind == "river":
+                continue
+            rows.append({"gov": r["name"], "source": label, "last": last,
+                         "lag_days": _lag_days(last, today) if observed else None,
+                         "state": "ok" if last else "missing"})
+    asis = cache / "asis_vhi.json"
+    if asis.exists():
+        months = sorted(json.loads(asis.read_text("utf-8")))
+        if months:
+            rows.append({"gov": "كل المحافظات", "source": "FAO ASIS (VHI)", "last": months[-1],
+                         "lag_days": _lag_days(months[-1] + "-28", today), "state": "ok"})
+    for c in data.get("connectors") or []:
+        if c.get("enabled"):
+            rows.append({"gov": "—", "source": f"موصل {c.get('id')}", "last": c.get("last_success") or c.get("time"),
+                         "lag_days": None, "state": c.get("state")})
+    # مؤشر واحد لكل مصدر: أسوأ تأخر
+    worst = {}
+    for x in rows:
+        if x["lag_days"] is not None:
+            worst[x["source"]] = max(worst.get(x["source"], 0), x["lag_days"])
+    return {"rows": rows, "worst_lag_days": worst}
+
+
+# ------------------------------------------------------------------ التوقع الموسمي
+
+def _cat(pct, lo=80, hi=120):
+    if pct is None:
+        return None
+    return "below" if pct < lo else ("above" if pct > hi else "normal")
+
+
+def seasonal_archive_update(data, cache_dir=None, store_dir=None):
+    """يحفظ التوقع الموسمي الصادر لكل محافظة مرة واحدة لكل شهر إصدار."""
+    cache = Path(cache_dir or ROOT / "data" / "cache")
+    store = Path(store_dir or ROOT / "data")
+    p = store / "seasonal_forecasts.json"
+    arch = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    for r in data["results"]:
+        sp = cache / f"seas_{r['id']}.json"
+        if r.get("skipped") or not sp.exists():
+            continue
+        seas = json.loads(sp.read_text("utf-8"))
+        pct, detail = I.seasonal_pct_normal(seas)
+        if pct is None or not detail:
+            continue
+        issue = detail[0]["month"]
+        arch.setdefault(r["id"], {}).setdefault(issue, {"pct_normal": pct, "months": [d["month"] for d in detail],
+                                                        "saved": data.get("generated")})
+    store.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(arch, ensure_ascii=False, indent=1), "utf-8")
+    return arch
+
+
+def seasonal_verify(arch, monthly_by_gov, base):
+    """يقارن فئة التوقع (أدنى/ضمن/أعلى من المعتاد) بفئة الهطول المرصود في ERA5."""
+    out = []
+    for gid, issues in arch.items():
+        monthly = monthly_by_gov.get(gid)
+        if not monthly:
+            continue
+        for issue, f in sorted(issues.items()):
+            ms = f["months"]
+            if not all(monthly.get(m, {}).get("complete") for m in ms):
+                continue
+            obs = sum(monthly[m]["p"] for m in ms)
+            clim_vals = []
+            for y in range(base[0], base[1] + 1):
+                keys = [f"{y + (int(m[:4]) - int(ms[0][:4]))}-{m[5:7]}" for m in ms]
+                if all(k in monthly for k in keys):
+                    clim_vals.append(sum(monthly[k]["p"] for k in keys))
+            if len(clim_vals) < 20:
+                continue
+            clim = sorted(clim_vals)[len(clim_vals) // 2]
+            obs_pct = round(100 * obs / clim) if clim > 1 else None
+            fc_cat, ob_cat = _cat(f["pct_normal"]), _cat(obs_pct)
+            out.append({"gov_id": gid, "issue": issue, "fc_pct": f["pct_normal"], "obs_pct": obs_pct,
+                        "fc_cat": fc_cat, "obs_cat": ob_cat, "hit": fc_cat == ob_cat})
+    n = len(out)
+    return {"verified": out, "n": n, "hit_rate": round(100 * sum(x["hit"] for x in out) / n, 1) if n else None,
+            "chance_pct": 33.3,
+            "pending": sum(len(v) for v in arch.values()) - n}
+
+
+# ------------------------------------------------------------------ التجميع
+
+def drought_skill(results):
+    rows, hits, tot = [], 0, 0
+    for r in results:
+        bt = (r.get("hazards") or {}).get("drought", {}).get("backtest")
+        if not bt:
+            continue
+        rows.append({"gov": r["name"], "return_period": bt["return_period"], "ref_hits": bt["ref_hits"],
+                     "ref_total": bt["ref_total"], "other_warning_rate": bt.get("other_warning_rate")})
+        hits += bt["ref_hits"]
+        tot += bt["ref_total"]
+    return {"rows": rows, "pod_pct": round(100 * hits / tot, 1) if tot else None, "hits": hits, "total": tot}
+
+
+def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}):
+    """فترات العودة للحر (كل المحافظات المشمولة) والفيضان (حيث يتوفر تصريف)."""
+    cache = Path(cache_dir or ROOT / "data" / "cache")
+    base, labels, H = cfg["base_period"], cfg["indicators"], cfg["hazards"]
+    out = {"heat": [], "flood": []}
+    for g in govs:
+        ap = cache / f"archive_era5_{g['id']}.json"
+        if ap.exists() and "heat" in H and only in (None, "heat"):
+            daily = _cache.get(ap) or _cache.setdefault(ap, json.loads(ap.read_text("utf-8")))
+            lv, st = heat_hindcast(daily, H["heat"], labels, base, today)
+            s = _years_summary(lv, st, _complete_years(st))
+            out["heat"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
+        rp = cache / f"river_{g['id']}.json"
+        if rp.exists() and "flood" in H and only in (None, "flood"):
+            river = _cache.get(rp) or _cache.setdefault(rp, json.loads(rp.read_text("utf-8")))
+            lv, st = flood_hindcast(river, H["flood"], labels, base, today)
+            if lv:
+                s = _years_summary(lv, st, _complete_years(st))
+                out["flood"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
+    for hz in out:
+        rows = out[hz]
+        out[hz] = {"rows": rows, "avg_return_period": {
+            k: (round(sum(r["return_period"][k] or 99 for r in rows) / len(rows), 1) if rows else None) for k in ("1", "2", "3")}}
+    return out
+
+
+def build(data, cfg, govs, cache_dir=None, store_dir=None, today=None):
+    """كل مؤشرات الأداء في قاموس واحد للوحة."""
+    active = [g for g in govs if any(r["id"] == g["id"] and not r.get("skipped") for r in data["results"])]
+    arch = seasonal_archive_update(data, cache_dir, store_dir)
+    monthly = {}
+    cache = Path(cache_dir or ROOT / "data" / "cache")
+    for g in active:
+        ap = cache / f"archive_era5_{g['id']}.json"
+        if ap.exists():
+            monthly[g["id"]] = I.monthly_aggregate(json.loads(ap.read_text("utf-8")))
+    return {
+        "generated": datetime.now().isoformat(timespec="minutes"),
+        "drought": drought_skill(data["results"]),
+        "hindcast": hazard_hindcasts(cfg, active, cache_dir, today),
+        "feeds": data_feeds(data, cache_dir, today),
+        "seasonal": seasonal_verify(arch, monthly, cfg["base_period"]),
+        "targets": {hz: H.get("calibration", {}).get("targets_return_period_years")
+                    for hz, H in cfg["hazards"].items() if H.get("calibration")},
+    }

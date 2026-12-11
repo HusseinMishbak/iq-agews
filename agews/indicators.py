@@ -161,7 +161,7 @@ def tmax_climatology(daily, base):
         v = daily["temperature_2m_max"][i]
         if v is not None and base[0] <= int(t[:4]) <= base[1]:
             by_m.setdefault(t[5:7], []).append(v)
-    return {m: {"p90": quantile(v, 0.90), "p95": quantile(v, 0.95)} for m, v in by_m.items()}
+    return {m: {"p90": quantile(v, 0.90), "p95": quantile(v, 0.95), "p99": quantile(v, 0.99)} for m, v in by_m.items()}
 
 
 def _max_run(flags):
@@ -177,10 +177,12 @@ def heat_indicators(fc16, clim):
     times = fc16["time"]
     p90 = [v is not None and v >= clim[t[5:7]]["p90"] for t, v in zip(times, tmax)]
     p95 = [v is not None and v >= clim[t[5:7]]["p95"] for t, v in zip(times, tmax)]
+    p99 = [v is not None and clim[t[5:7]].get("p99") is not None and v >= clim[t[5:7]]["p99"] for t, v in zip(times, tmax)]
     vals = [v for v in tmax if v is not None]
     return {
         "heat_run_p90": _max_run(p90),
         "heat_run_p95": _max_run(p95),
+        "heat_run_p99": _max_run(p99),
         "tmax_fc_max": round(max(vals), 1) if vals else None,
         "_series": [{"t": t, "tmax": v} for t, v in zip(times, tmax)],
     }
