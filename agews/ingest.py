@@ -12,8 +12,10 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
+IRAQ_TIMEZONE = ZoneInfo("Asia/Baghdad")
 REQUIRED = (
     "observed_at", "source_org", "source_system", "station_id",
     "governorate_id", "variable", "value", "unit", "quality_flag",
@@ -127,10 +129,14 @@ def validate_rows(
             try:
                 active_from = datetime.fromisoformat(station_for_row["active_from"]).date() if station_for_row.get("active_from") else None
                 active_to = datetime.fromisoformat(station_for_row["active_to"]).date() if station_for_row.get("active_to") else None
-                if active_from and observed.date() < active_from:
-                    reasons.append("وقت الرصد يسبق تاريخ بدء تشغيل المحطة")
-                if active_to and observed.date() > active_to:
-                    reasons.append("وقت الرصد يتجاوز تاريخ إيقاف المحطة")
+                # Station inventory dates are Iraqi local dates, whereas observations
+                # are normalized to UTC. Compare in Asia/Baghdad to avoid rejecting
+                # valid readings around midnight UTC.
+                observed_local_date = observed.astimezone(IRAQ_TIMEZONE).date()
+                if active_from and observed_local_date < active_from:
+                    reasons.append("وقت الرصد يسبق تاريخ بدء تشغيل المحطة (بتوقيت العراق)")
+                if active_to and observed_local_date > active_to:
+                    reasons.append("وقت الرصد يتجاوز تاريخ إيقاف المحطة (بتوقيت العراق)")
             except ValueError:
                 reasons.append("تواريخ نشاط المحطة في السجل غير صالحة")
 
