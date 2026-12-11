@@ -16,6 +16,12 @@
   const skipped = D.results.filter((r) => r.skipped);
   const byId = Object.fromEntries(D.results.map((r) => [r.id, r]));
   const hz = (r, k) => (r.hazards || {})[k] || {};
+  // بروتوكولات الإجراء (config/protocols.json): الإجراء + الجهة القائدة + المهلة
+  const P = C.protocols || { agencies: {}, hazards: {} };
+  const agency = (id) => P.agencies[id] || id || '';
+  const protoActs = (k, l) => ((P.hazards[k] || {}).levels || {})[l] || (C.actions?.[k]?.[l] || []).map((d) => ({ do: d }));
+  const hrs = (h) => (h >= 48 && h % 24 === 0 ? `${h / 24} يوم` : `${h} ساعة`);
+  const actLi = (a) => `<li>${esc(a.do)}${a.lead ? ` <span class="muted">– ${esc(agency(a.lead))}${a.support?.length ? ` (بدعم ${a.support.map(agency).map(esc).join('، ')})` : ''}، خلال ${hrs(a.within_hours)}</span>` : ''}${a.finance ? ' <span class="tag">تمويل مسبق</span>' : ''}</li>`;
   let gov = (active.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))[0] || {}).id;
 
   // ================================================================ الرأس
@@ -174,12 +180,12 @@
 
   function hazardCard(r, k) {
     const z = hz(r, k); if (!Object.keys(z).length) return '';
-    const acts = z.level ? (C.actions[k] || {})[z.level] || [] : [];
+    const acts = z.level ? protoActs(k, z.level) : [];
     let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</span></div>`;
     if (z.no_data) return h + '<p class="muted">لا توجد بيانات صالحة لهذا الخطر بعد.</p></div>';
     if (z.reason) h += `<p><b>السبب:</b> ${esc(z.reason)}</p>`;
     if (z.held_back) h += `<p style="color:var(--l2)">شروط مستوى ${lvlName(z.raw_level)} متحققة لكنها لم تستمر المدة المطلوبة بعد.</p>`;
-    if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول:</b><ul>${acts.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
+    if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول (${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">يحتاج تأكيد ${esc(agency(P.activation.lead))} خلال ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
     if (z.evidence?.length) h += `<details><summary>الأدلة الكاملة</summary>${evidenceHtml(z)}</details>`;
     return h + '</div>';
   }
@@ -403,15 +409,30 @@
       '</section>';
   };
 
+  function tasksCard() {
+    const T = D.action_tasks || [], K = D.action_kpis || {};
+    const open = T.filter((t) => !t.closed && (t.status === 'مفتوح' || t.status === 'جارٍ'))
+      .sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
+    const recent = T.filter((t) => !open.includes(t)).slice(-30).reverse();
+    const row = (t) => `<tr${t.overdue ? ' style="background:#fdecea"' : ''}><td class="gov" data-g="${esc(t.gov_id)}" style="cursor:pointer">${esc(t.gov)}</td><td>${esc(t.hazard)} ${pill(t.level)}</td><td>${esc(t.action)}${t.finance ? ' <span class="tag">تمويل مسبق</span>' : ''}</td><td>${esc(agency(t.lead))}</td><td class="ltr">${esc(t.due.replace('T', ' '))}</td><td>${esc(t.status)}${t.overdue ? ' <b style="color:var(--l3)">متأخر</b>' : ''}${t.note ? `<br><span class="muted">${esc(t.note)}</span>` : ''}</td><td class="ltr muted" style="font-size:11px">${esc(t.id)}</td></tr>`;
+    const head = '<tr><th>المحافظة</th><th>الخطر</th><th>الإجراء</th><th>الجهة القائدة</th><th>الموعد</th><th>الحالة</th><th>رمز المهمة</th></tr>';
+    const kp = K.total ? `<p>مفتوحة: <b>${K.open}</b> · متأخرة: <b>${K.overdue}</b> · منفذة: <b>${K.done}</b>${K.on_time_pct != null ? ` · نُفّذ في الموعد: <b>${K.on_time_pct}%</b>` : ''}${K.median_hours_to_done != null ? ` · وسيط زمن التنفيذ: <b>${K.median_hours_to_done}</b> ساعة` : ''}</p>` : '';
+    const iss = (D.action_issues || []).length ? `<ul class="muted">${D.action_issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    return `<section class="card" style="margin-top:18px"><h2>متابعة إجراءات البروتوكول</h2>
+      <p class="muted">تُفتح المهام آلياً عند ارتفاع المستوى، وتُغلق عند انخفاضه. تحدّث الجهات الحالة في <code>inputs/action_status.csv</code> (<a href="action_status_template.csv" download>القالب</a>) بالحالات: جارٍ، منفذ، متعذر. ${esc(P.status || '')}</p>
+      ${kp}${open.length ? `<h3>مهام قائمة (${open.length})</h3><table>${head}${open.map(row).join('')}</table>` : '<p class="muted">لا مهام قائمة.</p>'}
+      ${recent.length ? `<details><summary>آخر المهام المنتهية (${recent.length})</summary><table>${head}${recent.map(row).join('')}</table></details>` : ''}${iss}</section>`;
+  }
+
   V.alerts = () => {
     const log = D.alerts_log || [];
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>الإنذارات النشطة (${activeAlerts.length})</h2>
         ${activeAlerts.length ? `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>السبب</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}${a.z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>'}
         <h3>تنبيهات CAP 1.2 (حالة Test)</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : '<span class="muted">لا يوجد (تصدر لمستوى "إنذار" فأعلى).</span>'}</p>
-        <p class="muted">كل مستوى رسمي يحتاج تأكيد لجنة التفعيل خلال 48 ساعة.</p></section>
+        <p class="muted">مستوى "إنذار" فأعلى يحتاج تأكيد لجنة التفعيل خلال المهلة المحددة في البروتوكول.</p></section>
       <section class="card"><h2>سجل تغيّر الإنذارات</h2>
-        ${log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة بعد. يُحدَّث السجل مع كل تشغيل.</p>'}</section></div>`;
+        ${log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة بعد. يُحدَّث السجل مع كل تشغيل.</p>'}</section></div>${tasksCard()}`;
     bindGov();
   };
 
@@ -428,6 +449,8 @@
         ${ORDER.map((k) => { const H = C.hazards[k]; if (!H.levels) return `<details><summary>${esc(H.name)}</summary><p class="muted">${esc(H._note || '')}</p></details>`;
           const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? 'أيٌّ من' : 'كلٌّ من'}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>`).join('، ')}</li>`).join('');
           return `<details><summary>${esc(H.name)}</summary><ul>${lines}</ul>${H.persistence_months ? `<p class="muted">شرط الاستمرار (أشهر): ${['1', '2', '3'].map((x) => H.persistence_months[x]).join('/')}</p>` : ''}</details>`; }).join('')}
+        <h3>بروتوكولات الإجراء</h3><p class="muted">من <code>config/protocols.json</code>. ${esc(P.status || '')}</p>
+        ${ORDER.filter((k) => P.hazards[k]).map((k) => `<details><summary>${esc(C.hazards[k].name)}</summary>${['1', '2', '3'].map((l) => `<p>${pill(+l)}</p><ul>${protoActs(k, l).map(actLi).join('')}</ul>`).join('')}${(P.hazards[k].stand_down || []).length ? `<p><b>عند انتهاء الخطر:</b></p><ul>${P.hazards[k].stand_down.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</details>`).join('')}
         <h3>جودة البيانات</h3>${q.length ? `<ul>${q.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">لا ملاحظات على الإدخالات.</p>'}
         <h3>منصات مرجعية مرتبطة</h3><ul class="muted">
           <li><a href="https://www.fao.org/giews/earthobservation/country/index.jsp?code=IRQ&lang=en" target="_blank" rel="noopener">FAO GIEWS – مؤشرات العراق (ASIS)</a> – أرشيفها مستورد في المنصة</li>

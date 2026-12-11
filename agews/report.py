@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from . import protocols
+
 ASSETS = Path(__file__).resolve().parent / "assets"
 HAZ_ORDER = ["drought", "heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
 CAP_CATEGORY = {"drought": "Env", "heat": "Met", "dust": "Met", "flood": "Met",
@@ -39,7 +41,7 @@ def build_cap(data, cfg, out):
             hname = cfg["hazards"][hz]["name"]
             lname = cfg["levels"][str(lvl)]["name"]
             ident = f"IQ-AgEWS-{r['id']}-{hz}-{data['today']}"
-            actions = " | ".join(cfg["actions"].get(hz, {}).get(str(lvl), []))
+            actions = protocols.instruction_text(cfg, hz, lvl)
             xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
   <identifier>{ident}</identifier>
@@ -102,7 +104,7 @@ def update_alert_log(data, cfg, keep=500):
     return log[::-1]
 
 
-def build(data, cfg, gcfg, out):
+def build(data, cfg, gcfg, out, status_paths=()):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for r in data["results"]:
@@ -111,6 +113,11 @@ def build(data, cfg, gcfg, out):
                 h["reason"] = reason_text(h, cfg)
     data["cap_files"] = build_cap(data, cfg, out)
     data["alerts_log"] = update_alert_log(data, cfg)
+    if "protocols" in cfg:
+        tasks, k, issues = protocols.update(data, cfg, status_paths)
+        # اللوحة تعرض المهام القائمة وآخر 200 مهمة مغلقة فقط
+        data["action_tasks"] = [t for t in tasks if t["closed"] is None] + [t for t in tasks if t["closed"]][-200:]
+        data["action_kpis"], data["action_issues"] = k, issues
     payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": HAZ_ORDER,
                "source_registry": data.get("source_registry", {})}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
@@ -133,6 +140,7 @@ def build(data, cfg, gcfg, out):
         "observations_template.csv",
         "station_registry_template.csv",
         "station_observations_template.csv",
+        "action_status_template.csv",
     ):
         tmpl = inputs_dir / template_name
         if tmpl.exists():

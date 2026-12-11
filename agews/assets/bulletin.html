@@ -41,7 +41,9 @@
     h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(r.overall)}`;
     const rows = Object.entries(r.hazards).filter(([, z]) => z.level != null);
     h += `<table style="margin-top:6px"><tr><th>الخطر</th><th>المستوى</th><th>السبب</th></tr>${rows.map(([hz, z]) => `<tr><td>${esc(C.hazards[hz].name)}</td><td>${pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : '—'}</td></tr>`).join('')}</table>`;
-    const acts = rows.filter(([, z]) => z.level >= 1).map(([hz, z]) => `<li><b>${esc(C.hazards[hz].name)}:</b> ${(C.actions[hz][z.level] || []).map(esc).join('؛ ')}</li>`);
+    const PR = C.protocols || { agencies: {}, hazards: {} };
+    const actTxt = (hz, l) => (((PR.hazards[hz] || {}).levels || {})[l] || []).map((a) => `${esc(a.do)} <span style="color:#666">(${esc(PR.agencies[a.lead] || a.lead)}، خلال ${a.within_hours} ساعة)</span>`);
+    const acts = rows.filter(([, z]) => z.level >= 1).map(([hz, z]) => `<li><b>${esc(C.hazards[hz].name)}:</b> ${actTxt(hz, z.level).join('؛ ')}</li>`);
     if (acts.length) h += `<p><b>الإجراءات الموصى بها:</b></p><ul>${acts.join('')}</ul>`;
     const s = r.hazards.drought && r.hazards.drought.seasonal;
     if (s && s.pct_normal != null) h += `<p class="muted">الاستشراف الموسمي: هطول الأشهر الثلاثة القادمة نحو ${s.pct_normal}% من المعدل (مهارة التوقع لم تُختبر على العراق بعد).</p>`;
@@ -52,7 +54,8 @@
   h += `<h2>3. ملاحظات منهجية</h2><ul class="muted">
     <li>مستويات الجفاف وفق منطق متسلسل: عجز هطول ← رطوبة تربة أو مياه ← أثر على النبات.</li>
     <li>التوقع الموسمي وحده لا يرفع المستوى فوق "مراقبة".</li>
-    <li>يتطلب اعتماد أي مستوى رسمي تأكيد لجنة التفعيل.</li></ul>`;
+    <li>يتطلب اعتماد مستوى "إنذار" فأعلى تأكيد لجنة التفعيل خلال المهلة المحددة في البروتوكول.</li>
+    <li>البروتوكولات مسودة للنقاش مع الوزارات وغير معتمدة.</li></ul>`;
   document.getElementById('b').innerHTML = h;
 })();
 </script>
