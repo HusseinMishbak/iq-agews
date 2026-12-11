@@ -603,7 +603,7 @@
       "authentication_method": "none",
       "license": "شروط FAO (يحتاج تحقق من الترخيص الدقيق قبل إعادة النشر)",
       "attribution": "FAO GIEWS Agricultural Stress Index System",
-      "spatial_resolution": "1 كم؛ يُعاين حالياً 25 نقطة حول مركز المحافظة",
+      "spatial_resolution": "1 كم؛ يُعاين نقاط الأراضي الزراعية داخل حدود المحافظة (1379 نقطة، config/asis_cropland_points.json)",
       "temporal_resolution": "عشري وشهري",
       "coverage": "عالمي، 1984–الآن",
       "units": {
@@ -620,7 +620,7 @@
       "availability_status": null,
       "operational_status": "operational_prototype",
       "alert_eligible": true,
-      "limitations": "العيّنة النقطية لا تمثل القناع الزراعي؛ الأرشيف المحلي يتطلب تشغيل import_asis.py (غير مستورد في هذه البيئة).",
+      "limitations": "العيّنة شبكة منتظمة (0.025°–0.1°) مُرشّحة بقناع ASIS للأراضي الزراعية، وليست متوسطاً لكل بكسل. حدود geoBoundaries 2022 مبسطة. الأرشيف المحلي يتطلب تشغيل import_asis.py.",
       "contact_or_owner": "FAO GIEWS",
       "catalog_status": "available_tested",
       "used_in_pipeline": true,

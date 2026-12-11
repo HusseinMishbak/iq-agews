@@ -127,6 +127,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
     # ---------- الجفاف ----------
     arch, arch_kind = archive_series(gov, cfg, today, offline, kw)
     out["archive_source"] = arch_kind
+    out["asis_method"] = (asis_series or {}).get("method")
     # GloFAS يجمع تاريخاً ومحاكاة وتوقعاً: الجزء التاريخي يبقى صالحاً، والتوقع يُفحص عند تقييم الفيضان
     river = _safe(S.river_daily, gov, cfg["archive_start"], today, kind="river", drop_expired=False, **kw) if gov.get("river_point") else None
     seas = _safe(S.seasonal_monthly, gov, kind="seas", **kw)
