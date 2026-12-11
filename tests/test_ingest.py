@@ -132,6 +132,21 @@ class StationIngestTests(unittest.TestCase):
         self.assertFalse(accepted)
         self.assertTrue(any("يسبق تاريخ بدء تشغيل" in x for x in rejected[0]["reasons"]))
 
+    def test_station_active_dates_use_iraq_local_timezone(self):
+        station = {
+            "source_system": "hydro-portal", "station_id": "TIG-001",
+            "source_org": "وزارة الموارد المائية", "governorate_id": "baghdad",
+            "variables": "hydro.discharge", "status": "ACTIVE",
+            "active_from": "2026-12-11", "active_to": "",
+        }
+        # 22:00 UTC on 10 December is 01:00 on 11 December in Baghdad.
+        accepted, rejected = validate_rows(
+            [row(observed_at="2026-12-10T22:00:00Z")],
+            self.variables, self.gov_ids, now=NOW, stations=[station],
+        )
+        self.assertEqual(len(accepted), 1)
+        self.assertFalse(rejected)
+
     def test_suspect_record_is_staged_but_not_eligible_for_review(self):
         accepted, rejected = validate_rows([row(quality_flag="SUSPECT")], self.variables, self.gov_ids, now=NOW)
         self.assertEqual(len(accepted), 1)
