@@ -5,16 +5,17 @@
 أرشيف FAO ASIS (VHI, ASI)                                agews/asis.py      (import_asis.py)
 فهرس البيانات الحكومية المفتوحة (NOGP)                  agews/nogp.py      (metadata only, cached)
 موصلات مؤسسية (وزارة البيئة، EMPRES-i+...)               agews/connectors.py (config/connectors.json)
-إدخال يدوي + رصد صحي أسبوعي                              agews/manual.py, agews/health.py
+إدخال يدوي (وزارات)                                      agews/manual.py
+رصد صحي بشري – مؤرشف، خارج النطاق (operational=false)  agews/health.py
         │
         ▼
 محرك المؤشرات  agews/indicators.py   SPI/SPEI لا-معلمي، مئينات، حر، غبار، فيضان، HydroSOS، أمطار الموسم
         │
         ▼
-محرك المحفزات  agews/triggers.py     قواعد any/all متسلسلة، بديل fallback، محفز استشرافي
+محرك المحفزات  agews/triggers.py     قواعد any/all متسلسلة، بديل fallback، محفز استشرافي، عتبات استكشافية لا ترفع المستوى
         │
         ▼
-خط المعالجة   agews/pipeline.py     استمرار الأشهر، الاختبار الرجعي، كل الوحدات
+خط المعالجة   agews/pipeline.py     استمرار الأشهر، الاختبار الرجعي، المخاطر التشغيلية فقط، حالة التغطية
         │
         ▼
 المخرجات      agews/report.py       site/ (لوحة بأقسام + نشرة) + CAP 1.2 + سجل الإنذارات
@@ -42,3 +43,5 @@
 تُحدَّث بيانات NOGP الوصفية من واجهة REST العامة وتُعرض مستقلة عن مؤشرات الإنذار.
 لا تُحوَّل سجلات المرفقات إلى observations إلا بعد مراجعة المخطط والوحدات والتواريخ
 والترخيص ومراقبة الجودة. راجع docs/NATIONAL_DATA_GATEWAY.md.
+
+سجل المؤشرات: `config/indicator_registry.json`. النطاق: `docs/AGRICULTURAL_SCOPE.md`. خارطة الطريق: `docs/ROADMAP.md`.
