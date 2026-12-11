@@ -21,10 +21,13 @@ REGISTRY = ROOT / "config" / "source_registry.json"
 OUT = ROOT / "data" / "source_probe.json"
 
 
-def summarize(report, registry):
+def summarize(report, registry, only=None):
+    """only: اطبع هذه المعرّفات فقط (نتيجة الفحص الحالي)، والملف يبقى كاملاً."""
     names = {s["source_id"]: s["source_name"] for s in registry["sources"]}
     rows = []
     for r in report["results"]:
+        if only and r["source_id"] not in only:
+            continue
         last = r.get("last_data_timestamp") or "—"
         note = "؛ ".join(r.get("findings", [])[:2])
         rows.append(f"{r['source_id']:<22} {r.get('http_status') or '—':<5} {r['availability']:<17} "
@@ -39,6 +42,11 @@ def main():
     ap.add_argument("--summary", action="store_true", help="عرض آخر نتيجة دون اتصال")
     args = ap.parse_args()
     registry = json.loads(REGISTRY.read_text("utf-8"))
+    if args.only:
+        known = {s["source_id"] for s in registry["sources"]}
+        unknown = sorted(set(args.only) - known)
+        if unknown:
+            sys.exit(f"معرّفات غير موجودة في السجل: {', '.join(unknown)}")
     if args.summary:
         print(summarize(json.loads(OUT.read_text("utf-8")), registry))
         return
@@ -53,8 +61,8 @@ def main():
         report["results"] = keep + report["results"]
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf-8")
-    print(summarize(report, registry))
-    print(f"\n→ {OUT.relative_to(ROOT)}")
+    print(summarize(report, registry, only=set(args.only) if args.only else None))
+    print(f"\n→ {OUT.relative_to(ROOT)}" + (" (دُمجت مع النتائج السابقة لبقية المصادر)" if args.only else ""))
 
 
 if __name__ == "__main__":
