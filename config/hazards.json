@@ -32,6 +32,8 @@
     2020
   ],
   "archive_start": "1991-01-01",
+  "era5_source": "auto",
+  "_era5_source_note": "auto: ERA5-Land من Copernicus CDS إن وُجد مفتاح أو ملف مخزن، وإلا ERA5 من Open-Meteo. cds: CDS فقط. open_meteo: Open-Meteo فقط. المحافظة تُحسب كلها من مصدر واحد؛ لا خلط بين السلسلتين.",
   "indicators": {
     "spi1": {
       "label": "SPI-1 (مؤشر الهطول المعياري لشهر)",

@@ -16,6 +16,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from . import cache as C
+from . import cds as CDS
+from . import era5land as EL
 from . import qc as QC
 
 CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
@@ -136,6 +138,44 @@ def archive_daily(gov, start, today=None):
     new, qc = _clean(data["daily"])
     merged = _merge_daily(cached, new)
     _save(name, merged, url="https://archive-api.open-meteo.com/v1/archive", qc=qc)
+    return merged
+
+
+CDS_DATASET = "reanalysis-era5-land-timeseries"
+CDS_LAG_DAYS = 8  # آخر يوم متاح في CDS متأخر نحو 6–7 أيام
+
+
+def archive_daily_cds(gov, start, today=None, client=None, log=print):
+    """سلسلة ERA5-Land اليومية من Copernicus CDS مباشرة (بلا حد يومي مثل Open-Meteo).
+
+    ملف Cache مستقل (archive_era5land_*) لأن ERA5-Land (9 كم) ليس ERA5 (31 كم):
+    لا تُدمج السلسلتان، ويُحسب المناخ المرجعي من المصدر نفسه."""
+    today = today or date.today()
+    end = today - timedelta(days=CDS_LAG_DAYS)
+    name = f"archive_era5land_{gov['id']}"
+    cached = _load(name)
+    fetch_from = start
+    if cached and cached["time"]:
+        last = date.fromisoformat(cached["time"][-1])
+        if (end - last).days < 7:  # أقل من أسبوع جديد: لا يستحق طابور CDS
+            return cached
+        fetch_from = (last - timedelta(days=3)).isoformat()
+    if client is None:
+        cred = CDS.credentials()
+        if not cred:
+            raise RuntimeError("لا مفتاح CDS (‎~/.cdsapirc أو CDSAPI_KEY)")
+        client = CDS.Client(*cred)
+    log(f"  ERA5-Land (CDS) {gov['name']}: {fetch_from} → {end}")
+    payload = client.retrieve(CDS_DATASET, {
+        "variable": EL.VARIABLES, "location": {"longitude": gov["lon"], "latitude": gov["lat"]},
+        "date": [f"{fetch_from}/{end.isoformat()}"], "data_format": "csv"}, log=log, max_wait=3600)
+    new = EL.daily(EL.parse_csvs(CDS.csv_texts(payload)), gov["lat"])
+    # أيام الحافة الناقصة (بسبب فرق التوقيت) لا تحل محل قيم مخزنة كاملة
+    keep = [i for i, t in enumerate(new["time"]) if new["precipitation_sum"][i] is not None]
+    new = {k: [v[i] for i in keep] for k, v in new.items()}
+    new, qc = _clean(new)
+    merged = _merge_daily(cached, new)
+    _save(name, merged, url=f"{client.url}/retrieve/v1/processes/{CDS_DATASET}", qc=qc)
     return merged
 
 

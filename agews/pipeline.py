@@ -3,6 +3,7 @@ from datetime import date, datetime
 
 from . import asis as AS
 from . import cache as C
+from . import cds as CDS
 from . import health as HL
 from . import indicators as I
 from . import sources as S
@@ -35,6 +36,22 @@ def _missing(need, st):
     """سجل "بلا بيانات" مع السبب الفعلي (ملف غير موجود، أو توقع منتهي الصلاحية)."""
     reasons = [r for f in st for r in (f or {}).get("reasons", [])] if st else []
     return {"level": None, "no_data": True, "evidence": [], "missing": [need], "reasons": reasons}
+
+
+def archive_series(gov, cfg, today, offline, kw):
+    """السلسلة التاريخية من مصدر واحد للمحافظة كلها: ERA5-Land (CDS) أو ERA5 (Open-Meteo).
+
+    auto: CDS إن وُجد ملف مخزن أو مفتاح (والجلب الحي ممكن)، وإلا Open-Meteo.
+    إن فشل CDS ولا ملف مخزن له، يُستخدم Open-Meteo بالكامل. لا خلط بين المصدرين."""
+    mode = cfg.get("era5_source", "auto")
+    start = cfg["archive_start"]
+    if mode in ("auto", "cds"):
+        has_cache = S.cached_only("archive_era5land", gov["id"]) is not None
+        if has_cache or (not offline and CDS.credentials()):
+            arch = _safe(S.archive_daily_cds, gov, start, today, kind="archive_era5land", **kw)
+            if arch is not None or mode == "cds":
+                return arch, "archive_era5land"
+    return _safe(S.archive_daily, gov, start, today, kind="archive_era5", **kw), "archive_era5"
 
 
 def hydro_year(key):
@@ -108,11 +125,12 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
     out["manual"] = {ind: {**rec, "date": rec["date"].isoformat()} for (g, ind), rec in manual.items() if g == gov["id"]}
 
     # ---------- الجفاف ----------
-    arch = _safe(S.archive_daily, gov, cfg["archive_start"], today, kind="archive_era5", **kw)
+    arch, arch_kind = archive_series(gov, cfg, today, offline, kw)
+    out["archive_source"] = arch_kind
     # GloFAS يجمع تاريخاً ومحاكاة وتوقعاً: الجزء التاريخي يبقى صالحاً، والتوقع يُفحص عند تقييم الفيضان
     river = _safe(S.river_daily, gov, cfg["archive_start"], today, kind="river", drop_expired=False, **kw) if gov.get("river_point") else None
     seas = _safe(S.seasonal_monthly, gov, kind="seas", **kw)
-    arch_stale = status["archive_era5"]["status"] == "stale"
+    arch_stale = status.get(arch_kind, {}).get("status") == "stale"
 
     if arch:
         dh = H["drought"]
@@ -182,7 +200,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         out["rain_season"] = I.season_rain(monthly, cur, base)
         out["hazards"]["drought"] = res
     else:
-        out["hazards"]["drought"] = _missing("ERA5", [status.get("archive_era5")])
+        out["hazards"]["drought"] = _missing("ERA5", [status.get(k) for k in ("archive_era5land", "archive_era5") if k in status])
 
     # ---------- الحر ----------
     fc16 = C.future_only(_safe(S.forecast_16d, gov, kind="fc16", **kw), today)
@@ -232,7 +250,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         out["hazards"]["health"] = HL.evaluate_gov(gov["id"], health_rows or {}, cfg, today=today)
 
     # غياب البيانات لا يعني انخفاض الخطر: كل خطر آلي لم يُحسب يُسجَّل صراحة "بلا بيانات"
-    for hz, need, kinds in (("heat", "توقع 16 يوماً + ERA5", ("fc16", "archive_era5")), ("dust", "CAMS", ("dust",)),
+    for hz, need, kinds in (("heat", "توقع 16 يوماً + ERA5", ("fc16", arch_kind)), ("dust", "CAMS", ("dust",)),
                             ("flood", "GloFAS", ("river",))):
         if hz not in out["hazards"] and is_operational(H.get(hz)) and (hz != "flood" or gov.get("river_point")):
             out["hazards"][hz] = _missing(need, [status.get(k) for k in kinds if status.get(k, {}).get("status") != "fresh"])

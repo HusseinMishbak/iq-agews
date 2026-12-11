@@ -24,6 +24,8 @@ CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
 KINDS = {
     "archive_era5": {"source_id": "om_era5_archive", "data_nature": "reanalysis", "key_var": "precipitation_sum",
                      "max_fetch_age_h": None, "max_data_lag_days": 15},
+    "archive_era5land": {"source_id": "cds_era5_land", "data_nature": "reanalysis", "key_var": "precipitation_sum",
+                         "max_fetch_age_h": None, "max_data_lag_days": 20},
     "river": {"source_id": "om_glofas", "data_nature": "simulation_forecast", "key_var": "river_discharge",
               "max_fetch_age_h": 72, "max_data_lag_days": None},
     "fc16": {"source_id": "om_forecast", "data_nature": "forecast", "key_var": "temperature_2m_max",
