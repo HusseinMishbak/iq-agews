@@ -108,25 +108,22 @@ python3 run.py --serve
 
 التوثيق الفني وخطة الربط المؤسسي في docs/NATIONAL_DATA_GATEWAY.md.
 
-## بوابة مصادر البيانات الحكومية وعقد بيانات المحطات
-
-يعرض تبويب **مصادر البيانات** فهرس NOGP وسجل المؤسسات الحكومية في `config/data_sources.json`.
-عند آخر اختبار مباشر أعادت البوابة 49 مجموعة بيانات و57 جهة، وفُهرست 8 مجموعات مختارة للمخاطر.
-هذا فهرس عام للبيانات الوصفية؛ لا يعني تنزيل ملفات الموارد أو توفر تدفق آني. روابط تنزيل موارد Excel
-من NOGP أعادت HTTP 500 في اختبارات التنزيل الأولية، لذلك لم تدخل هذه الملفات في حساب الإنذار.
+## عقد بيانات المحطات واستقبال القياسات
 
 العقد الموحد لبيانات المحطات:
-- القالب: `inputs/station_observations_template.csv`
+- سجل المحطات: `inputs/station_registry_template.csv`
+- قراءات المحطات: `inputs/station_observations_template.csv`
 - قاموس المتغيرات والوحدات: `config/data_variables.json`
 - فاحص البيانات: `agews/ingest.py`
 
 ```bash
-python3 ingest.py validate /path/to/station_observations.csv
-python3 ingest.py validate /path/to/station_observations.csv --stage
+python3 ingest.py stations /path/to/station_registry.csv --stage
+python3 ingest.py validate /path/to/station_observations.csv --stations data/staging/station_registry_accepted.csv --stage
 ```
 
-يكتب `--stage` المقبول والمرفوض والتقرير في `data/staging/`، ولا يحدّث محرك الإنذار.
-لا يُرقّى أي متغير إلى المحرك قبل اعتماد المصدر والوحدة والجودة والمعايرة.
+يجب إعداد سجل المحطات أولاً؛ ولا يسمح بتجهيز القياسات دون سجل محطات صالح. يطابق الفاحص كل قراءة
+بالمحطة والجهة والمحافظة والمتغير وحالة التشغيل والفترة النشطة. يكتب `--stage` المقبول والمرفوض
+والتقرير في `data/staging/`، ولا يحدّث محرك الإنذار. لا يُرقّى أي متغير إلى المحرك قبل اعتماد المصدر والوحدة والجودة والمعايرة.
 التفاصيل في `docs/NATIONAL_DATA_GATEWAY.md`.
 
 ## ربط بيانات وزارة البيئة (EIS Iraq والمنصة المناخية)
