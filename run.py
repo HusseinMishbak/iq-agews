@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from agews import connectors, health, manual, nogp, pipeline, report  # noqa: E402
+from agews import connectors, health, manual, nogp, pipeline, protocols, report  # noqa: E402
 from agews.source_probe import load_agri_sources  # noqa: E402
 
 
@@ -33,7 +33,7 @@ def main():
     ap.add_argument("--no-connectors", action="store_true", help="عدم تشغيل موصلات وزارة البيئة والمصادر الخارجية")
     a = ap.parse_args()
 
-    cfg = json.loads((ROOT / "config" / "hazards.json").read_text("utf-8"))
+    cfg = protocols.attach(json.loads((ROOT / "config" / "hazards.json").read_text("utf-8")))
     gcfg = json.loads((ROOT / "config" / "governorates.json").read_text("utf-8"))
     source_registry = json.loads((ROOT / "config" / "data_sources.json").read_text("utf-8"))
     agri_sources = load_agri_sources(ROOT)
@@ -83,7 +83,14 @@ def main():
     data["agri_sources"] = agri_sources
     data["demo"] = a.demo
     data["today"] = date.today().isoformat()
-    report.build(data, cfg, gcfg, ROOT / "site")
+    spaths = [ROOT / "inputs" / "action_status.csv"]
+    report.build(data, cfg, gcfg, ROOT / "site", status_paths=spaths)
+    if data.get("action_issues"):
+        for i in data["action_issues"]:
+            print("  ! " + i)
+    k = data.get("action_kpis") or {}
+    if k.get("total"):
+        print(f"متابعة الإجراءات: {k['open']} مفتوحة، {k['overdue']} متأخرة، {k['done']} منفذة")
     print(f"تم البناء: {ROOT / 'site' / 'index.html'}")
 
     errs = [e for r in data["results"] for e in r.get("errors", [])]

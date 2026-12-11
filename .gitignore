@@ -10,6 +10,7 @@ inputs/moe_drop/*
 inputs/empres_drop/
 inputs/observations.csv
 inputs/health_weekly.csv
+inputs/action_status.csv
 config/hazards.backup-*.json
 !config/hazards.backup-before-calibration.json
 # بيئات وأدوات
