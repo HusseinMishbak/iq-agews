@@ -71,7 +71,9 @@
       "api_url": null,
       "verified_ar": "بوابة DHIS2 وصفحات الإحصاءات العامة معروفة؛ لم تُختبر بيانات الحسابات المحمية.",
       "next_step_ar": "طلب حساب خدمة ونطاقات بيانات EBS/EPI المجمعة والمجهّلة وموافقة مالك البيانات.",
-      "alert_feed": false
+      "alert_feed": false,
+      "agricultural_scope": "out_of_scope",
+      "scope_note_ar": "الصحة البشرية خارج النطاق الزراعي الحالي؛ المصدر محفوظ للتوثيق ولا يُربط بأي إنذار."
     },
     {
       "id": "moa_agriculture",

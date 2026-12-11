@@ -1,5 +1,6 @@
 {
   "_note": "كل العتبات هنا قيم مبدئية للمعايرة، وليست معتمدة رسمياً. عدّل القيم هنا فقط؛ لا حاجة لتعديل الكود. المستوى k لا يتحقق إلا إذا تحقق المستوى k-1 (منطق متسلسل). شرط any يكفي فيه شرط واحد؛ شرط all يتطلب كل الشروط.",
+  "_scope_policy": "النطاق التشغيلي زراعي حصراً: الإنتاج النباتي، والثروة الحيوانية، والتربة والأراضي، ومياه الري، والمراعي. خطر operational=false يبقى في الإعداد للأرشفة ولا يُقيَّم ولا يُصدر إنذاراً. شرط validation=exploratory يُحسب ويُعرض ولا يرفع المستوى.",
   "levels": {
     "0": {
       "name": "عادي",
@@ -97,11 +98,11 @@
       "source": "GloFAS / Open-Meteo"
     },
     "flood_ratio_rp5": {
-      "label": "ذروة التصريف المتوقع ÷ فيضان مرة كل 5 سنوات",
+      "label": "ذروة التصريف المتوقع ÷ المئين 80 للقيم السنوية القصوى (تقريب استكشافي لفيضان 5 سنوات)",
       "source": "GloFAS / Open-Meteo"
     },
     "ec_dsm": {
-      "label": "ملوحة المياه EC (ديسيسيمنز/م)",
+      "label": "ملوحة مياه الري ECw (ديسيسيمنز/م)",
       "source": "إدخال يدوي – الموارد المائية/البيئة"
     },
     "pest_level": {
@@ -127,6 +128,13 @@
   "hazards": {
     "drought": {
       "name": "الجفاف الزراعي",
+      "operational": true,
+      "agricultural_domain": [
+        "crops",
+        "rangeland",
+        "irrigation_water",
+        "livestock"
+      ],
       "type": "monthly",
       "active_months": [
         10,
@@ -269,7 +277,12 @@
       }
     },
     "heat": {
-      "name": "موجات الحر",
+      "name": "موجات الحر والإجهاد الحراري",
+      "operational": true,
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
       "type": "forecast",
       "levels": [
         {
@@ -315,7 +328,12 @@
       ]
     },
     "dust": {
-      "name": "العواصف الترابية",
+      "name": "العواصف الترابية والغبار",
+      "operational": true,
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
       "type": "forecast",
       "levels": [
         {
@@ -351,7 +369,13 @@
       ]
     },
     "flood": {
-      "name": "الفيضانات",
+      "name": "الفيضانات على الأراضي الزراعية",
+      "operational": true,
+      "agricultural_domain": [
+        "crops",
+        "soil_land",
+        "livestock"
+      ],
       "type": "forecast",
       "levels": [
         {
@@ -380,14 +404,22 @@
             {
               "ind": "flood_ratio_rp5",
               "op": ">=",
-              "value": 1
+              "value": 1,
+              "validation": "exploratory",
+              "note": "عتبة استكشافية: المئين 80 للقيم السنوية القصوى ليس تحليل فترة عودة موثقاً. تُعرض ولا ترفع المستوى حتى التحقق الإحصائي."
             }
           ]
         }
       ]
     },
     "salinity": {
-      "name": "ملوحة المياه",
+      "name": "ملوحة مياه الري",
+      "operational": true,
+      "agricultural_domain": [
+        "irrigation_water",
+        "soil_land",
+        "crops"
+      ],
       "type": "manual",
       "levels": [
         {
@@ -424,6 +456,10 @@
     },
     "pests": {
       "name": "الآفات والأمراض النباتية",
+      "operational": true,
+      "agricultural_domain": [
+        "crops"
+      ],
       "type": "manual",
       "levels": [
         {
@@ -459,7 +495,11 @@
       ]
     },
     "animal_disease": {
-      "name": "الأمراض الحيوانية",
+      "name": "الأمراض الحيوانية (بيطري)",
+      "operational": true,
+      "agricultural_domain": [
+        "livestock"
+      ],
       "type": "manual",
       "levels": [
         {
@@ -496,6 +536,9 @@
     },
     "health": {
       "name": "الأوبئة والصحة (One Health)",
+      "operational": false,
+      "scope": "out_of_scope_human_health",
+      "_scope_note": "الأوبئة البشرية والصحة العامة خارج النطاق الزراعي الحالي. الإعداد ووحدة agews/health.py محفوظان للأرشفة فقط ولا يُقيَّمان ولا يصدران إنذاراً. الأمراض الحيوانية تبقى خطراً بيطرياً مستقلاً في animal_disease.",
       "type": "surveillance",
       "_note": "على نمط WHO EWARS. العتبات مبدئية وتُحدَّد مع وزارة الصحة.",
       "baseline_weeks": 8,
@@ -567,7 +610,8 @@
         "تظليل الحظائر وتهويتها وتأمين مياه الشرب للحيوانات"
       ],
       "3": [
-        "إيقاف العمل الحقلي وقت الذروة وتنبيه صحي عام"
+        "إيقاف العمل الحقلي وقت الذروة وحماية سلامة العاملين الزراعيين",
+        "تبريد الحظائر وزيادة مياه الشرب للحيوانات"
       ]
     },
     "dust": {
@@ -578,7 +622,7 @@
         "حماية البيوت المحمية والمعدات وتأجيل الحصاد"
       ],
       "3": [
-        "تنبيه صحي للعاملين وإيواء الحيوانات"
+        "حماية العاملين الزراعيين وإيواء الحيوانات وتغطية مصادر مياه الشرب والأعلاف"
       ]
     },
     "flood": {

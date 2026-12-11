@@ -38,7 +38,7 @@
 
   h += '<h2>2. التفاصيل حسب المحافظة</h2>';
   P.forEach((r) => {
-    h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(r.overall)}`;
+    h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(r.overall)}${r.coverage && r.coverage.status !== 'complete' ? ` <small>(تغطية جزئية – بلا بيانات: ${esc(r.coverage.missing.map((k) => C.hazards[k] ? C.hazards[k].name : k).join('، '))})</small>` : ''}`;
     const rows = Object.entries(r.hazards).filter(([, z]) => z.level != null);
     h += `<table style="margin-top:6px"><tr><th>الخطر</th><th>المستوى</th><th>السبب</th></tr>${rows.map(([hz, z]) => `<tr><td>${esc(C.hazards[hz].name)}</td><td>${pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : '—'}</td></tr>`).join('')}</table>`;
     const acts = rows.filter(([, z]) => z.level >= 1).map(([hz, z]) => `<li><b>${esc(C.hazards[hz].name)}:</b> ${(C.actions[hz][z.level] || []).map(esc).join('؛ ')}</li>`);

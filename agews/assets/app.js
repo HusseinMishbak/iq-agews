@@ -38,7 +38,7 @@
 
   const VIEWS = [
     ['overview', 'نظرة عامة'], ['drought', 'الجفاف'], ['climate', 'المناخ'], ['water', 'المياه والفيضانات'],
-    ['health', 'الصحة والأوبئة'], ['environment', 'البيئة ووزارة البيئة'], ['sources', 'مصادر البيانات'], ['alerts', 'الإنذارات'], ['reports', 'التقارير والإعدادات'],
+    ...(ORDER.includes('health') ? [['health', 'الصحة والأوبئة']] : []), ['environment', 'البيئة ووزارة البيئة'], ['sources', 'مصادر البيانات'], ['alerts', 'الإنذارات'], ['reports', 'التقارير والإعدادات'],
   ];
   function tabs(cur) {
     $('tabs').innerHTML = VIEWS.map(([id, name]) => {
@@ -83,7 +83,7 @@
   const HYDRO_NAME = { much_below: 'أدنى كثيراً', below: 'أدنى', normal: 'معتاد', above: 'أعلى', much_above: 'أعلى كثيراً' };
 
   const LAYERS = {
-    overall: { name: 'المستوى الإجمالي', color: (r) => lvlColor(r.overall), tip: (r) => lvlName(r.overall), legend: lvlLegend },
+    overall: { name: 'المستوى الإجمالي', color: (r) => lvlColor(r.overall), tip: (r) => lvlName(r.overall) + (r.coverage?.status === 'partial' ? ' (تغطية جزئية)' : ''), legend: lvlLegend },
     ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => lvlName(hz(r, k).level, hz(r, k).recovery), legend: lvlLegend }])),
     spi3: { name: 'SPI-3', color: (r) => bin(hz(r, 'drought').indicators?.spi3, SPI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.spi3), legend: () => binLegend(SPI_BINS) },
     sm: { name: 'مئين رطوبة التربة', color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
@@ -135,12 +135,12 @@
     let s = svgOpen(W, H);
     const fc0 = S.findIndex((d) => d.fc);
     if (fc0 >= 0) s += `<rect x="${x(n - 1)}" y="${P.t}" width="${x(fc0) - x(n - 1)}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">توقع 30 يوماً</text>`;
-    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'فيضان 5 سنوات', '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
+    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'المئين 80 للقمم السنوية (استكشافي)', '#9e9e9e']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
     [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
     let d = ''; S.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.q).toFixed(1)} `; });
     s += `<path d="${d}" fill="none" stroke="#1f4e79" stroke-width="2"/>`;
     S.forEach((p, i) => { if (i % 15 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${p.t.slice(5)}</text>`; });
-    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 >= mx ? ` عتبة فيضان 5 سنوات (${T.rp5}) خارج المدى المعروض.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
+    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 >= mx ? ` العتبة الاستكشافية للقمم السنوية (${T.rp5}) خارج المدى المعروض.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
   }
 
   function rainChart(rs) {
@@ -165,11 +165,21 @@
     return (z.evidence || []).map((e) => {
       const title = e.level === 'forecast' ? esc(e.label) : `شروط مستوى ${C.levels[e.level].name}`;
       const conds = e.conditions.map((c) => {
-        const st = c.met === null ? '<span class="na">لا بيانات</span>' : (c.met ? '<span class="ok">✓ متحقق</span>' : '<span class="no">✗ غير متحقق</span>');
+        const st = c.met === null ? '<span class="na">لا بيانات</span>'
+          : c.exploratory ? `<span class="na">عتبة استكشافية${c.exploratory_met ? ' – تجاوزت القيمة' : ''} (لا ترفع المستوى)</span>`
+          : (c.met ? '<span class="ok">✓ متحقق</span>' : '<span class="no">✗ غير متحقق</span>');
         return `<li>${esc(c.label)}: <b class="ltr">${fmt(c.value)}</b> <span class="muted ltr">(${esc(c.rule)})</span> ${st}${c.note ? ` <span class="muted">– ${esc(c.note)}</span>` : ''}</li>`;
       }).join('');
       return `<div class="ev"><b>${title}</b>: ${e.met ? 'متحقق' : 'غير متحقق'}<ul>${conds}</ul></div>`;
     }).join('');
+  }
+
+  // غياب البيانات لا يعني انخفاض الخطر: وسم صريح حين يُحسب المستوى الإجمالي من بعض المخاطر الآلية فقط
+  function covTag(r) {
+    const c = r.coverage; if (!c || c.status === 'complete') return '';
+    const names = c.missing.map((k) => C.hazards[k]?.name || k).join('، ');
+    return c.status === 'none' ? '<span class="tag">بلا بيانات آلية</span>'
+      : `<span class="tag" title="بلا بيانات: ${esc(names)}">تغطية جزئية</span>`;
   }
 
   function hazardCard(r, k) {
@@ -189,7 +199,7 @@
     const rows = active.map((r) => `<tr class="row ${r.id === gov ? 'sel' : ''}"><td class="gov" data-g="${r.id}">${esc(r.name)}</td>${ORDER.map((k) => {
       const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell" style="background:var(--na)">—</td>';
       return `<td class="cell" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td>`;
-    }).join('')}<td>${pill(r.overall)}</td></tr>`).join('');
+    }).join('')}<td>${pill(r.overall)}${covTag(r)}</td></tr>`).join('');
     const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} محافظة خارج التشغيل. لتشغيلها: <code>python3 run.py --all</code></td></tr>` : '';
     return `<table class="matrix">${head}${rows}${sk}</table>`;
   };
@@ -419,14 +429,14 @@
     const r = byId[gov];
     const q = D.quality_issues || [];
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${pill(r.overall)}</h2>
+      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${pill(r.overall)}${covTag(r)}</h2>
         ${ORDER.map((k) => hazardCard(r, k)).join('')}
         ${Object.keys(r.manual || {}).length ? `<h3>الإدخالات المعتمدة</h3><table><tr><th>المؤشر</th><th>القيمة</th><th>التاريخ</th><th>المصدر</th><th>المُدخِل</th></tr>${Object.entries(r.manual).map(([k, v]) => `<tr><td>${esc(C.indicators[k].label)}</td><td>${fmt(v.value)}</td><td class="ltr">${esc(v.date)}</td><td>${esc(v.source)}</td><td>${esc(v.reporter)}</td></tr>`).join('')}</table>` : ''}
         <p><a href="bulletin.html">النشرة الوطنية القابلة للطباعة</a> · <a href="observations_template.csv" download>قالب الإدخال اليدوي</a></p></section>
       <section class="card"><h2>العتبات المستخدمة</h2>
         <p class="muted">من <code>config/hazards.json</code>، وتُعدَّل دون برمجة.</p>
         ${ORDER.map((k) => { const H = C.hazards[k]; if (!H.levels) return `<details><summary>${esc(H.name)}</summary><p class="muted">${esc(H._note || '')}</p></details>`;
-          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? 'أيٌّ من' : 'كلٌّ من'}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>`).join('، ')}</li>`).join('');
+          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? 'أيٌّ من' : 'كلٌّ من'}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>${c.validation === 'exploratory' ? ' <span class="tag">استكشافي – لا يرفع المستوى</span>' : ''}`).join('، ')}</li>`).join('');
           return `<details><summary>${esc(H.name)}</summary><ul>${lines}</ul>${H.persistence_months ? `<p class="muted">شرط الاستمرار (أشهر): ${['1', '2', '3'].map((x) => H.persistence_months[x]).join('/')}</p>` : ''}</details>`; }).join('')}
         <h3>جودة البيانات</h3>${q.length ? `<ul>${q.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">لا ملاحظات على الإدخالات.</p>'}
         <h3>منصات مرجعية مرتبطة</h3><ul class="muted">
@@ -441,7 +451,7 @@
   function render() {
     maps.forEach((m) => m.remove()); maps = [];
     const v = (location.hash || '#overview').slice(1);
-    const view = V[v] ? v : 'overview';
+    const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'overview';
     tabs(view);
     $('toolbar-note').textContent = ['overview', 'alerts', 'sources'].includes(view) ? '' : 'الرسوم التفصيلية تخص المحافظة المختارة. يمكن اختيارها أيضاً بالنقر على الخريطة أو الجدول.';
     V[view]();

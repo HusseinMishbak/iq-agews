@@ -11,6 +11,11 @@ CAP_CATEGORY = {"drought": "Env", "heat": "Met", "dust": "Met", "flood": "Met",
                 "salinity": "Env", "pests": "Env", "animal_disease": "Health", "health": "Health"}
 
 
+def hazard_order(cfg):
+    """ترتيب العرض للمخاطر التشغيلية فقط؛ المخاطر المؤرشفة (operational=false) لا تظهر في اللوحة ولا CAP."""
+    return [k for k in HAZ_ORDER if k in cfg["hazards"] and cfg["hazards"][k].get("operational", True) is not False]
+
+
 def reason_text(h, cfg):
     """جملة مختصرة تشرح سبب المستوى من الأدلة المتحققة."""
     parts = []
@@ -34,7 +39,7 @@ def build_cap(data, cfg, out):
     for r in data["results"]:
         for hz, h in r.get("hazards", {}).items():
             lvl = h.get("level")
-            if lvl is None or lvl < 2:
+            if lvl is None or lvl < 2 or hz not in hazard_order(cfg):
                 continue
             hname = cfg["hazards"][hz]["name"]
             lname = cfg["levels"][str(lvl)]["name"]
@@ -111,7 +116,7 @@ def build(data, cfg, gcfg, out):
                 h["reason"] = reason_text(h, cfg)
     data["cap_files"] = build_cap(data, cfg, out)
     data["alerts_log"] = update_alert_log(data, cfg)
-    payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": HAZ_ORDER,
+    payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": hazard_order(cfg),
                "source_registry": data.get("source_registry", {})}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")

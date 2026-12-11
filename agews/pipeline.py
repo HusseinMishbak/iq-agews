@@ -60,6 +60,15 @@ def backtest(by_year, cfg, current_hy, ref):
     }
 
 
+def is_operational(hazard_cfg):
+    """خطر يدخل التقييم والإنذار. الغياب يعني تشغيلياً حفاظاً على الإعدادات القديمة."""
+    return bool(hazard_cfg) and hazard_cfg.get("operational", True) is not False
+
+
+def operational_hazards(cfg):
+    return [k for k, h in cfg["hazards"].items() if is_operational(h)]
+
+
 def no_data(res):
     conds = [c for e in res["evidence"] for c in e["conditions"]]
     return bool(conds) and all(c["value"] is None for c in conds)
@@ -191,13 +200,34 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         r["indicators"] = {c["ind"]: c["value"] for e in r["evidence"] for c in e["conditions"]}
         out["hazards"][hz] = r
 
-    # ---------- الصحة (One Health) ----------
-    if "health" in H:
+    # ---------- الصحة البشرية: خارج النطاق الزراعي ----------
+    # تُقيَّم فقط إذا فُعّلت صراحة (operational=true)؛ الإعداد الحالي يبقيها مؤرشفة بلا إنذارات
+    if is_operational(H.get("health")):
         out["hazards"]["health"] = HL.evaluate_gov(gov["id"], health_rows or {}, cfg, today=today)
 
-    levels = [h["level"] for h in out["hazards"].values() if h.get("level") is not None]
+    # غياب البيانات لا يعني انخفاض الخطر: كل خطر آلي لم يُحسب يُسجَّل صراحة "بلا بيانات"
+    for hz, need in (("heat", "توقع 16 يوماً + ERA5"), ("dust", "CAMS"), ("flood", "GloFAS")):
+        if hz not in out["hazards"] and is_operational(H.get(hz)) and (hz != "flood" or gov.get("river_point")):
+            out["hazards"][hz] = {"level": None, "no_data": True, "evidence": [], "missing": [need]}
+
+    levels = [h["level"] for hz, h in out["hazards"].items()
+              if h.get("level") is not None and is_operational(H.get(hz))]
     out["overall"] = max(levels) if levels else None
+    out["coverage"] = coverage(out["hazards"], cfg)
     return out
+
+
+def coverage(hazards, cfg):
+    """حالة تغطية المخاطر الآلية: complete / partial / none.
+    المخاطر اليدوية (بلاغات الوزارات) تُسرد منفصلة لأن غيابها هو الوضع المعتاد حتى ربط التدفقات المؤسسية."""
+    ops = [k for k in operational_hazards(cfg) if k in hazards]
+    auto = [k for k in ops if cfg["hazards"][k].get("type") != "manual"]
+    evaluated = [k for k in ops if hazards[k].get("level") is not None]
+    missing = [k for k in auto if hazards[k].get("level") is None]
+    missing_manual = [k for k in ops if k not in auto and hazards[k].get("level") is None]
+    ok_auto = [k for k in auto if k not in missing]
+    status = "none" if not ok_auto else ("partial" if missing else "complete")
+    return {"status": status, "evaluated": evaluated, "missing": missing, "missing_manual": missing_manual}
 
 
 def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_rows=None):
