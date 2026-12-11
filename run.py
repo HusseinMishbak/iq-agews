@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from agews import connectors, health, manual, nogp, pipeline, report  # noqa: E402
+from agews.source_probe import load_agri_sources  # noqa: E402
 
 
 def main():
@@ -35,6 +36,7 @@ def main():
     cfg = json.loads((ROOT / "config" / "hazards.json").read_text("utf-8"))
     gcfg = json.loads((ROOT / "config" / "governorates.json").read_text("utf-8"))
     source_registry = json.loads((ROOT / "config" / "data_sources.json").read_text("utf-8"))
+    agri_sources = load_agri_sources(ROOT)
     govs = gcfg["governorates"]
     if a.only:
         govs = [g for g in govs if g["id"] == a.only]
@@ -78,6 +80,7 @@ def main():
     data["connectors"] = cstatus
     data["national_catalog"] = national_catalog
     data["source_registry"] = source_registry
+    data["agri_sources"] = agri_sources
     data["demo"] = a.demo
     data["today"] = date.today().isoformat()
     report.build(data, cfg, gcfg, ROOT / "site")

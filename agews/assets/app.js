@@ -369,6 +369,27 @@
           (api ? '<div><a href="' + esc(api) + '" target="_blank" rel="noopener">واجهة API</a></div>' : '<div class="muted">API غير مثبتة</div>') + '</td>' +
       '</tr>';
     }).join('');
+    const AS = D.agri_sources || {};
+    const avColor = { ok: 'var(--l0)', reachable: '#567ca5', empty: 'var(--l1)', auth_required: 'var(--na)', rate_limited: 'var(--l2)',
+      forbidden: 'var(--l3)', tls_error: 'var(--l3)', dns_error: 'var(--l3)', unreachable: 'var(--l3)', http_error: 'var(--l3)',
+      invalid_response: 'var(--l3)', not_tested: 'var(--na)' };
+    const catLabels = (AS.enums && AS.enums.catalog_status) || {};
+    const avLabels = AS.availability_labels || {};
+    const qLabels = AS.quality_labels || {};
+    const agriRows = (AS.sources || []).map((s) => {
+      const av = s.availability_status || 'not_tested';
+      const findings = (s.probe_findings || []).slice(0, 2).map(esc).join('<br>');
+      return '<tr>' +
+        '<td><b>' + esc(s.source_name) + '</b><div class="muted">' + esc(s.provider) + '</div><div class="muted ltr">' + esc(s.source_id) + '</div></td>' +
+        '<td>' + esc(catLabels[s.catalog_status] || s.catalog_status) + (s.used_in_pipeline ? '<div><span class="tag">مستخدم في النموذج</span></div>' : '') + '</td>' +
+        '<td><span class="pill" style="background:' + (avColor[av] || 'var(--na)') + '">' + esc(avLabels[av] || av) + '</span>' +
+          (s.http_status ? ' <span class="muted ltr">HTTP ' + esc(s.http_status) + '</span>' : '') + '</td>' +
+        '<td>' + esc(qLabels[s.quality_status] || s.quality_status || '—') + (findings ? '<div class="muted">' + findings + '</div>' : '') + '</td>' +
+        '<td class="ltr">' + esc(s.last_data_timestamp || '—') + '</td>' +
+        '<td>' + esc((s.hazards_supported || []).map((h) => (C.hazards[h] && C.hazards[h].name) || h).join('، ')) + '</td>' +
+        '<td class="muted">' + esc(s.limitations || '') + '</td>' +
+      '</tr>';
+    }).join('');
     const orgRows = organizations.map((o) => {
       const href = link(o.datasets_url);
       return '<tr><td>' + esc(o.name_ar) + '</td><td>' + esc(o.name_en) + '</td><td>' + esc(o.dataset_count ?? 0) + '</td><td>' +
@@ -394,6 +415,11 @@
           '<li>المجموعة الظاهرة باسم وزارة الموارد المائية تتعلق بالهيكل التنظيمي، وليست قياسات تصاريف أو مناسيب الأنهار.</li>' +
         '</ul><p class="muted">تبقى تغذيات DHIS2 وEIS ومحطات المياه والهواء والبيطرة في مسار الربط المؤسسي المرخّص، ولا تُعرض على أنها متصلة قبل التحقق من صلاحياتها.</p></section>' +
       '</div>' +
+      '<section class="card" style="margin-top:18px"><h2>سجل مصادر البيانات الزراعية واختبار الاتصال</h2>' +
+        '<p class="muted">' + esc(AS.policy_ar || '') + '</p>' +
+        '<p class="muted">آخر فحص: <span class="ltr">' + esc(AS.probe_generated || 'لم يُشغَّل بعد – python3 probe_sources.py') + '</span></p>' +
+        (agriRows ? '<table><tr><th>المصدر</th><th>حالة الكتالوج</th><th>الاتصال</th><th>الجودة</th><th>آخر بيانات فعلية</th><th>المخاطر</th><th>القيود</th></tr>' + agriRows + '</table>' : '<p class="muted">لم يُحمّل السجل.</p>') +
+      '</section>' +
       '<section class="card" style="margin-top:18px"><h2>سجل التكامل مع المؤسسات العراقية</h2>' +
         '<p class="muted">' + esc(registry.policy_ar || 'حالة المصدر تصف ما تم التحقق منه في IQ-AgEWS فقط.') + '</p>' +
         (sourceRows ? '<table><tr><th>المؤسسة والمجال</th><th>حالة الوصول</th><th>ما تم التحقق منه</th><th>الخطوة المطلوبة</th><th>الرابط</th></tr>' + sourceRows + '</table>' : '<p class="muted">لم يُحمّل سجل المؤسسات بعد.</p>') +

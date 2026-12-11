@@ -44,4 +44,4 @@
 لا تُحوَّل سجلات المرفقات إلى observations إلا بعد مراجعة المخطط والوحدات والتواريخ
 والترخيص ومراقبة الجودة. راجع docs/NATIONAL_DATA_GATEWAY.md.
 
-سجل المؤشرات: `config/indicator_registry.json`. النطاق: `docs/AGRICULTURAL_SCOPE.md`. خارطة الطريق: `docs/ROADMAP.md`.
+سجل المؤشرات: `config/indicator_registry.json`. سجل المصادر: `config/source_registry.json`، واختبارها `agews/source_probe.py` عبر `probe_sources.py` (النتيجة `data/source_probe.json`). النطاق: `docs/AGRICULTURAL_SCOPE.md`. خارطة الطريق: `docs/ROADMAP.md`.

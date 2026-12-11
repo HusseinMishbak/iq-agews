@@ -63,7 +63,7 @@ python3 run.py --serve
 ## النطاق الزراعي
 
 المنظومة مخصصة للقطاع الزراعي حصراً: المحاصيل، والثروة الحيوانية، والتربة والأراضي، ومياه الري، والمراعي.
-التفاصيل في [`docs/AGRICULTURAL_SCOPE.md`](docs/AGRICULTURAL_SCOPE.md)، وسجل المؤشرات في [`config/indicator_registry.json`](config/indicator_registry.json).
+التفاصيل في [`docs/AGRICULTURAL_SCOPE.md`](docs/AGRICULTURAL_SCOPE.md)، وسجل المؤشرات في [`config/indicator_registry.json`](config/indicator_registry.json)، وسجل مصادر البيانات الزراعية في [`config/source_registry.json`](config/source_registry.json) (اختبار الاتصال: `python3 probe_sources.py`).
 
 - **الصحة البشرية:** خارج النطاق الحالي. الخطر `health` معطّل في `config/hazards.json` (`"operational": false`)، فلا يُقيَّم ولا يُصدر إنذاراً. وحدة `agews/health.py` وقالب `inputs/health_weekly_template.csv` محفوظان للأرشفة فقط.
 - **الأمراض الحيوانية:** خطر بيطري زراعي مستقل (`animal_disease`).
