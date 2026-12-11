@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -48,8 +49,10 @@ class TestAgriculturalScope(unittest.TestCase):
         gov = {"id": "basra", "name": "البصرة", "zone": "south", "pilot": True, "lat": 30.5, "lon": 47.8,
                "river_point": [30.46, 47.89]}
         dust = {"time": ["2026-12-11T00:00"], "dust": [50]}
-        with mock.patch.object(pipeline.S, "cached_only", side_effect=lambda kind, g: dust if kind == "dust" else None):
-            out = pipeline.run_governorate(gov, CFG, {}, offline=True)
+        # تاريخ ثابت ومجلد Cache فارغ: الاختبار لا يعتمد على يوم التشغيل ولا على ملفات القرص
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(pipeline.C, "CACHE", Path(d)), \
+             mock.patch.object(pipeline.S, "cached_only", side_effect=lambda kind, g: dust if kind == "dust" else None):
+            out = pipeline.run_governorate(gov, CFG, {}, offline=True, today=date(2026, 12, 11))
         self.assertEqual(out["overall"], 0)
         self.assertEqual(out["coverage"]["status"], "partial")
         self.assertEqual(set(out["coverage"]["missing"]), {"drought", "heat", "flood"})

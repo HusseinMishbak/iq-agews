@@ -9,35 +9,69 @@
 """
 import json
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import cache as C
+from . import qc as QC
+
 CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
 UA = "IQ-AgEWS-prototype/0.1"
 
 
-def _get(url, params, retries=5):
+class RateLimited(RuntimeError):
+    """تجاوز حد الطلبات. الحد اليومي لا ينفع معه الانتظار: يتوقف الطلب لذلك المضيف حتى نهاية التشغيل."""
+
+
+_BLOCKED = {}  # المضيف → سبب الإيقاف (يُعاد تعيينه مع كل عملية Python)
+MAX_WAIT = 120  # ثانية: أقصى انتظار لطلب واحد
+
+
+def _reason(body):
+    try:
+        return str(json.loads(body).get("reason") or body)[:200]
+    except ValueError:
+        return body[:200]
+
+
+def _retry_after(headers):
+    """Retry-After بالثواني فقط؛ الصيغة التاريخية نادرة هنا فتُهمل."""
+    ra = (headers or {}).get("Retry-After") if headers else None
+    return int(ra) if ra and str(ra).strip().isdigit() else None
+
+
+def _get(url, params, retries=3, sleep=time.sleep, opener=None):
+    host = urllib.parse.urlparse(url).netloc
+    if host in _BLOCKED:
+        raise RateLimited(f"{host}: موقوف في هذا التشغيل – {_BLOCKED[host]}")
     q = urllib.parse.urlencode(params, safe=",")
     full = f"{url}?{q}"
+    open_ = opener or (lambda req: urllib.request.urlopen(req, timeout=120))
     for attempt in range(retries):
         try:
             req = urllib.request.Request(full, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with open_(req) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            if e.code == 429:  # حد الطلبات: انتظر ثم أعد
-                wait = 65 * (attempt + 1)
+            body = e.read().decode("utf-8", "ignore")
+            if e.code == 429:
+                reason = _reason(body)
+                # الحد اليومي: الانتظار دقائق لا يفيد، ويؤخر بقية التشغيل (كان يستهلك ~16 دقيقة)
+                if "daily" in reason.lower() or attempt == retries - 1:
+                    _BLOCKED[host] = reason
+                    raise RateLimited(f"HTTP 429 from {host}: {reason}") from e
+                wait = min(_retry_after(e.headers) or 30 * (attempt + 1), MAX_WAIT)
                 print(f"    حد الطلبات (429)، انتظار {wait} ث...")
-                time.sleep(wait)
+                sleep(wait)
                 continue
-            body = e.read().decode("utf-8", "ignore")[:300]
-            raise RuntimeError(f"HTTP {e.code} from {url}: {body}") from e
-        except urllib.error.URLError as e:
+            raise RuntimeError(f"HTTP {e.code} from {url}: {body[:300]}") from e
+        except urllib.error.URLError:
             if attempt == retries - 1:
                 raise
-            time.sleep(5 * (attempt + 1))
+            sleep(5 * (attempt + 1))
     raise RuntimeError(f"فشل الطلب بعد {retries} محاولات: {url}")
 
 
@@ -46,9 +80,15 @@ def _load(name):
     return json.loads(p.read_text("utf-8")) if p.exists() else None
 
 
-def _save(name, obj):
+def _save(name, obj, url=None, qc=None):
     CACHE.mkdir(parents=True, exist_ok=True)
     (CACHE / f"{name}.json").write_text(json.dumps(obj, ensure_ascii=False), "utf-8")
+    C.write_meta(name, obj, url=url, qc=qc, root=CACHE)
+
+
+def _clean(block):
+    """ضبط الجودة قبل الدمج والتخزين: القيم خارج المدى الفيزيائي تصبح None."""
+    return QC.clean(block)
 
 
 def _merge_daily(old, new):
@@ -93,8 +133,9 @@ def archive_daily(gov, start, today=None):
         # الأخيرة فيكسر تجانس السلسلة ويشوّه المؤشرات المعيارية
         "models": "era5",
     })
-    merged = _merge_daily(cached, data["daily"])
-    _save(name, merged)
+    new, qc = _clean(data["daily"])
+    merged = _merge_daily(cached, new)
+    _save(name, merged, url="https://archive-api.open-meteo.com/v1/archive", qc=qc)
     return merged
 
 
@@ -118,7 +159,7 @@ def snap_to_river(gov):
         m = sum(q) / len(q) if q else 0
         if m > best_q:
             best, best_q = p, m
-    _save(name, {"lat": best[0], "lon": best[1], "mean_q_2019_2020": round(best_q, 1)})
+    _save(name, {"lat": best[0], "lon": best[1], "mean_q_2019_2020": round(best_q, 1)}, url="https://flood-api.open-meteo.com/v1/flood")
     print(f"  نقطة النهر {gov['name']}: {best} (متوسط {best_q:.0f} م³/ث)")
     return best
 
@@ -137,13 +178,14 @@ def river_daily(gov, start, today=None):
             "latitude": lat, "longitude": lon, "daily": "river_discharge",
             "start_date": start, "end_date": (today - timedelta(days=1)).isoformat(),
         })["daily"]
-        cached = hist
+        cached, _ = _clean(hist)
     fc = _get("https://flood-api.open-meteo.com/v1/flood", {
         "latitude": lat, "longitude": lon, "daily": "river_discharge",
         "past_days": 30, "forecast_days": 30,
     })["daily"]
+    fc, qc = _clean(fc)
     merged = _merge_daily(cached, fc)
-    _save(name, merged)
+    _save(name, merged, url="https://flood-api.open-meteo.com/v1/flood", qc=qc)
     return merged
 
 
@@ -153,7 +195,8 @@ def forecast_16d(gov):
         "daily": "temperature_2m_max,precipitation_sum", "forecast_days": 16,
         "timezone": "Asia/Baghdad",
     })["daily"]
-    _save(f"fc16_{gov['id']}", d)
+    d, qc = _clean(d)
+    _save(f"fc16_{gov['id']}", d, url="https://api.open-meteo.com/v1/forecast", qc=qc)
     return d
 
 
@@ -162,7 +205,8 @@ def dust_forecast(gov):
         "latitude": gov["lat"], "longitude": gov["lon"], "hourly": "dust",
         "forecast_days": 4, "timezone": "Asia/Baghdad",
     })["hourly"]
-    _save(f"dust_{gov['id']}", d)
+    d, qc = _clean(d)
+    _save(f"dust_{gov['id']}", d, url="https://air-quality-api.open-meteo.com/v1/air-quality", qc=qc)
     return d
 
 
@@ -171,7 +215,8 @@ def seasonal_monthly(gov):
         "latitude": gov["lat"], "longitude": gov["lon"],
         "monthly": "precipitation_mean,precipitation_anomaly",
     })["monthly"]
-    _save(f"seas_{gov['id']}", d)
+    d, qc = _clean(d)
+    _save(f"seas_{gov['id']}", d, url="https://seasonal-api.open-meteo.com/v1/seasonal", qc=qc)
     return d
 
 

@@ -176,17 +176,31 @@
 
   // غياب البيانات لا يعني انخفاض الخطر: وسم صريح حين يُحسب المستوى الإجمالي من بعض المخاطر الآلية فقط
   function covTag(r) {
-    const c = r.coverage; if (!c || c.status === 'complete') return '';
+    const c = r.coverage; if (!c) return '';
+    const stale = (c.stale || []).length ? `<span class="tag" title="سلسلة متأخرة أكثر من المقبول: ${esc(c.stale.map((k) => C.hazards[k]?.name || k).join('، '))}">بيانات قديمة</span>` : '';
+    if (c.status === 'complete') return stale;
     const names = c.missing.map((k) => C.hazards[k]?.name || k).join('، ');
-    return c.status === 'none' ? '<span class="tag">بلا بيانات آلية</span>'
-      : `<span class="tag" title="بلا بيانات: ${esc(names)}">تغطية جزئية</span>`;
+    return (c.status === 'none' ? '<span class="tag">بلا بيانات آلية</span>'
+      : `<span class="tag" title="بلا بيانات: ${esc(names)}">تغطية جزئية</span>`) + stale;
+  }
+
+  // حالة مدخلات المحافظة: متى جُمعت، وآخر بيانات فعلية، وصلاحيتها
+  const DS_LABEL = { archive_era5: 'ERA5 (إعادة تحليل)', river: 'GloFAS (تصريف)', seas: 'SEAS5 (موسمي)', fc16: 'توقع 16 يوماً', dust: 'CAMS (غبار)' };
+  const DS_STATUS = { fresh: ['حديثة', 'var(--l0)'], stale: ['قديمة – تُستخدم مع وسم', 'var(--l2)'], expired: ['منتهية – لا تُستخدم', 'var(--l3)'], missing: ['غير موجودة', 'var(--na)'] };
+  const DS_MODE = { live: 'جلب حي', cache_fallback: 'نسخة مخزنة بعد فشل الجلب', offline: 'نسخة مخزنة (بلا اتصال)' };
+  function dataStatusTable(r) {
+    const st = r.data_status || {}; const keys = Object.keys(st); if (!keys.length) return '';
+    return `<h3>حالة البيانات المستخدمة</h3><table><tr><th>المدخل</th><th>الحالة</th><th>طريقة الحصول</th><th>وقت الجمع</th><th>آخر بيانات فعلية</th></tr>${keys.map((k) => {
+      const f = st[k]; const [lbl, col] = DS_STATUS[f.status] || [f.status, 'var(--na)'];
+      return `<tr><td>${esc(DS_LABEL[k] || k)}</td><td><span class="pill" style="background:${col}">${esc(lbl)}</span>${(f.reasons || []).length ? `<div class="muted">${esc(f.reasons.join('؛ '))}</div>` : ''}</td><td>${esc(DS_MODE[f.mode] || f.mode || '—')}</td><td class="ltr">${esc((f.fetched_at || '—').replace('T', ' ').replace('+00:00', ' UTC'))}${f.estimated ? ' <span class="muted">(تقديري)</span>' : ''}</td><td class="ltr">${esc(f.last_data_time || '—')}</td></tr>`; }).join('')}</table>
+      <p class="muted">"آخر بيانات" في التوقعات = نهاية أفق التوقع. التوقع المنتهي لا يُستخدم، لأنه يصف أياماً مضت.</p>`;
   }
 
   function hazardCard(r, k) {
     const z = hz(r, k); if (!Object.keys(z).length) return '';
     const acts = z.level ? (C.actions[k] || {})[z.level] || [] : [];
     let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</span></div>`;
-    if (z.no_data) return h + '<p class="muted">لا توجد بيانات صالحة لهذا الخطر بعد.</p></div>';
+    if (z.no_data) return h + `<p class="muted">لا توجد بيانات صالحة لهذا الخطر.${(z.reasons || []).length ? ' السبب: ' + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
     if (z.reason) h += `<p><b>السبب:</b> ${esc(z.reason)}</p>`;
     if (z.held_back) h += `<p style="color:var(--l2)">شروط مستوى ${lvlName(z.raw_level)} متحققة لكنها لم تستمر المدة المطلوبة بعد.</p>`;
     if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول:</b><ul>${acts.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
@@ -457,6 +471,7 @@
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${pill(r.overall)}${covTag(r)}</h2>
         ${ORDER.map((k) => hazardCard(r, k)).join('')}
+        ${dataStatusTable(r)}
         ${Object.keys(r.manual || {}).length ? `<h3>الإدخالات المعتمدة</h3><table><tr><th>المؤشر</th><th>القيمة</th><th>التاريخ</th><th>المصدر</th><th>المُدخِل</th></tr>${Object.entries(r.manual).map(([k, v]) => `<tr><td>${esc(C.indicators[k].label)}</td><td>${fmt(v.value)}</td><td class="ltr">${esc(v.date)}</td><td>${esc(v.source)}</td><td>${esc(v.reporter)}</td></tr>`).join('')}</table>` : ''}
         <p><a href="bulletin.html">النشرة الوطنية القابلة للطباعة</a> · <a href="observations_template.csv" download>قالب الإدخال اليدوي</a></p></section>
       <section class="card"><h2>العتبات المستخدمة</h2>

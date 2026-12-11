@@ -2,20 +2,39 @@
 from datetime import date, datetime
 
 from . import asis as AS
+from . import cache as C
 from . import health as HL
 from . import indicators as I
 from . import sources as S
 from .triggers import evaluate
 
 
-def _safe(fn, *a, offline=False, kind=None, gov_id=None, errors=None):
+def _safe(fn, *a, offline=False, kind=None, gov_id=None, errors=None, today=None, status=None, drop_expired=True):
+    """جلب حي أو آخر نسخة مخزنة، مع تسجيل مصدر البيانات وصلاحيتها في status[kind].
+    الملف المنتهي الصلاحية (توقع قديم) لا يُعاد إن كان drop_expired."""
+    mode = "offline" if offline else "live"
     if offline:
-        return S.cached_only(kind, gov_id)
-    try:
-        return fn(*a)
-    except Exception as e:  # الشبكة قد تفشل: نكمل بآخر نسخة مخزنة
-        errors.append(f"{kind}/{gov_id}: {e}")
-        return S.cached_only(kind, gov_id)
+        data = S.cached_only(kind, gov_id)
+    else:
+        try:
+            data = fn(*a)
+        except Exception as e:  # الشبكة قد تفشل: نكمل بآخر نسخة مخزنة
+            errors.append(f"{kind}/{gov_id}: {e}")
+            data = S.cached_only(kind, gov_id)
+            mode = "cache_fallback"
+    f = C.freshness(f"{kind}_{gov_id}", today=today)
+    f["mode"] = mode
+    if status is not None:
+        status[kind] = f
+    if data is not None and drop_expired and f["status"] == "expired":
+        return None
+    return data
+
+
+def _missing(need, st):
+    """سجل "بلا بيانات" مع السبب الفعلي (ملف غير موجود، أو توقع منتهي الصلاحية)."""
+    reasons = [r for f in st for r in (f or {}).get("reasons", [])] if st else []
+    return {"level": None, "no_data": True, "evidence": [], "missing": [need], "reasons": reasons}
 
 
 def hydro_year(key):
@@ -80,16 +99,20 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
     labels = cfg["indicators"]
     H = cfg["hazards"]
     errors = []
+    status = {}  # حالة كل مدخل: mode وfetched_at وlast_data_time وstatus
     out = {"id": gov["id"], "name": gov["name"], "zone": gov["zone"], "pilot": gov["pilot"],
-           "lat": gov["lat"], "lon": gov["lon"], "hazards": {}, "errors": errors}
+           "lat": gov["lat"], "lon": gov["lon"], "hazards": {}, "errors": errors, "data_status": status}
+    kw = {"offline": offline, "gov_id": gov["id"], "errors": errors, "today": today, "status": status}
 
     manual_ind = {ind: rec["value"] for (g, ind), rec in manual.items() if g == gov["id"]}
     out["manual"] = {ind: {**rec, "date": rec["date"].isoformat()} for (g, ind), rec in manual.items() if g == gov["id"]}
 
     # ---------- الجفاف ----------
-    arch = _safe(S.archive_daily, gov, cfg["archive_start"], today, offline=offline, kind="archive_era5", gov_id=gov["id"], errors=errors)
-    river = _safe(S.river_daily, gov, cfg["archive_start"], today, offline=offline, kind="river", gov_id=gov["id"], errors=errors) if gov.get("river_point") else None
-    seas = _safe(S.seasonal_monthly, gov, offline=offline, kind="seas", gov_id=gov["id"], errors=errors)
+    arch = _safe(S.archive_daily, gov, cfg["archive_start"], today, kind="archive_era5", **kw)
+    # GloFAS يجمع تاريخاً ومحاكاة وتوقعاً: الجزء التاريخي يبقى صالحاً، والتوقع يُفحص عند تقييم الفيضان
+    river = _safe(S.river_daily, gov, cfg["archive_start"], today, kind="river", drop_expired=False, **kw) if gov.get("river_point") else None
+    seas = _safe(S.seasonal_monthly, gov, kind="seas", **kw)
+    arch_stale = status["archive_era5"]["status"] == "stale"
 
     if arch:
         dh = H["drought"]
@@ -143,6 +166,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         res["data_month"] = cur
         res["indicators"] = cur_ind
         res["seasonal"] = {"pct_normal": seas_pct, "months": seas_detail}
+        res["stale_data"] = arch_stale
 
         # تاريخ 36 شهراً + اختبار رجعي على كامل السجل (رصد فقط، بلا توقع)
         hist, by_year = [], {}
@@ -158,20 +182,21 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         out["rain_season"] = I.season_rain(monthly, cur, base)
         out["hazards"]["drought"] = res
     else:
-        out["hazards"]["drought"] = {"level": None, "no_data": True, "evidence": [], "missing": ["ERA5"]}
+        out["hazards"]["drought"] = _missing("ERA5", [status.get("archive_era5")])
 
     # ---------- الحر ----------
-    fc16 = _safe(S.forecast_16d, gov, offline=offline, kind="fc16", gov_id=gov["id"], errors=errors)
-    if fc16 and arch:
+    fc16 = C.future_only(_safe(S.forecast_16d, gov, kind="fc16", **kw), today)
+    if fc16 and fc16["time"] and arch:
         hi = I.heat_indicators(fc16, I.tmax_climatology(arch, base))
         r = evaluate(H["heat"], hi, labels)
         r["indicators"] = {k: v for k, v in hi.items() if not k.startswith("_")}
         r["series"] = hi["_series"]
+        r["stale_data"] = arch_stale  # المناخ المرجعي من ERA5
         out["hazards"]["heat"] = r
 
     # ---------- الغبار ----------
-    dust = _safe(S.dust_forecast, gov, offline=offline, kind="dust", gov_id=gov["id"], errors=errors)
-    if dust:
+    dust = C.future_only(_safe(S.dust_forecast, gov, kind="dust", **kw), today)
+    if dust and dust["time"]:
         di = I.dust_indicators(dust)
         r = evaluate(H["dust"], di, labels)
         r["indicators"] = di
@@ -179,8 +204,9 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         out["hazards"]["dust"] = r
 
     # ---------- الفيضان ----------
+    river_fc_ok = river is not None and status.get("river", {}).get("status") != "expired"
     if river:
-        fi = I.flood_indicators(river, base)
+        fi = I.flood_indicators(river, base) if river_fc_ok else None
         if fi:
             r = evaluate(H["flood"], fi, labels)
             r["indicators"] = {k: v for k, v in fi.items() if not k.startswith("_")}
@@ -206,9 +232,10 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         out["hazards"]["health"] = HL.evaluate_gov(gov["id"], health_rows or {}, cfg, today=today)
 
     # غياب البيانات لا يعني انخفاض الخطر: كل خطر آلي لم يُحسب يُسجَّل صراحة "بلا بيانات"
-    for hz, need in (("heat", "توقع 16 يوماً + ERA5"), ("dust", "CAMS"), ("flood", "GloFAS")):
+    for hz, need, kinds in (("heat", "توقع 16 يوماً + ERA5", ("fc16", "archive_era5")), ("dust", "CAMS", ("dust",)),
+                            ("flood", "GloFAS", ("river",))):
         if hz not in out["hazards"] and is_operational(H.get(hz)) and (hz != "flood" or gov.get("river_point")):
-            out["hazards"][hz] = {"level": None, "no_data": True, "evidence": [], "missing": [need]}
+            out["hazards"][hz] = _missing(need, [status.get(k) for k in kinds if status.get(k, {}).get("status") != "fresh"])
 
     levels = [h["level"] for hz, h in out["hazards"].items()
               if h.get("level") is not None and is_operational(H.get(hz))]
@@ -227,7 +254,9 @@ def coverage(hazards, cfg):
     missing_manual = [k for k in ops if k not in auto and hazards[k].get("level") is None]
     ok_auto = [k for k in auto if k not in missing]
     status = "none" if not ok_auto else ("partial" if missing else "complete")
-    return {"status": status, "evaluated": evaluated, "missing": missing, "missing_manual": missing_manual}
+    # بيانات قديمة: الخطر قُيِّم، لكن على سلسلة متأخرة أكثر من المقبول
+    stale = [k for k in evaluated if hazards[k].get("stale_data")]
+    return {"status": status, "evaluated": evaluated, "missing": missing, "missing_manual": missing_manual, "stale": stale}
 
 
 def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_rows=None):
