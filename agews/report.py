@@ -111,7 +111,8 @@ def build(data, cfg, gcfg, out):
                 h["reason"] = reason_text(h, cfg)
     data["cap_files"] = build_cap(data, cfg, out)
     data["alerts_log"] = update_alert_log(data, cfg)
-    payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": HAZ_ORDER}
+    payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": HAZ_ORDER,
+               "source_registry": data.get("source_registry", {})}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة

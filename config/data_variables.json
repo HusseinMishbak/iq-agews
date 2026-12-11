@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "policy_ar": "هذا القاموس للتحقق من القياسات الواردة وتوحيدها فقط. engine_indicator يبقى null إلى أن تعتمد لجنة فنية التحويل والمعايرة.",
+  "variables": {
+    "air.pm10": {"label_ar":"الجسيمات العالقة PM10","units":["ug/m3","µg/m³","μg/m3"],"min":0,"max":10000,"engine_indicator":null},
+    "air.pm2_5": {"label_ar":"الجسيمات الدقيقة PM2.5","units":["ug/m3","µg/m³","μg/m3"],"min":0,"max":5000,"engine_indicator":null},
+    "met.air_temperature": {"label_ar":"درجة حرارة الهواء","units":["degC","°C","C"],"min":-30,"max":65,"engine_indicator":null},
+    "met.precipitation": {"label_ar":"الهطول","units":["mm"],"min":0,"max":1500,"engine_indicator":null},
+    "met.relative_humidity": {"label_ar":"الرطوبة النسبية","units":["%"],"min":0,"max":100,"engine_indicator":null},
+    "met.wind_speed": {"label_ar":"سرعة الرياح","units":["m/s"],"min":0,"max":120,"engine_indicator":null},
+    "hydro.water_level": {"label_ar":"منسوب المياه","units":["m"],"min":-20,"max":300,"engine_indicator":null},
+    "hydro.discharge": {"label_ar":"التصريف النهري","units":["m3/s"],"min":0,"max":2000000,"engine_indicator":null},
+    "water.ec": {"label_ar":"التوصيلية الكهربائية للمياه","units":["uS/cm","µS/cm","μS/cm"],"min":0,"max":250000,"engine_indicator":null},
+    "water.ph": {"label_ar":"الأس الهيدروجيني","units":["pH"],"min":0,"max":14,"engine_indicator":null},
+    "water.dissolved_oxygen": {"label_ar":"الأوكسجين المذاب","units":["mg/L"],"min":0,"max":60,"engine_indicator":null},
+    "water.turbidity": {"label_ar":"عكورة المياه","units":["NTU"],"min":0,"max":100000,"engine_indicator":null},
+    "soil.electrical_conductivity": {"label_ar":"التوصيلية الكهربائية للتربة","units":["dS/m"],"min":0,"max":250,"engine_indicator":null},
+    "agro.soil_moisture": {"label_ar":"رطوبة التربة","units":["%"],"min":0,"max":100,"engine_indicator":null}
+  }
+}

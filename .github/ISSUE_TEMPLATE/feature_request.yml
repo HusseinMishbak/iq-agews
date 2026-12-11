@@ -1,0 +1,33 @@
+name: اقتراح تطوير
+description: اقترح مؤشراً أو مصدراً أو ميزة جديدة
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: الحاجة أو المشكلة
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: المقترح
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: المصدر أو الدليل
+      description: أرفق رابطاً عاماً أو مواصفة رسمية عند توفرها.
+    validations:
+      required: false
+  - type: checkboxes
+    id: data
+    attributes:
+      label: شروط البيانات
+      options:
+        - label: لا يتطلب المقترح بيانات شخصية أو مقيدة دون تفويض.
+          required: true
+        - label: لن يُستخدم المصدر في الإنذار قبل توثيق الوحدات والجودة والمعايرة.
+          required: true

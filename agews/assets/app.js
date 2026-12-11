@@ -333,6 +333,32 @@
         '<td>' + pageLink + resourceBlock + errorBlock + '</td>' +
         '</tr>';
     }).join('');
+    const registry = A.source_registry || D.source_registry || {};
+    const institutionalSources = registry.sources || [];
+    const sourceLink = (value) => {
+      const raw = String(value || '');
+      return /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?\//i.test(raw) ? raw : '';
+    };
+    const sourceRows = institutionalSources.map((source) => {
+      const href = sourceLink(source.url);
+      const api = sourceLink(source.api_url);
+      const styles = {
+        connected_catalog: 'var(--l0)',
+        public_archive: '#567ca5',
+        portal_api_unverified: 'var(--l2)',
+        authenticated_pending: 'var(--na)',
+        inventory_verification: 'var(--na)',
+        restricted_pending: 'var(--l3)'
+      };
+      return '<tr>' +
+        '<td><b>' + esc(source.institution_ar) + '</b><div class="muted">' + esc(source.domain_ar) + '</div></td>' +
+        '<td><span class="pill" style="background:' + (styles[source.status] || 'var(--na)') + '">' + esc(source.status_ar) + '</span><div class="muted">' + esc(source.access_model_ar) + '</div></td>' +
+        '<td>' + esc(source.verified_ar) + '</td>' +
+        '<td>' + esc(source.next_step_ar) + '</td>' +
+        '<td>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">بوابة المصدر</a>' : '—') +
+          (api ? '<div><a href="' + esc(api) + '" target="_blank" rel="noopener">واجهة API</a></div>' : '<div class="muted">API غير مثبتة</div>') + '</td>' +
+      '</tr>';
+    }).join('');
     const orgRows = organizations.map((o) => {
       const href = link(o.datasets_url);
       return '<tr><td>' + esc(o.name_ar) + '</td><td>' + esc(o.name_en) + '</td><td>' + esc(o.dataset_count ?? 0) + '</td><td>' +
@@ -358,6 +384,10 @@
           '<li>المجموعة الظاهرة باسم وزارة الموارد المائية تتعلق بالهيكل التنظيمي، وليست قياسات تصاريف أو مناسيب الأنهار.</li>' +
         '</ul><p class="muted">تبقى تغذيات DHIS2 وEIS ومحطات المياه والهواء والبيطرة في مسار الربط المؤسسي المرخّص، ولا تُعرض على أنها متصلة قبل التحقق من صلاحياتها.</p></section>' +
       '</div>' +
+      '<section class="card" style="margin-top:18px"><h2>سجل التكامل مع المؤسسات العراقية</h2>' +
+        '<p class="muted">' + esc(registry.policy_ar || 'حالة المصدر تصف ما تم التحقق منه في IQ-AgEWS فقط.') + '</p>' +
+        (sourceRows ? '<table><tr><th>المؤسسة والمجال</th><th>حالة الوصول</th><th>ما تم التحقق منه</th><th>الخطوة المطلوبة</th><th>الرابط</th></tr>' + sourceRows + '</table>' : '<p class="muted">لم يُحمّل سجل المؤسسات بعد.</p>') +
+      '</section>' +
       '<section class="card" style="margin-top:18px"><h2>مجموعات البيانات الرسمية ذات الصلة</h2>' +
         (dsRows ? '<table><tr><th>مجموعة البيانات</th><th>الجهة</th><th>آخر تحديث للفهرس</th><th>الموارد</th><th>الاستخدام في الإنذار</th><th>الرخصة</th><th>الروابط والملفات</th></tr>' + dsRows + '</table>' : '<p class="muted">لا توجد نسخة فهرس بعد. شغّل python3 run.py مع الاتصال بالإنترنت.</p>') +
         '<p class="muted">' + esc(N.catalog_scope_note || '') + '</p><p class="muted">' + esc(N.integration_note || '') + '</p>' +

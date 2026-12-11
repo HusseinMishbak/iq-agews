@@ -34,6 +34,7 @@ def main():
 
     cfg = json.loads((ROOT / "config" / "hazards.json").read_text("utf-8"))
     gcfg = json.loads((ROOT / "config" / "governorates.json").read_text("utf-8"))
+    source_registry = json.loads((ROOT / "config" / "data_sources.json").read_text("utf-8"))
     govs = gcfg["governorates"]
     if a.only:
         govs = [g for g in govs if g["id"] == a.only]
@@ -76,6 +77,7 @@ def main():
     data["quality_issues"] = issues
     data["connectors"] = cstatus
     data["national_catalog"] = national_catalog
+    data["source_registry"] = source_registry
     data["demo"] = a.demo
     data["today"] = date.today().isoformat()
     report.build(data, cfg, gcfg, ROOT / "site")
