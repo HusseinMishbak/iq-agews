@@ -38,7 +38,7 @@
 
   const VIEWS = [
     ['overview', 'نظرة عامة'], ['drought', 'الجفاف'], ['climate', 'المناخ'], ['water', 'المياه والفيضانات'],
-    ['health', 'الصحة والأوبئة'], ['environment', 'البيئة ووزارة البيئة'], ['alerts', 'الإنذارات'], ['reports', 'التقارير والإعدادات'],
+    ['health', 'الصحة والأوبئة'], ['environment', 'البيئة ووزارة البيئة'], ['sources', 'مصادر البيانات'], ['alerts', 'الإنذارات'], ['reports', 'التقارير والإعدادات'],
   ];
   function tabs(cur) {
     $('tabs').innerHTML = VIEWS.map(([id, name]) => {
@@ -291,13 +291,110 @@
         ${hazardCard(r, 'dust')}${hazardCard(r, 'salinity')}</section>
       <section class="card"><h2>مصادر وزارة البيئة والموصلات الخارجية</h2>
         ${CS.length ? `<table><tr><th>الموصل</th><th>الغرض</th><th>الحالة</th><th>التفاصيل</th></tr>${CS.map((c) => {
-          const purpose = { observations: 'يدخل في القرار', context: 'سياق وتخطيط', boundaries: 'حدود إدارية' }[c.purpose] || c.purpose;
+          const purpose = { observations: 'يدخل في القرار بعد فحص الجودة', context: 'سياق وتخطيط', boundaries: 'حدود إدارية', catalog: 'فهرس عام؛ لا يضيف قياسات للإنذار' }[c.purpose] || c.purpose;
           const col = c.state === 'ناجح' ? 'var(--l0)' : (c.state === 'فشل' ? 'var(--l3)' : 'var(--na)');
           const det = c.error ? esc(c.error) : (c.written != null ? `${c.records ?? 0} سجل، اعتُمد ${c.written}${c.rejected_count ? `، رُفض ${c.rejected_count}` : ''}` : esc(c.note));
           return `<tr><td>${esc(c.provider)}<div class="muted ltr">${esc(c.id)} · ${esc(c.type)}</div></td><td>${purpose}</td><td><span class="pill" style="background:${col}">${esc(c.state)}</span></td><td class="muted">${det}</td></tr>`;
         }).join('')}</table>` : '<p class="muted">لا حالة موصلات بعد.</p>'}
         <p class="muted">اليوم: ضع ملفات CSV/GeoJSON المُصدَّرة من الوزارة في <code>inputs/moe_drop</code>. بعد تجديد شهادة EIS: <code>python3 connectors.py probe https://eis-iraq.gov.iq</code>.</p>
         <h3>المنصة الوطنية للتنبؤات المناخية</h3><p class="muted">أُعلن عنها في 29/10/2026 (6 متغيرات، 6 أطر زمنية، 3 سيناريوهات) ولم تُطلق بعد. ستُستخدم لمراجعة العتبات مع تغيّر المناخ، وليس للتفعيل.</p></section></div>`;
+  };
+
+  V.sources = () => {
+    const N = D.national_catalog || {};
+    const datasets = N.datasets || [];
+    const organizations = N.relevant_organizations || [];
+    const link = (value) => {
+      const raw = String(value || '');
+      if (raw.startsWith('http://nogp.gov.iq/')) return raw.replace('http://', 'https://');
+      if (raw.startsWith('https://nogp.gov.iq/')) return raw;
+      return '';
+    };
+    const synced = N.last_synced_at ? N.last_synced_at.replace('T', ' ').replace('+00:00', ' UTC') : '—';
+    const state = !N.success ? 'لم يتصل بعد' : (N.stale ? 'آخر نسخة محفوظة – التحديث متعذر' : 'اتصال ناجح');
+    const dsRows = datasets.map((d) => {
+      const resources = (d.resources || []).map((r) => {
+        const href = link(r.download_url || r.resource_url);
+        const title = esc(r.name || ('ملف ' + r.id));
+        const meta = esc((r.format || 'ملف') + (r.uploaded_at ? ' · ' + r.uploaded_at.slice(0, 10) : ''));
+        return '<li>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + title + '</a>' : title) + ' <span class="muted">(' + meta + ')</span></li>';
+      }).join('');
+      const page = link(d.landing_page);
+      const pageLink = page ? '<a href="' + esc(page) + '" target="_blank" rel="noopener">صفحة المجموعة</a>' : '—';
+      const resourceBlock = resources ? '<details><summary>الملفات المنشورة</summary><ul>' + resources + '</ul></details>' : '<div class="muted">لا تتوفر بيانات موارد</div>';
+      const errorBlock = d.resources_error ? '<div class="muted">' + esc(d.resources_error) + '</div>' : '';
+      return '<tr>' +
+        '<td><b>' + esc(d.name_ar) + '</b><div class="muted">' + esc(d.name_en) + '</div><div class="muted ltr">ID ' + esc(d.id) + ' · ' + esc(d.domain) + '</div></td>' +
+        '<td>' + esc(d.organization_ar) + '</td>' +
+        '<td class="ltr">' + esc(d.updated_at || '—') + '</td>' +
+        '<td>' + esc(d.resource_count ?? 0) + '</td>' +
+        '<td><span class="muted">مرجع فقط؛ لا يطلق إنذاراً</span></td>' +
+        '<td>' + esc((d.license && d.license.name) || 'تُراجع رخصة كل مورد') + '</td>' +
+        '<td>' + pageLink + resourceBlock + errorBlock + '</td>' +
+        '</tr>';
+    }).join('');
+    const registry = A.source_registry || D.source_registry || {};
+    const institutionalSources = registry.sources || [];
+    const sourceLink = (value) => {
+      const raw = String(value || '');
+      return /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?\//i.test(raw) ? raw : '';
+    };
+    const sourceRows = institutionalSources.map((source) => {
+      const href = sourceLink(source.url);
+      const api = sourceLink(source.api_url);
+      const styles = {
+        connected_catalog: 'var(--l0)',
+        public_archive: '#567ca5',
+        portal_api_unverified: 'var(--l2)',
+        authenticated_pending: 'var(--na)',
+        inventory_verification: 'var(--na)',
+        restricted_pending: 'var(--l3)'
+      };
+      return '<tr>' +
+        '<td><b>' + esc(source.institution_ar) + '</b><div class="muted">' + esc(source.domain_ar) + '</div></td>' +
+        '<td><span class="pill" style="background:' + (styles[source.status] || 'var(--na)') + '">' + esc(source.status_ar) + '</span><div class="muted">' + esc(source.access_model_ar) + '</div></td>' +
+        '<td>' + esc(source.verified_ar) + '</td>' +
+        '<td>' + esc(source.next_step_ar) + '</td>' +
+        '<td>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">بوابة المصدر</a>' : '—') +
+          (api ? '<div><a href="' + esc(api) + '" target="_blank" rel="noopener">واجهة API</a></div>' : '<div class="muted">API غير مثبتة</div>') + '</td>' +
+      '</tr>';
+    }).join('');
+    const orgRows = organizations.map((o) => {
+      const href = link(o.datasets_url);
+      return '<tr><td>' + esc(o.name_ar) + '</td><td>' + esc(o.name_en) + '</td><td>' + esc(o.dataset_count ?? 0) + '</td><td>' +
+        (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">مجموعات الجهة</a>' : '—') + '</td></tr>';
+    }).join('');
+    $('view').innerHTML =
+      '<div class="grid top">' +
+        '<section class="card"><h2>بوابة البيانات الحكومية المفتوحة العراقية</h2>' +
+          '<p>بوابة NOGP – واجهة API عامة للبيانات المنشورة. آخر مزامنة للفهرس: <b class="ltr">' + esc(synced) + '</b></p>' +
+          '<div class="kpis">' +
+            '<div class="kpi"><b>' + esc(N.dataset_total ?? '—') + '</b><span>مجموعة منشورة في الفهرس</span></div>' +
+            '<div class="kpi"><b>' + esc(N.organization_total ?? '—') + '</b><span>جهة مسجلة</span></div>' +
+            '<div class="kpi"><b>' + datasets.length + '</b><span>مجموعات مختارة للمخاطر</span></div>' +
+            '<div class="kpi"><b>' + organizations.length + '</b><span>جهة ذات صلة ظاهرة</span></div>' +
+          '</div>' +
+          '<p><span class="pill" style="background:' + (N.success && !N.stale ? 'var(--l0)' : 'var(--na)') + '">' + esc(state) + '</span> ' +
+          '<span class="muted">الفهرس والبيانات الوصفية فقط؛ لا يعني ذلك أن ملفات الموارد حُمّلت أو دُمجت في حساب المؤشرات.</span></p>' +
+          '<p><a href="https://nogp.gov.iq/ApiDocs.aspx" target="_blank" rel="noopener">توثيق واجهة API</a> · <a href="https://nogp.gov.iq/" target="_blank" rel="noopener">بوابة NOGP</a></p>' +
+        '</section>' +
+        '<section class="card"><h2>حدود الربط الحالي</h2><ul>' +
+          '<li>مجموعات البيئة ونوعية المياه والهواء والأرصاد المنشورة تتضمن ملفات تاريخية، وبعضها يعود إلى 2024.</li>' +
+          '<li>بيانات وزارة الصحة المنشورة هنا تشمل مرافق صحية وإحصاءات ولادات؛ لم يظهر في الفهرس العام تيار بلاغات وبائية لحظي.</li>' +
+          '<li>المجموعة الظاهرة باسم وزارة الموارد المائية تتعلق بالهيكل التنظيمي، وليست قياسات تصاريف أو مناسيب الأنهار.</li>' +
+        '</ul><p class="muted">تبقى تغذيات DHIS2 وEIS ومحطات المياه والهواء والبيطرة في مسار الربط المؤسسي المرخّص، ولا تُعرض على أنها متصلة قبل التحقق من صلاحياتها.</p></section>' +
+      '</div>' +
+      '<section class="card" style="margin-top:18px"><h2>سجل التكامل مع المؤسسات العراقية</h2>' +
+        '<p class="muted">' + esc(registry.policy_ar || 'حالة المصدر تصف ما تم التحقق منه في IQ-AgEWS فقط.') + '</p>' +
+        (sourceRows ? '<table><tr><th>المؤسسة والمجال</th><th>حالة الوصول</th><th>ما تم التحقق منه</th><th>الخطوة المطلوبة</th><th>الرابط</th></tr>' + sourceRows + '</table>' : '<p class="muted">لم يُحمّل سجل المؤسسات بعد.</p>') +
+      '</section>' +
+      '<section class="card" style="margin-top:18px"><h2>مجموعات البيانات الرسمية ذات الصلة</h2>' +
+        (dsRows ? '<table><tr><th>مجموعة البيانات</th><th>الجهة</th><th>آخر تحديث للفهرس</th><th>الموارد</th><th>الاستخدام في الإنذار</th><th>الرخصة</th><th>الروابط والملفات</th></tr>' + dsRows + '</table>' : '<p class="muted">لا توجد نسخة فهرس بعد. شغّل python3 run.py مع الاتصال بالإنترنت.</p>') +
+        '<p class="muted">' + esc(N.catalog_scope_note || '') + '</p><p class="muted">' + esc(N.integration_note || '') + '</p>' +
+      '</section>' +
+      '<section class="card" style="margin-top:18px"><h2>الجهات الحكومية ذات الصلة في الفهرس</h2>' +
+        (orgRows ? '<table><tr><th>الجهة</th><th>الاسم الإنكليزي</th><th>عدد مجموعاتها المنشورة</th><th>الصفحة</th></tr>' + orgRows + '</table>' : '<p class="muted">لا توجد بيانات جهات محفوظة.</p>') +
+      '</section>';
   };
 
   V.alerts = () => {
@@ -340,7 +437,7 @@
     const v = (location.hash || '#overview').slice(1);
     const view = V[v] ? v : 'overview';
     tabs(view);
-    $('toolbar-note').textContent = ['overview', 'alerts'].includes(view) ? '' : 'الرسوم التفصيلية تخص المحافظة المختارة. يمكن اختيارها أيضاً بالنقر على الخريطة أو الجدول.';
+    $('toolbar-note').textContent = ['overview', 'alerts', 'sources'].includes(view) ? '' : 'الرسوم التفصيلية تخص المحافظة المختارة. يمكن اختيارها أيضاً بالنقر على الخريطة أو الجدول.';
     V[view]();
   }
   window.addEventListener('hashchange', render);

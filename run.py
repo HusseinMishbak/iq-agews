@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from agews import connectors, health, manual, pipeline, report  # noqa: E402
+from agews import connectors, health, manual, nogp, pipeline, report  # noqa: E402
 
 
 def main():
@@ -34,6 +34,7 @@ def main():
 
     cfg = json.loads((ROOT / "config" / "hazards.json").read_text("utf-8"))
     gcfg = json.loads((ROOT / "config" / "governorates.json").read_text("utf-8"))
+    source_registry = json.loads((ROOT / "config" / "data_sources.json").read_text("utf-8"))
     govs = gcfg["governorates"]
     if a.only:
         govs = [g for g in govs if g["id"] == a.only]
@@ -43,14 +44,20 @@ def main():
 
     # موصلات المصادر الخارجية (وزارة البيئة...) تكتب ملفات بصيغة الإدخال اليدوي نفسها
     cstatus = []
+    national_catalog = {}
     if not (a.offline or a.no_connectors):
         cstatus = connectors.run_all(govs=gcfg["governorates"])
+        national_catalog, nogp_status = nogp.sync()
+        cstatus.append(nogp_status)
         for s in cstatus:
             if s.get("enabled"):
                 print(f"موصل {s['id']}: {s['state']} {s.get('written', '')} {s.get('error', '')}".rstrip())
     else:
         sp = ROOT / "data" / "connectors_status.json"
         cstatus = json.loads(sp.read_text("utf-8")) if sp.exists() else []
+        national_catalog, nogp_status = nogp.load_cached()
+        if not any(x.get("id") == "nogp_open_data_catalog" for x in cstatus):
+            cstatus.append(nogp_status)
 
     paths = [ROOT / "inputs" / "observations.csv"] + sorted((ROOT / "inputs" / "connectors").glob("*.csv"))
     if a.demo:
@@ -69,6 +76,8 @@ def main():
     data = pipeline.run(cfg, govs, man, offline=a.offline, only_pilots=not (a.all or a.only), health_rows=hrows)
     data["quality_issues"] = issues
     data["connectors"] = cstatus
+    data["national_catalog"] = national_catalog
+    data["source_registry"] = source_registry
     data["demo"] = a.demo
     data["today"] = date.today().isoformat()
     report.build(data, cfg, gcfg, ROOT / "site")

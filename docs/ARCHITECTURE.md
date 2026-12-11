@@ -3,7 +3,8 @@
 ```
 مصادر آلية (Open-Meteo: ERA5, GloFAS, CAMS, SEAS5)      agews/sources.py   (تخزين وتحديث تزايدي)
 أرشيف FAO ASIS (VHI, ASI)                                agews/asis.py      (import_asis.py)
-موصلات خارجية (وزارة البيئة، EMPRES-i+...)               agews/connectors.py (config/connectors.json)
+فهرس البيانات الحكومية المفتوحة (NOGP)                  agews/nogp.py      (metadata only, cached)
+موصلات مؤسسية (وزارة البيئة، EMPRES-i+...)               agews/connectors.py (config/connectors.json)
 إدخال يدوي + رصد صحي أسبوعي                              agews/manual.py, agews/health.py
         │
         ▼
@@ -36,3 +37,8 @@
 - واجهة استقبال مؤمّنة (push API) للجهات التي تدفع بياناتها.
 - ربط EIS Iraq بعد تجديد الشهادة، وEMPRES-i+ بعد الاتفاق مع البيطرة.
 - اختبار مهارة التوقع الموسمي (hindcasts) على العراق.
+
+## بوابة البيانات الوطنية
+تُحدَّث بيانات NOGP الوصفية من واجهة REST العامة وتُعرض مستقلة عن مؤشرات الإنذار.
+لا تُحوَّل سجلات المرفقات إلى observations إلا بعد مراجعة المخطط والوحدات والتواريخ
+والترخيص ومراقبة الجودة. راجع docs/NATIONAL_DATA_GATEWAY.md.
