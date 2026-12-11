@@ -1,0 +1,348 @@
+/* IQ-AgEWS – مركز عمليات الإنذار المبكر (واجهة بأقسام).
+   مستلهم من: GloFAS (هيدروغراف وعتبات فترة العودة)، GDO/EDO (طبقات خرائط ومقارنة زمنية)،
+   HydroSOS (فئات الحالة المائية الخمس)، FEWS NET EWX (الهطول التراكمي مقابل المناخ)،
+   WHO EWARS (عتبات الرصد الأسبوعي للأوبئة). */
+(function () {
+  const A = window.AGEWS;
+  if (!A) { document.body.innerHTML = '<p style="padding:30px">لم يُعثر على data.js. شغّل <code>python3 run.py</code> أولاً.</p>'; return; }
+  const D = A.data, C = A.cfg, ORDER = A.order;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
+  const lvlName = (l, rec) => rec ? C.recovery.name : (l == null ? 'لا بيانات' : C.levels[l].name);
+  const pill = (l, rec) => `<span class="pill" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
+  const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
+  const active = D.results.filter((r) => !r.skipped);
+  const skipped = D.results.filter((r) => r.skipped);
+  const byId = Object.fromEntries(D.results.map((r) => [r.id, r]));
+  const hz = (r, k) => (r.hazards || {})[k] || {};
+  let gov = (active.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))[0] || {}).id;
+
+  // ================================================================ الرأس
+  const dm = active.map((r) => hz(r, 'drought').data_month).find(Boolean);
+  $('meta').innerHTML = `<span>تاريخ التشغيل: <b class="ltr">${esc(D.generated.replace('T', ' '))}</b></span>
+    <span>آخر شهر رصد مكتمل: <b class="ltr">${esc(dm || '—')}</b></span>
+    <span>المحافظات المشمولة: <b>${active.length}</b></span>
+    <span><a href="bulletin.html">النشرة القابلة للطباعة</a></span>`;
+  if (D.demo) {
+    const b = $('banner'); b.classList.add('demo');
+    b.textContent = 'وضع العرض: هذه النسخة تتضمن إدخالات يدوية وصحية تجريبية (موسومة "تجريبي") لإظهار المسارات. ليست بيانات حقيقية.';
+  }
+  $('govsel').innerHTML = active.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  $('govsel').value = gov;
+  $('govsel').addEventListener('change', (e) => { gov = e.target.value; render(); });
+
+  const activeAlerts = [];
+  active.forEach((r) => Object.entries(r.hazards).forEach(([k, z]) => { if (z.level >= 1) activeAlerts.push({ r, k, z }); }));
+  activeAlerts.sort((a, b) => b.z.level - a.z.level);
+
+  const VIEWS = [
+    ['overview', 'نظرة عامة'], ['drought', 'الجفاف'], ['climate', 'المناخ'], ['water', 'المياه والفيضانات'],
+    ['health', 'الصحة والأوبئة'], ['environment', 'البيئة ووزارة البيئة'], ['alerts', 'الإنذارات'], ['reports', 'التقارير والإعدادات'],
+  ];
+  function tabs(cur) {
+    $('tabs').innerHTML = VIEWS.map(([id, name]) => {
+      const n = id === 'alerts' ? activeAlerts.length : 0;
+      return `<a href="#${id}" class="${id === cur ? 'on' : ''}">${name}${n ? `<span class="count">${n}</span>` : ''}</a>`;
+    }).join('');
+  }
+
+  // ================================================================ الخريطة
+  let maps = [];
+  function makeMap(el, colorOf, tipOf) {
+    if (!window.L) { $(el).outerHTML = '<div class="mapfallback">الخريطة تحتاج اتصالاً بالإنترنت لتحميل مكتبة الخرائط.</div>'; return null; }
+    const map = L.map(el).setView([33.2, 43.9], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap' }).addTo(map);
+    const layer = L.layerGroup().addTo(map);
+    const paint = () => {
+      layer.clearLayers();
+      if (window.AGEWS_BOUNDARIES) {
+        L.geoJSON(window.AGEWS_BOUNDARIES, { style: (f) => ({ color: '#fff', weight: 1, fillOpacity: 0.5, fillColor: byId[f.properties.gov_id] ? colorOf(byId[f.properties.gov_id]) : '#ccc' }) }).addTo(layer);
+      }
+      D.results.forEach((r) => {
+        const m = L.circleMarker([r.lat, r.lon], { radius: r.skipped ? 6 : 12, color: r.id === gov ? '#000' : '#fff', weight: r.id === gov ? 3 : 2, fillOpacity: 0.95, fillColor: r.skipped ? '#9aa4af' : colorOf(r) }).addTo(layer);
+        m.bindTooltip(`${esc(r.name)}: ${r.skipped ? 'خارج التشغيل' : tipOf(r)}`, { direction: 'top' });
+        if (!r.skipped) m.on('click', () => { gov = r.id; $('govsel').value = gov; render(); });
+      });
+    };
+    paint();
+    maps.push(map);
+    return { map, paint };
+  }
+
+  // صناديق الألوان: الحد الأعلى لكل صندوق (القيمة < الحد)
+  const SPI_BINS = [[-2, '#7f0000', '≤ -2'], [-1.5, '#c62828', '-2 إلى -1.5'], [-1, '#ef6c00', '-1.5 إلى -1'], [-0.5, '#f9a825', '-1 إلى -0.5'], [0.5, '#e0e0e0', 'قريب من المعتاد'], [1, '#90caf9', '0.5 إلى 1'], [99, '#1565c0', '> 1']];
+  const PCT_BINS = [[10, '#7f0000', '< 10'], [25, '#ef6c00', '10–25'], [75, '#e0e0e0', '25–75'], [90, '#90caf9', '75–90'], [101, '#1565c0', '> 90']];
+  const VHI_BINS = [[0.15, '#7f0000', '< 0.15'], [0.25, '#c62828', '0.15–0.25'], [0.35, '#ef6c00', '0.25–0.35'], [0.55, '#e0e0e0', '0.35–0.55'], [1.01, '#2e7d32', '> 0.55']];
+  const ASI_BINS = [[10, '#e0e0e0', '< 10%'], [25, '#f9a825', '10–25%'], [40, '#ef6c00', '25–40%'], [70, '#c62828', '40–70%'], [101, '#7f0000', '> 70%']];
+  const SEAS_BINS = [[60, '#c62828', '< 60%'], [80, '#f9a825', '60–80%'], [120, '#e0e0e0', '80–120%'], [9999, '#1565c0', '> 120%']];
+  const bin = (v, bins) => { if (v == null) return 'var(--na)'; const b = bins.find((x) => v <= x[0]); return (b || bins[bins.length - 1])[1]; };
+  const binLegend = (bins) => bins.map((b) => `<span><i style="background:${b[1]}"></i>${b[2]}</span>`).join('');
+  const lvlLegend = () => [0, 1, 2, 3].map((l) => `<span><i style="background:${C.levels[l].color}"></i>${C.levels[l].name}</span>`).join('') + '<span><i style="background:var(--na)"></i>لا بيانات</span>';
+  const HYDRO = { much_below: '#7f0000', below: '#ef6c00', normal: '#9e9e9e', above: '#64b5f6', much_above: '#0d47a1' };
+  const HYDRO_NAME = { much_below: 'أدنى كثيراً', below: 'أدنى', normal: 'معتاد', above: 'أعلى', much_above: 'أعلى كثيراً' };
+
+  const LAYERS = {
+    overall: { name: 'المستوى الإجمالي', color: (r) => lvlColor(r.overall), tip: (r) => lvlName(r.overall), legend: lvlLegend },
+    ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => lvlName(hz(r, k).level, hz(r, k).recovery), legend: lvlLegend }])),
+    spi3: { name: 'SPI-3', color: (r) => bin(hz(r, 'drought').indicators?.spi3, SPI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.spi3), legend: () => binLegend(SPI_BINS) },
+    sm: { name: 'مئين رطوبة التربة', color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
+    vhi: { name: 'VHI (FAO ASIS)', color: (r) => bin(hz(r, 'drought').indicators?.vhi, VHI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.vhi), legend: () => binLegend(VHI_BINS) },
+    asi: { name: 'ASI % (FAO ASIS)', color: (r) => bin(hz(r, 'drought').indicators?.asi, ASI_BINS), tip: (r) => `${fmt(hz(r, 'drought').indicators?.asi)}%`, legend: () => binLegend(ASI_BINS) },
+    seas: { name: 'التوقع الموسمي %', color: (r) => bin(hz(r, 'drought').seasonal?.pct_normal, SEAS_BINS), tip: (r) => `${fmt(hz(r, 'drought').seasonal?.pct_normal)}% من المعدل`, legend: () => binLegend(SEAS_BINS) },
+    hydro: { name: 'الحالة المائية (HydroSOS)', color: (r) => (r.water?.status ? HYDRO[r.water.status.code] : 'var(--na)'), tip: (r) => r.water?.status?.label || 'لا نقطة نهر', legend: () => Object.entries(HYDRO).map(([k, c]) => `<span><i style="background:${c}"></i>${HYDRO_NAME[k]}</span>`).join('') + '<span><i style="background:var(--na)"></i>لا نقطة نهر</span>' },
+  };
+
+  // ================================================================ رسوم
+  const svgOpen = (W, H, extra = '') => `<svg viewBox="0 0 ${W} ${H}" width="100%" ${extra}>`;
+  function lineChart(hist) {
+    const W = 640, H = 210, P = { l: 34, r: 10, t: 12, b: 34 }, n = hist.length; if (!n) return '';
+    const x = (i) => W - P.r - (i * (W - P.l - P.r)) / Math.max(n - 1, 1); // اتجاه عربي: الأقدم يميناً
+    const y = (v) => P.t + ((3 - v) * (H - P.t - P.b - 14)) / 6;
+    let s = svgOpen(W, H);
+    [-2, -1, 0, 1, 2].forEach((v) => { s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#9aa4af' : '#e6eaef'}" stroke-dasharray="${v === -1 ? '4 3' : ''}"/><text x="${P.l - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${v}</text>`; });
+    hist.forEach((h, i) => { const bw = (W - P.l - P.r) / n; s += `<rect x="${x(i) - bw / 2}" y="${H - P.b - 8}" width="${bw}" height="8" fill="${lvlColor(h.level)}"><title>${h.m}: ${lvlName(h.level)}</title></rect>`; if (i % 6 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${h.m}</text>`; });
+    const path = (key, col) => { let d = '', pen = false; hist.forEach((h, i) => { const v = h[key]; if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(Math.max(-3, Math.min(3, v))).toFixed(1)} `; pen = true; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`; };
+    s += path('spei3', '#ef6c00') + path('spi3', '#1f4e79');
+    s += `<text x="${W - P.r}" y="${P.t + 2}" font-size="11" text-anchor="end" fill="#1f4e79">— SPI-3</text><text x="${W - P.r - 60}" y="${P.t + 2}" font-size="11" text-anchor="end" fill="#ef6c00">— SPEI-3</text>`;
+    return s + '</svg><div class="muted">الشريط السفلي: مستوى الجفاف الفعلي لكل شهر. الخط المتقطع: عتبة -1.</div>';
+  }
+
+  function bars(series, key, label, opts = {}) {
+    if (!series || !series.length) return '<p class="muted">لا بيانات.</p>';
+    const W = 640, H = opts.h || 160, P = 26, vals = series.map((s) => s[key]).filter((v) => v != null);
+    const thr = opts.thresholds || [];
+    const mx = (Math.max(...vals, ...thr.map((t) => t.v)) * 1.1) || 1, mn = opts.zero ? 0 : Math.min(...vals) - 2;
+    const bw = (W - 2 * P) / series.length, yy = (v) => H - P - ((v - mn) / (mx - mn)) * (H - 2 * P);
+    let s = `<div class="muted">${label}</div>` + svgOpen(W, H, 'style="max-width:620px"');
+    series.forEach((d, i) => {
+      const v = d[key]; if (v == null) return;
+      const xx = W - P - (i + 1) * bw;
+      s += `<rect x="${xx + 2}" y="${yy(v)}" width="${Math.max(bw - 4, 1)}" height="${H - P - yy(v)}" fill="${opts.color ? opts.color(d) : '#ef6c00'}" opacity=".8"><title>${d.t || d.w}: ${v}</title></rect>`;
+      if (series.length <= 20) s += `<text x="${xx + bw / 2}" y="${yy(v) - 3}" font-size="9" text-anchor="middle">${Math.round(v)}</text>`;
+      if (i % Math.ceil(series.length / 8) === 0) s += `<text x="${xx + bw / 2}" y="${H - 8}" font-size="9" text-anchor="middle" fill="#5f6b7a">${String(d.t || d.w).slice(5, 10)}</text>`;
+    });
+    thr.forEach((t) => { if (t.v <= mx) s += `<line x1="${P}" x2="${W - P}" y1="${yy(t.v)}" y2="${yy(t.v)}" stroke="${t.c}" stroke-dasharray="5 3"/><text x="${P + 2}" y="${yy(t.v) - 3}" font-size="10" fill="${t.c}">${t.n}</text>`; });
+    return s + '</svg>';
+  }
+
+  function hydrograph(w) {
+    if (!w || !w.series?.length) return '<p class="muted">لا توجد نقطة نهر لهذه المحافظة. تُضاف في <code>config/governorates.json</code> (river_point).</p>';
+    const S = w.series, W = 660, H = 240, P = { l: 46, r: 10, t: 14, b: 28 }, T = w.thresholds || {};
+    const vals = S.map((s) => s.q).concat([T.p95, T.p99].filter(Boolean));
+    const mx = Math.max(...vals) * 1.08, n = S.length;
+    const x = (i) => W - P.r - (i * (W - P.l - P.r)) / (n - 1), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
+    let s = svgOpen(W, H);
+    const fc0 = S.findIndex((d) => d.fc);
+    if (fc0 >= 0) s += `<rect x="${x(n - 1)}" y="${P.t}" width="${x(fc0) - x(n - 1)}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">توقع 30 يوماً</text>`;
+    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'فيضان 5 سنوات', '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
+    [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
+    let d = ''; S.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.q).toFixed(1)} `; });
+    s += `<path d="${d}" fill="none" stroke="#1f4e79" stroke-width="2"/>`;
+    S.forEach((p, i) => { if (i % 15 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${p.t.slice(5)}</text>`; });
+    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 >= mx ? ` عتبة فيضان 5 سنوات (${T.rp5}) خارج المدى المعروض.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
+  }
+
+  function rainChart(rs) {
+    if (!rs) return '<p class="muted">لا بيانات.</p>';
+    const M = rs.months, W = 640, H = 220, P = { l: 40, r: 10, t: 14, b: 28 };
+    const mx = (Math.max(...M.map((m) => Math.max(m.p80 || 0, m.actual || 0))) * 1.1) || 1, n = M.length;
+    const x = (i) => W - P.r - 20 - (i * (W - P.l - P.r - 40)) / (n - 1), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
+    let s = svgOpen(W, H);
+    const band = M.map((m, i) => `${x(i)},${y(m.p80)}`).join(' ') + ' ' + M.map((m, i) => `${x(i)},${y(m.p20)}`).reverse().join(' ');
+    s += `<polygon points="${band}" fill="#e3f2fd"/>`;
+    s += `<polyline points="${M.map((m, i) => `${x(i)},${y(m.median)}`).join(' ')}" fill="none" stroke="#64b5f6" stroke-width="2" stroke-dasharray="5 3"/>`;
+    const act = M.map((m, i) => [m, i]).filter(([m]) => m.actual != null);
+    if (act.length) s += `<polyline points="${act.map(([m, i]) => `${x(i)},${y(m.actual)}`).join(' ')}" fill="none" stroke="#c62828" stroke-width="3"/>` + act.map(([m, i]) => `<circle cx="${x(i)}" cy="${y(m.actual)}" r="4" fill="#c62828"><title>${m.m}: ${m.actual} مم</title></circle>`).join('');
+    M.forEach((m, i) => { s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${m.m.slice(5)}</text>`; });
+    [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
+    const last = act.length ? act[act.length - 1][0] : null;
+    const note = last && last.median ? `<p>حتى <span class="ltr">${last.m}</span>: <b>${last.actual}</b> مم مقابل وسيط ${last.median} مم (<b>${Math.round(100 * last.actual / last.median)}%</b> من المعتاد).</p>` : '';
+    return s + `</svg><div class="legend"><span><i style="background:#c62828"></i>الموسم ${esc(rs.season)} (فعلي)</span><span><i style="background:#64b5f6"></i>الوسيط 1991–2020</span><span><i style="background:#e3f2fd"></i>المدى بين المئين 20 و80</span></div>${note}`;
+  }
+
+  function evidenceHtml(z) {
+    return (z.evidence || []).map((e) => {
+      const title = e.level === 'forecast' ? esc(e.label) : `شروط مستوى ${C.levels[e.level].name}`;
+      const conds = e.conditions.map((c) => {
+        const st = c.met === null ? '<span class="na">لا بيانات</span>' : (c.met ? '<span class="ok">✓ متحقق</span>' : '<span class="no">✗ غير متحقق</span>');
+        return `<li>${esc(c.label)}: <b class="ltr">${fmt(c.value)}</b> <span class="muted ltr">(${esc(c.rule)})</span> ${st}${c.note ? ` <span class="muted">– ${esc(c.note)}</span>` : ''}</li>`;
+      }).join('');
+      return `<div class="ev"><b>${title}</b>: ${e.met ? 'متحقق' : 'غير متحقق'}<ul>${conds}</ul></div>`;
+    }).join('');
+  }
+
+  function hazardCard(r, k) {
+    const z = hz(r, k); if (!Object.keys(z).length) return '';
+    const acts = z.level ? (C.actions[k] || {})[z.level] || [] : [];
+    let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</span></div>`;
+    if (z.no_data) return h + '<p class="muted">لا توجد بيانات صالحة لهذا الخطر بعد.</p></div>';
+    if (z.reason) h += `<p><b>السبب:</b> ${esc(z.reason)}</p>`;
+    if (z.held_back) h += `<p style="color:var(--l2)">شروط مستوى ${lvlName(z.raw_level)} متحققة لكنها لم تستمر المدة المطلوبة بعد.</p>`;
+    if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول:</b><ul>${acts.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
+    if (z.evidence?.length) h += `<details><summary>الأدلة الكاملة</summary>${evidenceHtml(z)}</details>`;
+    return h + '</div>';
+  }
+
+  const matrix = () => {
+    const head = `<tr><th>المحافظة</th>${ORDER.map((k) => `<th>${esc(C.hazards[k].name)}</th>`).join('')}<th>الإجمالي</th></tr>`;
+    const rows = active.map((r) => `<tr class="row ${r.id === gov ? 'sel' : ''}"><td class="gov" data-g="${r.id}">${esc(r.name)}</td>${ORDER.map((k) => {
+      const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell" style="background:var(--na)">—</td>';
+      return `<td class="cell" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td>`;
+    }).join('')}<td>${pill(r.overall)}</td></tr>`).join('');
+    const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} محافظة خارج التشغيل. لتشغيلها: <code>python3 run.py --all</code></td></tr>` : '';
+    return `<table class="matrix">${head}${rows}${sk}</table>`;
+  };
+  const bindGov = () => document.querySelectorAll('[data-g]').forEach((el) => el.addEventListener('click', () => { gov = el.dataset.g; $('govsel').value = gov; render(); }));
+
+  // ================================================================ الأقسام
+  let layerKey = 'overall';
+  const V = {};
+
+  V.overview = () => {
+    const counts = [0, 1, 2, 3].map((l) => active.filter((r) => r.overall === l).length);
+    $('view').innerHTML = `<div class="grid top">
+      <section class="card"><h2>الخريطة التفاعلية</h2>
+        <div class="layerbar">${Object.entries(LAYERS).map(([k, L]) => `<button data-layer="${k}" class="${k === layerKey ? 'on' : ''}">${esc(L.name)}</button>`).join('')}</div>
+        <div id="map1" class="mapbox"></div><div class="legend">${LAYERS[layerKey].legend()}</div></section>
+      <section class="card"><h2>الوضع العام</h2>
+        <div class="kpis">${[0, 1, 2, 3].map((l) => `<div class="kpi" style="background:${C.levels[l].color}"><b>${counts[l]}</b><span>${C.levels[l].name}</span></div>`).join('')}</div>
+        <h3>الإنذارات النشطة (${activeAlerts.length})</h3>
+        ${activeAlerts.length ? `<table>${activeAlerts.slice(0, 10).map((a) => `<tr><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>'}
+        <p class="muted"><a href="#alerts">كل الإنذارات وسجل التغييرات</a></p></section></div>
+      <section class="card" style="margin-top:18px"><h2>مصفوفة المخاطر</h2>${matrix()}</section>`;
+    makeMap('map1', LAYERS[layerKey].color, LAYERS[layerKey].tip);
+    document.querySelectorAll('[data-layer]').forEach((b) => b.addEventListener('click', () => { layerKey = b.dataset.layer; render(); }));
+    bindGov();
+  };
+
+  V.drought = () => {
+    const r = byId[gov], dr = hz(r, 'drought');
+    const months = ((active.find((x) => hz(x, 'drought').history) || {}).hazards?.drought?.history || []).map((h) => h.m);
+    const bt = dr.backtest || {};
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>خريطة الجفاف عبر الزمن (على نمط GDO)</h2>
+        <div class="slider"><span>الشهر:</span><input type="range" id="tslider" min="0" max="${Math.max(months.length - 1, 0)}" value="${Math.max(months.length - 1, 0)}"><b class="ltr" id="tlabel">${months[months.length - 1] || ''}</b></div>
+        <div id="map2" class="mapbox"></div><div class="legend">${lvlLegend()}</div></section>
+      <section class="card"><h2>${esc(r.name)}: المؤشرات ${pill(dr.level, dr.recovery)}</h2>
+        ${dr.history ? lineChart(dr.history) : '<p class="muted">لا بيانات.</p>'}
+        ${hazardCard(r, 'drought')}
+        <h3>الاختبار الرجعي (${bt.years || '—'} موسماً)</h3>
+        ${bt.return_period ? `<table><tr><th>المستوى</th><th>مرات الإطلاق</th><th>فترة العودة (سنة)</th></tr>${[1, 2, 3].map((l) => `<tr><td>${pill(l)} فأعلى</td><td>${bt.freq[l]}</td><td>${bt.return_period[l] ?? '—'}</td></tr>`).join('')}</table>
+        <p class="muted">التقاط المواسم المرجعية بمستوى "إنذار": <b>${bt.ref_hits}/${bt.ref_total}</b></p>
+        <table><tr>${bt.reference.map((x) => `<th class="ltr">${x.season}</th>`).join('')}</tr><tr>${bt.reference.map((x) => `<td>${pill(x.level)}</td>`).join('')}</tr></table>` : ''}
+      </section></div>
+      <section class="card" style="margin-top:18px"><h2>جدول المؤشرات لكل المحافظات</h2>
+        <table><tr><th>المحافظة</th><th>المستوى</th><th>SPI-1</th><th>SPI-3</th><th>SPI-6</th><th>SPEI-3</th><th>SPEI-6</th><th>رطوبة التربة (مئين)</th><th>تصريف النهر (مئين)</th><th>VHI</th><th>ASI %</th><th>التوقع الموسمي %</th></tr>
+        ${active.map((x) => { const d = hz(x, 'drought'), i = d.indicators || {}; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${pill(d.level, d.recovery)}</td>${['spi1', 'spi3', 'spi6', 'spei3', 'spei6'].map((k) => `<td style="background:${i[k] == null ? 'transparent' : bin(i[k], SPI_BINS) + '33'}">${fmt(i[k])}</td>`).join('')}<td>${fmt(i.sm_pct)}</td><td>${fmt(i.q30_pct)}</td><td style="background:${i.vhi == null ? 'transparent' : bin(i.vhi, VHI_BINS) + '55'}">${fmt(i.vhi)}</td><td style="background:${i.asi == null ? 'transparent' : bin(i.asi, ASI_BINS) + '55'}">${fmt(i.asi)}</td><td>${fmt(d.seasonal?.pct_normal)}</td></tr>`; }).join('')}</table>
+        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، تقريب بشبكة نقاط حول مركز المحافظة). ASI فارغ خارج الموسم الزراعي.</p></section>`;
+    let idx = months.length - 1;
+    const m = makeMap('map2', (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? lvlColor(h.level) : 'var(--na)'; }, (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? `${lvlName(h.level)} · SPI-3 ${fmt(h.spi3)}` : 'لا بيانات'; });
+    $('tslider').addEventListener('input', (e) => { idx = +e.target.value; $('tlabel').textContent = months[idx]; m && m.paint(); });
+    bindGov();
+  };
+
+  V.climate = () => {
+    const r = byId[gov], ht = hz(r, 'heat'), s = hz(r, 'drought').seasonal || {};
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>${esc(r.name)}: الهطول التراكمي للموسم (على نمط FEWS NET)</h2>${rainChart(r.rain_season)}</section>
+      <section class="card"><h2>${esc(r.name)}: الحرارة العظمى – توقع 16 يوماً ${pill(ht.level)}</h2>${bars(ht.series, 'tmax', 'درجة الحرارة العظمى (°م)')}${hazardCard(r, 'heat')}</section></div>
+      <section class="card" style="margin-top:18px"><h2>الاستشراف الموسمي (ECMWF SEAS5) لكل المحافظات</h2>
+        <table><tr><th>المحافظة</th><th>هطول الأشهر الثلاثة القادمة (% من المعدل)</th>${(s.months || []).map((m) => `<th class="ltr">${m.month}</th>`).join('')}</tr>
+        ${active.map((x) => { const q = hz(x, 'drought').seasonal || {}; return `<tr><td>${esc(x.name)}</td><td style="background:${q.pct_normal == null ? 'transparent' : bin(q.pct_normal, SEAS_BINS) + '55'}"><b>${fmt(q.pct_normal)}%</b></td>${(q.months || []).map((m) => `<td>${m.mean} / ${m.clim} مم</td>`).join('')}</tr>`; }).join('')}</table>
+        <p class="muted">كل خلية شهرية: المتوقع / معدل النموذج. لم تُختبر مهارة التوقع الموسمي على العراق بعد، لذا لا يرفع المستوى فوق "مراقبة".</p></section>`;
+  };
+
+  V.water = () => {
+    const rivers = active.filter((x) => x.water);
+    const r = byId[gov].water ? byId[gov] : rivers[0];
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>الحالة المائية للأنهار (على نمط HydroSOS)</h2>
+        <table><tr><th>المحافظة</th><th>النهر</th><th>الحالة</th><th>المئين (30 يوماً)</th><th>الفيضان</th></tr>
+        ${rivers.map((x) => `<tr class="${r && x.id === r.id ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(x.water.river)}</td><td><span class="status-dot" style="background:${HYDRO[x.water.status?.code] || '#ccc'}"></span>${esc(x.water.status?.label || '—')}</td><td>${fmt(x.water.status?.pct)}</td><td>${pill(hz(x, 'flood').level)}</td></tr>`).join('')}</table>
+        <p class="muted">${D.results.length - rivers.length} محافظة بلا نقطة نهر بعد.</p>
+        <div id="map3" class="mapbox" style="height:300px"></div><div class="legend">${LAYERS.hydro.legend()}</div></section>
+      <section class="card"><h2>${r ? esc(r.name) + ' – ' + esc(r.water.river) : ''}: الهيدروغراف (على نمط GloFAS)</h2>${r ? hydrograph(r.water) + hazardCard(r, 'flood') : '<p class="muted">لا أنهار.</p>'}</section></div>`;
+    makeMap('map3', LAYERS.hydro.color, LAYERS.hydro.tip);
+    bindGov();
+  };
+
+  V.health = () => {
+    const r = byId[gov], h = hz(r, 'health'), dis = C.hazards.health.diseases;
+    const rows = []; active.forEach((x) => (hz(x, 'health').diseases || []).forEach((d) => rows.push({ x, d })));
+    rows.sort((a, b) => b.d.level - a.d.level);
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>الرصد الأسبوعي للأمراض (على نمط WHO EWARS)</h2>
+        ${rows.length ? `<table><tr><th>المحافظة</th><th>المرض</th><th>الأسبوع</th><th>الحالات</th><th>خط الأساس</th><th>المستوى</th></tr>${rows.map(({ x, d }) => `<tr><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(d.name)}</td><td class="ltr">${esc(d.week)}${d.stale ? ' <span class="muted">(قديم)</span>' : ''}</td><td><b>${d.cases}</b></td><td>${fmt(d.baseline_mean)}</td><td>${pill(d.level)}</td></tr>`).join('')}</table>` : '<p class="muted">لا توجد بيانات رصد صحي بعد. تُغذّى أسبوعياً عبر <code>inputs/health_weekly.csv</code>.</p>'}
+        <h3>الأمراض المرصودة والعتبات</h3><table><tr><th>المرض</th><th>القاعدة</th><th>الصلة البيئية</th></tr>${Object.values(dis).map((d) => `<tr><td>${esc(d.name)}</td><td>${d.immediate ? `فوري: حالة واحدة ⇐ ${C.levels[d.immediate_level].name}` : `≥ ${d.min_cases} حالة وفوق المتوسط + ${C.hazards.health.sd_multipliers['1']}×الانحراف`}</td><td>${esc(d.link)}</td></tr>`).join('')}</table>
+        <p class="muted">نهج "صحة واحدة": الأمراض حيوانية المنشأ (CCHF، البروسيلات) تُقرأ مع وحدة الأمراض الحيوانية، والأمراض المنقولة بالمياه مع الملوحة وشح المياه.</p></section>
+      <section class="card"><h2>${esc(r.name)} ${pill(h.level)}</h2>
+        ${(h.diseases || []).map((d) => bars(d.series, 'c', `${esc(d.name)} – حالات أسبوعية`, { zero: true, h: 140, color: (p) => (p.w === d.week && d.level ? C.levels[d.level].color : '#90a4ae'), thresholds: d.baseline_mean != null ? [{ v: d.baseline_mean, n: 'متوسط خط الأساس', c: '#1f4e79' }] : [] })).join('') || '<p class="muted">لا بيانات لهذه المحافظة.</p>'}
+        ${hazardCard(r, 'health')}</section></div>`;
+    bindGov();
+  };
+
+  V.environment = () => {
+    const r = byId[gov], du = hz(r, 'dust');
+    const CS = D.connectors || [];
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>${esc(r.name)}: الغبار – توقع 4 أيام (CAMS) ${pill(du.level)}</h2>
+        ${bars(du.series, 'max', 'أعلى تركيز يومي للغبار (ميكروغرام/م³)', { zero: true, thresholds: C.hazards.dust.levels.map((b) => ({ v: b.any[0].value, n: C.levels[b.level].name, c: C.levels[b.level].color })) })}
+        ${hazardCard(r, 'dust')}${hazardCard(r, 'salinity')}</section>
+      <section class="card"><h2>مصادر وزارة البيئة والموصلات الخارجية</h2>
+        ${CS.length ? `<table><tr><th>الموصل</th><th>الغرض</th><th>الحالة</th><th>التفاصيل</th></tr>${CS.map((c) => {
+          const purpose = { observations: 'يدخل في القرار', context: 'سياق وتخطيط', boundaries: 'حدود إدارية' }[c.purpose] || c.purpose;
+          const col = c.state === 'ناجح' ? 'var(--l0)' : (c.state === 'فشل' ? 'var(--l3)' : 'var(--na)');
+          const det = c.error ? esc(c.error) : (c.written != null ? `${c.records ?? 0} سجل، اعتُمد ${c.written}${c.rejected_count ? `، رُفض ${c.rejected_count}` : ''}` : esc(c.note));
+          return `<tr><td>${esc(c.provider)}<div class="muted ltr">${esc(c.id)} · ${esc(c.type)}</div></td><td>${purpose}</td><td><span class="pill" style="background:${col}">${esc(c.state)}</span></td><td class="muted">${det}</td></tr>`;
+        }).join('')}</table>` : '<p class="muted">لا حالة موصلات بعد.</p>'}
+        <p class="muted">اليوم: ضع ملفات CSV/GeoJSON المُصدَّرة من الوزارة في <code>inputs/moe_drop</code>. بعد تجديد شهادة EIS: <code>python3 connectors.py probe https://eis-iraq.gov.iq</code>.</p>
+        <h3>المنصة الوطنية للتنبؤات المناخية</h3><p class="muted">أُعلن عنها في 29/10/2026 (6 متغيرات، 6 أطر زمنية، 3 سيناريوهات) ولم تُطلق بعد. ستُستخدم لمراجعة العتبات مع تغيّر المناخ، وليس للتفعيل.</p></section></div>`;
+  };
+
+  V.alerts = () => {
+    const log = D.alerts_log || [];
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>الإنذارات النشطة (${activeAlerts.length})</h2>
+        ${activeAlerts.length ? `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>السبب</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}${a.z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>'}
+        <h3>تنبيهات CAP 1.2 (حالة Test)</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : '<span class="muted">لا يوجد (تصدر لمستوى "إنذار" فأعلى).</span>'}</p>
+        <p class="muted">كل مستوى رسمي يحتاج تأكيد لجنة التفعيل خلال 48 ساعة.</p></section>
+      <section class="card"><h2>سجل تغيّر الإنذارات</h2>
+        ${log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة بعد. يُحدَّث السجل مع كل تشغيل.</p>'}</section></div>`;
+    bindGov();
+  };
+
+  V.reports = () => {
+    const r = byId[gov];
+    const q = D.quality_issues || [];
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${pill(r.overall)}</h2>
+        ${ORDER.map((k) => hazardCard(r, k)).join('')}
+        ${Object.keys(r.manual || {}).length ? `<h3>الإدخالات المعتمدة</h3><table><tr><th>المؤشر</th><th>القيمة</th><th>التاريخ</th><th>المصدر</th><th>المُدخِل</th></tr>${Object.entries(r.manual).map(([k, v]) => `<tr><td>${esc(C.indicators[k].label)}</td><td>${fmt(v.value)}</td><td class="ltr">${esc(v.date)}</td><td>${esc(v.source)}</td><td>${esc(v.reporter)}</td></tr>`).join('')}</table>` : ''}
+        <p><a href="bulletin.html">النشرة الوطنية القابلة للطباعة</a> · <a href="observations_template.csv" download>قالب الإدخال اليدوي</a></p></section>
+      <section class="card"><h2>العتبات المستخدمة</h2>
+        <p class="muted">من <code>config/hazards.json</code>، وتُعدَّل دون برمجة.</p>
+        ${ORDER.map((k) => { const H = C.hazards[k]; if (!H.levels) return `<details><summary>${esc(H.name)}</summary><p class="muted">${esc(H._note || '')}</p></details>`;
+          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? 'أيٌّ من' : 'كلٌّ من'}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>`).join('، ')}</li>`).join('');
+          return `<details><summary>${esc(H.name)}</summary><ul>${lines}</ul>${H.persistence_months ? `<p class="muted">شرط الاستمرار (أشهر): ${['1', '2', '3'].map((x) => H.persistence_months[x]).join('/')}</p>` : ''}</details>`; }).join('')}
+        <h3>جودة البيانات</h3>${q.length ? `<ul>${q.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">لا ملاحظات على الإدخالات.</p>'}
+        <h3>منصات مرجعية مرتبطة</h3><ul class="muted">
+          <li><a href="https://www.fao.org/giews/earthobservation/country/index.jsp?code=IRQ&lang=en" target="_blank" rel="noopener">FAO GIEWS – مؤشرات العراق (ASIS)</a> – أرشيفها مستورد في المنصة</li>
+          <li><a href="https://www.fao.org/hih-geospatial-platform/news/detail/fao-launches-the-risk-monitor--a-new-early-warning-system-to-tackle-food-security-risks/en" target="_blank" rel="noopener">FAO Risk Monitor</a> – نموذج غرفة العمليات متعددة المخاطر</li>
+          <li><a href="https://iraq.un.org/en/node/281301" target="_blank" rel="noopener">EMA-i+ / EMPRES-i+ في العراق</a> – مصدر وحدة الأمراض الحيوانية (موصل معطّل لحين الاتفاق)</li>
+          <li><a href="https://www.who.int/emergencies/surveillance/early-warning-alert-and-response-system-ewars/" target="_blank" rel="noopener">WHO EWARS</a> – نموذج وحدة الرصد الصحي</li></ul>
+        <h3>المصادر</h3><ul class="muted"><li>ERA5 (نموذج ثابت منذ 1991) للهطول والتبخر والحرارة ورطوبة التربة</li><li>FAO ASIS: VHI الشهري وASI منذ 1991</li><li>GloFAS للتصاريف، CAMS للغبار، ECMWF SEAS5 للاستشراف</li><li>الوزارات عبر القوالب والموصلات</li></ul></section></div>`;
+  };
+
+  // ================================================================ التوجيه
+  function render() {
+    maps.forEach((m) => m.remove()); maps = [];
+    const v = (location.hash || '#overview').slice(1);
+    const view = V[v] ? v : 'overview';
+    tabs(view);
+    $('toolbar-note').textContent = ['overview', 'alerts'].includes(view) ? '' : 'الرسوم التفصيلية تخص المحافظة المختارة. يمكن اختيارها أيضاً بالنقر على الخريطة أو الجدول.';
+    V[view]();
+  }
+  window.addEventListener('hashchange', render);
+  render();
+})();

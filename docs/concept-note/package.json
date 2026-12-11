@@ -1,0 +1,11 @@
+{
+  "name": "iq-agews-concept-note",
+  "private": true,
+  "description": "بناء المذكرة المفاهيمية (Word) من make.js",
+  "scripts": {
+    "build": "node make.js ../IQ-AgEWS_Concept_Note_AR.docx"
+  },
+  "dependencies": {
+    "docx": "^9.16.2"
+  }
+}

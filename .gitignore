@@ -1,0 +1,21 @@
+# بيانات مُعاد توليدها (تُسحب بـ run.py و import_asis.py)
+data/cache/
+data/external/
+data/*.json
+site/
+# مخرجات الموصلات والإدخالات المحلية الحساسة
+inputs/connectors/
+inputs/moe_drop/*
+!inputs/moe_drop/README.txt
+inputs/empres_drop/
+inputs/observations.csv
+inputs/health_weekly.csv
+config/hazards.backup-*.json
+!config/hazards.backup-before-calibration.json
+# بيئات وأدوات
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+~$*

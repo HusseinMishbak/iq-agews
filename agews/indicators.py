@@ -1,0 +1,278 @@
+"""حساب المؤشرات. مكتبة Python القياسية فقط.
+
+SPI/SPEI هنا بصيغة لا-معلمية (Non-parametric): يُحوَّل الترتيب التجريبي للمجموع
+مقابل فترة الأساس إلى قيمة على التوزيع الطبيعي المعياري (صيغة Gringorten).
+هذه الصيغة شائعة في المنظومات التشغيلية حين تكون السلاسل قصيرة أو كثيرة الأصفار،
+وتعطي قيماً قريبة من SPI القائم على توزيع غاما في معظم الحالات.
+"""
+import calendar
+from datetime import date
+from statistics import NormalDist, mean
+
+ND = NormalDist()
+
+
+def ym(t):
+    return t[:7]
+
+
+def prev_months(key, k):
+    y, m = int(key[:4]), int(key[5:7])
+    out = []
+    for _ in range(k):
+        out.append(f"{y:04d}-{m:02d}")
+        m -= 1
+        if m == 0:
+            m, y = 12, y - 1
+    return out
+
+
+def monthly_aggregate(daily):
+    """إرجاع {YYYY-MM: {p, wb, sm, complete}} من السلسلة اليومية."""
+    acc = {}
+    for i, t in enumerate(daily["time"]):
+        k = ym(t)
+        a = acc.setdefault(k, {"p": 0.0, "et0": 0.0, "sm": [], "n": 0, "np": 0})
+        p = daily["precipitation_sum"][i]
+        e = daily["et0_fao_evapotranspiration"][i]
+        s = daily["soil_moisture_0_to_7cm_mean"][i]
+        if p is not None and e is not None:
+            a["p"] += p
+            a["et0"] += e
+            a["np"] += 1
+        if s is not None:
+            a["sm"].append(s)
+        a["n"] += 1
+    out = {}
+    for k, a in acc.items():
+        days = calendar.monthrange(int(k[:4]), int(k[5:7]))[1]
+        out[k] = {
+            "p": a["p"], "wb": a["p"] - a["et0"],
+            "sm": mean(a["sm"]) if a["sm"] else None,
+            "complete": a["np"] >= days,
+        }
+    return out
+
+
+def empirical_prob(x, sample):
+    """احتمال تجريبي بصيغة Gringorten مع معالجة القيم المتساوية."""
+    n = len(sample)
+    below = sum(1 for s in sample if s < x)
+    equal = sum(1 for s in sample if s == x)
+    rank = below + (equal + 1) / 2.0
+    p = (rank - 0.44) / (n + 0.12)
+    return min(max(p, 0.001), 0.999)
+
+
+def percentile(x, sample):
+    return 100.0 * empirical_prob(x, sample)
+
+
+def quantile(sample, q):
+    s = sorted(sample)
+    if not s:
+        return None
+    pos = q * (len(s) - 1)
+    lo = int(pos)
+    hi = min(lo + 1, len(s) - 1)
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo)
+
+
+def standardized_index(monthly, var, k, base, min_clim=None):
+    """SPI (var=p) أو SPEI (var=wb) لنافذة k أشهر، لكل شهر مكتمل."""
+    keys = sorted(m for m in monthly if monthly[m]["complete"])
+    keyset = set(keys)
+    totals = {}
+    for key in keys:
+        win = prev_months(key, k)
+        if all(w in keyset for w in win):
+            totals[key] = sum(monthly[w][var] for w in win)
+    by_cal = {}
+    for key, v in totals.items():
+        if base[0] <= int(key[:4]) <= base[1]:
+            by_cal.setdefault(key[5:7], []).append(v)
+    out = {}
+    for key, v in totals.items():
+        sample = by_cal.get(key[5:7], [])
+        if len(sample) < 20:
+            continue
+        if min_clim is not None and var == "p" and mean(sample) < min_clim:
+            out[key] = None  # موسم جاف مناخياً: المؤشر بلا معنى
+            continue
+        out[key] = round(ND.inv_cdf(empirical_prob(v, sample)), 2)
+    return out
+
+
+def monthly_percentile(monthly, var, base):
+    by_cal = {}
+    for key, a in monthly.items():
+        if a["complete"] and a[var] is not None and base[0] <= int(key[:4]) <= base[1]:
+            by_cal.setdefault(key[5:7], []).append(a[var])
+    out = {}
+    for key, a in monthly.items():
+        if a["complete"] and a[var] is not None and len(by_cal.get(key[5:7], [])) >= 20:
+            out[key] = round(percentile(a[var], by_cal[key[5:7]]), 1)
+    return out
+
+
+def river_monthly_q30_pct(river, base):
+    """مئين متوسط التصريف لآخر 30 يوماً من كل شهر مقابل الأشهر نفسها في فترة الأساس."""
+    if not river:
+        return {}
+    times, q = river["time"], river["river_discharge"]
+    today = date.today().isoformat()
+    month_end_idx = {}
+    for i, t in enumerate(times):
+        if t <= today and q[i] is not None:
+            month_end_idx[ym(t)] = i
+    q30 = {}
+    for key, i in month_end_idx.items():
+        last_day = calendar.monthrange(int(key[:4]), int(key[5:7]))[1]
+        if times[i][8:10] != f"{last_day:02d}":
+            continue
+        win = [v for v in q[max(0, i - 29): i + 1] if v is not None]
+        if len(win) >= 25:
+            q30[key] = mean(win)
+    by_cal = {}
+    for key, v in q30.items():
+        if base[0] <= int(key[:4]) <= base[1]:
+            by_cal.setdefault(key[5:7], []).append(v)
+    return {k: round(percentile(v, by_cal[k[5:7]]), 1) for k, v in q30.items() if len(by_cal.get(k[5:7], [])) >= 20}
+
+
+def seasonal_pct_normal(seas, months=3):
+    """نسبة هطول الأشهر الثلاثة القادمة إلى معدل النموذج نفسه (المتوسط − الشذوذ)."""
+    if not seas or not seas.get("precipitation_mean"):
+        return None, []
+    mean_ = seas["precipitation_mean"][:months]
+    anom = seas["precipitation_anomaly"][:months]
+    if any(v is None for v in mean_ + anom):
+        return None, []
+    clim = sum(m - a for m, a in zip(mean_, anom))
+    if clim <= 1:
+        return None, []
+    detail = [{"month": seas["time"][i][:7], "mean": round(mean_[i], 1), "clim": round(mean_[i] - anom[i], 1)} for i in range(months)]
+    return round(100.0 * sum(mean_) / clim, 0), detail
+
+
+def tmax_climatology(daily, base):
+    by_m = {}
+    for i, t in enumerate(daily["time"]):
+        v = daily["temperature_2m_max"][i]
+        if v is not None and base[0] <= int(t[:4]) <= base[1]:
+            by_m.setdefault(t[5:7], []).append(v)
+    return {m: {"p90": quantile(v, 0.90), "p95": quantile(v, 0.95)} for m, v in by_m.items()}
+
+
+def _max_run(flags):
+    best = cur = 0
+    for f in flags:
+        cur = cur + 1 if f else 0
+        best = max(best, cur)
+    return best
+
+
+def heat_indicators(fc16, clim):
+    tmax = fc16["temperature_2m_max"]
+    times = fc16["time"]
+    p90 = [v is not None and v >= clim[t[5:7]]["p90"] for t, v in zip(times, tmax)]
+    p95 = [v is not None and v >= clim[t[5:7]]["p95"] for t, v in zip(times, tmax)]
+    vals = [v for v in tmax if v is not None]
+    return {
+        "heat_run_p90": _max_run(p90),
+        "heat_run_p95": _max_run(p95),
+        "tmax_fc_max": round(max(vals), 1) if vals else None,
+        "_series": [{"t": t, "tmax": v} for t, v in zip(times, tmax)],
+    }
+
+
+def dust_indicators(dust):
+    vals = [v for v in dust["dust"] if v is not None]
+    return {"dust_fc_max": round(max(vals), 0) if vals else None}
+
+
+def flood_indicators(river, base):
+    if not river:
+        return {}
+    today = date.today().isoformat()
+    hist = [v for t, v in zip(river["time"], river["river_discharge"]) if v is not None and base[0] <= int(t[:4]) <= base[1]]
+    fc = [v for t, v in zip(river["time"], river["river_discharge"]) if v is not None and t >= today]
+    if len(hist) < 3650 or not fc:
+        return {}
+    ann = {}
+    for t, v in zip(river["time"], river["river_discharge"]):
+        if v is not None and base[0] <= int(t[:4]) <= base[1]:
+            ann[t[:4]] = max(ann.get(t[:4], 0), v)
+    p95, p99 = quantile(hist, 0.95), quantile(hist, 0.99)
+    rp5 = quantile(list(ann.values()), 0.8)  # تقريب تجريبي لفيضان مرة كل 5 سنوات
+    peak = max(fc)
+    return {
+        "flood_ratio_p95": round(peak / p95, 2),
+        "flood_ratio_p99": round(peak / p99, 2),
+        "flood_ratio_rp5": round(peak / rp5, 2),
+        "_q": {"peak_fc": round(peak, 0), "p95": round(p95, 0), "p99": round(p99, 0), "rp5": round(rp5, 0)},
+    }
+
+
+# ---------------------------------------------------------------- منتجات الأقسام
+HYDRO_CLASSES = [  # على نمط HydroSOS (WMO): خمس فئات حسب المئين
+    (10, "much_below", "أدنى كثيراً من المعتاد"),
+    (25, "below", "أدنى من المعتاد"),
+    (75, "normal", "ضمن المعتاد"),
+    (90, "above", "أعلى من المعتاد"),
+    (101, "much_above", "أعلى كثيراً من المعتاد"),
+]
+
+
+def hydro_status(pct):
+    if pct is None:
+        return None
+    for lim, code, label in HYDRO_CLASSES:
+        if pct < lim:
+            return {"code": code, "label": label, "pct": pct}
+
+
+def river_series(river, days_back=60):
+    """هيدروغراف على نمط GloFAS: آخر 60 يوماً (محاكاة تاريخية) + توقع 30 يوماً."""
+    today = date.today().isoformat()
+    out = []
+    for t, v in zip(river["time"], river["river_discharge"]):
+        if v is not None and t >= (date.fromordinal(date.today().toordinal() - days_back)).isoformat():
+            out.append({"t": t, "q": round(v, 1), "fc": t >= today})
+    return out
+
+
+def season_rain(monthly, cur, base):
+    """الهطول التراكمي للموسم المطري الجاري (من تشرين الأول) مقابل المناخ – على نمط FEWS NET EWX."""
+    y, m = int(cur[:4]), int(cur[5:7])
+    start_y = y if m >= 10 else y - 1
+    order = [10, 11, 12, 1, 2, 3, 4, 5]
+    rows = []
+    for i, mm in enumerate(order):
+        yy = start_y if mm >= 10 else start_y + 1
+        key = f"{yy:04d}-{mm:02d}"
+        clim = []
+        for by in range(base[0], base[1]):
+            tot, ok = 0.0, True
+            for mm2 in order[: i + 1]:
+                k2 = f"{by if mm2 >= 10 else by + 1:04d}-{mm2:02d}"
+                if k2 not in monthly or not monthly[k2]["complete"]:
+                    ok = False
+                    break
+                tot += monthly[k2]["p"]
+            if ok:
+                clim.append(tot)
+        actual = None
+        if key <= cur and all(f"{start_y if x >= 10 else start_y + 1:04d}-{x:02d}" in monthly for x in order[: i + 1]):
+            actual = round(sum(monthly[f"{start_y if x >= 10 else start_y + 1:04d}-{x:02d}"]["p"] for x in order[: i + 1]), 1)
+        rows.append({"m": key, "actual": actual, "p20": round(quantile(clim, 0.2), 1) if clim else None,
+                     "median": round(quantile(clim, 0.5), 1) if clim else None, "p80": round(quantile(clim, 0.8), 1) if clim else None})
+    return {"season": f"{start_y}-{str(start_y + 1)[2:]}", "months": rows}
+
+
+def dust_daily(dust):
+    days = {}
+    for t, v in zip(dust["time"], dust["dust"]):
+        if v is not None:
+            days[t[:10]] = max(days.get(t[:10], 0), v)
+    return [{"t": d, "max": round(v)} for d, v in sorted(days.items())]

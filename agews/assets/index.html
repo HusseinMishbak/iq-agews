@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IQ-AgEWS – مركز الإنذار المبكر متعدد المخاطر</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+<header>
+  <h1>مركز الإنذار المبكر والتحرّك الاستباقي – العراق</h1>
+  <div class="sub">IQ-AgEWS · المناخ والمياه والجفاف والفيضانات والصحة والبيئة في منصة واحدة · نموذج أولي</div>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="banner" id="banner">نموذج أولي للاختبار. العتبات مبدئية وغير معتمدة رسمياً، والتنبيهات ليست رسمية.</div>
+<nav class="tabs" id="tabs"></nav>
+<div class="toolbar">
+  <label>المحافظة: <select id="govsel"></select></label>
+  <span class="muted" id="toolbar-note"></span>
+</div>
+<main id="view"></main>
+<footer>IQ-AgEWS نموذج أولي · البيانات: ERA5 وGloFAS وCAMS وECMWF SEAS5 عبر Open-Meteo (استخدام غير تجاري) + إدخالات الوزارات · مستلهم من GloFAS وGDO/EDO وHydroSOS وFEWS NET وWHO EWARS</footer>
+<script src="data.js"></script>
+<script src="boundaries.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

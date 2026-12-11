@@ -1,0 +1,132 @@
+"""بناء مخرجات المنظومة: لوحة HTML، ونشرة قابلة للطباعة، وتنبيهات CAP 1.2."""
+import json
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+ASSETS = Path(__file__).resolve().parent / "assets"
+HAZ_ORDER = ["drought", "heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
+CAP_CATEGORY = {"drought": "Env", "heat": "Met", "dust": "Met", "flood": "Met",
+                "salinity": "Env", "pests": "Env", "animal_disease": "Health", "health": "Health"}
+
+
+def reason_text(h, cfg):
+    """جملة مختصرة تشرح سبب المستوى من الأدلة المتحققة."""
+    parts = []
+    lvl = h.get("level") or 0
+    for e in h.get("evidence", []):
+        # نذكر شروط المستوى الحالي فقط (أو المحفز الاستشرافي إن كان هو سبب الرفع)
+        if e.get("met") and ((e["level"] == "forecast" and h.get("forecast_raised")) or e["level"] == lvl):
+            for c in e["conditions"]:
+                if c.get("met"):
+                    parts.append(f"{c['label']} = {c['value']} ({c['rule']})")
+    return "؛ ".join(dict.fromkeys(parts))
+
+
+def build_cap(data, cfg, out):
+    cap_dir = out / "cap"
+    if cap_dir.exists():
+        shutil.rmtree(cap_dir)
+    cap_dir.mkdir(parents=True)
+    sent = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    files = []
+    for r in data["results"]:
+        for hz, h in r.get("hazards", {}).items():
+            lvl = h.get("level")
+            if lvl is None or lvl < 2:
+                continue
+            hname = cfg["hazards"][hz]["name"]
+            lname = cfg["levels"][str(lvl)]["name"]
+            ident = f"IQ-AgEWS-{r['id']}-{hz}-{data['today']}"
+            actions = " | ".join(cfg["actions"].get(hz, {}).get(str(lvl), []))
+            xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>{ident}</identifier>
+  <sender>iq-agews-prototype</sender>
+  <sent>{sent}</sent>
+  <status>Test</status>
+  <msgType>Alert</msgType>
+  <scope>Restricted</scope>
+  <restriction>نموذج أولي للاختبار – ليس تنبيهاً رسمياً</restriction>
+  <info>
+    <language>ar</language>
+    <category>{CAP_CATEGORY[hz]}</category>
+    <event>{escape(hname)}</event>
+    <urgency>{'Immediate' if cfg['hazards'][hz]['type'] == 'forecast' else 'Expected'}</urgency>
+    <severity>{cfg['levels'][str(lvl)]['cap_severity']}</severity>
+    <certainty>{'Likely' if lvl >= 3 else 'Possible'}</certainty>
+    <headline>{escape(f"{lname}: {hname} – {r['name']}")}</headline>
+    <description>{escape(reason_text(h, cfg))}</description>
+    <instruction>{escape(actions)}</instruction>
+    <area>
+      <areaDesc>{escape(r['name'])}</areaDesc>
+      <circle>{r['lat']},{r['lon']} 40</circle>
+    </area>
+  </info>
+</alert>
+"""
+            fn = f"{ident}.xml"
+            (cap_dir / fn).write_text(xml, "utf-8")
+            files.append(fn)
+    return files
+
+
+def update_alert_log(data, cfg, keep=500):
+    """سجل تشغيلي: يقارن المستويات الحالية بالتشغيل السابق ويسجّل كل تغيير
+    (جديد، تصاعد، تراجع، انتهاء). وضع العرض --demo يُسجَّل في ملف منفصل حتى لا يختلط بالحقيقي."""
+    base = Path(__file__).resolve().parent.parent / "data"
+    suffix = "_demo" if data.get("demo") else ""
+    state_p, log_p = base / f"alerts_state{suffix}.json", base / f"alerts_log{suffix}.json"
+    prev = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    log = json.loads(log_p.read_text("utf-8")) if log_p.exists() else []
+    now = data["generated"]
+    cur = {}
+    for r in data["results"]:
+        for hz, h in r.get("hazards", {}).items():
+            if h.get("level"):
+                cur[f"{r['id']}|{hz}"] = {"level": h["level"], "gov": r["name"], "hazard": cfg["hazards"][hz]["name"],
+                                          "reason": h.get("reason", "")}
+    for key in sorted(set(prev) | set(cur)):
+        a, b = prev.get(key), cur.get(key)
+        la, lb = (a or {}).get("level", 0), (b or {}).get("level", 0)
+        if la == lb:
+            continue
+        kind = "جديد" if not la else ("انتهى" if not lb else ("تصاعد" if lb > la else "تراجع"))
+        info = b or a
+        log.append({"time": now, "gov": info["gov"], "hazard": info["hazard"], "from": la, "to": lb, "change": kind,
+                    "reason": (b or {}).get("reason", "")})
+    log = log[-keep:]
+    state_p.write_text(json.dumps(cur, ensure_ascii=False), "utf-8")
+    log_p.write_text(json.dumps(log, ensure_ascii=False, indent=1), "utf-8")
+    return log[::-1]
+
+
+def build(data, cfg, gcfg, out):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    for r in data["results"]:
+        for hz, h in r.get("hazards", {}).items():
+            if h.get("level") is not None:
+                h["reason"] = reason_text(h, cfg)
+    data["cap_files"] = build_cap(data, cfg, out)
+    data["alerts_log"] = update_alert_log(data, cfg)
+    payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": HAZ_ORDER}
+    (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
+    (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
+    # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
+    stamp = data["generated"].replace(":", "").replace("-", "")
+    for name in ("index.html", "bulletin.html", "app.js", "style.css"):
+        text = (ASSETS / name).read_text("utf-8")
+        if name.endswith(".html"):
+            for ref in ("style.css", "data.js", "boundaries.js", "app.js"):
+                text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
+        (out / name).write_text(text, "utf-8")
+    bnd = Path(__file__).resolve().parent.parent / "data" / "external" / "boundaries.geojson"
+    if bnd.exists():
+        (out / "boundaries.js").write_text("window.AGEWS_BOUNDARIES = " + bnd.read_text("utf-8") + ";\n", "utf-8")
+    else:
+        (out / "boundaries.js").write_text("window.AGEWS_BOUNDARIES = null;\n", "utf-8")
+    tmpl = Path(__file__).resolve().parent.parent / "inputs" / "observations_template.csv"
+    if tmpl.exists():
+        shutil.copy(tmpl, out / "observations_template.csv")

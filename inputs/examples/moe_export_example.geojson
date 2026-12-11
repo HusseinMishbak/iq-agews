@@ -1,0 +1,6 @@
+{"type": "FeatureCollection", "_note": "ملف تجريبي يحاكي تصديراً من منصة EIS – ليس بيانات حقيقية",
+ "features": [
+  {"type": "Feature", "properties": {"station": "شط العرب – تجريبي", "date": "2026-12-08", "EC": 4.1, "parameter": "EC"}, "geometry": {"type": "Point", "coordinates": [47.84, 30.52]}},
+  {"type": "Feature", "properties": {"station": "الناصرية – تجريبي", "date": "06/12/2026", "EC": 2.4, "parameter": "EC", "governorate": "محافظة ذي قار"}, "geometry": {"type": "Point", "coordinates": [46.26, 31.05]}},
+  {"type": "Feature", "properties": {"station": "خارج العراق – تجريبي", "date": "2026-12-06", "EC": 9.9, "parameter": "EC"}, "geometry": {"type": "Point", "coordinates": [35.0, 25.0]}}
+ ]}

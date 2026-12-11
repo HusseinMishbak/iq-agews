@@ -1,0 +1,212 @@
+{
+  "_note": "موصلات البيانات الخارجية (وزارة البيئة وغيرها). purpose: observations = تدخل في قرار الإنذار عبر مسار الإدخال اليدوي نفسه (مع فحص الجودة)؛ context = بيانات سياقية للتخطيط ومراجعة العتبات ولا تُطلق إنذاراً؛ boundaries = حدود إدارية لرسم الخريطة. الأسرار (tokens/كلمات مرور) لا تُكتب هنا أبداً: تُقرأ من متغيرات البيئة المذكورة في auth.env. التحقق من شهادة TLS إلزامي ولا يمكن تعطيله؛ لشهادة حكومية خاصة استخدم ca_bundle.",
+  "governorate_aliases": {
+    "ninawa": [
+      "نينوى",
+      "نينوي",
+      "Ninewa",
+      "Nineveh",
+      "Ninawa"
+    ],
+    "duhok": [
+      "دهوك",
+      "Duhok",
+      "Dohuk"
+    ],
+    "erbil": [
+      "أربيل",
+      "اربيل",
+      "Erbil",
+      "Arbil"
+    ],
+    "sulaymaniyah": [
+      "السليمانية",
+      "Sulaymaniyah",
+      "Sulaimaniya",
+      "Slemani"
+    ],
+    "kirkuk": [
+      "كركوك",
+      "Kirkuk"
+    ],
+    "salahaddin": [
+      "صلاح الدين",
+      "Salah al-Din",
+      "Salahaddin",
+      "Salah Al-Din"
+    ],
+    "diyala": [
+      "ديالى",
+      "ديالي",
+      "Diyala"
+    ],
+    "anbar": [
+      "الأنبار",
+      "الانبار",
+      "Anbar",
+      "Al-Anbar"
+    ],
+    "baghdad": [
+      "بغداد",
+      "Baghdad"
+    ],
+    "babil": [
+      "بابل",
+      "Babil",
+      "Babylon"
+    ],
+    "karbala": [
+      "كربلاء",
+      "Karbala",
+      "Kerbala"
+    ],
+    "wasit": [
+      "واسط",
+      "Wasit"
+    ],
+    "najaf": [
+      "النجف",
+      "Najaf"
+    ],
+    "qadisiyah": [
+      "القادسية",
+      "الديوانية",
+      "Qadisiyah",
+      "Al-Qadisiyah",
+      "Diwaniyah"
+    ],
+    "muthanna": [
+      "المثنى",
+      "Muthanna",
+      "Al-Muthanna"
+    ],
+    "dhiqar": [
+      "ذي قار",
+      "ذيقار",
+      "Dhi Qar",
+      "Thi-Qar",
+      "Thi Qar"
+    ],
+    "maysan": [
+      "ميسان",
+      "Maysan",
+      "Missan"
+    ],
+    "basra": [
+      "البصرة",
+      "Basra",
+      "Basrah"
+    ]
+  },
+  "connectors": [
+    {
+      "id": "moe_drop_folder",
+      "enabled": true,
+      "provider": "وزارة البيئة – ملفات مُصدَّرة",
+      "purpose": "observations",
+      "type": "folder",
+      "path": "inputs/moe_drop",
+      "_how": "ضع أي ملف CSV أو GeoJSON تصدّره منصة EIS أو دوائر الوزارة في هذا المجلد. يقرأه النظام في كل تشغيل وفق field_map.",
+      "field_map": {
+        "date": "date",
+        "governorate": "governorate",
+        "value": "value",
+        "indicator": "indicator"
+      },
+      "indicator_map": {
+        "EC": "ec_dsm",
+        "ec": "ec_dsm",
+        "salinity_ec": "ec_dsm",
+        "ملوحة": "ec_dsm",
+        "VHI": "vhi"
+      }
+    },
+    {
+      "id": "eis_iraq_wfs",
+      "enabled": false,
+      "provider": "وزارة البيئة – EIS Iraq",
+      "purpose": "observations",
+      "type": "wfs",
+      "url": "https://eis-iraq.gov.iq/geoserver/ows",
+      "layer": "TO_CONFIRM",
+      "_status": "معطّل: شهادة TLS للموقع منتهية منذ 2026-07-15، ونوع الخدمات واسم الطبقة غير مؤكَّدين. بعد تجديد الشهادة شغّل: python3 connectors.py probe https://eis-iraq.gov.iq ثم حدّد layer وfield_map وفعّل الموصل.",
+      "field_map": {
+        "date": "TO_CONFIRM",
+        "governorate": "TO_CONFIRM",
+        "value": "TO_CONFIRM"
+      },
+      "indicator": "ec_dsm",
+      "auth": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "eis_iraq_arcgis",
+      "enabled": false,
+      "provider": "وزارة البيئة – EIS Iraq",
+      "purpose": "observations",
+      "type": "arcgis_feature",
+      "url": "https://eis-iraq.gov.iq/arcgis/rest/services/TO_CONFIRM/FeatureServer/0",
+      "_status": "بديل إن كانت المنصة مبنية على ArcGIS بدل GeoServer. يُحدَّد بعد الاستكشاف.",
+      "field_map": {
+        "date": "TO_CONFIRM",
+        "governorate": "TO_CONFIRM",
+        "value": "TO_CONFIRM"
+      },
+      "indicator": "ec_dsm",
+      "auth": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "eis_iraq_boundaries",
+      "enabled": false,
+      "provider": "وزارة البيئة – EIS Iraq",
+      "purpose": "boundaries",
+      "type": "wfs",
+      "url": "https://eis-iraq.gov.iq/geoserver/ows",
+      "layer": "TO_CONFIRM",
+      "_status": "حدود المحافظات من الوزارة لرسمها على الخريطة ولحساب المتوسطات المكانية لاحقاً.",
+      "field_map": {
+        "governorate": "TO_CONFIRM"
+      }
+    },
+    {
+      "id": "moe_climate_projections",
+      "enabled": false,
+      "provider": "وزارة البيئة – المنصة الوطنية للتنبؤات المناخية",
+      "purpose": "context",
+      "type": "rest_json",
+      "url": "TO_CONFIRM",
+      "records_path": "data",
+      "_status": "المنصة أُعلن عنها (تصريح 2026-10-29: 6 متغيرات، 6 أطر زمنية، 3 سيناريوهات) ولم تُطلق ولا رابط لها حتى 2026-12-11. سياقية فقط: لمراجعة العتبات مع تغيّر المناخ، ولا تُطلق إنذاراً.",
+      "field_map": {
+        "governorate": "TO_CONFIRM",
+        "variable": "TO_CONFIRM",
+        "horizon": "TO_CONFIRM",
+        "scenario": "TO_CONFIRM",
+        "value": "TO_CONFIRM"
+      },
+      "auth": {
+        "type": "token",
+        "env": "MOE_CLIMATE_TOKEN"
+      }
+    },
+    {
+      "id": "fao_empres_i_plus",
+      "enabled": false,
+      "provider": "FAO EMPRES-i+ / EMA-i+ – دائرة البيطرة",
+      "purpose": "observations",
+      "type": "folder",
+      "path": "inputs/empres_drop",
+      "_status": "معطّل: بيانات EMPRES-i+ الوطنية تملكها دائرة البيطرة العراقية. المسار المقترح: تصدير دوري للبلاغات المؤكدة (CSV) إلى inputs/empres_drop، تُحوَّل إلى animal_disease_level حسب indicator_map. يُفعَّل بعد الاتفاق مع البيطرة وتأكيد أعمدة التصدير.",
+      "field_map": {
+        "date": "TO_CONFIRM",
+        "governorate": "TO_CONFIRM",
+        "value": "TO_CONFIRM",
+        "indicator": "TO_CONFIRM"
+      },
+      "indicator": "animal_disease_level"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "_note": "كل العتبات هنا قيم مبدئية للمعايرة، وليست معتمدة رسمياً. عدّل القيم هنا فقط؛ لا حاجة لتعديل الكود. المستوى k لا يتحقق إلا إذا تحقق المستوى k-1 (منطق متسلسل). شرط any يكفي فيه شرط واحد؛ شرط all يتطلب كل الشروط.",
+  "levels": {
+    "0": {"name": "عادي",   "color": "#2e7d32", "cap_severity": "Minor"},
+    "1": {"name": "مراقبة", "color": "#f9a825", "cap_severity": "Moderate"},
+    "2": {"name": "إنذار",  "color": "#ef6c00", "cap_severity": "Severe"},
+    "3": {"name": "تنبيه",  "color": "#c62828", "cap_severity": "Extreme"}
+  },
+  "recovery": {"name": "تعافٍ", "color": "#1565c0"},
+  "base_period": [1991, 2020],
+  "archive_start": "1991-01-01",
+
+  "indicators": {
+    "spi1":  {"label": "SPI-1 (مؤشر الهطول المعياري لشهر)", "source": "ERA5 / Open-Meteo"},
+    "spi3":  {"label": "SPI-3 (ثلاثة أشهر)", "source": "ERA5 / Open-Meteo"},
+    "spi6":  {"label": "SPI-6 (ستة أشهر)", "source": "ERA5 / Open-Meteo"},
+    "spei3": {"label": "SPEI-3 (الهطول ناقص التبخر-نتح)", "source": "ERA5 / Open-Meteo"},
+    "spei6": {"label": "SPEI-6", "source": "ERA5 / Open-Meteo"},
+    "sm_pct": {"label": "مئين رطوبة التربة 0–7 سم", "source": "ERA5-Land / Open-Meteo"},
+    "q30_pct": {"label": "مئين تصريف النهر (متوسط 30 يوماً)", "source": "GloFAS / Open-Meteo"},
+    "seas3_pct_normal": {"label": "توقع هطول الأشهر الثلاثة القادمة (% من المعدل)", "source": "ECMWF SEAS5 / Open-Meteo"},
+    "vhi": {"label": "مؤشر صحة الغطاء النباتي VHI", "source": "إدخال يدوي من FAO ASIS"},
+    "reservoir_pct": {"label": "خزين السدود (% من حاجة الموسم)", "source": "إدخال يدوي – وزارة الموارد المائية"},
+    "heat_run_p90": {"label": "أيام حارة متتالية فوق المئين 90 (توقع 16 يوماً)", "source": "ECMWF/GFS / Open-Meteo"},
+    "heat_run_p95": {"label": "أيام حارة متتالية فوق المئين 95", "source": "ECMWF/GFS / Open-Meteo"},
+    "tmax_fc_max": {"label": "أعلى حرارة عظمى متوقعة (°م)", "source": "ECMWF/GFS / Open-Meteo"},
+    "dust_fc_max": {"label": "أعلى تركيز غبار متوقع (ميكروغرام/م³)", "source": "CAMS / Open-Meteo"},
+    "flood_ratio_p95": {"label": "ذروة التصريف المتوقع ÷ المئين 95", "source": "GloFAS / Open-Meteo"},
+    "flood_ratio_p99": {"label": "ذروة التصريف المتوقع ÷ المئين 99", "source": "GloFAS / Open-Meteo"},
+    "flood_ratio_rp5": {"label": "ذروة التصريف المتوقع ÷ فيضان مرة كل 5 سنوات", "source": "GloFAS / Open-Meteo"},
+    "ec_dsm": {"label": "ملوحة المياه EC (ديسيسيمنز/م)", "source": "إدخال يدوي – الموارد المائية/البيئة"},
+    "pest_level": {"label": "مستوى الآفات المُبلَّغ (0–3)", "source": "إدخال يدوي – وقاية المزروعات"},
+    "animal_disease_level": {"label": "مستوى الأمراض الحيوانية المُبلَّغ (0–3)", "source": "إدخال يدوي – البيطرة"}
+  },
+
+  "manual_validity_days": {"vhi": 20, "reservoir_pct": 35, "ec_dsm": 15, "pest_level": 30, "animal_disease_level": 30},
+
+  "hazards": {
+    "drought": {
+      "name": "الجفاف الزراعي",
+      "type": "monthly",
+      "active_months": [10, 11, 12, 1, 2, 3, 4, 5],
+      "min_clim_mm": 10,
+      "levels": [
+        {"level": 1, "any": [
+          {"ind": "spi1", "op": "<=", "value": -2},
+          {"ind": "spi3", "op": "<=", "value": -1},
+          {"ind": "q30_pct", "op": "<=", "value": 10}
+        ]},
+        {"level": 2, "any": [
+          {"ind": "sm_pct", "op": "<=", "value": 20},
+          {"ind": "reservoir_pct", "op": "<=", "value": 50},
+          {"ind": "q30_pct", "op": "<=", "value": 5}
+        ]},
+        {"level": 3, "any": [
+          {"ind": "vhi", "op": "<", "value": 0.35},
+          {"ind": "spei6", "op": "<=", "value": -1.5, "note": "بديل مؤقت لحين توفر VHI"}
+        ]}
+      ],
+      "forecast_rule": {
+        "max_level": 1,
+        "issue_months": [9, 10, 11, 12, 1, 2, 3],
+        "any": [{"ind": "seas3_pct_normal", "op": "<=", "value": 80}],
+        "label": "محفز استشرافي (توقع موسمي) – يرفع إلى مراقبة كحد أقصى"
+      },
+      "reference_droughts": {
+        "_source": "مواسم جفاف مذكورة في تقرير الجرد (Hameed et al. 2018؛ NRC 2021؛ Wired 2024). للتحقق النوعي فقط.",
+        "seasons": ["1998-99", "1999-00", "2007-08", "2008-09", "2020-21", "2021-22"]
+      }
+    },
+    "heat": {
+      "name": "موجات الحر",
+      "type": "forecast",
+      "levels": [
+        {"level": 1, "all": [{"ind": "heat_run_p90", "op": ">=", "value": 3}, {"ind": "tmax_fc_max", "op": ">=", "value": 35}]},
+        {"level": 2, "all": [{"ind": "heat_run_p95", "op": ">=", "value": 3}, {"ind": "tmax_fc_max", "op": ">=", "value": 42}]},
+        {"level": 3, "any": [{"ind": "tmax_fc_max", "op": ">=", "value": 49}]}
+      ]
+    },
+    "dust": {
+      "name": "العواصف الترابية",
+      "type": "forecast",
+      "levels": [
+        {"level": 1, "any": [{"ind": "dust_fc_max", "op": ">=", "value": 300}]},
+        {"level": 2, "any": [{"ind": "dust_fc_max", "op": ">=", "value": 800}]},
+        {"level": 3, "any": [{"ind": "dust_fc_max", "op": ">=", "value": 1500}]}
+      ]
+    },
+    "flood": {
+      "name": "الفيضانات",
+      "type": "forecast",
+      "levels": [
+        {"level": 1, "any": [{"ind": "flood_ratio_p95", "op": ">=", "value": 1}]},
+        {"level": 2, "any": [{"ind": "flood_ratio_p99", "op": ">=", "value": 1}]},
+        {"level": 3, "any": [{"ind": "flood_ratio_rp5", "op": ">=", "value": 1}]}
+      ]
+    },
+    "salinity": {
+      "name": "ملوحة المياه",
+      "type": "manual",
+      "levels": [
+        {"level": 1, "any": [{"ind": "ec_dsm", "op": ">=", "value": 2}]},
+        {"level": 2, "any": [{"ind": "ec_dsm", "op": ">=", "value": 3}]},
+        {"level": 3, "any": [{"ind": "ec_dsm", "op": ">=", "value": 6}]}
+      ]
+    },
+    "pests": {
+      "name": "الآفات والأمراض النباتية",
+      "type": "manual",
+      "levels": [
+        {"level": 1, "any": [{"ind": "pest_level", "op": ">=", "value": 1}]},
+        {"level": 2, "any": [{"ind": "pest_level", "op": ">=", "value": 2}]},
+        {"level": 3, "any": [{"ind": "pest_level", "op": ">=", "value": 3}]}
+      ]
+    },
+    "animal_disease": {
+      "name": "الأمراض الحيوانية",
+      "type": "manual",
+      "levels": [
+        {"level": 1, "any": [{"ind": "animal_disease_level", "op": ">=", "value": 1}]},
+        {"level": 2, "any": [{"ind": "animal_disease_level", "op": ">=", "value": 2}]},
+        {"level": 3, "any": [{"ind": "animal_disease_level", "op": ">=", "value": 3}]}
+      ]
+    }
+  },
+
+  "actions": {
+    "drought": {
+      "1": ["تأهب الجهات المعنية ومراجعة الخطة الزراعية", "نشر إرشاد حول مواعيد الزراعة والأصناف المتحملة"],
+      "2": ["تقنين الري التكميلي ووضع أولوية لمياه الشرب", "تجهيز الأعلاف المسبقة للثروة الحيوانية", "تحريك التمويل المتفق عليه مسبقاً"],
+      "3": ["تفعيل كامل للبروتوكول", "تحويلات نقدية مبكرة للأسر الأكثر هشاشة عبر السجلات القائمة", "توزيع الأعلاف والتحصين البيطري"]
+    },
+    "heat": {
+      "1": ["إرشاد بنقل مواعيد الري والعمل الحقلي إلى الصباح الباكر والمساء"],
+      "2": ["تظليل الحظائر وتهويتها وتأمين مياه الشرب للحيوانات"],
+      "3": ["إيقاف العمل الحقلي وقت الذروة وتنبيه صحي عام"]
+    },
+    "dust": {
+      "1": ["متابعة النشرات وتأجيل الرش"],
+      "2": ["حماية البيوت المحمية والمعدات وتأجيل الحصاد"],
+      "3": ["تنبيه صحي للعاملين وإيواء الحيوانات"]
+    },
+    "flood": {
+      "1": ["مراقبة المناسيب والسداد"],
+      "2": ["حصاد مبكر حيث أمكن ونقل الأعلاف إلى أماكن مرتفعة"],
+      "3": ["نقل الحيوانات وتعزيز السداد بالتنسيق مع مركز الأزمات"]
+    },
+    "salinity": {
+      "1": ["تكثيف القياس في نقاط المراقبة"],
+      "2": ["تعديل الإطلاقات المائية وتوجيه الري"],
+      "3": ["حماية الأسماك والجاموس في الأهوار وتأمين مياه بديلة"]
+    },
+    "pests": {
+      "1": ["مسح ميداني مكثف"],
+      "2": ["تجهيز المبيدات والفرق وإرشاد المزارعين"],
+      "3": ["حملة مكافحة واسعة"]
+    },
+    "animal_disease": {
+      "1": ["تعزيز المراقبة البيطرية"],
+      "2": ["حملات تحصين وتقييد الحركة"],
+      "3": ["عزل البؤر وتعزيز الرقابة الحدودية"]
+    }
+  }
+}

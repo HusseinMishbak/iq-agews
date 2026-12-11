@@ -1,0 +1,57 @@
+"""قراءة الإدخالات اليدوية من الوزارات (ملف CSV يُحفظ من Excel).
+
+الأعمدة: date, governorate_id, indicator, value, source, reporter, note
+يُعتمد آخر قياس صالح لكل محافظة ومؤشر ضمن مدة الصلاحية المحددة في الإعداد.
+"""
+import csv
+from datetime import date, timedelta
+from pathlib import Path
+
+REQUIRED = ["date", "governorate_id", "indicator", "value", "source", "reporter"]
+
+
+def load(paths, gov_ids, valid_inds, validity_days, today=None):
+    today = today or date.today()
+    latest, issues, rows_read = {}, [], 0
+    for path in paths:
+        path = Path(path)
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            miss = [c for c in REQUIRED if c not in (reader.fieldnames or [])]
+            if miss:
+                issues.append(f"{path.name}: أعمدة ناقصة {miss}")
+                continue
+            for n, row in enumerate(reader, start=2):
+                if not any((v or "").strip() for v in row.values()):
+                    continue
+                rows_read += 1
+                where = f"{path.name} سطر {n}"
+                try:
+                    d = date.fromisoformat(row["date"].strip())
+                except ValueError:
+                    issues.append(f"{where}: تاريخ غير صالح '{row['date']}' (الصيغة YYYY-MM-DD)")
+                    continue
+                g, ind = row["governorate_id"].strip(), row["indicator"].strip()
+                if g not in gov_ids:
+                    issues.append(f"{where}: محافظة غير معروفة '{g}'")
+                    continue
+                if ind not in valid_inds:
+                    issues.append(f"{where}: مؤشر غير معروف '{ind}'")
+                    continue
+                try:
+                    v = float(row["value"])
+                except ValueError:
+                    issues.append(f"{where}: قيمة غير رقمية '{row['value']}'")
+                    continue
+                if d > today:
+                    issues.append(f"{where}: تاريخ في المستقبل")
+                    continue
+                if today - d > timedelta(days=validity_days.get(ind, 30)):
+                    continue  # منتهي الصلاحية: لا يدخل في القرار
+                key = (g, ind)
+                if key not in latest or d >= latest[key]["date"]:
+                    latest[key] = {"date": d, "value": v, "source": row["source"], "reporter": row["reporter"],
+                                   "note": row.get("note", ""), "file": path.name}
+    return latest, issues, rows_read

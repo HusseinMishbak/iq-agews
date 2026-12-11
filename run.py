@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""IQ-AgEWS – نموذج أولي لمنظومة الإنذار المبكر متعددة المخاطر.
+
+الاستخدام:
+  python3 run.py                 # سحب البيانات وتحديث المحافظات التجريبية وبناء اللوحة
+  python3 run.py --all           # كل المحافظات (أبطأ في أول تشغيل)
+  python3 run.py --only ninawa   # محافظة واحدة
+  python3 run.py --offline       # بلا إنترنت: من البيانات المخزنة فقط
+  python3 run.py --demo          # إضافة إدخالات يدوية تجريبية (موسومة "تجريبي")
+  python3 run.py --serve         # بعد البناء: تشغيل اللوحة على http://localhost:8000
+"""
+import argparse
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from agews import connectors, health, manual, pipeline, report  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(description="IQ-AgEWS prototype")
+    ap.add_argument("--all", action="store_true", help="كل المحافظات")
+    ap.add_argument("--only", help="معرّف محافظة واحدة")
+    ap.add_argument("--offline", action="store_true", help="من البيانات المخزنة فقط")
+    ap.add_argument("--demo", action="store_true", help="إضافة إدخالات يدوية تجريبية")
+    ap.add_argument("--serve", action="store_true", help="تشغيل اللوحة محلياً")
+    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--no-connectors", action="store_true", help="عدم تشغيل موصلات وزارة البيئة والمصادر الخارجية")
+    a = ap.parse_args()
+
+    cfg = json.loads((ROOT / "config" / "hazards.json").read_text("utf-8"))
+    gcfg = json.loads((ROOT / "config" / "governorates.json").read_text("utf-8"))
+    govs = gcfg["governorates"]
+    if a.only:
+        govs = [g for g in govs if g["id"] == a.only]
+        if not govs:
+            sys.exit(f"محافظة غير معروفة: {a.only}")
+        govs[0] = {**govs[0], "pilot": True}
+
+    # موصلات المصادر الخارجية (وزارة البيئة...) تكتب ملفات بصيغة الإدخال اليدوي نفسها
+    cstatus = []
+    if not (a.offline or a.no_connectors):
+        cstatus = connectors.run_all(govs=gcfg["governorates"])
+        for s in cstatus:
+            if s.get("enabled"):
+                print(f"موصل {s['id']}: {s['state']} {s.get('written', '')} {s.get('error', '')}".rstrip())
+    else:
+        sp = ROOT / "data" / "connectors_status.json"
+        cstatus = json.loads(sp.read_text("utf-8")) if sp.exists() else []
+
+    paths = [ROOT / "inputs" / "observations.csv"] + sorted((ROOT / "inputs" / "connectors").glob("*.csv"))
+    if a.demo:
+        paths.append(ROOT / "inputs" / "examples" / "observations_demo.csv")
+    man, issues, nrows = manual.load(paths, {g["id"] for g in gcfg["governorates"]},
+                                     set(cfg["indicators"]), cfg["manual_validity_days"])
+    print(f"الإدخالات اليدوية: {nrows} سطر، {len(man)} قياس صالح، {len(issues)} ملاحظة جودة")
+    for i in issues:
+        print("  ! " + i)
+
+    hpaths = [ROOT / "inputs" / "health_weekly.csv"] + ([ROOT / "inputs" / "examples" / "health_weekly_demo.csv"] if a.demo else [])
+    hrows, hissues = health.load(hpaths, {g["id"] for g in gcfg["governorates"]}, set(cfg["hazards"]["health"]["diseases"]))
+    issues += hissues
+    print(f"الرصد الصحي: {sum(len(v) for v in hrows.values())} أسبوع-مرض، {len(hissues)} ملاحظة جودة")
+
+    data = pipeline.run(cfg, govs, man, offline=a.offline, only_pilots=not (a.all or a.only), health_rows=hrows)
+    data["quality_issues"] = issues
+    data["connectors"] = cstatus
+    data["demo"] = a.demo
+    data["today"] = date.today().isoformat()
+    report.build(data, cfg, gcfg, ROOT / "site")
+    print(f"تم البناء: {ROOT / 'site' / 'index.html'}")
+
+    errs = [e for r in data["results"] for e in r.get("errors", [])]
+    if errs:
+        print("تحذيرات المصادر (استُخدمت آخر نسخة مخزنة):")
+        for e in errs:
+            print("  ! " + e)
+
+    if a.serve:
+        import functools
+        import http.server
+        h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "site"))
+        print(f"اللوحة على http://localhost:{a.port}  (Ctrl+C للإيقاف)")
+        http.server.ThreadingHTTPServer(("127.0.0.1", a.port), h).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
