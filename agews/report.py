@@ -143,7 +143,9 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
     data["alerts"] = AL.build(data, cfg, registry, tasks, store_dir)
     data["cap_files"] = build_cap(data, cfg, out)
     payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": hazard_order(cfg),
-               "source_registry": data.get("source_registry", {}), "indicator_registry": reg_full}
+               "source_registry": data.get("source_registry", {}), "indicator_registry": reg_full,
+               # ملفات الترجمة المركزية؛ لغة ناقصة (_complete=false) تبقى غير مفعّلة في الواجهة
+               "i18n": {f.stem: json.loads(f.read_text("utf-8")) for f in sorted((ASSETS / "i18n").glob("*.json"))}}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
