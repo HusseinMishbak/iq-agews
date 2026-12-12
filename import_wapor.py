@@ -8,7 +8,9 @@ import argparse
 
 from agews import wapor
 
-ap = argparse.ArgumentParser()
-ap.add_argument("--only", nargs="+", choices=list(wapor.PRODUCTS))
-a = ap.parse_args()
-print(wapor.import_archive({k: v for k, v in wapor.PRODUCTS.items() if not a.only or k in a.only}))
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="+", choices=list(wapor.PRODUCTS))
+    a = ap.parse_args()
+    print(wapor.import_archive({k: v for k, v in wapor.PRODUCTS.items() if not a.only or k in a.only}))

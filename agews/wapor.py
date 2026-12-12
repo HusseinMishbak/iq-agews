@@ -15,7 +15,7 @@ import re
 import ssl
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from . import cog, cropmask
@@ -82,8 +82,9 @@ def _load(key):
     return json.loads(p.read_text("utf-8")) if p.exists() else {}
 
 
-def import_archive(products=PRODUCTS, workers=4, log=print, get=_json, reader=read_raster):
+def import_archive(products=PRODUCTS, workers=4, log=print, get=_json, reader=read_raster, pool=ProcessPoolExecutor):
     """يسحب الصور الناقصة ويُستأنف. آخر فترتين تُعاد قراءتهما لأن FAO تحدّثهما بعد النشر."""
+    # عمليات لا خيوط: فك ضغط LZW بلغة Python يشغل المعالج
     points = cropmask.load()
     if not points:
         raise RuntimeError("لا نقاط أراضٍ زراعية (config/asis_cropland_points.json)")
@@ -97,7 +98,7 @@ def import_archive(products=PRODUCTS, workers=4, log=print, get=_json, reader=re
         todo = [p for p in sorted(avail) if p not in data or p in latest]
         log(f"  WaPOR {code}: {len(avail)} صورة، ينقص {len(todo)}")
         failed = []
-        with ThreadPoolExecutor(workers) as ex:
+        with pool(workers) as ex:
             jobs = [(p, ex.submit(reader, avail[p], pts, owner)) for p in todo]
             for n, (p, job) in enumerate(jobs, 1):
                 try:

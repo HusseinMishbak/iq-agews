@@ -72,7 +72,16 @@
     const paint = () => {
       layer.clearLayers();
       if (window.AGEWS_BOUNDARIES) {
-        L.geoJSON(window.AGEWS_BOUNDARIES, { style: (f) => ({ color: '#fff', weight: 1, fillOpacity: 0.5, fillColor: byId[f.properties.gov_id] ? colorOf(byId[f.properties.gov_id]) : '#ccc' }) }).addTo(layer);
+        L.geoJSON(window.AGEWS_BOUNDARIES, {
+          style: (f) => ({ color: f.properties.gov_id === gov ? '#000' : '#fff', weight: f.properties.gov_id === gov ? 3 : 1, fillOpacity: 0.6, fillColor: byId[f.properties.gov_id] ? colorOf(byId[f.properties.gov_id]) : '#ccc' }),
+          onEachFeature: (f, l) => {
+            const r = byId[f.properties.gov_id];
+            if (!r) return;
+            l.bindTooltip(`${esc(r.name)}: ${r.skipped ? 'خارج التشغيل' : tipOf(r)}`, { sticky: true });
+            if (!r.skipped) l.on('click', () => { gov = r.id; $('govsel').value = gov; render(); });
+          },
+        }).addTo(layer);
+        return;  // المضلع نفسه يحمل اللون والتلميح؛ الدوائر للحالة التي لا حدود فيها
       }
       D.results.forEach((r) => {
         const m = L.circleMarker([r.lat, r.lon], { radius: r.skipped ? 6 : 12, color: r.id === gov ? '#000' : '#fff', weight: r.id === gov ? 3 : 2, fillOpacity: 0.95, fillColor: r.skipped ? '#9aa4af' : colorOf(r) }).addTo(layer);

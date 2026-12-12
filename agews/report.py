@@ -156,7 +156,10 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
             for ref in ("style.css", "data.js", "boundaries.js", "app.js"):
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
-    bnd = Path(__file__).resolve().parent.parent / "data" / "external" / "boundaries.geojson"
+    root = Path(__file__).resolve().parent.parent
+    bnd = root / "data" / "external" / "boundaries.geojson"  # حدود رسمية محلية إن وُجدت
+    if not bnd.exists():
+        bnd = root / "config" / "boundaries" / "irq_adm1.geojson"  # geoBoundaries (CC0)
     if bnd.exists():
         (out / "boundaries.js").write_text("window.AGEWS_BOUNDARIES = " + bnd.read_text("utf-8") + ";\n", "utf-8")
     else:

@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -143,7 +144,8 @@ class WaporTest(unittest.TestCase):
         def get(u):
             return {"response": {"items": [{"code": f"x.{p}", "downloadUrl": "https://x.test/" + p} for p in ("2026-01", "2026-02")], "hasNext": False}}
         with tempfile.TemporaryDirectory() as d, mock.patch.object(W, "CACHE", Path(d)):
-            st = W.import_archive({"aeti": "L2-AETI-M"}, log=lambda *_: None, get=get, reader=reader)
+            st = W.import_archive({"aeti": "L2-AETI-M"}, log=lambda *_: None, get=get, reader=reader,
+                                  pool=ThreadPoolExecutor)
             self.assertEqual(st["aeti"]["failed"], ["2026-01"])
             self.assertEqual(list(W._load("aeti")), ["2026-02"])
 
