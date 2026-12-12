@@ -9,7 +9,7 @@
 - ASIS وWaPOR وCHIRPS (وIMERG إن حُفظ رمز Earthdata) تُحدَّث كل 7 أيام. فشلهما لا يوقف اللوحة.
 - اللوحة تُكتب في آخر خطوة، فيبقى البناء السابق إن فشل ما قبلها.
 - نجاح التشغيل لا يعني بيانات جديدة: يُذكر عدد المدخلات التي استُخدمت من المخزن بعد فشل جلبها.
-- سجل التوقعات والإنذارات والمهام يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً).
+- سجل التوقعات والإنذارات والمهام وسجل تجربة الظل (data/pilot/) يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً).
 - النشرة البريدية تُرسل إن كان enabled: true في ~/.iq-agews-mail.json (send_bulletin.py). فشلها يُذكر ولا يُفشل التشغيل.
 - السجلات في data/logs/ (آخر 30 يوماً)، والنتيجة في data/last_run.json.
 """
@@ -73,14 +73,23 @@ def backup(data, now, dest=None):
     try:
         day = dest / f"{now:%Y-%m-%d}"
         files = [Path(data) / f for f in PRECIOUS if (Path(data) / f).exists()]
-        if not files:
+        trial = sorted((Path(data) / "pilot").glob("*.jsonl"))       # سجل تجربة الظل: لا يُعاد توليده
+        if not files and not trial:
             return None
         day.mkdir(parents=True, exist_ok=True)
         for f in files:
             shutil.copy2(f, day / f.name)
+        if trial:
+            (day / "pilot").mkdir(exist_ok=True)
+            for f in trial:
+                shutil.copy2(f, day / "pilot" / f.name)
         for old in sorted(dest.glob("????-??-??"))[:-KEEP_LOGS]:
             for f in old.glob("*.json"):
                 f.unlink()
+            for f in old.glob("pilot/*.jsonl"):
+                f.unlink()
+            if (old / "pilot").is_dir():
+                (old / "pilot").rmdir()
             old.rmdir()
         return str(day)
     except OSError as e:
