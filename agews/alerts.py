@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+IMERG_DRY, IMERG_NORMAL = 70, 100      # % من المعدل، مبدئية
 CONF = ("منخفضة", "متوسطة", "عالية")
 CAP_CERTAINTY = {"عالية": "Likely", "متوسطة": "Possible", "منخفضة": "Unknown"}  # Unlikely في CAP تعني "لا يُتوقع حدوثه"، لا "ثقة منخفضة"
 DOMAINS = {"crops": "المحاصيل", "livestock": "الثروة الحيوانية", "rangeland": "المراعي",
@@ -51,6 +52,29 @@ def _met_conditions(h):
     return out
 
 
+def satellite_rain(h):
+    """(أثر الهطول بالأقمار على الثقة: −1 أو 0 أو 1، الأسباب).
+
+    CHIRPS v3 وIMERG دليل واحد لا دليلان: مناخ CHIRPS v3 (CHPclim2) يُدخل IMERG v6 Final، فاتفاقهما لا يُحسب مرتين.
+    إن تعارضا فلا أثر. عتبتا IMERG مبدئيتان. لا يغيران المستوى أبداً."""
+    if not h.get("level"):
+        return 0, []
+    votes, reasons = [], []
+    ch, im = h.get("chirps") or {}, h.get("imerg") or {}
+    if ch.get("spi3") is not None and ch.get("usable", True):      # شهر قديم لا يؤكد الحاضر ولا يخالفه
+        tag = "، أولي" if ch.get("prelim") else ""
+        votes.append(1 if ch["spi3"] <= -1 else -1 if ch["spi3"] >= 0 else 0)
+        if votes[-1]:
+            reasons.append(f"CHIRPS على الأراضي الزراعية {'يؤكد' if votes[-1] > 0 else 'لا يؤكد'} العجز (SPI-3 = {ch['spi3']} في {ch['month']}{tag})")
+    if im.get("pct_normal") is not None:
+        votes.append(1 if im["pct_normal"] <= IMERG_DRY else -1 if im["pct_normal"] >= IMERG_NORMAL else 0)
+        if votes[-1]:
+            reasons.append(f"IMERG على الأراضي الزراعية {'يؤكد' if votes[-1] > 0 else 'لا يؤكد'} العجز (هطول 3 أشهر = {im['pct_normal']}% من المعدل حتى {im['month']})")
+    if 1 in votes and -1 in votes:
+        reasons.append("مصدرا الهطول بالأقمار متعارضان، فلا أثر لهما على الثقة")
+    return max(-1, min(1, sum(votes))), reasons
+
+
 def confidence(h, registry):
     """(الدرجة، الأسباب). تبدأ متوسطة: لا عتبة في المنظومة معتمدة رسمياً بعد."""
     reasons = []
@@ -66,16 +90,9 @@ def confidence(h, registry):
     if len(fams) >= 2:
         score += 1
         reasons.append(f"تقاطع أدلة من مصادر مختلفة: {'، '.join(fams)}")
-    # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً لإشارة الجفاف. شهر قديم لا يؤكد الحاضر ولا يخالفه
-    ch = h.get("chirps") or {}
-    if ch.get("spi3") is not None and h.get("level") and ch.get("usable", True):
-        tag = "، أولي" if ch.get("prelim") else ""
-        if ch["spi3"] <= -1:
-            score += 1
-            reasons.append(f"CHIRPS على الأراضي الزراعية يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']}{tag})")
-        elif ch["spi3"] >= 0:
-            score -= 1
-            reasons.append(f"CHIRPS على الأراضي الزراعية لا يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']}{tag})")
+    vote, why = satellite_rain(h)
+    score += vote
+    reasons += why
     if inds and set(inds) <= LOW_SKILL:
         score -= 1
         reasons.append("مهارة هذا التوقع منخفضة في الاختبار بتوقعات سابقة (docs/STATUS.md)")

@@ -43,6 +43,10 @@
       "label": "SPI-3 (ثلاثة أشهر)",
       "source": "ERA5 / Open-Meteo"
     },
+    "imerg_pct_normal": {
+      "label": "هطول IMERG لثلاثة أشهر على الأراضي الزراعية (% من المعدل؛ تقاطع، لا يرفع المستوى)",
+      "source": "GPM IMERG V07 (NASA GES DISC)"
+    },
     "spi3_chirps": {
       "label": "SPI-3 من CHIRPS v3 على الأراضي الزراعية (تقاطع، لا يرفع المستوى)",
       "source": "CHIRPS v3 (Climate Hazards Center)"

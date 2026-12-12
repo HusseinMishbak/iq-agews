@@ -109,6 +109,30 @@
       "validation_status": "needs_scientific_validation",
       "alert_suitability": "context_only"
     },
+    "imerg_pct_normal": {
+      "name_ar": "هطول IMERG نسبةً إلى المعدل",
+      "name_en": "IMERG rainfall, percent of normal",
+      "definition_ar": "هطول ثلاثة أشهر تنتهي بشهر إشارة الجفاف على النقاط الزراعية للمحافظة، نسبةً إلى معدل الأشهر نفسها 2001–2020.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "%",
+      "data_nature": "remote_sensing",
+      "source": "GPM IMERG V07 (NASA GES DISC)",
+      "method_ar": "المناخ من الشهري النهائي. الأشهر الأحدث من اليومي Late مضروباً في نسبة النهائي إلى Late في آخر 12 شهراً مشتركة لكل محافظة.",
+      "code_ref": "agews/imerg.py: context",
+      "spatial_resolution": "0.1°، عند النقاط الزراعية (قناع ASIS)",
+      "temporal_resolution": "شهري",
+      "latency": "Late: نحو 14 ساعة. النهائي V07: حتى أيلول 2025",
+      "validity_limits_ar": "لم تُقرأ قيم حقيقية بعد: ينتظر رمز Earthdata. مناخ CHIRPS v3 مبني جزئياً على IMERG، فيُحسبان دليلاً واحداً. يُهمل في الموسم الجاف، وحين يقل التداخل عن 8 أشهر.",
+      "threshold_method_ar": "لا يرفع المستوى. يدخل الثقة: ≤ −1 يؤكد العجز (يرفعها)، و≥ 0 لا يؤكده (يخفضها).",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    },
     "spi6": {
       "name_ar": "مؤشر الهطول المعياري لستة أشهر",
       "name_en": "Standardized Precipitation Index, 6-month",

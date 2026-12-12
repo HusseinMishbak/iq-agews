@@ -1048,7 +1048,7 @@
     },
     {
       "source_id": "nasa_gpm_imerg",
-      "source_name": "GPM IMERG Late – الهطول اليومي",
+      "source_name": "GPM IMERG V07 – الهطول الشهري واليومي (Late)",
       "provider": "NASA GES DISC",
       "source_category": "global_remote_sensing",
       "agricultural_domain": [
@@ -1063,7 +1063,7 @@
         "precipitation"
       ],
       "data_format": "NetCDF/HDF5 (Earthdata)",
-      "api_endpoint": "https://cmr.earthdata.nasa.gov/search/collections.json",
+      "api_endpoint": "https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/",
       "documentation_url": "https://gpm.nasa.gov/data/imerg",
       "authentication_required": true,
       "authentication_method": "حساب NASA Earthdata للتنزيل",
@@ -1085,7 +1085,7 @@
       "availability_status": null,
       "operational_status": "candidate",
       "alert_eligible": false,
-      "limitations": "يحتاج Earthdata؛ يميل للخطأ في الهطول الخفيف بالمناطق الجافة.",
+      "limitations": "يحتاج رمز Earthdata يحفظه صاحب المشروع. الشهري النهائي V07 يتوقف في أيلول 2025، فتُؤخذ الأشهر الأحدث من Late بعد تصحيح الفرق. يميل للخطأ في الهطول الخفيف بالمناطق الجافة. لم تُقرأ قيم حقيقية بعد.",
       "contact_or_owner": "NASA GES DISC",
       "catalog_status": "requires_auth",
       "used_in_pipeline": false,

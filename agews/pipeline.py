@@ -3,6 +3,7 @@ from datetime import date, datetime, timedelta
 
 from . import asis as AS
 from . import chirps as CH
+from . import imerg as IM
 from . import wapor as WP
 from . import verification as VF
 from . import cache as C
@@ -124,7 +125,7 @@ def no_data(res):
     return bool(conds) and all(c["value"] is None for c in conds)
 
 
-def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=None, asis_series=None, wapor_series=None, chirps_series=None):
+def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=None, asis_series=None, wapor_series=None, chirps_series=None, imerg_series=None):
     today = today or date.today()
     base = cfg["base_period"]
     labels = cfg["indicators"]
@@ -217,6 +218,11 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
                 res["chirps"] = {"month": last, "spi3": spi_ch[last], "spi3_era5": series["spi3"].get(last), "prelim": cm[last]["prelim"],
                                  "usable": CH.usable(last, cur), "agreement": I.series_agreement(series["spi3"], spi_ch)}
                 res["indicators"]["spi3_chirps"] = spi_ch[last] if res["chirps"]["usable"] else None
+        # IMERG: للشهر نفسه الذي تُقيَّم عنده الإشارة. يدخل الثقة مع CHIRPS كدليل واحد (alerts.satellite_rain)
+        im = IM.context((imerg_series or {}).get(gov["id"]), cur, dh["min_clim_mm"])
+        if im:
+            res["imerg"] = im
+            res["indicators"]["imerg_pct_normal"] = im["pct_normal"]
         # WaPOR على الأراضي الزراعية: سياق فقط. القيمة القديمة تبقى في res["wapor"] موسومة ولا تُعرض كحالة راهنة
         wp = WP.context(wapor_series, gov["id"], today)
         if wp:
@@ -386,6 +392,7 @@ def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_r
     asis_series = AS.monthly_series()
     wapor_series = WP.monthly_series()
     chirps_series = CH.monthly_series()
+    imerg_series = IM.series()
     results = []
     for g in govs:
         if only_pilots and not g["pilot"]:
@@ -394,5 +401,5 @@ def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_r
             continue
         print(f"• {g['name']}")
         results.append(run_governorate(g, cfg, manual, offline=offline, today=today, health_rows=health_rows, asis_series=asis_series,
-                                     wapor_series=wapor_series, chirps_series=chirps_series))
+                                     wapor_series=wapor_series, chirps_series=chirps_series, imerg_series=imerg_series))
     return {"generated": datetime.now().isoformat(timespec="minutes"), "results": results}

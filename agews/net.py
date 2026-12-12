@@ -67,11 +67,23 @@ def build_url(url, params=None, safe=""):
     return url
 
 
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    """رأس Authorization لا يُرسل إلى مضيف آخر عند إعادة التوجيه (urllib ينسخه افتراضياً)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        a, b = urllib.parse.urlparse(req.full_url), urllib.parse.urlparse(newurl)
+        if new is not None and (a.scheme, a.netloc) != (b.scheme, b.netloc):
+            new.headers.pop("Authorization", None)
+        return new
+
+
 def default_opener(timeout, ca_bundle=None):
     ctx = ssl.create_default_context(cafile=str(ROOT / ca_bundle) if ca_bundle else None)
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), _SafeRedirect)
 
     def op(req):
-        return urllib.request.urlopen(req, timeout=timeout, context=ctx)
+        return opener.open(req, timeout=timeout)
     op.context = ctx
     return op
 
