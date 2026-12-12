@@ -13,12 +13,13 @@
     const s = (I18N[LANG] || {})[key] ?? (I18N.ar || {})[key] ?? key;
     return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s;
   };
+  const tr = t;   // للنطاقات التي تستخدم t اسماً لمهمة أو صف
   document.documentElement.lang = LANG;
   document.documentElement.dir = (I18N[LANG] || {})._dir || 'rtl';
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
-  const lvlName = (l, rec) => rec ? C.recovery.name : (l == null ? 'لا بيانات' : C.levels[l].name);
+  const lvlName = (l, rec) => rec ? C.recovery.name : (l == null ? t('txt.ui.001') : C.levels[l].name);
   const pill = (l, rec) => `<span class="pill" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
   const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
@@ -30,19 +31,19 @@
   const P = C.protocols || { agencies: {}, hazards: {} };
   const agency = (id) => P.agencies[id] || id || '';
   const protoActs = (k, l) => ((P.hazards[k] || {}).levels || {})[l] || (C.actions?.[k]?.[l] || []).map((d) => ({ do: d }));
-  const hrs = (h) => (h >= 48 && h % 24 === 0 ? `${h / 24} يوم` : `${h} ساعة`);
-  const actLi = (a) => `<li>${esc(a.do)}${a.lead ? ` <span class="muted">– ${esc(agency(a.lead))}${a.support?.length ? ` (بدعم ${a.support.map(agency).map(esc).join('، ')})` : ''}، خلال ${hrs(a.within_hours)}</span>` : ''}${a.finance ? ' <span class="tag">تمويل مسبق</span>' : ''}</li>`;
+  const hrs = (h) => (h >= 48 && h % 24 === 0 ? `${h / 24} ${t('txt.ui.002')}` : `${h} ${t('txt.ui.003')}`);
+  const actLi = (a) => `<li>${esc(a.do)}${a.lead ? ` <span class="muted">– ${esc(agency(a.lead))}${a.support?.length ? ` ${t('txt.ui.004')} ${a.support.map(agency).map(esc).join('، ')})` : ''}${t('txt.ui.005')} ${hrs(a.within_hours)}</span>` : ''}${a.finance ? ` <span class="tag">${t('txt.ui.006')}</span>` : ''}</li>`;
   let gov = (active.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))[0] || {}).id;
 
   // ================================================================ الرأس
   const dm = active.map((r) => hz(r, 'drought').data_month).find(Boolean);
-  $('meta').innerHTML = `<span>تاريخ التشغيل: <b class="ltr">${esc(D.generated.replace('T', ' '))}</b></span>
-    <span>آخر شهر رصد مكتمل: <b class="ltr">${esc(dm || '—')}</b></span>
-    <span>المحافظات المشمولة: <b>${active.length}</b></span>
-    <span><a href="bulletin.html">النشرة القابلة للطباعة</a></span>`;
+  $('meta').innerHTML = `<span>${t('txt.ui.007')} <b class="ltr">${esc(D.generated.replace('T', ' '))}</b></span>
+    <span>${t('txt.ui.008')} <b class="ltr">${esc(dm || '—')}</b></span>
+    <span>${t('txt.ui.009')} <b>${active.length}</b></span>
+    <span><a href="bulletin.html">${t('txt.ui.010')}</a></span>`;
   if (D.demo) {
     const b = $('banner'); b.classList.add('demo');
-    b.textContent = 'وضع العرض: هذه النسخة تتضمن إدخالات يدوية وصحية تجريبية (موسومة "تجريبي") لإظهار المسارات. ليست بيانات حقيقية.';
+    b.textContent = t('txt.ui.011');
   }
   $('govsel').innerHTML = active.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
   $('govsel').value = gov;
@@ -66,7 +67,7 @@
   // ================================================================ الخريطة
   let maps = [];
   function makeMap(el, colorOf, tipOf) {
-    if (!window.L) { $(el).outerHTML = '<div class="mapfallback">الخريطة تحتاج اتصالاً بالإنترنت لتحميل مكتبة الخرائط.</div>'; return null; }
+    if (!window.L) { $(el).outerHTML = `<div class="mapfallback">${t('txt.ui.012')}</div>`; return null; }
     const map = L.map(el).setView([33.2, 43.9], 6);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap · geoBoundaries (CC0)، Iraq CSO/OCHA (CC BY 3.0 IGO)' }).addTo(map);
     const layer = L.layerGroup().addTo(map);
@@ -78,7 +79,7 @@
           onEachFeature: (f, l) => {
             const r = byId[f.properties.gov_id];
             if (!r) return;
-            l.bindTooltip(`${esc(r.name)}: ${r.skipped ? 'خارج التشغيل' : tipOf(r)}`, { sticky: true });
+            l.bindTooltip(`${esc(r.name)}: ${r.skipped ? t('txt.ui.013') : tipOf(r)}`, { sticky: true });
             if (!r.skipped) l.on('click', () => { gov = r.id; $('govsel').value = gov; render(); });
           },
         }).addTo(layer);
@@ -86,7 +87,7 @@
       }
       D.results.forEach((r) => {
         const m = L.circleMarker([r.lat, r.lon], { radius: r.skipped ? 6 : 12, color: r.id === gov ? '#000' : '#fff', weight: r.id === gov ? 3 : 2, fillOpacity: 0.95, fillColor: r.skipped ? '#9aa4af' : colorOf(r) }).addTo(layer);
-        m.bindTooltip(`${esc(r.name)}: ${r.skipped ? 'خارج التشغيل' : tipOf(r)}`, { direction: 'top' });
+        m.bindTooltip(`${esc(r.name)}: ${r.skipped ? t('txt.ui.013') : tipOf(r)}`, { direction: 'top' });
         if (!r.skipped) m.on('click', () => { gov = r.id; $('govsel').value = gov; render(); });
       });
     };
@@ -96,7 +97,7 @@
   }
 
   // صناديق الألوان: الحد الأعلى لكل صندوق (القيمة < الحد)
-  const SPI_BINS = [[-2, '#7f0000', '≤ -2'], [-1.5, '#c62828', '-2 إلى -1.5'], [-1, '#ef6c00', '-1.5 إلى -1'], [-0.5, '#f9a825', '-1 إلى -0.5'], [0.5, '#e0e0e0', 'قريب من المعتاد'], [1, '#90caf9', '0.5 إلى 1'], [99, '#1565c0', '> 1']];
+  const SPI_BINS = [[-2, '#7f0000', '≤ -2'], [-1.5, '#c62828', t('txt.ui.014')], [-1, '#ef6c00', t('txt.ui.015')], [-0.5, '#f9a825', t('txt.ui.016')], [0.5, '#e0e0e0', t('txt.ui.017')], [1, '#90caf9', t('txt.ui.018')], [99, '#1565c0', '> 1']];
   const PCT_BINS = [[10, '#7f0000', '< 10'], [25, '#ef6c00', '10–25'], [75, '#e0e0e0', '25–75'], [90, '#90caf9', '75–90'], [101, '#1565c0', '> 90']];
   const VHI_BINS = [[0.15, '#7f0000', '< 0.15'], [0.25, '#c62828', '0.15–0.25'], [0.35, '#ef6c00', '0.25–0.35'], [0.55, '#e0e0e0', '0.35–0.55'], [1.01, '#2e7d32', '> 0.55']];
   const ASI_BINS = [[10, '#e0e0e0', '< 10%'], [25, '#f9a825', '10–25%'], [40, '#ef6c00', '25–40%'], [70, '#c62828', '40–70%'], [101, '#7f0000', '> 70%']];
@@ -106,19 +107,19 @@
   // لا إنذار في المتاح، لكن خطراً آلياً واحداً على الأقل بلا بيانات: لا يُعرض بالأخضر
   const C_PARTIAL = '#b0bec5';
   const unsure = (r) => r.overall === 0 && r.coverage?.status !== 'complete';
-  const lvlLegend = () => [0, 1, 2, 3].map((l) => `<span><i style="background:${C.levels[l].color}"></i>${C.levels[l].name}</span>`).join('') + '<span><i style="background:var(--na)"></i>لا بيانات</span>';
+  const lvlLegend = () => [0, 1, 2, 3].map((l) => `<span><i style="background:${C.levels[l].color}"></i>${C.levels[l].name}</span>`).join('') + `<span><i style="background:var(--na)"></i>${t('txt.ui.001')}</span>`;
   const HYDRO = { much_below: '#7f0000', below: '#ef6c00', normal: '#9e9e9e', above: '#64b5f6', much_above: '#0d47a1' };
-  const HYDRO_NAME = { much_below: 'أدنى كثيراً', below: 'أدنى', normal: 'معتاد', above: 'أعلى', much_above: 'أعلى كثيراً' };
+  const HYDRO_NAME = { much_below: t('txt.ui.019'), below: t('txt.ui.020'), normal: t('txt.ui.021'), above: t('txt.ui.022'), much_above: t('txt.ui.023') };
 
   const LAYERS = {
-    overall: { name: 'المستوى الإجمالي', color: (r) => (unsure(r) ? C_PARTIAL : lvlColor(r.overall)), tip: (r) => (unsure(r) ? t('state.partial_no_alert') : lvlName(r.overall) + (r.coverage?.status === 'partial' ? ' (تغطية جزئية)' : '')), legend: () => lvlLegend() + `<span><i style="background:${C_PARTIAL}"></i>${t('state.partial_legend')}</span>` },
+    overall: { name: t('txt.ui.024'), color: (r) => (unsure(r) ? C_PARTIAL : lvlColor(r.overall)), tip: (r) => (unsure(r) ? t('state.partial_no_alert') : lvlName(r.overall) + (r.coverage?.status === 'partial' ? ` ${t('txt.ui.025')}` : '')), legend: () => lvlLegend() + `<span><i style="background:${C_PARTIAL}"></i>${t('state.partial_legend')}</span>` },
     ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => lvlName(hz(r, k).level, hz(r, k).recovery), legend: lvlLegend }])),
     spi3: { name: 'SPI-3', color: (r) => bin(hz(r, 'drought').indicators?.spi3, SPI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.spi3), legend: () => binLegend(SPI_BINS) },
-    sm: { name: 'مئين رطوبة التربة', color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
+    sm: { name: t('txt.ui.026'), color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
     vhi: { name: 'VHI (FAO ASIS)', color: (r) => bin(hz(r, 'drought').indicators?.vhi, VHI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.vhi), legend: () => binLegend(VHI_BINS) },
     asi: { name: 'ASI % (FAO ASIS)', color: (r) => bin(hz(r, 'drought').indicators?.asi, ASI_BINS), tip: (r) => `${fmt(hz(r, 'drought').indicators?.asi)}%`, legend: () => binLegend(ASI_BINS) },
-    seas: { name: 'التوقع الموسمي %', color: (r) => bin(hz(r, 'drought').seasonal?.pct_normal, SEAS_BINS), tip: (r) => `${fmt(hz(r, 'drought').seasonal?.pct_normal)}% من المعدل`, legend: () => binLegend(SEAS_BINS) },
-    hydro: { name: 'الحالة المائية (HydroSOS)', color: (r) => (r.water?.status ? HYDRO[r.water.status.code] : 'var(--na)'), tip: (r) => r.water?.status?.label || 'لا نقطة نهر', legend: () => Object.entries(HYDRO).map(([k, c]) => `<span><i style="background:${c}"></i>${HYDRO_NAME[k]}</span>`).join('') + '<span><i style="background:var(--na)"></i>لا نقطة نهر</span>' },
+    seas: { name: t('txt.ui.027'), color: (r) => bin(hz(r, 'drought').seasonal?.pct_normal, SEAS_BINS), tip: (r) => `${fmt(hz(r, 'drought').seasonal?.pct_normal)}${t('txt.ui.028')}`, legend: () => binLegend(SEAS_BINS) },
+    hydro: { name: t('txt.ui.029'), color: (r) => (r.water?.status ? HYDRO[r.water.status.code] : 'var(--na)'), tip: (r) => r.water?.status?.label || t('txt.ui.030'), legend: () => Object.entries(HYDRO).map(([k, c]) => `<span><i style="background:${c}"></i>${HYDRO_NAME[k]}</span>`).join('') + `<span><i style="background:var(--na)"></i>${t('txt.ui.030')}</span>` },
   };
 
   // ================================================================ رسوم
@@ -133,11 +134,11 @@
     const path = (key, col) => { let d = '', pen = false; hist.forEach((h, i) => { const v = h[key]; if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(Math.max(-3, Math.min(3, v))).toFixed(1)} `; pen = true; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`; };
     s += path('spei3', '#ef6c00') + path('spi3', '#1f4e79');
     s += `<text x="${W - P.r}" y="${P.t + 2}" font-size="11" text-anchor="end" fill="#1f4e79">— SPI-3</text><text x="${W - P.r - 60}" y="${P.t + 2}" font-size="11" text-anchor="end" fill="#ef6c00">— SPEI-3</text>`;
-    return s + '</svg><div class="muted">الشريط السفلي: مستوى الجفاف الفعلي لكل شهر. الخط المتقطع: عتبة -1.</div>';
+    return s + `</svg><div class="muted">${t('txt.ui.031')}</div>`;
   }
 
   function bars(series, key, label, opts = {}) {
-    if (!series || !series.length) return '<p class="muted">لا بيانات.</p>';
+    if (!series || !series.length) return `<p class="muted">${t('txt.ui.032')}</p>`;
     const W = 640, H = opts.h || 160, P = 26, vals = series.map((s) => s[key]).filter((v) => v != null);
     const thr = opts.thresholds || [];
     const mx = (Math.max(...vals, ...thr.map((t) => t.v)) * 1.1) || 1, mn = opts.zero ? 0 : Math.min(...vals) - 2;
@@ -155,24 +156,24 @@
   }
 
   function hydrograph(w) {
-    if (!w || !w.series?.length) return '<p class="muted">لا توجد نقطة نهر لهذه المحافظة. تُضاف في <code>config/governorates.json</code> (river_point).</p>';
+    if (!w || !w.series?.length) return `<p class="muted">${t('txt.ui.033')} <code>config/governorates.json</code> (river_point).</p>`;
     const S = w.series, W = 660, H = 240, P = { l: 46, r: 10, t: 14, b: 28 }, T = w.thresholds || {};
     const vals = S.map((s) => s.q).concat([T.p95, T.p99].filter(Boolean));
     const mx = Math.max(...vals) * 1.08, n = S.length;
     const x = (i) => W - P.r - (i * (W - P.l - P.r)) / (n - 1), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
     let s = svgOpen(W, H);
     const fc0 = S.findIndex((d) => d.fc);
-    if (fc0 >= 0) s += `<rect x="${x(n - 1)}" y="${P.t}" width="${x(fc0) - x(n - 1)}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">توقع 30 يوماً</text>`;
-    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'فيضان 5 سنوات (GEV)', '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
+    if (fc0 >= 0) s += `<rect x="${x(n - 1)}" y="${P.t}" width="${x(fc0) - x(n - 1)}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">${t('txt.ui.034')}</text>`;
+    [['p95', t('txt.ui.035'), '#f9a825'], ['p99', t('txt.ui.036'), '#ef6c00'], ['rp5', t('txt.ui.037'), '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
     [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
     let d = ''; S.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.q).toFixed(1)} `; });
     s += `<path d="${d}" fill="none" stroke="#1f4e79" stroke-width="2"/>`;
     S.forEach((p, i) => { if (i % 15 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${p.t.slice(5)}</text>`; });
-    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 ? ` فيضان 5 سنوات (GEV): ${T.rp5} م³/ث، فاصل ثقة 90%: ${T.rp5_lo}–${T.rp5_hi}${T.rp5 >= mx ? '، خارج المدى المعروض' : ''}.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
+    return s + `</svg><div class="muted">${t('txt.ui.040', { v1: T.rp5 ? ` ${t('txt.ui.039', { v1: T.rp5 })} ${T.rp5_lo}–${T.rp5_hi}${T.rp5 >= mx ? t('txt.ui.038') : ''}.` : '' })}</div>`;
   }
 
   function rainChart(rs) {
-    if (!rs) return '<p class="muted">لا بيانات.</p>';
+    if (!rs) return `<p class="muted">${t('txt.ui.032')}</p>`;
     const M = rs.months, W = 640, H = 220, P = { l: 40, r: 10, t: 14, b: 28 };
     const mx = (Math.max(...M.map((m) => Math.max(m.p80 || 0, m.actual || 0))) * 1.1) || 1, n = M.length;
     const x = (i) => W - P.r - 20 - (i * (W - P.l - P.r - 40)) / (n - 1), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
@@ -181,70 +182,70 @@
     s += `<polygon points="${band}" fill="#e3f2fd"/>`;
     s += `<polyline points="${M.map((m, i) => `${x(i)},${y(m.median)}`).join(' ')}" fill="none" stroke="#64b5f6" stroke-width="2" stroke-dasharray="5 3"/>`;
     const act = M.map((m, i) => [m, i]).filter(([m]) => m.actual != null);
-    if (act.length) s += `<polyline points="${act.map(([m, i]) => `${x(i)},${y(m.actual)}`).join(' ')}" fill="none" stroke="#c62828" stroke-width="3"/>` + act.map(([m, i]) => `<circle cx="${x(i)}" cy="${y(m.actual)}" r="4" fill="#c62828"><title>${m.m}: ${m.actual} مم</title></circle>`).join('');
+    if (act.length) s += `<polyline points="${act.map(([m, i]) => `${x(i)},${y(m.actual)}`).join(' ')}" fill="none" stroke="#c62828" stroke-width="3"/>` + act.map(([m, i]) => `<circle cx="${x(i)}" cy="${y(m.actual)}" r="4" fill="#c62828"><title>${m.m}: ${m.actual} ${t('txt.ui.041')}</title></circle>`).join('');
     M.forEach((m, i) => { s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${m.m.slice(5)}</text>`; });
     [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
     const last = act.length ? act[act.length - 1][0] : null;
-    const note = last && last.median ? `<p>حتى <span class="ltr">${last.m}</span>: <b>${last.actual}</b> مم مقابل وسيط ${last.median} مم (<b>${Math.round(100 * last.actual / last.median)}%</b> من المعتاد).</p>` : '';
-    return s + `</svg><div class="legend"><span><i style="background:#c62828"></i>الموسم ${esc(rs.season)} (فعلي)</span><span><i style="background:#64b5f6"></i>الوسيط 1991–2020</span><span><i style="background:#e3f2fd"></i>المدى بين المئين 20 و80</span></div>${note}`;
+    const note = last && last.median ? `<p>${t('txt.ui.042')} <span class="ltr">${last.m}</span>: <b>${last.actual}</b> ${t('txt.ui.043', { v1: last.median })}<b>${Math.round(100 * last.actual / last.median)}%</b> ${t('txt.ui.044')}</p>` : '';
+    return s + `</svg><div class="legend"><span><i style="background:#c62828"></i>${t('txt.ui.045', { v1: esc(rs.season) })}</span><span><i style="background:#64b5f6"></i>${t('txt.ui.046')}</span><span><i style="background:#e3f2fd"></i>${t('txt.ui.047')}</span></div>${note}`;
   }
 
   function evidenceHtml(z) {
     return (z.evidence || []).map((e) => {
-      const title = e.level === 'forecast' ? esc(e.label) : `شروط مستوى ${C.levels[e.level].name}`;
+      const title = e.level === 'forecast' ? esc(e.label) : `${t('txt.ui.048')} ${C.levels[e.level].name}`;
       const conds = e.conditions.map((c) => {
-        const st = c.met === null ? '<span class="na">لا بيانات</span>'
-          : c.exploratory ? `<span class="na">عتبة استكشافية${c.exploratory_met ? ' – تجاوزت القيمة' : ''} (لا ترفع المستوى)</span>`
-          : (c.met ? '<span class="ok">✓ متحقق</span>' : '<span class="no">✗ غير متحقق</span>');
+        const st = c.met === null ? `<span class="na">${t('txt.ui.001')}</span>`
+          : c.exploratory ? `<span class="na">${t('txt.ui.050', { v1: c.exploratory_met ? ` ${t('txt.ui.049')}` : '' })}</span>`
+          : (c.met ? `<span class="ok">${t('txt.ui.051')}</span>` : `<span class="no">${t('txt.ui.052')}</span>`);
         return `<li>${esc(c.label)}: <b class="ltr">${fmt(c.value)}</b> <span class="muted ltr">(${esc(c.rule)})</span> ${st}${c.note ? ` <span class="muted">– ${esc(c.note)}</span>` : ''}</li>`;
       }).join('');
-      return `<div class="ev"><b>${title}</b>: ${e.met ? 'متحقق' : 'غير متحقق'}<ul>${conds}</ul></div>`;
+      return `<div class="ev"><b>${title}</b>: ${e.met ? t('txt.ui.053') : t('txt.ui.054')}<ul>${conds}</ul></div>`;
     }).join('');
   }
 
   // غياب البيانات لا يعني انخفاض الخطر: وسم صريح حين يُحسب المستوى الإجمالي من بعض المخاطر الآلية فقط
   function covTag(r) {
     const c = r.coverage; if (!c) return '';
-    const stale = (c.stale || []).length ? `<span class="tag" title="سلسلة متأخرة أكثر من المقبول: ${esc(c.stale.map((k) => C.hazards[k]?.name || k).join('، '))}">بيانات قديمة</span>` : '';
+    const stale = (c.stale || []).length ? `<span class="tag" title="${t('txt.ui.055')} ${esc(c.stale.map((k) => C.hazards[k]?.name || k).join('، '))}">${t('txt.ui.056')}</span>` : '';
     if (c.status === 'complete') return stale;
     const names = c.missing.map((k) => C.hazards[k]?.name || k).join('، ');
-    return (c.status === 'none' ? '<span class="tag">بلا بيانات آلية</span>'
-      : `<span class="tag" title="بلا بيانات: ${esc(names)}">تغطية جزئية</span>`) + stale;
+    return (c.status === 'none' ? `<span class="tag">${t('txt.ui.057')}</span>`
+      : `<span class="tag" title="${t('txt.ui.058')} ${esc(names)}">${t('txt.ui.059')}</span>`) + stale;
   }
 
   // حالة مدخلات المحافظة: متى جُمعت، وآخر بيانات فعلية، وصلاحيتها
-  const DS_LABEL = { archive_era5land: 'ERA5-Land (إعادة تحليل، CDS)', chirps: 'CHIRPS (هطول)', dust_hist: 'CAMS (أرشيف الغبار)', archive_era5: 'ERA5 (إعادة تحليل)', river: 'GloFAS (تصريف)', seas: 'SEAS5 (موسمي)', fc16: 'توقع 16 يوماً', dust: 'CAMS (غبار)' };
-  const DS_STATUS = { fresh: ['حديثة', 'var(--l0)'], stale: ['قديمة – تُستخدم مع وسم', 'var(--l2)'], expired: ['منتهية – لا تُستخدم', 'var(--l3)'], missing: ['غير موجودة', 'var(--na)'] };
-  const DS_MODE = { live: 'جلب حي', cache_fallback: 'نسخة مخزنة بعد فشل الجلب', offline: 'نسخة مخزنة (بلا اتصال)' };
+  const DS_LABEL = { archive_era5land: t('txt.ui.060'), chirps: t('txt.ui.061'), dust_hist: t('txt.ui.062'), archive_era5: t('txt.ui.063'), river: t('txt.ui.064'), seas: t('txt.ui.065'), fc16: t('txt.ui.066'), dust: t('txt.ui.067') };
+  const DS_STATUS = { fresh: [t('txt.ui.068'), 'var(--l0)'], stale: [t('txt.ui.069'), 'var(--l2)'], expired: [t('txt.ui.070'), 'var(--l3)'], missing: [t('txt.ui.071'), 'var(--na)'] };
+  const DS_MODE = { live: t('txt.ui.072'), cache_fallback: t('txt.ui.073'), offline: t('txt.ui.074') };
   function dataStatusTable(r) {
     const st = r.data_status || {}; const keys = Object.keys(st); if (!keys.length) return '';
-    return `<h3>حالة البيانات المستخدمة</h3><table><tr><th>المدخل</th><th>الحالة</th><th>طريقة الحصول</th><th>وقت الجمع</th><th>آخر بيانات فعلية</th></tr>${keys.map((k) => {
+    return `<h3>${t('txt.ui.076')}</h3><table><tr><th>${t('txt.ui.077')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.ui.079')}</th><th>${t('txt.ui.080')}</th><th>${t('txt.ui.081')}</th></tr>${keys.map((k) => {
       const f = st[k]; const [lbl, col] = DS_STATUS[f.status] || [f.status, 'var(--na)'];
-      return `<tr><td>${esc(DS_LABEL[k] || k)}</td><td><span class="pill" style="background:${col}">${esc(lbl)}</span>${(f.reasons || []).length ? `<div class="muted">${esc(f.reasons.join('؛ '))}</div>` : ''}</td><td>${esc(DS_MODE[f.mode] || f.mode || '—')}</td><td class="ltr">${esc((f.fetched_at || '—').replace('T', ' ').replace('+00:00', ' UTC'))}${f.estimated ? ' <span class="muted">(تقديري)</span>' : ''}</td><td class="ltr">${esc(f.last_data_time || '—')}</td></tr>`; }).join('')}</table>
-      <p class="muted">"آخر بيانات" في التوقعات = نهاية أفق التوقع. التوقع المنتهي لا يُستخدم، لأنه يصف أياماً مضت.</p>`;
+      return `<tr><td>${esc(DS_LABEL[k] || k)}</td><td><span class="pill" style="background:${col}">${esc(lbl)}</span>${(f.reasons || []).length ? `<div class="muted">${esc(f.reasons.join('؛ '))}</div>` : ''}</td><td>${esc(DS_MODE[f.mode] || f.mode || '—')}</td><td class="ltr">${esc((f.fetched_at || '—').replace('T', ' ').replace('+00:00', ' UTC'))}${f.estimated ? ` <span class="muted">${t('txt.ui.075')}</span>` : ''}</td><td class="ltr">${esc(f.last_data_time || '—')}</td></tr>`; }).join('')}</table>
+      <p class="muted">${t('txt.ui.082')}</p>`;
   }
 
   const REPORT = { suspected: t('report.suspected'), reported: t('report.reported'), confirmed: t('report.confirmed') };
   function hazardCard(r, k) {
     const z = hz(r, k); if (!Object.keys(z).length) return '';
     const acts = z.level ? protoActs(k, z.level) : [];
-    let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</span></div>`;
-    if (z.no_data) return h + `<p class="muted">لا توجد بيانات صالحة لهذا الخطر.${(z.reasons || []).length ? ' السبب: ' + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
-    if (z.reason) h += `<p><b>السبب:</b> ${esc(z.reason)}</p>`;
+    let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</span></div>`;
+    if (z.no_data) return h + `<p class="muted">${t('txt.ui.085')}${(z.reasons || []).length ? ` ${t('txt.ui.084')} ` + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
+    if (z.reason) h += `<p><b>${t('txt.ui.084')}</b> ${esc(z.reason)}</p>`;
     if (z.level && 'report_status' in z) h += `<p><b>${t('report.status')}:</b> ${esc(REPORT[z.report_status] || t('report.unspecified'))}${z.capped_by_status ? ` (${t('report.capped')})` : ''}</p>`;
-    if (z.held_back) h += `<p style="color:var(--l2)">شروط مستوى ${lvlName(z.raw_level)} متحققة لكنها لم تستمر المدة المطلوبة بعد.</p>`;
-    if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول (${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">يحتاج تأكيد ${esc(agency(P.activation.lead))} خلال ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
-    if (z.evidence?.length) h += `<details><summary>الأدلة الكاملة</summary>${evidenceHtml(z)}</details>`;
+    if (z.held_back) h += `<p style="color:var(--l2)">${t('txt.ui.086', { v1: lvlName(z.raw_level) })}</p>`;
+    if (acts.length) h += `<div class="actions"><b>${t('txt.ui.088')}${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">${t('txt.ui.087', { v1: esc(agency(P.activation.lead)) })} ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
+    if (z.evidence?.length) h += `<details><summary>${t('txt.ui.089')}</summary>${evidenceHtml(z)}</details>`;
     return h + '</div>';
   }
 
   const matrix = () => {
-    const head = `<tr><th>المحافظة</th>${ORDER.map((k) => `<th>${esc(C.hazards[k].name)}</th>`).join('')}<th>الإجمالي</th></tr>`;
+    const head = `<tr><th>${t('txt.ui.090')}</th>${ORDER.map((k) => `<th>${esc(C.hazards[k].name)}</th>`).join('')}<th>${t('txt.ui.091')}</th></tr>`;
     const rows = active.map((r) => `<tr class="row ${r.id === gov ? 'sel' : ''}"><td class="gov" data-g="${r.id}">${esc(r.name)}</td>${ORDER.map((k) => {
       const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell" style="background:var(--na)">—</td>';
-      return `<td class="cell" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td>`;
+      return `<td class="cell" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</td>`;
     }).join('')}<td>${overallPill(r)}${covTag(r)}</td></tr>`).join('');
-    const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} محافظة خارج التشغيل. لتشغيلها: <code>python3 run.py --all</code></td></tr>` : '';
+    const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} ${t('txt.ui.092')} <code>python3 run.py --all</code></td></tr>` : '';
     return `<table class="matrix">${head}${rows}${sk}</table>`;
   };
   const bindGov = () => document.querySelectorAll('[data-g]').forEach((el) => el.addEventListener('click', () => { gov = el.dataset.g; $('govsel').value = gov; render(); }));
@@ -256,15 +257,15 @@
   V.overview = () => {
     const counts = [0, 1, 2, 3].map((l) => active.filter((r) => r.overall === l).length);
     $('view').innerHTML = `<div class="grid top">
-      <section class="card"><h2>الخريطة التفاعلية</h2>
+      <section class="card"><h2>${t('txt.overview.002')}</h2>
         <div class="layerbar">${Object.entries(LAYERS).map(([k, L]) => `<button data-layer="${k}" class="${k === layerKey ? 'on' : ''}">${esc(L.name)}</button>`).join('')}</div>
         <div id="map1" class="mapbox"></div><div class="legend">${LAYERS[layerKey].legend()}</div></section>
-      <section class="card"><h2>الوضع العام</h2>
+      <section class="card"><h2>${t('txt.overview.003')}</h2>
         <div class="kpis">${[0, 1, 2, 3].map((l) => `<div class="kpi" style="background:${C.levels[l].color}"><b>${counts[l]}</b><span>${C.levels[l].name}</span></div>`).join('')}</div>
-        <h3>الإنذارات النشطة (${activeAlerts.length})</h3>
-        ${activeAlerts.length ? `<table>${activeAlerts.slice(0, 10).map((a) => `<tr><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>'}
-        <p class="muted"><a href="#alerts">كل الإنذارات وسجل التغييرات</a></p></section></div>
-      <section class="card" style="margin-top:18px"><h2>مصفوفة المخاطر</h2>${matrix()}</section>`;
+        <h3>${t('txt.overview.004')}${activeAlerts.length})</h3>
+        ${activeAlerts.length ? `<table>${activeAlerts.slice(0, 10).map((a) => `<tr><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.overview.001')}</p>`}
+        <p class="muted"><a href="#alerts">${t('txt.overview.005')}</a></p></section></div>
+      <section class="card" style="margin-top:18px"><h2>${t('txt.overview.006')}</h2>${matrix()}</section>`;
     makeMap('map1', LAYERS[layerKey].color, LAYERS[layerKey].tip);
     document.querySelectorAll('[data-layer]').forEach((b) => b.addEventListener('click', () => { layerKey = b.dataset.layer; render(); }));
     bindGov();
@@ -276,7 +277,7 @@
     const cell = (a, unit, k = 1, d = 0) => !a ? '<td>—</td><td>—</td>' :
       `<td class="ltr">${(a.value * k).toFixed(d)} ${unit}</td><td>${a.stale ? `<span class="tag">${t('state.old_value')}</span>` : a.pct_of_mean == null ? '—' : `<b class="ltr">${a.pct_of_mean}%</b>`} <span class="muted ltr">${esc(a.month)}</span></td>`;
     return `<section class="card" style="margin-top:18px"><h2>${t('wapor.title')}</h2>
-      <table><tr><th>المحافظة</th><th>${t('wapor.aeti')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.npp')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.rsm')}</th><th>${t('wapor.of_month_mean')}</th></tr>
+      <table><tr><th>${t('txt.ui.090')}</th><th>${t('wapor.aeti')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.npp')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.rsm')}</th><th>${t('wapor.of_month_mean')}</th></tr>
       ${rows.map((x) => { const w = hz(x, 'drought').wapor; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td>${cell(w.aeti, 'mm')}${cell(w.npp, 'gC/m²')}${cell(w.rsm, '%', 100)}</tr>`; }).join('')}</table>
       <p class="muted">${t('wapor.note')}</p></section>`;
   }
@@ -293,23 +294,23 @@
     const months = ((active.find((x) => hz(x, 'drought').history) || {}).hazards?.drought?.history || []).map((h) => h.m);
     const bt = dr.backtest || {};
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>خريطة الجفاف عبر الزمن (على نمط GDO)</h2>
-        <div class="slider"><span>الشهر:</span><input type="range" id="tslider" min="0" max="${Math.max(months.length - 1, 0)}" value="${Math.max(months.length - 1, 0)}"><b class="ltr" id="tlabel">${months[months.length - 1] || ''}</b></div>
+      <section class="card"><h2>${t('txt.drought.008')}</h2>
+        <div class="slider"><span>${t('txt.drought.009')}</span><input type="range" id="tslider" min="0" max="${Math.max(months.length - 1, 0)}" value="${Math.max(months.length - 1, 0)}"><b class="ltr" id="tlabel">${months[months.length - 1] || ''}</b></div>
         <div id="map2" class="mapbox"></div><div class="legend">${lvlLegend()}</div></section>
-      <section class="card"><h2>${esc(r.name)}: المؤشرات ${pill(dr.level, dr.recovery)}</h2>
-        ${dr.history ? lineChart(dr.history) : '<p class="muted">لا بيانات.</p>'}
+      <section class="card"><h2>${esc(r.name)}${t('txt.drought.010')} ${pill(dr.level, dr.recovery)}</h2>
+        ${dr.history ? lineChart(dr.history) : `<p class="muted">${t('txt.ui.032')}</p>`}
         ${hazardCard(r, 'drought')}
-        <h3>الاختبار الرجعي (${bt.years || '—'} موسماً)</h3>
-        ${bt.return_period ? `<table><tr><th>المستوى</th><th>مرات الإطلاق</th><th>فترة العودة (سنة)</th></tr>${[1, 2, 3].map((l) => `<tr><td>${pill(l)} فأعلى</td><td>${bt.freq[l]}</td><td>${bt.return_period[l] ?? '—'}</td></tr>`).join('')}</table>
-        <p class="muted">التقاط المواسم المرجعية بمستوى "إنذار": <b>${bt.ref_hits}/${bt.ref_total}</b></p>
+        <h3>${t('txt.drought.011', { v1: bt.years || '—' })}</h3>
+        ${bt.return_period ? `<table><tr><th>${t('txt.drought.002')}</th><th>${t('txt.drought.003')}</th><th>${t('txt.drought.004')}</th></tr>${[1, 2, 3].map((l) => `<tr><td>${pill(l)} ${t('txt.drought.001')}</td><td>${bt.freq[l]}</td><td>${bt.return_period[l] ?? '—'}</td></tr>`).join('')}</table>
+        <p class="muted">${t('txt.drought.005')} <b>${bt.ref_hits}/${bt.ref_total}</b></p>
         <table><tr>${bt.reference.map((x) => `<th class="ltr">${x.season}</th>`).join('')}</tr><tr>${bt.reference.map((x) => `<td>${pill(x.level)}</td>`).join('')}</tr></table>` : ''}
       </section></div>
-      <section class="card" style="margin-top:18px"><h2>جدول المؤشرات لكل المحافظات</h2>
-        <table><tr><th>المحافظة</th><th>المستوى</th><th>SPI-1</th><th>SPI-3</th><th>SPI-6</th><th>SPEI-3</th><th>SPEI-6</th><th>رطوبة التربة (مئين)</th><th>تصريف النهر (مئين)</th><th>VHI</th><th>ASI %</th><th>التوقع الموسمي %</th></tr>
+      <section class="card" style="margin-top:18px"><h2>${t('txt.drought.012')}</h2>
+        <table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.drought.002')}</th><th>SPI-1</th><th>SPI-3</th><th>SPI-6</th><th>SPEI-3</th><th>SPEI-6</th><th>${t('txt.drought.013')}</th><th>${t('txt.drought.014')}</th><th>VHI</th><th>ASI %</th><th>${t('txt.ui.027')}</th></tr>
         ${active.map((x) => { const d = hz(x, 'drought'), i = d.indicators || {}; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${pill(d.level, d.recovery)}</td>${['spi1', 'spi3', 'spi6', 'spei3', 'spei6'].map((k) => `<td style="background:${i[k] == null ? 'transparent' : bin(i[k], SPI_BINS) + '33'}">${fmt(i[k])}</td>`).join('')}<td>${fmt(i.sm_pct)}</td><td>${fmt(i.q30_pct)}</td><td style="background:${i.vhi == null ? 'transparent' : bin(i.vhi, VHI_BINS) + '55'}">${fmt(i.vhi)}</td><td style="background:${i.asi == null ? 'transparent' : bin(i.asi, ASI_BINS) + '55'}">${fmt(i.asi)}</td><td>${fmt(d.seasonal?.pct_normal)}</td></tr>`; }).join('')}</table>
-        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، ${r.asis_method === 'cropland_mask_adm1' ? 'على نقاط الأراضي الزراعية داخل حدود المحافظة' : 'تقريب بشبكة نقاط حول مركز المحافظة'}). ASI فارغ خارج الموسم الزراعي.</p></section>${exposureCard()}${waporCard()}`;
+        <p class="muted">${t('txt.drought.015', { v1: r.asis_method === 'cropland_mask_adm1' ? t('txt.drought.006') : t('txt.drought.007') })}</p></section>${exposureCard()}${waporCard()}`;
     let idx = months.length - 1;
-    const m = makeMap('map2', (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? lvlColor(h.level) : 'var(--na)'; }, (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? `${lvlName(h.level)} · SPI-3 ${fmt(h.spi3)}` : 'لا بيانات'; });
+    const m = makeMap('map2', (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? lvlColor(h.level) : 'var(--na)'; }, (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? `${lvlName(h.level)} · SPI-3 ${fmt(h.spi3)}` : t('txt.ui.001'); });
     $('tslider').addEventListener('input', (e) => { idx = +e.target.value; $('tlabel').textContent = months[idx]; m && m.paint(); });
     bindGov();
   };
@@ -317,24 +318,24 @@
   V.climate = () => {
     const r = byId[gov], ht = hz(r, 'heat'), s = hz(r, 'drought').seasonal || {};
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>${esc(r.name)}: الهطول التراكمي للموسم (على نمط FEWS NET)</h2>${rainChart(r.rain_season)}</section>
-      <section class="card"><h2>${esc(r.name)}: الحرارة العظمى – توقع 16 يوماً ${pill(ht.level)}</h2>${bars(ht.series, 'tmax', 'درجة الحرارة العظمى (°م)')}${hazardCard(r, 'heat')}</section></div>
-      <section class="card" style="margin-top:18px"><h2>الاستشراف الموسمي (ECMWF SEAS5) لكل المحافظات</h2>
-        <table><tr><th>المحافظة</th><th>هطول الأشهر الثلاثة القادمة (% من المعدل)</th>${(s.months || []).map((m) => `<th class="ltr">${m.month}</th>`).join('')}</tr>
-        ${active.map((x) => { const q = hz(x, 'drought').seasonal || {}; return `<tr><td>${esc(x.name)}</td><td style="background:${q.pct_normal == null ? 'transparent' : bin(q.pct_normal, SEAS_BINS) + '55'}"><b>${fmt(q.pct_normal)}%</b></td>${(q.months || []).map((m) => `<td>${m.mean} / ${m.clim} مم</td>`).join('')}</tr>`; }).join('')}</table>
-        <p class="muted">كل خلية شهرية: المتوقع / معدل النموذج. لم تُختبر مهارة التوقع الموسمي على العراق بعد، لذا لا يرفع المستوى فوق "مراقبة".</p></section>`;
+      <section class="card"><h2>${esc(r.name)}${t('txt.climate.002')}</h2>${rainChart(r.rain_season)}</section>
+      <section class="card"><h2>${esc(r.name)}${t('txt.climate.003')} ${pill(ht.level)}</h2>${bars(ht.series, 'tmax', t('txt.climate.001'))}${hazardCard(r, 'heat')}</section></div>
+      <section class="card" style="margin-top:18px"><h2>${t('txt.climate.004')}</h2>
+        <table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.climate.005')}</th>${(s.months || []).map((m) => `<th class="ltr">${m.month}</th>`).join('')}</tr>
+        ${active.map((x) => { const q = hz(x, 'drought').seasonal || {}; return `<tr><td>${esc(x.name)}</td><td style="background:${q.pct_normal == null ? 'transparent' : bin(q.pct_normal, SEAS_BINS) + '55'}"><b>${fmt(q.pct_normal)}%</b></td>${(q.months || []).map((m) => `<td>${m.mean} / ${m.clim} ${t('txt.ui.041')}</td>`).join('')}</tr>`; }).join('')}</table>
+        <p class="muted">${t('txt.climate.006')}</p></section>`;
   };
 
   V.water = () => {
     const rivers = active.filter((x) => x.water);
     const r = byId[gov].water ? byId[gov] : rivers[0];
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>الحالة المائية للأنهار (على نمط HydroSOS)</h2>
-        <table><tr><th>المحافظة</th><th>النهر</th><th>الحالة</th><th>المئين (30 يوماً)</th><th>الفيضان</th></tr>
+      <section class="card"><h2>${t('txt.water.002')}</h2>
+        <table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.water.003')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.water.004')}</th><th>${t('txt.water.005')}</th></tr>
         ${rivers.map((x) => `<tr class="${r && x.id === r.id ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(x.water.river)}</td><td><span class="status-dot" style="background:${HYDRO[x.water.status?.code] || '#ccc'}"></span>${esc(x.water.status?.label || '—')}</td><td>${fmt(x.water.status?.pct)}</td><td>${pill(hz(x, 'flood').level)}</td></tr>`).join('')}</table>
-        <p class="muted">${D.results.length - rivers.length} محافظة بلا نقطة نهر بعد.</p>
+        <p class="muted">${D.results.length - rivers.length} ${t('txt.water.006')}</p>
         <div id="map3" class="mapbox" style="height:300px"></div><div class="legend">${LAYERS.hydro.legend()}</div></section>
-      <section class="card"><h2>${r ? esc(r.name) + ' – ' + esc(r.water.river) : ''}: الهيدروغراف (على نمط GloFAS)</h2>${r ? hydrograph(r.water) + hazardCard(r, 'flood') : '<p class="muted">لا أنهار.</p>'}</section></div>`;
+      <section class="card"><h2>${r ? esc(r.name) + ' – ' + esc(r.water.river) : ''}${t('txt.water.007')}</h2>${r ? hydrograph(r.water) + hazardCard(r, 'flood') : `<p class="muted">${t('txt.water.001')}</p>`}</section></div>`;
     makeMap('map3', LAYERS.hydro.color, LAYERS.hydro.tip);
     bindGov();
   };
@@ -344,12 +345,12 @@
     const rows = []; active.forEach((x) => (hz(x, 'health').diseases || []).forEach((d) => rows.push({ x, d })));
     rows.sort((a, b) => b.d.level - a.d.level);
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>الرصد الأسبوعي للأمراض (على نمط WHO EWARS)</h2>
-        ${rows.length ? `<table><tr><th>المحافظة</th><th>المرض</th><th>الأسبوع</th><th>الحالات</th><th>خط الأساس</th><th>المستوى</th></tr>${rows.map(({ x, d }) => `<tr><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(d.name)}</td><td class="ltr">${esc(d.week)}${d.stale ? ' <span class="muted">(قديم)</span>' : ''}</td><td><b>${d.cases}</b></td><td>${fmt(d.baseline_mean)}</td><td>${pill(d.level)}</td></tr>`).join('')}</table>` : '<p class="muted">لا توجد بيانات رصد صحي بعد. تُغذّى أسبوعياً عبر <code>inputs/health_weekly.csv</code>.</p>'}
-        <h3>الأمراض المرصودة والعتبات</h3><table><tr><th>المرض</th><th>القاعدة</th><th>الصلة البيئية</th></tr>${Object.values(dis).map((d) => `<tr><td>${esc(d.name)}</td><td>${d.immediate ? `فوري: حالة واحدة ⇐ ${C.levels[d.immediate_level].name}` : `≥ ${d.min_cases} حالة وفوق المتوسط + ${C.hazards.health.sd_multipliers['1']}×الانحراف`}</td><td>${esc(d.link)}</td></tr>`).join('')}</table>
-        <p class="muted">نهج "صحة واحدة": الأمراض حيوانية المنشأ (CCHF، البروسيلات) تُقرأ مع وحدة الأمراض الحيوانية، والأمراض المنقولة بالمياه مع الملوحة وشح المياه.</p></section>
+      <section class="card"><h2>${t('txt.health.012')}</h2>
+        ${rows.length ? `<table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.health.002')}</th><th>${t('txt.health.003')}</th><th>${t('txt.health.004')}</th><th>${t('txt.health.005')}</th><th>${t('txt.drought.002')}</th></tr>${rows.map(({ x, d }) => `<tr><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(d.name)}</td><td class="ltr">${esc(d.week)}${d.stale ? ` <span class="muted">${t('txt.health.001')}</span>` : ''}</td><td><b>${d.cases}</b></td><td>${fmt(d.baseline_mean)}</td><td>${pill(d.level)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.health.006')} <code>inputs/health_weekly.csv</code>.</p>`}
+        <h3>${t('txt.health.013')}</h3><table><tr><th>${t('txt.health.002')}</th><th>${t('txt.health.014')}</th><th>${t('txt.health.015')}</th></tr>${Object.values(dis).map((d) => `<tr><td>${esc(d.name)}</td><td>${d.immediate ? `${t('txt.health.007')} ${C.levels[d.immediate_level].name}` : `≥ ${d.min_cases} ${t('txt.health.008', { v1: C.hazards.health.sd_multipliers['1'] })}`}</td><td>${esc(d.link)}</td></tr>`).join('')}</table>
+        <p class="muted">${t('txt.health.016')}</p></section>
       <section class="card"><h2>${esc(r.name)} ${pill(h.level)}</h2>
-        ${(h.diseases || []).map((d) => bars(d.series, 'c', `${esc(d.name)} – حالات أسبوعية`, { zero: true, h: 140, color: (p) => (p.w === d.week && d.level ? C.levels[d.level].color : '#90a4ae'), thresholds: d.baseline_mean != null ? [{ v: d.baseline_mean, n: 'متوسط خط الأساس', c: '#1f4e79' }] : [] })).join('') || '<p class="muted">لا بيانات لهذه المحافظة.</p>'}
+        ${(h.diseases || []).map((d) => bars(d.series, 'c', `${esc(d.name)} ${t('txt.health.009')}`, { zero: true, h: 140, color: (p) => (p.w === d.week && d.level ? C.levels[d.level].color : '#90a4ae'), thresholds: d.baseline_mean != null ? [{ v: d.baseline_mean, n: t('txt.health.010'), c: '#1f4e79' }] : [] })).join('') || `<p class="muted">${t('txt.health.011')}</p>`}
         ${hazardCard(r, 'health')}</section></div>`;
     bindGov();
   };
@@ -358,18 +359,18 @@
     const r = byId[gov], du = hz(r, 'dust');
     const CS = D.connectors || [];
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>${esc(r.name)}: الغبار – توقع 4 أيام (CAMS) ${pill(du.level)}</h2>
-        ${bars(du.series, 'max', 'أعلى تركيز يومي للغبار (ميكروغرام/م³)', { zero: true, thresholds: C.hazards.dust.levels.map((b) => ({ v: b.any[0].value, n: C.levels[b.level].name, c: C.levels[b.level].color })) })}
+      <section class="card"><h2>${esc(r.name)}${t('txt.environment.012')} ${pill(du.level)}</h2>
+        ${bars(du.series, 'max', t('txt.environment.001'), { zero: true, thresholds: C.hazards.dust.levels.map((b) => ({ v: b.any[0].value, n: C.levels[b.level].name, c: C.levels[b.level].color })) })}
         ${hazardCard(r, 'dust')}${hazardCard(r, 'salinity')}</section>
-      <section class="card"><h2>مصادر وزارة البيئة والموصلات الخارجية</h2>
-        ${CS.length ? `<table><tr><th>الموصل</th><th>الغرض</th><th>الحالة</th><th>التفاصيل</th></tr>${CS.map((c) => {
-          const purpose = { observations: 'يدخل في القرار بعد فحص الجودة', context: 'سياق وتخطيط', boundaries: 'حدود إدارية', catalog: 'فهرس عام؛ لا يضيف قياسات للإنذار' }[c.purpose] || c.purpose;
+      <section class="card"><h2>${t('txt.environment.013')}</h2>
+        ${CS.length ? `<table><tr><th>${t('txt.environment.008')}</th><th>${t('txt.environment.009')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.environment.010')}</th></tr>${CS.map((c) => {
+          const purpose = { observations: t('txt.environment.002'), context: t('txt.environment.003'), boundaries: t('txt.environment.004'), catalog: t('txt.environment.005') }[c.purpose] || c.purpose;
           const col = c.state === 'ناجح' ? 'var(--l0)' : (c.state === 'فشل' ? 'var(--l3)' : 'var(--na)');
-          const det = c.error ? esc(c.error) : (c.written != null ? `${c.records ?? 0} سجل، اعتُمد ${c.written}${c.rejected_count ? `، رُفض ${c.rejected_count}` : ''}` : esc(c.note));
+          const det = c.error ? esc(c.error) : (c.written != null ? `${c.records ?? 0} ${t('txt.environment.007')} ${c.written}${c.rejected_count ? `${t('txt.environment.006')} ${c.rejected_count}` : ''}` : esc(c.note));
           return `<tr><td>${esc(c.provider)}<div class="muted ltr">${esc(c.id)} · ${esc(c.type)}</div></td><td>${purpose}</td><td><span class="pill" style="background:${col}">${esc(c.state)}</span></td><td class="muted">${det}</td></tr>`;
-        }).join('')}</table>` : '<p class="muted">لا حالة موصلات بعد.</p>'}
-        <p class="muted">اليوم: ضع ملفات CSV/GeoJSON المُصدَّرة من الوزارة في <code>inputs/moe_drop</code>. بعد تجديد شهادة EIS: <code>python3 connectors.py probe https://eis-iraq.gov.iq</code>.</p>
-        <h3>المنصة الوطنية للتنبؤات المناخية</h3><p class="muted">أُعلن عنها في 29/10/2026 (6 متغيرات، 6 أطر زمنية، 3 سيناريوهات) ولم تُطلق بعد. ستُستخدم لمراجعة العتبات مع تغيّر المناخ، وليس للتفعيل.</p></section></div>`;
+        }).join('')}</table>` : `<p class="muted">${t('txt.environment.011')}</p>`}
+        <p class="muted">${t('txt.environment.014')} <code>inputs/moe_drop</code>${t('txt.environment.015')} <code>python3 connectors.py probe https://eis-iraq.gov.iq</code>.</p>
+        <h3>${t('txt.environment.016')}</h3><p class="muted">${t('txt.environment.017')}</p></section></div>`;
   };
 
   V.sources = () => {
@@ -383,25 +384,25 @@
       return '';
     };
     const synced = N.last_synced_at ? N.last_synced_at.replace('T', ' ').replace('+00:00', ' UTC') : '—';
-    const state = !N.success ? 'لم يتصل بعد' : (N.stale ? 'آخر نسخة محفوظة – التحديث متعذر' : 'اتصال ناجح');
+    const state = !N.success ? t('txt.sources.001') : (N.stale ? t('txt.sources.002') : t('txt.sources.003'));
     const dsRows = datasets.map((d) => {
       const resources = (d.resources || []).map((r) => {
         const href = link(r.download_url || r.resource_url);
-        const title = esc(r.name || ('ملف ' + r.id));
-        const meta = esc((r.format || 'ملف') + (r.uploaded_at ? ' · ' + r.uploaded_at.slice(0, 10) : ''));
+        const title = esc(r.name || (`${t('txt.sources.004')} ` + r.id));
+        const meta = esc((r.format || t('txt.sources.004')) + (r.uploaded_at ? ' · ' + r.uploaded_at.slice(0, 10) : ''));
         return '<li>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + title + '</a>' : title) + ' <span class="muted">(' + meta + ')</span></li>';
       }).join('');
       const page = link(d.landing_page);
-      const pageLink = page ? '<a href="' + esc(page) + '" target="_blank" rel="noopener">صفحة المجموعة</a>' : '—';
-      const resourceBlock = resources ? '<details><summary>الملفات المنشورة</summary><ul>' + resources + '</ul></details>' : '<div class="muted">لا تتوفر بيانات موارد</div>';
+      const pageLink = page ? '<a href="' + esc(page) + `${t('txt.sources.005')}</a>` : '—';
+      const resourceBlock = resources ? `<details><summary>${t('txt.sources.006')}</summary><ul>` + resources + '</ul></details>' : `<div class="muted">${t('txt.sources.007')}</div>`;
       const errorBlock = d.resources_error ? '<div class="muted">' + esc(d.resources_error) + '</div>' : '';
       return '<tr>' +
         '<td><b>' + esc(d.name_ar) + '</b><div class="muted">' + esc(d.name_en) + '</div><div class="muted ltr">ID ' + esc(d.id) + ' · ' + esc(d.domain) + '</div></td>' +
         '<td>' + esc(d.organization_ar) + '</td>' +
         '<td class="ltr">' + esc(d.updated_at || '—') + '</td>' +
         '<td>' + esc(d.resource_count ?? 0) + '</td>' +
-        '<td><span class="muted">مرجع فقط؛ لا يطلق إنذاراً</span></td>' +
-        '<td>' + esc((d.license && d.license.name) || 'تُراجع رخصة كل مورد') + '</td>' +
+        `<td><span class="muted">${t('txt.sources.008')}</span></td>` +
+        '<td>' + esc((d.license && d.license.name) || t('txt.sources.009')) + '</td>' +
         '<td>' + pageLink + resourceBlock + errorBlock + '</td>' +
         '</tr>';
     }).join('');
@@ -427,8 +428,8 @@
         '<td><span class="pill" style="background:' + (styles[source.status] || 'var(--na)') + '">' + esc(source.status_ar) + '</span><div class="muted">' + esc(source.access_model_ar) + '</div></td>' +
         '<td>' + esc(source.verified_ar) + '</td>' +
         '<td>' + esc(source.next_step_ar) + '</td>' +
-        '<td>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">بوابة المصدر</a>' : '—') +
-          (api ? '<div><a href="' + esc(api) + '" target="_blank" rel="noopener">واجهة API</a></div>' : '<div class="muted">API غير مثبتة</div>') + '</td>' +
+        '<td>' + (href ? '<a href="' + esc(href) + `${t('txt.sources.010')}</a>` : '—') +
+          (api ? '<div><a href="' + esc(api) + `${t('txt.sources.011')}</a></div>` : `<div class="muted">${t('txt.sources.012')}</div>`) + '</td>' +
       '</tr>';
     }).join('');
     const AS = D.agri_sources || {};
@@ -443,7 +444,7 @@
       const findings = (s.probe_findings || []).slice(0, 2).map(esc).join('<br>');
       return '<tr>' +
         '<td><b>' + esc(s.source_name) + '</b><div class="muted">' + esc(s.provider) + '</div><div class="muted ltr">' + esc(s.source_id) + '</div></td>' +
-        '<td>' + esc(catLabels[s.catalog_status] || s.catalog_status) + (s.used_in_pipeline ? '<div><span class="tag">مستخدم في النموذج</span></div>' : '') + '</td>' +
+        '<td>' + esc(catLabels[s.catalog_status] || s.catalog_status) + (s.used_in_pipeline ? `<div><span class="tag">${t('txt.sources.013')}</span></div>` : '') + '</td>' +
         '<td><span class="pill" style="background:' + (avColor[av] || 'var(--na)') + '">' + esc(avLabels[av] || av) + '</span>' +
           (s.http_status ? ' <span class="muted ltr">HTTP ' + esc(s.http_status) + '</span>' : '') + '</td>' +
         '<td>' + esc(qLabels[s.quality_status] || s.quality_status || '—') + (findings ? '<div class="muted">' + findings + '</div>' : '') + '</td>' +
@@ -455,49 +456,49 @@
     const orgRows = organizations.map((o) => {
       const href = link(o.datasets_url);
       return '<tr><td>' + esc(o.name_ar) + '</td><td>' + esc(o.name_en) + '</td><td>' + esc(o.dataset_count ?? 0) + '</td><td>' +
-        (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">مجموعات الجهة</a>' : '—') + '</td></tr>';
+        (href ? '<a href="' + esc(href) + `${t('txt.sources.014')}</a>` : '—') + '</td></tr>';
     }).join('');
     $('view').innerHTML =
       '<div class="grid top">' +
-        '<section class="card"><h2>بوابة البيانات الحكومية المفتوحة العراقية</h2>' +
-          '<p>بوابة NOGP – واجهة API عامة للبيانات المنشورة. آخر مزامنة للفهرس: <b class="ltr">' + esc(synced) + '</b></p>' +
+        `<section class="card"><h2>${t('txt.sources.015')}</h2>` +
+          `<p>${t('txt.sources.016')} <b class="ltr">` + esc(synced) + '</b></p>' +
           '<div class="kpis">' +
-            '<div class="kpi"><b>' + esc(N.dataset_total ?? '—') + '</b><span>مجموعة منشورة في الفهرس</span></div>' +
-            '<div class="kpi"><b>' + esc(N.organization_total ?? '—') + '</b><span>جهة مسجلة</span></div>' +
-            '<div class="kpi"><b>' + datasets.length + '</b><span>مجموعات مختارة للمخاطر</span></div>' +
-            '<div class="kpi"><b>' + organizations.length + '</b><span>جهة ذات صلة ظاهرة</span></div>' +
+            '<div class="kpi"><b>' + esc(N.dataset_total ?? '—') + `</b><span>${t('txt.sources.017')}</span></div>` +
+            '<div class="kpi"><b>' + esc(N.organization_total ?? '—') + `</b><span>${t('txt.sources.018')}</span></div>` +
+            '<div class="kpi"><b>' + datasets.length + `</b><span>${t('txt.sources.019')}</span></div>` +
+            '<div class="kpi"><b>' + organizations.length + `</b><span>${t('txt.sources.020')}</span></div>` +
           '</div>' +
           '<p><span class="pill" style="background:' + (N.success && !N.stale ? 'var(--l0)' : 'var(--na)') + '">' + esc(state) + '</span> ' +
-          '<span class="muted">الفهرس والبيانات الوصفية فقط؛ لا يعني ذلك أن ملفات الموارد حُمّلت أو دُمجت في حساب المؤشرات.</span></p>' +
-          '<p><a href="https://nogp.gov.iq/ApiDocs.aspx" target="_blank" rel="noopener">توثيق واجهة API</a> · <a href="https://nogp.gov.iq/" target="_blank" rel="noopener">بوابة NOGP</a></p>' +
+          `<span class="muted">${t('txt.sources.021')}</span></p>` +
+          `<p><a href="https://nogp.gov.iq/ApiDocs.aspx" target="_blank" rel="noopener">${t('txt.sources.022')}</a> · <a href="https://nogp.gov.iq/" target="_blank" rel="noopener">${t('txt.sources.023')}</a></p>` +
         '</section>' +
-        '<section class="card"><h2>حدود الربط الحالي</h2><ul>' +
-          '<li>مجموعات البيئة ونوعية المياه والهواء والأرصاد المنشورة تتضمن ملفات تاريخية، وبعضها يعود إلى 2024.</li>' +
-          '<li>بيانات وزارة الصحة المنشورة هنا تشمل مرافق صحية وإحصاءات ولادات؛ لم يظهر في الفهرس العام تيار بلاغات وبائية لحظي.</li>' +
-          '<li>المجموعة الظاهرة باسم وزارة الموارد المائية تتعلق بالهيكل التنظيمي، وليست قياسات تصاريف أو مناسيب الأنهار.</li>' +
-        '</ul><p class="muted">تبقى تغذيات DHIS2 وEIS ومحطات المياه والهواء والبيطرة في مسار الربط المؤسسي المرخّص، ولا تُعرض على أنها متصلة قبل التحقق من صلاحياتها.</p></section>' +
+        `<section class="card"><h2>${t('txt.sources.024')}</h2><ul>` +
+          `<li>${t('txt.sources.025')}</li>` +
+          `<li>${t('txt.sources.026')}</li>` +
+          `<li>${t('txt.sources.027')}</li>` +
+        `</ul><p class="muted">${t('txt.sources.028')}</p></section>` +
       '</div>' +
-      '<section class="card" style="margin-top:18px"><h2>سجل مصادر البيانات الزراعية واختبار الاتصال</h2>' +
+      `<section class="card" style="margin-top:18px"><h2>${t('txt.sources.029')}</h2>` +
         '<p class="muted">' + esc(AS.policy_ar || '') + '</p>' +
-        '<p class="muted">آخر فحص: <span class="ltr">' + esc(AS.probe_generated || 'لم يُشغَّل بعد – python3 probe_sources.py') + '</span></p>' +
-        (agriRows ? '<table><tr><th>المصدر</th><th>حالة الكتالوج</th><th>الاتصال</th><th>الجودة</th><th>آخر بيانات فعلية</th><th>المخاطر</th><th>القيود</th></tr>' + agriRows + '</table>' : '<p class="muted">لم يُحمّل السجل.</p>') +
+        `<p class="muted">${t('txt.sources.030')} <span class="ltr">` + esc(AS.probe_generated || t('txt.sources.031')) + '</span></p>' +
+        (agriRows ? `<table><tr><th>${t('txt.sources.032')}</th><th>${t('txt.sources.033')}</th><th>${t('txt.sources.034')}</th><th>${t('txt.sources.035')}</th><th>${t('txt.ui.081')}</th><th>${t('txt.sources.036')}</th><th>${t('txt.sources.037')}</th></tr>` + agriRows + '</table>' : `<p class="muted">${t('txt.sources.038')}</p>`) +
       '</section>' +
-      '<section class="card" style="margin-top:18px"><h2>سجل التكامل مع المؤسسات العراقية</h2>' +
-        '<p class="muted">' + esc(registry.policy_ar || 'حالة المصدر تصف ما تم التحقق منه في IQ-AgEWS فقط.') + '</p>' +
-        (sourceRows ? '<table><tr><th>المؤسسة والمجال</th><th>حالة الوصول</th><th>ما تم التحقق منه</th><th>الخطوة المطلوبة</th><th>الرابط</th></tr>' + sourceRows + '</table>' : '<p class="muted">لم يُحمّل سجل المؤسسات بعد.</p>') +
+      `<section class="card" style="margin-top:18px"><h2>${t('txt.sources.039')}</h2>` +
+        '<p class="muted">' + esc(registry.policy_ar || t('txt.sources.040')) + '</p>' +
+        (sourceRows ? `<table><tr><th>${t('txt.sources.041')}</th><th>${t('txt.sources.042')}</th><th>${t('txt.sources.043')}</th><th>${t('txt.sources.044')}</th><th>${t('txt.sources.045')}</th></tr>` + sourceRows + '</table>' : `<p class="muted">${t('txt.sources.046')}</p>`) +
       '</section>' +
-      '<section class="card" style="margin-top:18px"><h2>استقبال بيانات المحطات</h2>' +
-        '<p>يمكن لكل جهة إعداد سجل محطاتها ثم إرسال القياسات الزمنية وفق القالب الموحد. الملفات التالية قوالب فارغة؛ لا تتضمن بيانات حكومية حقيقية.</p>' +
-        '<p><a href="station_registry_template.csv" download>تنزيل قالب سجل المحطات</a> · <a href="station_observations_template.csv" download>تنزيل قالب القياسات الزمنية</a></p>' +
-        '<p class="muted">1) فحص سجل المحطات: <code>python3 ingest.py stations station_registry.csv --stage</code><br>2) فحص القراءات وربطها بالسجل: <code>python3 ingest.py validate station_observations.csv --stations data/staging/station_registry_accepted.csv --stage</code></p>' +
-        '<p class="muted">يُحفظ المقبول والمرفوض في منطقة التجهيز؛ لا تدخل القياسات محرك الإنذار قبل الاعتماد والمعايرة.</p>' +
+      `<section class="card" style="margin-top:18px"><h2>${t('txt.sources.047')}</h2>` +
+        `<p>${t('txt.sources.048')}</p>` +
+        `<p><a href="station_registry_template.csv" download>${t('txt.sources.049')}</a> · <a href="station_observations_template.csv" download>${t('txt.sources.050')}</a></p>` +
+        `<p class="muted">${t('txt.sources.051')} <code>python3 ingest.py stations station_registry.csv --stage</code><br>${t('txt.sources.052')} <code>python3 ingest.py validate station_observations.csv --stations data/staging/station_registry_accepted.csv --stage</code></p>` +
+        `<p class="muted">${t('txt.sources.053')}</p>` +
       '</section>' +
-      '<section class="card" style="margin-top:18px"><h2>مجموعات البيانات الرسمية ذات الصلة</h2>' +
-        (dsRows ? '<table><tr><th>مجموعة البيانات</th><th>الجهة</th><th>آخر تحديث للفهرس</th><th>الموارد</th><th>الاستخدام في الإنذار</th><th>الرخصة</th><th>الروابط والملفات</th></tr>' + dsRows + '</table>' : '<p class="muted">لا توجد نسخة فهرس بعد. شغّل python3 run.py مع الاتصال بالإنترنت.</p>') +
+      `<section class="card" style="margin-top:18px"><h2>${t('txt.sources.054')}</h2>` +
+        (dsRows ? `<table><tr><th>${t('txt.sources.055')}</th><th>${t('txt.sources.056')}</th><th>${t('txt.sources.057')}</th><th>${t('txt.sources.058')}</th><th>${t('txt.sources.059')}</th><th>${t('txt.sources.060')}</th><th>${t('txt.sources.061')}</th></tr>` + dsRows + '</table>' : `<p class="muted">${t('txt.sources.062')}</p>`) +
         '<p class="muted">' + esc(N.catalog_scope_note || '') + '</p><p class="muted">' + esc(N.integration_note || '') + '</p>' +
       '</section>' +
-      '<section class="card" style="margin-top:18px"><h2>الجهات الحكومية ذات الصلة في الفهرس</h2>' +
-        (orgRows ? '<table><tr><th>الجهة</th><th>الاسم الإنكليزي</th><th>عدد مجموعاتها المنشورة</th><th>الصفحة</th></tr>' + orgRows + '</table>' : '<p class="muted">لا توجد بيانات جهات محفوظة.</p>') +
+      `<section class="card" style="margin-top:18px"><h2>${t('txt.sources.063')}</h2>` +
+        (orgRows ? `<table><tr><th>${t('txt.sources.056')}</th><th>${t('txt.sources.064')}</th><th>${t('txt.sources.065')}</th><th>${t('txt.sources.066')}</th></tr>` + orgRows + '</table>' : `<p class="muted">${t('txt.sources.067')}</p>`) +
       '</section>';
   };
 
@@ -506,21 +507,21 @@
     const open = T.filter((t) => !t.closed && (t.status === 'مفتوح' || t.status === 'جارٍ'))
       .sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
     const recent = T.filter((t) => !open.includes(t)).slice(-30).reverse();
-    const row = (t) => `<tr${t.overdue ? ' style="background:#fdecea"' : ''}><td class="gov" data-g="${esc(t.gov_id)}" style="cursor:pointer">${esc(t.gov)}</td><td>${esc(t.hazard)} ${pill(t.level)}</td><td>${esc(t.action)}${t.finance ? ' <span class="tag">تمويل مسبق</span>' : ''}</td><td>${esc(agency(t.lead))}</td><td class="ltr">${esc(t.due.replace('T', ' '))}</td><td>${esc(t.status)}${t.overdue ? ' <b style="color:var(--l3)">متأخر</b>' : ''}${t.note ? `<br><span class="muted">${esc(t.note)}</span>` : ''}</td><td class="ltr muted" style="font-size:11px">${esc(t.id)}</td></tr>`;
-    const head = '<tr><th>المحافظة</th><th>الخطر</th><th>الإجراء</th><th>الجهة القائدة</th><th>الموعد</th><th>الحالة</th><th>رمز المهمة</th></tr>';
-    const kp = K.total ? `<p>مفتوحة: <b>${K.open}</b> · متأخرة: <b>${K.overdue}</b> · منفذة: <b>${K.done}</b>${K.on_time_pct != null ? ` · نُفّذ في الموعد: <b>${K.on_time_pct}%</b>` : ''}${K.median_hours_to_done != null ? ` · وسيط زمن التنفيذ: <b>${K.median_hours_to_done}</b> ساعة` : ''}</p>` : '';
+    const row = (t) => `<tr${t.overdue ? ' style="background:#fdecea"' : ''}><td class="gov" data-g="${esc(t.gov_id)}" style="cursor:pointer">${esc(t.gov)}</td><td>${esc(t.hazard)} ${pill(t.level)}</td><td>${esc(t.action)}${t.finance ? ` <span class="tag">${tr('txt.ui.006')}</span>` : ''}</td><td>${esc(agency(t.lead))}</td><td class="ltr">${esc(t.due.replace('T', ' '))}</td><td>${esc(t.status)}${t.overdue ? ` <b style="color:var(--l3)">${tr('txt.ui.093')}</b>` : ''}${t.note ? `<br><span class="muted">${esc(t.note)}</span>` : ''}</td><td class="ltr muted" style="font-size:11px">${esc(t.id)}</td></tr>`;
+    const head = `<tr><th>${t('txt.ui.090')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.ui.095')}</th><th>${t('txt.ui.096')}</th><th>${t('txt.ui.097')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.ui.098')}</th></tr>`;
+    const kp = K.total ? `<p>${t('txt.ui.101')} <b>${K.open}</b> ${t('txt.ui.102')} <b>${K.overdue}</b> ${t('txt.ui.103')} <b>${K.done}</b>${K.on_time_pct != null ? ` ${t('txt.ui.099')} <b>${K.on_time_pct}%</b>` : ''}${K.median_hours_to_done != null ? ` ${t('txt.ui.100')} <b>${K.median_hours_to_done}</b> ${t('txt.ui.003')}` : ''}</p>` : '';
     const iss = (D.action_issues || []).length ? `<ul class="muted">${D.action_issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-    return `<section class="card" style="margin-top:18px"><h2>متابعة إجراءات البروتوكول</h2>
-      <p class="muted">تُفتح المهام آلياً عند ارتفاع المستوى، وتُغلق عند انخفاضه. تحدّث الجهات الحالة في <code>inputs/action_status.csv</code> (<a href="action_status_template.csv" download>القالب</a>) بالحالات: جارٍ، منفذ، متعذر. ${esc(P.status || '')}</p>
-      ${kp}${open.length ? `<h3>مهام قائمة (${open.length})</h3><table>${head}${open.map(row).join('')}</table>` : '<p class="muted">لا مهام قائمة.</p>'}
-      ${recent.length ? `<details><summary>آخر المهام المنتهية (${recent.length})</summary><table>${head}${recent.map(row).join('')}</table></details>` : ''}${iss}</section>`;
+    return `<section class="card" style="margin-top:18px"><h2>${t('txt.ui.107')}</h2>
+      <p class="muted">${t('txt.ui.108')} <code>inputs/action_status.csv</code> (<a href="action_status_template.csv" download>${t('txt.ui.109')}</a>${t('txt.ui.110')} ${esc(P.status || '')}</p>
+      ${kp}${open.length ? `<h3>${t('txt.ui.104')}${open.length})</h3><table>${head}${open.map(row).join('')}</table>` : `<p class="muted">${t('txt.ui.105')}</p>`}
+      ${recent.length ? `<details><summary>${t('txt.ui.106')}${recent.length})</summary><table>${head}${recent.map(row).join('')}</table></details>` : ''}${iss}</section>`;
   }
 
   // سجل الإنذار الكامل (agews/alerts.py): الثقة وأسبابها، الصلاحية، طبيعة البيانات، القطاعات، التوصية، المراجعة
   const CONF_COLOR = { 'عالية': 'var(--l0)', 'متوسطة': 'var(--l1)', 'منخفضة': 'var(--l3)' };
   function alertRecords() {
     const A2 = D.alerts;
-    if (!A2) return activeAlerts.length ? `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>السبب</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>';
+    if (!A2) return activeAlerts.length ? `<table><tr><th>${t('txt.drought.002')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.ui.090')}</th><th>${t('txt.ui.111')}</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.overview.001')}</p>`;
     if (!A2.length) return `<p class="muted">${t('alert.none')}</p>`;
     return A2.map((a) => `<div class="haz alert-row" style="margin-bottom:8px">
       <div class="haz-head"><b>${esc(a.hazard)} – <span class="gov" data-g="${esc(a.gov_id)}" style="cursor:pointer">${esc(a.gov)}</span></b><span>${pill(a.level)}</span></div>
@@ -623,26 +624,26 @@
   V.alerts = () => {
     const log = D.alerts_log || [];
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>الإنذارات النشطة (${activeAlerts.length})</h2>
+      <section class="card"><h2>${t('txt.overview.004')}${activeAlerts.length})</h2>
         ${alertRecords()}
-        <h3>تنبيهات CAP 1.2 (حالة Test)</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : '<span class="muted">لا يوجد (تصدر لمستوى "إنذار" فأعلى).</span>'}</p>
-        <p class="muted">مستوى "إنذار" فأعلى يحتاج تأكيد لجنة التفعيل خلال المهلة المحددة في البروتوكول.</p></section>
-      <section class="card"><h2>سجل تغيّر الإنذارات</h2>
-        ${log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة بعد. يُحدَّث السجل مع كل تشغيل.</p>'}</section></div>${tasksCard()}`;
+        <h3>${t('txt.alerts.005')}</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : `<span class="muted">${t('txt.alerts.001')}</span>`}</p>
+        <p class="muted">${t('txt.alerts.006')}</p></section>
+      <section class="card"><h2>${t('txt.alerts.007')}</h2>
+        ${log.length ? `<table><tr><th>${t('txt.alerts.002')}</th><th>${t('txt.ui.090')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.alerts.003')}</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.alerts.004')}</p>`}</section></div>${tasksCard()}`;
     bindGov();
   };
 
   V.performance = () => {
     const PF = D.performance;
-    if (!PF) { $('view').innerHTML = '<section class="card"><p class="muted">لم تُحسب مؤشرات الأداء في هذا التشغيل.</p></section>'; return; }
-    const rp = (v) => (v == null ? '<span class="muted">لم يقع</span>' : `${v}`);
+    if (!PF) { $('view').innerHTML = `<section class="card"><p class="muted">${t('txt.performance.001')}</p></section>`; return; }
+    const rp = (v) => (v == null ? `<span class="muted">${t('txt.performance.002')}</span>` : `${v}`);
     const tgt = (hz, k) => { const t = (C.hazards[hz].calibration || {}).targets_return_period_years; return t ? `<span class="muted ltr">(${t[k][0]}–${t[k][1]})</span>` : ''; };
     const inT = (hz, k, v) => { const t = (C.hazards[hz].calibration || {}).targets_return_period_years; if (!t) return ''; const ok = v != null && v >= t[k][0] && v <= t[k][1]; return ok ? '' : ' style="background:#fff4e5"'; };
     const hindTable = (hz) => {
-      const H = PF.hindcast[hz]; if (!H || !H.rows.length) return '<p class="muted">لا بيانات كافية.</p>';
-      const head = `<tr><th>المحافظة</th>${['1', '2', '3'].map((k) => `<th>فترة عودة ${lvlName(+k)} ${tgt(hz, k)}</th>`).join('')}<th>أيام في السنة (م/إ/ت)</th></tr>`;
+      const H = PF.hindcast[hz]; if (!H || !H.rows.length) return `<p class="muted">${t('txt.performance.003')}</p>`;
+      const head = `<tr><th>${t('txt.ui.090')}</th>${['1', '2', '3'].map((k) => `<th>${t('txt.performance.004')} ${lvlName(+k)} ${tgt(hz, k)}</th>`).join('')}<th>${t('txt.performance.005')}</th></tr>`;
       return `<table>${head}${H.rows.map((r) => `<tr><td>${esc(r.gov)}</td>${['1', '2', '3'].map((k) => `<td${inT(hz, k, r.return_period[k])}>${rp(r.return_period[k])}</td>`).join('')}<td class="ltr">${['1', '2', '3'].map((k) => r.days_per_year[k]).join(' / ')}</td></tr>`).join('')}</table>
-        <p class="muted">متوسط فترات العودة: ${['1', '2', '3'].map((k) => H.avg_return_period[k]).join(' / ')} سنة. الخلايا المظللة خارج الأهداف.${C.hazards[hz].calibration ? ` معايَر في ${esc(C.hazards[hz].calibration.date)} (ضمن الأهداف ${esc(C.hazards[hz].calibration.inside_targets)}).` : ''}</p>`;
+        <p class="muted">${t('txt.performance.007', { v1: ['1', '2', '3'].map((k) => H.avg_return_period[k]).join(' / ') })}${C.hazards[hz].calibration ? ` ${t('txt.performance.006', { v1: esc(C.hazards[hz].calibration.date) })} ${esc(C.hazards[hz].calibration.inside_targets)}).` : ''}</p>`;
     };
     const dr = PF.drought;
     const S = PF.seasonal;
@@ -651,67 +652,67 @@
     const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
     const FS = PF.forecast_skill;
     const contTable = (head, rows) => `<table><tr><th>${head}</th><th>${t('perf.hits')}</th><th>${t('perf.misses')}</th><th>${t('perf.false_alarms')}</th><th>${t('perf.pod')}</th><th>${t('perf.far')}</th><th>CSI</th></tr>${rows.map(([n, c]) => `<tr><td>${n}</td><td>${c.hits ?? c.tp}</td><td>${c.misses ?? c.fn}</td><td>${c.false_alarms ?? c.fp}</td><td class="ltr">${pct(c.pod)}</td><td class="ltr">${pct(c.far)}</td><td class="ltr">${fmt(c.csi)}</td></tr>`).join('')}</table>`;
-    const skill = !FS ? '<p class="muted">لم تُحسب بعد: <code>python3 verify_forecasts.py</code>.</p>' : `
+    const skill = !FS ? `<p class="muted">${t('txt.performance.008')} <code>python3 verify_forecasts.py</code>.</p>` : `
         <table><tr><th>${t('perf.lead_days')}</th><th>${t('perf.tmax_bias')}</th><th>${t('perf.mae')}</th><th>${t('perf.tmin_bias')}</th><th>${t('perf.mae')}</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
         <h3>${t('perf.heat_rule_title')}</h3>${contTable(t('perf.level_or_above'), ['1', '2', '3'].map((k) => [lvlName(+k), FS.pooled.heat_level[k]]))}
-        ${FS.bias_trial ? `<h3>برد الشتاء النادر (نافذة 7 أيام، بعد ${esc(FS.bias_trial.split)})</h3>${contTable(t('perf.forecast'), [[t('perf.raw'), FS.bias_trial.raw.winter_cold['1']], [t('perf.corrected_used'), FS.bias_trial.operational.winter_cold['1']]])}<p class="muted">${t('perf.winter_note')}</p>` : ''}
+        ${FS.bias_trial ? `<h3>${t('txt.performance.009')} ${esc(FS.bias_trial.split)})</h3>${contTable(t('perf.forecast'), [[t('perf.raw'), FS.bias_trial.raw.winter_cold['1']], [t('perf.corrected_used'), FS.bias_trial.operational.winter_cold['1']]])}<p class="muted">${t('perf.winter_note')}</p>` : ''}
         <h3>${t('perf.frost_day_title')}</h3>${contTable(t('perf.lead_days'), ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
-        <p class="muted">${FS.governorates_n} محافظة، توقعات صادرة منذ شباط 2024. المرجع ERA5-Land، وهو إعادة تحليل لا محطات. الأفق المختبر 7 أيام، والمنظومة تستخدم 16. مهارة الغبار والفيضان والموسمي غير مقيسة.</p>`;
+        <p class="muted">${FS.governorates_n} ${t('txt.performance.010')}</p>`;
     $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>${t('perf.read_title')}</h2>
-        <p>أربعة أشياء مختلفة: <b>1) مهارة توقع حقيقية</b> بتوقعات صدرت فعلاً. <b>2) كشف أحداث تاريخية</b> (مواسم الجفاف)، داخل عينة المعايرة. <b>3) تقييم العتبات على السجل</b>: كم مرة تُتجاوز، لا دقة توقع. <b>4) جودة تغذية البيانات.</b></p></section>
+        <p>${t('txt.performance.022')} <b>${t('txt.performance.023')}</b> ${t('txt.performance.024')} <b>${t('txt.performance.025')}</b> ${t('txt.performance.026')} <b>${t('txt.performance.027')}</b>${t('txt.performance.028')} <b>${t('txt.performance.029')}</b></p></section>
       <section class="card" style="margin-bottom:18px"><h2>${t('perf.s1')}</h2>${skill}</section>
       <div class="grid two">
       <section class="card"><h2>${t('perf.s2')}</h2>
-        <p>التقاط المواسم المرجعية بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} محافظة × موسم). <b>ليست دقة تنبؤ</b>: العتبات عُويرت على السجل نفسه.</p>
+        <p>${t('txt.performance.030')} <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} ${t('txt.performance.031')} <b>${t('txt.performance.032')}</b>${t('txt.performance.033')}</p>
         ${dr.contingency && dr.contingency.all ? contTable(t('perf.period'), [[t('perf.all_record'), dr.contingency.all], [t('perf.to_2010'), dr.contingency.to_2010], [t('perf.from_2010'), dr.contingency.from_2010]]) : ''}
-        ${PF.drought_independent ? `<h3>مقابل دراسة محطات مستقلة (${PF.drought_independent.window.join('–')})</h3>${contTable(t('perf.unit'), [[t('perf.gov_season'), PF.drought_independent.by_gov], [t('perf.national_half'), PF.drought_independent.national]])}
-          <p class="muted ltr">${esc(PF.drought_independent.citation)}</p><p class="muted">القائمة من SPI-12 في 27 محطة. القائمة نفسها لم تُستخدم في المعايرة، لكن 4 من سنواتها السبع (2000 و2008 و2009 و2022) مشتركة مع مواسم المعايرة. من الثلاث الباقية التُقطت 2012 و2018 وفاتت 2010. جفاف مطري وطني، فلا يُنتظر تطابق تام مع الجفاف الزراعي في كل محافظة.</p>` : ''}
-        <table><tr><th>المحافظة</th><th>فترات العودة م/إ/ت</th><th>الالتقاط</th><th>مواسم غير مرجعية بلغت "إنذار"</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
-        <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فنسبة الإنذار الكاذب هنا حدّ أعلى، لا تقدير نهائي.</p>
-        <h2>اتفاق ERA5-Land (نقطة المركز) مع CHIRPS (الأراضي الزراعية)</h2>
+        ${PF.drought_independent ? `<h3>${t('txt.performance.011')}${PF.drought_independent.window.join('–')})</h3>${contTable(t('perf.unit'), [[t('perf.gov_season'), PF.drought_independent.by_gov], [t('perf.national_half'), PF.drought_independent.national]])}
+          <p class="muted ltr">${esc(PF.drought_independent.citation)}</p><p class="muted">${t('txt.performance.012')}</p>` : ''}
+        <table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.performance.034')}</th><th>${t('txt.performance.035')}</th><th>${t('txt.performance.036')}</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
+        <p class="muted">${t('txt.performance.037')}</p>
+        <h2>${t('txt.performance.038')}</h2>
         ${(() => { const rows = D.results.filter((r) => hz(r, 'drought').chirps).map((r) => { const c = hz(r, 'drought').chirps, g = c.agreement || {};
             return `<tr><td>${esc(r.name)}</td><td class="ltr">${fmt(g.r)}</td><td class="ltr">${g.drought_agreement == null ? '—' : Math.round(100 * g.drought_agreement) + '%'}</td><td class="ltr">${esc(c.month)}: ${fmt(c.spi3)} / ${fmt(c.spi3_era5)}</td></tr>`; }).join('');
-          return rows ? `<table><tr><th>المحافظة</th><th>ارتباط SPI-3</th><th>اتفاق أشهر الجفاف</th><th>آخر شهر CHIRPS: SPI-3 CHIRPS / ERA5-Land</th></tr>${rows}</table>
-            <p class="muted">اتفاق الجفاف: نسبة الأشهر التي يتفق فيها المصدران على SPI-3 ≤ −1 من أشهر الجفاف في أيٍّ منهما. CHIRPS متأخر نحو شهرين ونصف، فيدخل ثقة الإنذار ولا يرفع المستوى.</p>` : '<p class="muted">لا سلاسل CHIRPS مخزنة بعد.</p>'; })()}
-        <h2>التوقع الموسمي: التحقق</h2>
-        ${S.n ? `<p>نسبة الإصابة في الفئة (أدنى/ضمن/أعلى من المعتاد): <b>${S.hit_rate}%</b> من ${S.n} توقعاً (الصدفة ${S.chance_pct}%).</p>` : '<p class="muted">لا توقعات مكتملة التحقق بعد.</p>'}
-        <p class="muted">يُحفظ كل توقع يصدر، ويُقارن بهطول ERA5 حين تكتمل أشهره الثلاثة. بانتظار التحقق: ${S.pending}. لا تتوفر أرشيفات hindcast لـ SEAS5 في المصادر المفتوحة المستخدمة، لذلك تتراكم المهارة من الآن.</p></section>
-      <section class="card"><h2>${t('perf.s3')}</h2><h2>الحر: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('heat')}
-        <h2>الصقيع: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('frost')}
-        <p class="muted">الشتاء بندرة البرد محلياً، وأشهر الإزهار بعتبات مطلقة. متاح فقط حيث يوجد أرشيف ERA5-Land (الحرارة الصغرى).</p>
-        <h2>الإجهاد الحراري للماشية: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('livestock_heat')}
-        <h2>الغبار: تكرار تجاوز العتبات في أرشيف CAMS Global</h2>${hindTable('dust')}
-        <p class="muted">سجل قصير (منذ آب 2022)، فالمعايرة بأيام الإنذار في السنة (الهدف 40 و10 و3)، لا بفترات العودة.</p>
-        <h2>الفيضان: تكرار تجاوز العتبات في GloFAS</h2>${hindTable('flood')}
-        <p class="muted">لكل يوم تُستخدم الأيام التالية من إعادة التحليل بدل التوقع، وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق فقط. GloFAS لا يمثّل تشغيل السدود ولا السحب للري. THI يحتاج أرشيف ERA5-Land بالرطوبة.</p></section></div>
+          return rows ? `<table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.performance.013')}</th><th>${t('txt.performance.014')}</th><th>${t('txt.performance.015')}</th></tr>${rows}</table>
+            <p class="muted">${t('txt.performance.016')}</p>` : `<p class="muted">${t('txt.performance.017')}</p>`; })()}
+        <h2>${t('txt.performance.039')}</h2>
+        ${S.n ? `<p>${t('txt.performance.018')} <b>${S.hit_rate}%</b> ${t('txt.performance.019', { v1: S.n })} ${S.chance_pct}%).</p>` : `<p class="muted">${t('txt.performance.020')}</p>`}
+        <p class="muted">${t('txt.performance.040', { v1: S.pending })}</p></section>
+      <section class="card"><h2>${t('perf.s3')}</h2><h2>${t('txt.performance.041')}</h2>${hindTable('heat')}
+        <h2>${t('txt.performance.042')}</h2>${hindTable('frost')}
+        <p class="muted">${t('txt.performance.043')}</p>
+        <h2>${t('txt.performance.044')}</h2>${hindTable('livestock_heat')}
+        <h2>${t('txt.performance.045')}</h2>${hindTable('dust')}
+        <p class="muted">${t('txt.performance.046')}</p>
+        <h2>${t('txt.performance.047')}</h2>${hindTable('flood')}
+        <p class="muted">${t('txt.performance.048')}</p></section></div>
       <section class="card" style="margin-top:18px"><h2>${t('perf.s4')}</h2>
-        <p>أسوأ تأخر لكل مصدر: ${Object.entries(PF.feeds.worst_lag_days).map(([s, d]) => `${esc(s)} <b>${d}</b> يوماً`).join(' · ') || '—'}</p>
-        <details><summary>التفاصيل (${feeds.length})</summary><table><tr><th>المحافظة</th><th>المصدر</th><th>آخر تاريخ</th><th>التأخر (أيام)</th><th>الحالة</th></tr>${feeds.map((f) => `<tr><td>${esc(f.gov)}</td><td>${esc(f.source)}</td><td class="ltr">${esc(f.last || '—')}</td><td${lagCls(f.lag_days)}>${f.lag_days ?? '—'}</td><td>${esc(f.state || '')}</td></tr>`).join('')}</table></details></section>`;
+        <p>${t('txt.performance.049')} ${Object.entries(PF.feeds.worst_lag_days).map(([s, d]) => `${esc(s)} <b>${d}</b> ${t('txt.performance.021')}`).join(' · ') || '—'}</p>
+        <details><summary>${t('txt.performance.050')}${feeds.length})</summary><table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.sources.032')}</th><th>${t('txt.performance.051')}</th><th>${t('txt.performance.052')}</th><th>${t('txt.ui.078')}</th></tr>${feeds.map((f) => `<tr><td>${esc(f.gov)}</td><td>${esc(f.source)}</td><td class="ltr">${esc(f.last || '—')}</td><td${lagCls(f.lag_days)}>${f.lag_days ?? '—'}</td><td>${esc(f.state || '')}</td></tr>`).join('')}</table></details></section>`;
   };
 
   V.reports = () => {
     const r = byId[gov];
     const q = D.quality_issues || [];
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${overallPill(r)}${covTag(r)}</h2>
+      <section class="card"><h2>${t('txt.reports.012')} ${esc(r.name)} – ${esc(A.zones[r.zone])} ${overallPill(r)}${covTag(r)}</h2>
         ${ORDER.map((k) => hazardCard(r, k)).join('')}
         ${dataStatusTable(r)}
-        ${Object.keys(r.manual || {}).length ? `<h3>الإدخالات المعتمدة</h3><table><tr><th>المؤشر</th><th>القيمة</th><th>التاريخ</th><th>المصدر</th><th>المُدخِل</th></tr>${Object.entries(r.manual).map(([k, v]) => `<tr><td>${esc(C.indicators[k].label)}</td><td>${fmt(v.value)}</td><td class="ltr">${esc(v.date)}</td><td>${esc(v.source)}</td><td>${esc(v.reporter)}</td></tr>`).join('')}</table>` : ''}
-        <p><a href="bulletin.html">النشرة الوطنية القابلة للطباعة</a> · <a href="observations_template.csv" download>قالب الإدخال اليدوي</a></p></section>
-      <section class="card"><h2>العتبات المستخدمة</h2>
-        <p class="muted">من <code>config/hazards.json</code>، وتُعدَّل دون برمجة.</p>
+        ${Object.keys(r.manual || {}).length ? `<h3>${t('txt.reports.001')}</h3><table><tr><th>${t('txt.reports.002')}</th><th>${t('txt.reports.003')}</th><th>${t('txt.reports.004')}</th><th>${t('txt.sources.032')}</th><th>${t('txt.reports.005')}</th></tr>${Object.entries(r.manual).map(([k, v]) => `<tr><td>${esc(C.indicators[k].label)}</td><td>${fmt(v.value)}</td><td class="ltr">${esc(v.date)}</td><td>${esc(v.source)}</td><td>${esc(v.reporter)}</td></tr>`).join('')}</table>` : ''}
+        <p><a href="bulletin.html">${t('txt.reports.013')}</a> · <a href="observations_template.csv" download>${t('txt.reports.014')}</a></p></section>
+      <section class="card"><h2>${t('txt.reports.015')}</h2>
+        <p class="muted">${t('txt.reports.016')} <code>config/hazards.json</code>${t('txt.reports.017')}</p>
         ${ORDER.map((k) => { const H = C.hazards[k]; if (!H.levels) return `<details><summary>${esc(H.name)}</summary><p class="muted">${esc(H._note || '')}</p></details>`;
-          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? 'أيٌّ من' : 'كلٌّ من'}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>${c.validation === 'exploratory' ? ' <span class="tag">استكشافي – لا يرفع المستوى</span>' : ''}`).join('، ')}</li>`).join('');
-          return `<details><summary>${esc(H.name)}</summary><ul>${lines}</ul>${H.persistence_months ? `<p class="muted">شرط الاستمرار (أشهر): ${['1', '2', '3'].map((x) => H.persistence_months[x]).join('/')}</p>` : ''}</details>`; }).join('')}
-        <h3>بروتوكولات الإجراء</h3><p class="muted">من <code>config/protocols.json</code>. ${esc(P.status || '')}</p>
-        ${ORDER.filter((k) => P.hazards[k]).map((k) => `<details><summary>${esc(C.hazards[k].name)}</summary>${['1', '2', '3'].map((l) => `<p>${pill(+l)}</p><ul>${protoActs(k, l).map(actLi).join('')}</ul>`).join('')}${(P.hazards[k].stand_down || []).length ? `<p><b>عند انتهاء الخطر:</b></p><ul>${P.hazards[k].stand_down.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</details>`).join('')}
-        <h3>جودة البيانات</h3>${q.length ? `<ul>${q.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">لا ملاحظات على الإدخالات.</p>'}
-        <h3>منصات مرجعية مرتبطة</h3><ul class="muted">
-          <li><a href="https://www.fao.org/giews/earthobservation/country/index.jsp?code=IRQ&lang=en" target="_blank" rel="noopener">FAO GIEWS – مؤشرات العراق (ASIS)</a> – أرشيفها مستورد في المنصة</li>
-          <li><a href="https://www.fao.org/hih-geospatial-platform/news/detail/fao-launches-the-risk-monitor--a-new-early-warning-system-to-tackle-food-security-risks/en" target="_blank" rel="noopener">FAO Risk Monitor</a> – نموذج غرفة العمليات متعددة المخاطر</li>
-          <li><a href="https://iraq.un.org/en/node/281301" target="_blank" rel="noopener">EMA-i+ / EMPRES-i+ في العراق</a> – مصدر وحدة الأمراض الحيوانية (موصل معطّل لحين الاتفاق)</li>
-          <li><a href="https://www.who.int/emergencies/surveillance/early-warning-alert-and-response-system-ewars/" target="_blank" rel="noopener">WHO EWARS</a> – نموذج وحدة الرصد الصحي</li></ul>
-        <h3>المصادر</h3><ul class="muted"><li>ERA5 (نموذج ثابت منذ 1991) للهطول والتبخر والحرارة ورطوبة التربة</li><li>FAO ASIS: VHI الشهري وASI منذ 1991</li><li>GloFAS للتصاريف، CAMS للغبار، ECMWF SEAS5 للاستشراف</li><li>الوزارات عبر القوالب والموصلات</li></ul></section></div>`;
+          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? t('txt.reports.006') : t('txt.reports.007')}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>${c.validation === 'exploratory' ? ` <span class="tag">${t('txt.reports.008')}</span>` : ''}`).join('، ')}</li>`).join('');
+          return `<details><summary>${esc(H.name)}</summary><ul>${lines}</ul>${H.persistence_months ? `<p class="muted">${t('txt.reports.009')} ${['1', '2', '3'].map((x) => H.persistence_months[x]).join('/')}</p>` : ''}</details>`; }).join('')}
+        <h3>${t('txt.reports.018')}</h3><p class="muted">${t('txt.reports.016')} <code>config/protocols.json</code>. ${esc(P.status || '')}</p>
+        ${ORDER.filter((k) => P.hazards[k]).map((k) => `<details><summary>${esc(C.hazards[k].name)}</summary>${['1', '2', '3'].map((l) => `<p>${pill(+l)}</p><ul>${protoActs(k, l).map(actLi).join('')}</ul>`).join('')}${(P.hazards[k].stand_down || []).length ? `<p><b>${t('txt.reports.010')}</b></p><ul>${P.hazards[k].stand_down.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</details>`).join('')}
+        <h3>${t('txt.reports.019')}</h3>${q.length ? `<ul>${q.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="muted">${t('txt.reports.011')}</p>`}
+        <h3>${t('txt.reports.020')}</h3><ul class="muted">
+          <li><a href="https://www.fao.org/giews/earthobservation/country/index.jsp?code=IRQ&lang=en" target="_blank" rel="noopener">${t('txt.reports.021')}</a> ${t('txt.reports.022')}</li>
+          <li><a href="https://www.fao.org/hih-geospatial-platform/news/detail/fao-launches-the-risk-monitor--a-new-early-warning-system-to-tackle-food-security-risks/en" target="_blank" rel="noopener">FAO Risk Monitor</a> ${t('txt.reports.023')}</li>
+          <li><a href="https://iraq.un.org/en/node/281301" target="_blank" rel="noopener">${t('txt.reports.024')}</a> ${t('txt.reports.025')}</li>
+          <li><a href="https://www.who.int/emergencies/surveillance/early-warning-alert-and-response-system-ewars/" target="_blank" rel="noopener">WHO EWARS</a> ${t('txt.reports.026')}</li></ul>
+        <h3>${t('txt.reports.027')}</h3><ul class="muted"><li>${t('txt.reports.028')}</li><li>${t('txt.reports.029')}</li><li>${t('txt.reports.030')}</li><li>${t('txt.reports.031')}</li></ul></section></div>`;
   };
 
   // ================================================================ التوجيه
@@ -720,7 +721,7 @@
     const v = (location.hash || '#overview').slice(1);
     const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'overview';
     tabs(view);
-    $('toolbar-note').textContent = ['overview', 'alerts', 'sources'].includes(view) ? '' : 'الرسوم التفصيلية تخص المحافظة المختارة. يمكن اختيارها أيضاً بالنقر على الخريطة أو الجدول.';
+    $('toolbar-note').textContent = ['overview', 'alerts', 'sources'].includes(view) ? '' : t('txt.ui.112');
     V[view]();
   }
   window.addEventListener('hashchange', render);

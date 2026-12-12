@@ -14,7 +14,7 @@ STATES = ["ok", "stale", "missing", "out_of_season", "no_report", "no_value", "n
 
 
 def used_keys():
-    keys = set(re.findall(r"\bt\('([a-z_]+\.[a-z0-9_.]+)'", APP))
+    keys = set(re.findall(r"\btr?\('([a-z_]+\.[a-z0-9_.]+)'", APP))
     keys |= {f"nav.{v}" for v in VIEWS}          # t('nav.' + id)
     keys |= {f"state.{s}" for s in STATES}       # t('state.' + c.state)
     return keys
@@ -37,6 +37,24 @@ class I18nTest(unittest.TestCase):
             self.assertIn(d.get("_dir"), ("rtl", "ltr"), lang)
             if d.get("_complete"):                  # لغة تُفعَّل يجب أن تغطي كل المفاتيح
                 self.assertEqual(sorted(k for k in used_keys() if k not in d), [], lang)
+
+    def test_no_interface_text_is_hard_coded(self):
+        """كل نص عربي في app.js مفتاح في ملف الترجمة، عدا رسالة ما قبل تحميله وقيم تُقارَن بالبيانات."""
+        allowed = {"ناجح", "فشل", "مفتوح", "جارٍ"}
+        code = re.sub(r"/\*.*?\*/", "", APP, flags=re.S)
+        bad = []
+        for line in code.splitlines():
+            line = re.sub(r"(^|\s)//.*$", "", line)
+            if "لم يُعثر على data.js" in line or "const CONF_COLOR" in line:   # درجة الثقة قيمة من البيانات
+                continue
+            for a in allowed:
+                line = line.replace(f"=== '{a}'", "").replace(f"!== '{a}'", "")
+            if re.search(r"[ء-ي]", line):
+                bad.append(line.strip()[:90])
+        self.assertEqual(bad, [])
+
+    def test_no_unused_text_keys(self):
+        self.assertEqual(sorted(k for k in LANGS["ar"] if k.startswith("txt.") and k not in used_keys()), [])
 
     def test_keys_are_language_neutral(self):
         for k in LANGS["ar"]:
