@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from agews import connectors, firms, health, manual, nogp, performance, pipeline, protocols, report  # noqa: E402
+from agews import connectors, firms, health, manual, nogp, performance, pilot, pipeline, protocols, report  # noqa: E402
 from agews.source_probe import load_agri_sources  # noqa: E402
 
 
@@ -140,6 +140,12 @@ def main():
     if k.get("total"):
         print(f"متابعة الإجراءات: {k['open']} مفتوحة، {k['overdue']} متأخرة، {k['done']} منفذة")
     print(f"تم البناء: {ROOT / 'site' / 'index.html'}")
+    try:                                   # تجربة الظل (المرحلة E): تسجيل فقط، لا إرسال
+        trial = pilot.load()
+        n = pilot.record(data, trial)
+        print(f"تجربة الظل {trial['id']}: {n} سجل جديد في {pilot.log_path(trial).relative_to(ROOT)}")
+    except (ValueError, OSError) as e:
+        print(f"  ! تجربة الظل: {e}")
 
     errs = [e for r in data["results"] for e in r.get("errors", [])]
     if errs:

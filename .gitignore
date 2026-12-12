@@ -14,6 +14,8 @@ inputs/yields.csv
 inputs/impact_events.csv
 inputs/health_weekly.csv
 inputs/action_status.csv
+inputs/field_observations.csv
+inputs/pilot_feedback.csv
 config/hazards.backup-*.json
 !config/hazards.backup-before-calibration.json
 # بيئات وأدوات
@@ -28,3 +30,5 @@ site-sandbox/
 data/logs/
 data/daily.lock
 data/*.tmp
+# سجل تجربة الظل (المرحلة E): يُنسخ احتياطياً مع data/، ولا يُرفع
+data/pilot/
