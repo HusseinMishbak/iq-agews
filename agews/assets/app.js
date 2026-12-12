@@ -63,7 +63,7 @@
   activeAlerts.sort((a, b) => b.z.level - a.z.level);
 
   // أربع صفحات رئيسة، والصفحات الفنية السابقة تحت "المرجع" بروابطها نفسها
-  const MAIN = ['today', 'governorate', 'tasks', 'reference'].map((id) => [id, t('nav.' + id)]);
+  const MAIN = ['today', 'governorate', 'tasks', 'reference', 'knowledge'].map((id) => [id, t('nav.' + id)]);
   const REF = [
     'overview', 'drought', 'climate', 'water', ...(ORDER.includes('health') ? ['health'] : []), 'environment', 'sources',
     'indicators', 'alerts', 'performance', 'reports',
@@ -889,6 +889,21 @@
 
   V.tasks = () => { $('view').innerHTML = tasksCard(); bindGov(); };
 
+  V.knowledge = () => {
+    $('view').innerHTML = `<section class="lead"><h2>${t('knowledge.title')}</h2><p>${t('knowledge.intro')}</p></section>
+      <div class="alert-grid">
+        <a class="ref" href="knowledge/index.html"><h2>${t('knowledge.portal')}</h2><p>${t('knowledge.portal_desc')}</p></a>
+        <a class="ref" href="knowledge/user-guide.html"><h2>${t('knowledge.user')}</h2><p>${t('knowledge.user_desc')}</p></a>
+        <a class="ref" href="knowledge/toolkit.html"><h2>${t('knowledge.toolkit')}</h2><p>${t('knowledge.toolkit_desc')}</p></a>
+        <a class="ref" href="knowledge/brochures.html"><h2>${t('knowledge.brochures')}</h2><p>${t('knowledge.brochures_desc')}</p></a>
+        <a class="ref" href="knowledge/training-pack.html"><h2>${t('knowledge.training')}</h2><p>${t('knowledge.training_desc')}</p></a>
+        <a class="ref" href="knowledge/glossary.html"><h2>${t('knowledge.glossary')}</h2><p>${t('knowledge.glossary_desc')}</p></a>
+        <a class="ref" href="knowledge/changelog.html"><h2>${t('knowledge.changelog')}</h2><p>${t('knowledge.changelog_desc')}</p></a>
+        <a class="ref" href="knowledge/references.html"><h2>${t('knowledge.refs')}</h2><p>${t('knowledge.refs_desc')}</p></a>
+      </div>
+      <p class="muted">${t('knowledge.status')}</p>`;
+  };
+
   V.reference = () => {
     $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p></section><div class="alert-grid">${REF.map(([id, name]) => `<a class="ref" href="#${id}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')}</div>`;
   };
@@ -899,7 +914,7 @@
     const v = (location.hash || '#today').slice(1);
     const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'today';
     tabs(view);
-    $('toolbar').hidden = ['today', 'tasks', 'reference', 'alerts', 'sources', 'performance'].includes(view);
+    $('toolbar').hidden = ['today', 'tasks', 'reference', 'knowledge', 'alerts', 'sources', 'performance'].includes(view);
     $('toolbar-note').textContent = ['overview', 'governorate'].includes(view) ? '' : t('txt.ui.112');
     V[view]();
   }
