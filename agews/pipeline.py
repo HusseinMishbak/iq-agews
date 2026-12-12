@@ -7,6 +7,7 @@ from . import wapor as WP
 from . import verification as VF
 from . import cache as C
 from . import cds as CDS
+from . import exposure as EX
 from . import health as HL
 from . import indicators as I
 from . import soilcrop as SC
@@ -223,6 +224,11 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             res["wapor"] = wp
             for key, a in wp.items():
                 res["indicators"][f"{key}_pct_mean"] = None if a["stale"] else a["pct_of_mean"]
+        # نسبة الأراضي الزراعية المجهدة: سياق فقط، من أرشيف VHI نفسه فلا تُعدّ دليلاً إضافياً
+        ex = EX.context(asis_series, gov["id"], today, base)
+        if ex:
+            res["exposure"] = {**ex, "boundary_issue": gov.get("boundary_issue_ar")}
+            res["indicators"]["vhi_stress_share"] = None if ex["stale"] else ex["pct"]
         if cur in crop_share:
             res["dry_cropland_share"] = {"month": cur, "pct": crop_share[cur], "points": SC.N_POINTS}
         res["seasonal"] = {"pct_normal": seas_pct, "months": seas_detail}

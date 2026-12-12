@@ -846,6 +846,30 @@
       "validity_limits_ar": "المئين 99 من نحو 30 سنة غير مستقر نسبياً.",
       "threshold_method_ar": "≥ 1 يوم تنبيه؛ مبدئي."
     },
+    "vhi_stress_share": {
+      "name_ar": "نسبة الأراضي الزراعية تحت إجهاد نباتي",
+      "name_en": "Share of cropland under vegetation stress (VHI < 0.35)",
+      "definition_ar": "نسبة النقاط الزراعية الصالحة في المحافظة التي يقل فيها VHI الشهري عن 0.35.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "soil_land"
+      ],
+      "unit": "% من النقاط الزراعية",
+      "data_nature": "remote_sensing",
+      "source": "FAO ASIS (VHI_M)",
+      "method_ar": "عينة شبكة منتظمة داخل قناع ASIS الزراعي (42–117 نقطة لكل محافظة). يُقبل الشهر إن كانت 70% من النقاط صالحة. يُقارن بالشهر نفسه في 1991–2020، مع فاصل Wilson 95%.",
+      "code_ref": "agews/exposure.py، agews/asis.py",
+      "spatial_resolution": "بكسل 1 كم عند كل نقطة؛ خطوة الشبكة 0.025°–0.1°",
+      "temporal_resolution": "شهري",
+      "latency": "أيام بعد نهاية الشهر",
+      "validity_limits_ar": "الإجهاد ليس ضرراً ولا فقداً في الغلة، وقد يعكس بوراً أو حصاداً. حدود بغداد المستخدمة تغطي المدينة لا الأقضية الزراعية، فنسبتها غير ممثلة. مشتق من VHI نفسه فلا يُعدّ دليلاً مستقلاً عنه.",
+      "threshold_method_ar": "لا عتبة ولا يرفع المستوى. حد الإجهاد 0.35 على مستوى البكسل من تصنيف FAO ASIS.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    },
     "aeti_pct_mean": {
       "name_ar": "التبخر-نتح الفعلي على الأراضي الزراعية (% من المتوسط)",
       "name_en": "Actual evapotranspiration over cropland (% of same-month mean)",

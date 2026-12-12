@@ -93,6 +93,12 @@ def main():
         o += table(["الوحدة", "إصابات", "فائتة", "كاذبة", "POD", "FAR", "CSI"],
                    [[n, m["tp"], m["fn"], m["fp"], pct(m["pod"]), pct(m["far"]), m["csi"]] for n, m in
                     (("محافظة × موسم", ic["by_gov"]), ("وطني: نصف المحافظات فأكثر", ic["national"]))])
+    ex = [(r["name"], e) for r in (site["data"]["results"] if site else []) if (e := r.get("hazards", {}).get("drought", {}).get("exposure"))]
+    if ex:
+        o += ["### نسبة الأراضي الزراعية تحت إجهاد نباتي (سياق فقط)", "", "نسبة النقاط الزراعية التي يقل فيها VHI عن 0.35. ليست ضرراً ولا مساحة مزروعة. حدود بغداد المستخدمة تغطي المدينة فقط.", ""]
+        o += table(["المحافظة", "الشهر", "النسبة", "فاصل 95%", "المعتاد لهذا الشهر", "النقاط"],
+                   [[n, e["month"], f"{e['pct']}%", f"{e['ci95'][0]}–{e['ci95'][1]}%", "—" if e["usual_pct"] is None else f"{e['usual_pct']}%", f"{e['points']}/{e['points_total']}"]
+                    for n, e in sorted(ex, key=lambda t: -t[1]["pct"])])
     ch = [(r["name"], c["agreement"]) for r in (site["data"]["results"] if site else [])
           if (c := r.get("hazards", {}).get("drought", {}).get("chirps")) and c.get("agreement")]
     if ch:

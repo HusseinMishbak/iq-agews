@@ -183,12 +183,13 @@ def monthly_series():
     v2 (الأراضي الزراعية) إن وُجد أرشيفها، وإلا v1. لا خلط بين الطريقتين."""
     version = 2 if (CACHE / _files(2)[0]).exists() else 1
     vhi, asi = _load(_files(version)[0]), _load(_files(version)[1])
-    out = {"vhi": {}, "vhi_stress": {}, "asi": {},
+    out = {"vhi": {}, "vhi_stress": {}, "vhi_n": {}, "asi": {},
            "method": "cropland_mask_adm1" if version == 2 else "centroid_grid_5x5"}
     for month, rec in vhi.items():
         for gid, v in rec.items():
             out["vhi"].setdefault(gid, {})[month] = v["mean"]
             out["vhi_stress"].setdefault(gid, {})[month] = v["stress_pct"]
+            out["vhi_n"].setdefault(gid, {})[month] = v.get("n", 0)
     for month, rec in asi.items():
         for gid, v in rec.items():
             if gid.startswith("_") or not v:
