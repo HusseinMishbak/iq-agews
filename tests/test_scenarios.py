@@ -105,7 +105,7 @@ class Scenario(unittest.TestCase):
         self.assertEqual(fr["level"], 3, fr.get("indicators"))
         self.assertGreaterEqual(fr["indicators"]["winter_cold_rp"], 10)
         a = next(x for x in data["alerts"] if x["hazard_id"] == "frost")
-        self.assertEqual(a["confidence"], "متوسطة")                      # عتبات مبدئية: لا "عالية"
+        self.assertEqual(a["confidence"], "منخفضة")                      # مهارة توقع برد الشتاء مقيسة ومنخفضة
         self.assertIn("المحاصيل", a["domains"])
         self.assertIn("بانتظار", a["review"])
         self.assertTrue(any(t["kind"] == "confirm" and t["hazard_id"] == "frost" for t in data["action_tasks"]))
@@ -114,7 +114,7 @@ class Scenario(unittest.TestCase):
         root = ET.parse(caps[0]).getroot()                              # XML سليم
         info = root.find("c:info", NS)
         self.assertEqual(root.find("c:status", NS).text, "Test")
-        self.assertEqual(info.find("c:certainty", NS).text, "Possible")
+        self.assertEqual(info.find("c:certainty", NS).text, "Unknown")
         self.assertEqual(info.find("c:severity", NS).text, "Extreme")
         self.assertIsNotNone(info.find("c:expires", NS))
         names = [p.find("c:valueName", NS).text for p in info.findall("c:parameter", NS)]

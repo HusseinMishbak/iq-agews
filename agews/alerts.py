@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONF = ("منخفضة", "متوسطة", "عالية")
-CAP_CERTAINTY = {"عالية": "Likely", "متوسطة": "Possible", "منخفضة": "Unlikely"}
+CAP_CERTAINTY = {"عالية": "Likely", "متوسطة": "Possible", "منخفضة": "Unknown"}  # Unlikely في CAP تعني "لا يُتوقع حدوثه"، لا "ثقة منخفضة"
 DOMAINS = {"crops": "المحاصيل", "livestock": "الثروة الحيوانية", "rangeland": "المراعي",
            "irrigation_water": "مياه الري", "soil_land": "التربة والأراضي الزراعية"}
 NATURE = {"forecast": "توقع مستقبلي", "monthly": "رصد وإعادة تحليل واستشعار عن بعد", "manual": "بلاغ ميداني مؤسسي",
@@ -30,6 +30,10 @@ VALIDATED = {"operational_candidate"}
 FAMILY = {"spi": "الهطول", "spei": "الهطول", "seas3": "الهطول", "sm": "رطوبة التربة", "q30": "تصريف الأنهار",
           "reservoir": "الخزانات", "vhi": "الغطاء النباتي", "asi": "الغطاء النباتي", "heat": "الحرارة", "tmax": "الحرارة",
           "tmin": "الحرارة", "frost": "الحرارة", "winter": "الحرارة", "thi": "الحرارة والرطوبة", "dust": "الغبار", "flood": "التصريف"}
+
+
+# مؤشرات قيست مهارة توقعها فعلاً وكانت منخفضة (agews/verification.py)
+LOW_SKILL = {"winter_cold_rp"}
 
 
 def family(ind):
@@ -70,6 +74,9 @@ def confidence(h, registry):
         elif ch["spi3"] >= 0:
             score -= 1
             reasons.append(f"CHIRPS على الأراضي الزراعية لا يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']})")
+    if inds and set(inds) <= LOW_SKILL:
+        score -= 1
+        reasons.append("مهارة هذا التوقع منخفضة في الاختبار بتوقعات سابقة (docs/STATUS.md)")
     if "report_status" in h and h["report_status"] != "confirmed":
         score -= 1
         reasons.append({"suspected": "اشتباه غير مؤكد", "reported": "بلاغ ميداني لم يُؤكَّد مختبرياً أو فنياً"}.get(

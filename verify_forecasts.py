@@ -57,7 +57,10 @@ def main():
            "governorates_n": len(per), "pooled": V.summarize(per), "governorates": per}
     out["bias_trial"] = {"split": V.SPLIT, "note": "مُقدَّر حتى split ومُختبَر بعده. تصحيح العظمى يخفض كشف الحر، فلا يُطبَّق.",
                          **{n: {h: {k: V.pool([t[n][h][k] for t in trials.values()]) for k in "123"} for h in ("heat", "winter_cold")}
-                            for n in ("raw", "corrected")}}
+                            for n in ("raw", "corrected")},
+                         # كما يعمل فعلاً: مصحَّح حيث apply، وخام في البقية. الاختيار نفسه من فترة الاختبار، فالرقم متفائل قليلاً
+                         "operational": {"winter_cold": {k: V.pool([t["corrected" if bias[g]["apply"] else "raw"]["winter_cold"][k]
+                                                                    for g, t in trials.items()]) for k in "123"}}}
     V.BIAS.write_text(json.dumps({
         "_note": "انحياز الحرارة الصغرى المتوقعة (Open-Meteo) عن ERA5-Land بالدرجات، لكل شهر. يُطرح قبل حساب winter_cold_rp وحده. "
                  "apply: خفّض الخطأ المطلق 10% على الأقل خارج العينة. تُولَّد بـ verify_forecasts.py. المرجع إعادة تحليل لا محطات.",

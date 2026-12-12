@@ -646,7 +646,7 @@
     const skill = !FS ? '<p class="muted">لم تُحسب بعد: <code>python3 verify_forecasts.py</code>.</p>' : `
         <table><tr><th>${t('perf.lead_days')}</th><th>${t('perf.tmax_bias')}</th><th>${t('perf.mae')}</th><th>${t('perf.tmin_bias')}</th><th>${t('perf.mae')}</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
         <h3>${t('perf.heat_rule_title')}</h3>${contTable(t('perf.level_or_above'), ['1', '2', '3'].map((k) => [lvlName(+k), FS.pooled.heat_level[k]]))}
-        ${FS.bias_trial ? `<h3>برد الشتاء النادر (نافذة 7 أيام، بعد ${esc(FS.bias_trial.split)})</h3>${contTable(t('perf.forecast'), [[t('perf.raw'), FS.bias_trial.raw.winter_cold['1']], [t('perf.corrected_used'), FS.bias_trial.corrected.winter_cold['1']]])}<p class="muted">${t('perf.winter_note')}</p>` : ''}
+        ${FS.bias_trial ? `<h3>برد الشتاء النادر (نافذة 7 أيام، بعد ${esc(FS.bias_trial.split)})</h3>${contTable(t('perf.forecast'), [[t('perf.raw'), FS.bias_trial.raw.winter_cold['1']], [t('perf.corrected_used'), FS.bias_trial.operational.winter_cold['1']]])}<p class="muted">${t('perf.winter_note')}</p>` : ''}
         <h3>${t('perf.frost_day_title')}</h3>${contTable(t('perf.lead_days'), ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
         <p class="muted">${FS.governorates_n} محافظة، توقعات صادرة منذ شباط 2024. المرجع ERA5-Land، وهو إعادة تحليل لا محطات. الأفق المختبر 7 أيام، والمنظومة تستخدم 16. مهارة الغبار والفيضان والموسمي غير مقيسة.</p>`;
     $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>${t('perf.read_title')}</h2>

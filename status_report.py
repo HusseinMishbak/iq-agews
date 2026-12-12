@@ -116,7 +116,8 @@ def main():
             o += table(["المؤشر", "المستوى فأعلى", "التوقع", "إصابات", "فائتة", "كاذبة", "POD", "FAR"],
                        [[n, cfg["levels"][k]["name"], lab, m["hits"], m["misses"], m["false_alarms"], pct(m["pod"]), pct(m["far"])]
                         for hz, n in (("heat", "الحر"), ("winter_cold", "برد الشتاء النادر")) for k in "12"
-                        for r, lab in (("raw", "خام"), ("corrected", "مصحَّح")) for m in [bt[r][hz][k]]])
+                        for r, lab in (("raw", "خام"), ("corrected", "مصحَّح في كل المحافظات"), ("operational", "كما يعمل فعلاً"))
+                        if hz in bt[r] for m in [bt[r][hz][k]]])
     h = pf.get("hindcast") or {}
     if h:
         o += ["### تكرار تجاوز العتبات على إعادة التحليل (لا يقيس مهارة التوقع)", ""]
