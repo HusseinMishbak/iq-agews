@@ -67,7 +67,7 @@ main > .hero { width: 100%; }
 /* ---- الأقسام: خط رفيع وعنوان، بلا صناديق ---- */
 .sect, .card h2 { font-size: 18px; font-weight: 400; color: var(--ink); margin: 0 0 16px; }
 main > .sect, .sect-row { border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 12px; }
-.sect-row { display: flex; justify-content: space-between; align-items: start; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 8px; }
+.sect-row { display: flex; justify-content: space-between; align-items: start; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
 .card { background: var(--card); border-top: 1px solid var(--rule); padding: 12px 0 8px; margin-top: 28px; overflow-x: auto; min-width: 0; }   /* الجداول العريضة تُمرَّر داخل قسمها */
 .card h3 { font-size: 15px; margin: 20px 0 8px; color: var(--ink); }
 .grid { display: grid; gap: 0 48px; } .grid > * { min-width: 0; }
@@ -144,4 +144,11 @@ footer { background: var(--foot); color: #fff; text-align: center; font-size: 14
   .hero.small .hero-in { grid-template-columns: 1fr 120px; gap: 12px; } .hero.small .hero-text { padding: 20px 0; }
   .lead { padding-top: 24px; } .lead h2 { font-size: 26px; } .mapbox { height: 320px; } .iraq text { font-size: 15px; } .badge { padding: 6px 12px; }
 }
-@media print { nav, .toolbar, .hero select { display: none !important; } }
+@media print {
+  :root { --hero: #fff; --hero-off: #dde3e7; --wrap: 100%; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  nav, .toolbar, .lang, label:has(select) { display: none !important; }
+  .hero { color: var(--ink); } .hero-in { grid-template-columns: 1fr 1fr; gap: 24px; } .hero-text { padding: 12px 0; }
+  .alert-card, .iraq, tr, li { break-inside: avoid; } .sect, .card h2 { break-after: avoid; }
+  footer { background: none; color: var(--muted); padding: 12px 0; }
+}

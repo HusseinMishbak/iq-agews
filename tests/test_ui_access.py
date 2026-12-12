@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "agews/assets/style.css").read_text("utf-8")
 APP = (ROOT / "agews/assets/app.js").read_text("utf-8")
-VAR = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{3,6})", CSS))
+VAR = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{3,6})", CSS.split("@media print")[0]))   # ألوان الشاشة؛ الطباعة تبدّل بعضها
 
 
 def lum(h):
@@ -50,6 +50,13 @@ class AccessTest(unittest.TestCase):
         self.assertGreaterEqual(contrast(VAR["hero"], "#fff"), 4.5)
         self.assertGreaterEqual(contrast(VAR["foot"], "#fff"), 4.5)
         self.assertIn("MARK = { 1: '!', 2: '!!', 3: '!!!' }", APP)   # الخريطة لا تعتمد على اللون وحده
+
+    def test_pages_fit_a_phone(self):
+        for page in ("index.html", "bulletin.html"):
+            self.assertIn('name="viewport"', (ROOT / "agews/assets" / page).read_text("utf-8"), page)
+
+    def test_arabic_map_names_are_not_split(self):
+        self.assertNotIn("<tspan", APP)   # محرك Safari يقطّع الكلمة العربية عند tspan
 
     def test_levels_do_not_rely_on_colour_alone(self):
         marks = re.findall(r'\.pill\.lv(\w)::before \{ content: "([^"]+)"', CSS)
