@@ -43,6 +43,7 @@
     <span>${t('txt.ui.008')} <b class="ltr">${esc(dm || '—')}</b></span>
     <span>${t('txt.ui.009')} <b>${active.length}</b></span>
     <span><a href="bulletin.html">${t('txt.ui.010')}</a></span>`;
+  if (D.sandbox) { const b = $('banner'); b.classList.add('demo'); b.textContent = t('page.sandbox'); }
   if (D.demo) {
     const b = $('banner'); b.classList.add('demo');
     b.textContent = t('txt.ui.011');
