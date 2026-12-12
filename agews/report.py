@@ -91,10 +91,11 @@ def build_cap(data, cfg, out):
     return files
 
 
-def update_alert_log(data, cfg, keep=500):
+def update_alert_log(data, cfg, keep=500, store_dir=None):
     """سجل تشغيلي: يقارن المستويات الحالية بالتشغيل السابق ويسجّل كل تغيير
     (جديد، تصاعد، تراجع، انتهاء). وضع العرض --demo يُسجَّل في ملف منفصل حتى لا يختلط بالحقيقي."""
-    base = Path(__file__).resolve().parent.parent / "data"
+    base = Path(store_dir) if store_dir else Path(__file__).resolve().parent.parent / "data"
+    base.mkdir(parents=True, exist_ok=True)
     suffix = "_demo" if data.get("demo") else ""
     state_p, log_p = base / f"alerts_state{suffix}.json", base / f"alerts_log{suffix}.json"
     prev = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
@@ -121,24 +122,25 @@ def update_alert_log(data, cfg, keep=500):
     return log[::-1]
 
 
-def build(data, cfg, gcfg, out, status_paths=()):
+def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
+    """store_dir: مجلد حالة التشغيل (سجل الإنذارات والمهام). الافتراضي data/؛ الاختبارات تمرر مجلداً مؤقتاً."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for r in data["results"]:
         for hz, h in r.get("hazards", {}).items():
             if h.get("level") is not None:
                 h["reason"] = reason_text(h, cfg)
-    data["alerts_log"] = update_alert_log(data, cfg)
+    data["alerts_log"] = update_alert_log(data, cfg, store_dir=store_dir)
     tasks = []
     if "protocols" in cfg:
-        tasks, k, issues = protocols.update(data, cfg, status_paths)
+        tasks, k, issues = protocols.update(data, cfg, status_paths, store_dir=store_dir)
         # اللوحة تعرض المهام القائمة وآخر 200 مهمة مغلقة فقط
         data["action_tasks"] = [t for t in tasks if t["closed"] is None] + [t for t in tasks if t["closed"]][-200:]
         data["action_kpis"], data["action_issues"] = k, issues
     reg_p = Path(__file__).resolve().parent.parent / "config" / "indicator_registry.json"
     reg_full = json.loads(reg_p.read_text("utf-8")) if reg_p.exists() else {}
     registry = reg_full.get("indicators", {})
-    data["alerts"] = AL.build(data, cfg, registry, tasks)
+    data["alerts"] = AL.build(data, cfg, registry, tasks, store_dir)
     data["cap_files"] = build_cap(data, cfg, out)
     payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": hazard_order(cfg),
                "source_registry": data.get("source_registry", {}), "indicator_registry": reg_full}
