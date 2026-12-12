@@ -71,3 +71,6 @@ nav.tabs a .count { display: inline-block; min-width: 18px; padding: 0 5px; bord
 .alert-row td:first-child { white-space: nowrap; }
 .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 6px; }
 .mapbox { height: 420px; border-radius: 8px; border: 1px solid var(--line); }
+
+/* الجداول العريضة تُمرَّر داخل بطاقتها، فلا تتجاوز الصفحة عرض الشاشة */
+.card { overflow-x: auto; min-width: 0; }

@@ -1,4 +1,4 @@
-# IQ-AgEWS – نموذج أولي لمنظومة الإنذار المبكر متعددة المخاطر للقطاع الزراعي العراقي
+# IQ-AgEWS – المنظومة العراقية للإنذار المبكر بالمخاطر الزراعية
 
 [![CI](https://github.com/HusseinMishbak/iq-agews/actions/workflows/ci.yml/badge.svg)](https://github.com/HusseinMishbak/iq-agews/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
