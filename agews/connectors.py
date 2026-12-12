@@ -14,14 +14,10 @@ import json
 import math
 import os
 import re
-import ssl
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from agews import csvsafe, manual
+from agews import csvsafe, manual, net
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = "IQ-AgEWS-connector/0.1"
@@ -33,35 +29,37 @@ class ConnectorError(Exception):
 
 
 # ---------------------------------------------------------------- HTTP
-def http_get(url, params=None, auth=None, ca_bundle=None, timeout=60):
-    if params:
-        url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
-    if not url.lower().startswith("https://"):
-        raise ConnectorError(f"يُسمح بـ https فقط: {url}")
-    headers = {"User-Agent": UA, "Accept": "application/json, application/xml, text/csv, */*"}
+def _auth_headers(auth):
+    """رأس التفويض من متغيرات البيئة فقط. لا تُكتب الأسرار في الإعداد."""
     auth = auth or {"type": "none"}
     if auth.get("type") == "token":
         tok = os.environ.get(auth.get("env", ""))
         if not tok:
             raise ConnectorError(f"متغير البيئة {auth.get('env')} غير مضبوط")
-        headers["Authorization"] = f"Bearer {tok}"
-    elif auth.get("type") == "basic":
+        return {"Authorization": f"Bearer {tok}"}
+    if auth.get("type") == "basic":
         import base64
         u, p = os.environ.get(auth.get("env_user", "")), os.environ.get(auth.get("env_password", ""))
         if not (u and p):
             raise ConnectorError("بيانات الدخول غير مضبوطة في متغيرات البيئة")
-        headers["Authorization"] = "Basic " + base64.b64encode(f"{u}:{p}".encode()).decode()
-    ctx = ssl.create_default_context(cafile=str(ROOT / ca_bundle) if ca_bundle else None)
+        return {"Authorization": "Basic " + base64.b64encode(f"{u}:{p}".encode()).decode()}
+    return {}
+
+
+def http_get(url, params=None, auth=None, ca_bundle=None, timeout=60, opener=None):
+    """طلب عبر العميل الموحد (net.py). يعيد (المحتوى، نوعه)، ويرفع ConnectorError برسالة مفهومة."""
+    if not net.build_url(url, params).lower().startswith("https://"):
+        raise ConnectorError(f"يُسمح بـ https فقط: {url}")
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout, context=ctx) as r:
-            return r.read(), r.headers.get("Content-Type", "")
-    except urllib.error.URLError as e:
-        reason = getattr(e, "reason", e)
-        if isinstance(reason, ssl.SSLCertVerificationError):
-            raise ConnectorError(
-                f"فشل التحقق من شهادة TLS للموقع ({reason.verify_message}). "
-                "لا يُتجاوز هذا الفحص. يجب أن يجدد مالك الموقع الشهادة، أو يُضاف ca_bundle رسمي.") from e
-        raise ConnectorError(f"تعذر الاتصال: {reason}") from e
+        r = net.request(url, params, headers={"Accept": "application/json, application/xml, text/csv, */*", **_auth_headers(auth)},
+                        ca_bundle=ca_bundle, timeout=timeout, ua=UA, opener=opener)
+    except net.TLSError as e:
+        raise ConnectorError(
+            f"فشل التحقق من شهادة TLS للموقع ({e}). "
+            "لا يُتجاوز هذا الفحص. يجب أن يجدد مالك الموقع الشهادة، أو يُضاف ca_bundle رسمي.") from e
+    except net.HttpError as e:
+        raise ConnectorError(f"تعذر الاتصال: {e}") from e
+    return r.body, r.content_type
 
 
 # ---------------------------------------------------------------- القراءة

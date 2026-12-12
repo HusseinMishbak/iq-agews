@@ -12,13 +12,11 @@
 """
 import json
 import re
-import ssl
 import time
-import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from . import cog, cropmask
+from . import cog, cropmask, net
 
 CATALOG = "https://data.apps.fao.org/gismgr/api/v2/catalog/workspaces/WAPOR-3/mapsets"
 CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
@@ -30,9 +28,7 @@ MAX_LAG_MONTHS = 3   # أقدم من ذلك: لا تُعرض القيمة كحا
 
 
 def _json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "IQ-AgEWS-wapor/0.1"})
-    with urllib.request.urlopen(req, timeout=120, context=ssl.create_default_context()) as r:
-        return json.loads(r.read())
+    return net.request(url, ua="IQ-AgEWS-wapor/0.1", timeout=120).json()
 
 
 def rasters(code, get=_json):

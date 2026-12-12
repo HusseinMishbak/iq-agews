@@ -9,13 +9,13 @@
 """
 import json
 import math
-import ssl
-import urllib.request
 from pathlib import Path
 
 from shapely import make_valid, set_precision
 from shapely.geometry import MultiPolygon, mapping, shape
 from shapely.ops import unary_union
+
+from agews import net
 
 PATH = Path(__file__).resolve().parent / "config/boundaries/irq_adm1.geojson"
 ADM2 = ("https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/"
@@ -36,9 +36,7 @@ def clean(g, holes=True):
 
 
 def main():
-    req = urllib.request.Request(ADM2, headers={"User-Agent": "IQ-AgEWS"})
-    with urllib.request.urlopen(req, timeout=120, context=ssl.create_default_context()) as r:
-        adm2 = json.loads(r.read())["features"]
+    adm2 = net.request(ADM2, timeout=120).json()["features"]
     found = [make_valid(shape(f["geometry"])) for f in adm2 if f["properties"]["shapeName"] in BAGHDAD]
     if len(found) != len(BAGHDAD):
         raise SystemExit(f"عدد أقضية بغداد {len(found)} لا {len(BAGHDAD)}")
