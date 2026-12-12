@@ -1332,18 +1332,32 @@
   "مبدئي: 100 و500 MW؛ يُعاير على أرشيف VIIRS.": "Provisional: 100 and 500 MW; to be calibrated on the VIIRS archive.",
   "NASA FIRMS – كشوف الحرائق النشطة (VIIRS)": "NASA FIRMS – active fire detections (VIIRS)",
   "يحتاج مفتاحاً يحفظه صاحب المشروع. شعلات الغاز في حقول النفط كشوف دائمة تُستبعد بقناع من الأرشيف قبل أي حكم.": "Needs a key saved by the project owner. Gas flares on oil fields are permanent detections and are excluded with an archive-based mask before any judgement.",
-  "معطّل حتى يُحفظ مفتاح FIRMS ويُستورد الأرشيف ويُبنى قناع الشعلات الغازية. العتبات مبدئية وتُعاير على مناخ المحافظة والشهر من أرشيف VIIRS.": "Disabled until the FIRMS key is saved, the archive imported and the gas-flare mask built. Thresholds are provisional and will be calibrated on the governorate's monthly climate from the VIIRS archive.",
   "رصد بالأقمار الصناعية": "Satellite observation",
   "هطول IMERG لثلاثة أشهر على الأراضي الزراعية (% من المعدل؛ تقاطع، لا يرفع المستوى)": "Three-month IMERG rainfall over cropland (% of normal; cross-check, does not raise the level)",
   "هطول IMERG نسبةً إلى المعدل": "IMERG rainfall, percent of normal",
   "هطول ثلاثة أشهر تنتهي بشهر إشارة الجفاف على النقاط الزراعية للمحافظة، نسبةً إلى معدل الأشهر نفسها 2001–2020.": "Rainfall over the governorate's cropland points for the three months ending in the month of the drought signal, as a percentage of the 2001–2020 mean for the same months.",
   "المناخ من الشهري النهائي. الأشهر الأحدث من اليومي Late مضروباً في نسبة النهائي إلى Late في آخر 12 شهراً مشتركة لكل محافظة.": "Climatology from the final monthly product. More recent months come from daily Late, multiplied by the final-to-Late ratio over the last 12 shared months for each governorate.",
   "Late: نحو 14 ساعة. النهائي V07: حتى أيلول 2025": "Late: about 14 hours. Final V07: up to September 2025",
-  "لم تُقرأ قيم حقيقية بعد: ينتظر رمز Earthdata. مناخ CHIRPS v3 مبني جزئياً على IMERG، فيُحسبان دليلاً واحداً. يُهمل في الموسم الجاف، وحين يقل التداخل عن 8 أشهر.": "No real values have been read yet: waiting for an Earthdata token. The CHIRPS v3 climatology is partly built on IMERG, so the two count as one piece of evidence. Ignored in the dry season and when fewer than 8 months overlap.",
   "0.1°، عند النقاط الزراعية (قناع ASIS)": "0.1°, at cropland points (ASIS mask)",
   "GPM IMERG V07 – الهطول الشهري واليومي (Late)": "GPM IMERG V07 – monthly and daily (Late) rainfall",
-  "يحتاج رمز Earthdata يحفظه صاحب المشروع. الشهري النهائي V07 يتوقف في أيلول 2025، فتُؤخذ الأشهر الأحدث من Late بعد تصحيح الفرق. يميل للخطأ في الهطول الخفيف بالمناطق الجافة. لم تُقرأ قيم حقيقية بعد.": "Needs an Earthdata token saved by the project owner. The final monthly V07 product stops in September 2025, so later months come from Late after correcting the difference. Prone to error for light rain in dry regions. No real values have been read yet.",
-  "مصدرا الهطول بالأقمار متعارضان، فلا أثر لهما على الثقة": "The two satellite rainfall sources disagree, so they do not affect confidence"
+  "مصدرا الهطول بالأقمار متعارضان، فلا أثر لهما على الثقة": "The two satellite rainfall sources disagree, so they do not affect confidence",
+  "كشوف الحرائق في 72 ساعة لكل قمر ÷ عتبة \"مراقبة\" للمحافظة والشهر": "72-hour fire detections per satellite ÷ \"Watch\" threshold for the governorate and month",
+  "كشوف الحرائق ÷ عتبة \"مراقبة\" المحلية": "Fire detections ÷ local \"Watch\" threshold",
+  "كشوف الحرائق في 72 ساعة لكل قمر ÷ عتبة \"إنذار\" للمحافظة والشهر": "72-hour fire detections per satellite ÷ \"Warning\" threshold for the governorate and month",
+  "كشوف الحرائق ÷ عتبة \"إنذار\" المحلية": "Fire detections ÷ local \"Warning\" threshold",
+  "كشوف الحرائق في 72 ساعة لكل قمر ÷ عتبة \"تنبيه\" للمحافظة والشهر": "72-hour fire detections per satellite ÷ \"Alert\" threshold for the governorate and month",
+  "كشوف الحرائق ÷ عتبة \"تنبيه\" المحلية": "Fire detections ÷ local \"Alert\" threshold",
+  "NASA FIRMS (VIIRS) + مناخ 2012–2026": "NASA FIRMS (VIIRS) + 2012–2026 climatology",
+  "كشوف 72 ساعة على الأراضي الزراعية لكل قمر VIIRS عامل، مقسومة على عتبة المحافظة في الشهر الجاري.": "72-hour cropland detections per operating VIIRS satellite, divided by the governorate threshold for the current month.",
+  "أعلى نافذتين من ثلاثة أيام، المنتهية اليوم أو أمس. العتبة مئين من أيام الشهر ± 15 يوماً في أرشيف VIIRS، ولا تقل عن حد أدنى.": "The higher of two three-day windows, ending today or yesterday. The threshold is a percentile of the days within the month ± 15 days in the VIIRS archive, with a minimum.",
+  "النسبة ≥ 1. العتبات في config/fire_climatology.json، مبدئية ومعايرة على المناخ لا على الضرر.": "Ratio ≥ 1. Thresholds are in config/fire_climatology.json; provisional, calibrated on climate and not on damage.",
+  "الدخان والغيوم تحجب الكشف. لا يميّز حرق المخلفات المتعمد من حريق المحصول.": "Smoke and cloud hide detections. Does not separate deliberate residue burning from a crop fire.",
+  "يُعرض للسياق. المستوى من fire_ratio_1 إلى fire_ratio_3.": "Shown for context. The level comes from fire_ratio_1 to fire_ratio_3.",
+  "لم تُعاير عتبات الحرائق لهذه المحافظة": "Fire thresholds have not been calibrated for this governorate",
+  "معامل تصحيح Late من سنة واحدة ويتفاوت بين المحافظات، فلا يؤثر المؤشر إلا إن بقي الحكم نفسه بالتصحيح وبدونه. يُهمل حين يخرج المعامل عن 0.5–2 (البصرة حالياً)، وفي الموسم الجاف. مناخ CHIRPS v3 مبني جزئياً على IMERG، فيُحسبان دليلاً واحداً.": "The Late correction comes from a single year and varies between governorates, so the indicator counts only if the verdict is the same with and without it. Ignored when the factor falls outside 0.5–2 (Basra at present) and in the dry season. The CHIRPS v3 climatology is partly built on IMERG, so the two count as one piece of evidence.",
+  "يحتاج رمز Earthdata يحفظه صاحب المشروع. الشهري النهائي V07 يتوقف في أيلول 2025، فتُؤخذ الأشهر الأحدث من Late بعد تصحيح الفرق. يميل للخطأ في الهطول الخفيف بالمناطق الجافة. يقلّل هطول الجبال.": "Needs an Earthdata token saved by the project owner. The final monthly V07 product stops in September 2025, so later months come from Late after correcting the difference. Prone to error for light rain in dry regions. Underestimates mountain precipitation.",
+  "معطّل حتى يُراجع المختصون العتبات ويُضاف بروتوكول. العتبات لكل محافظة وشهر في config/fire_climatology.json، معايرة على أرشيف VIIRS 2012–2026 لا على الضرر.": "Disabled until specialists review the thresholds and a protocol is added. Thresholds per governorate and month are in config/fire_climatology.json, calibrated on the 2012–2026 VIIRS archive and not on damage.",
+  "لا رصد كافياً من أقمار VIIRS في آخر ثلاثة أيام، فلا يُحكم على الحرائق": "Not enough VIIRS observations in the last three days, so fires cannot be assessed"
  },
  "_patterns": [
   [
@@ -1537,6 +1551,10 @@
   [
    "IMERG على الأراضي الزراعية لا يؤكد العجز \\(هطول 3 أشهر = (\\S+)% من المعدل حتى (\\S+)\\)",
    "IMERG over cropland does not confirm the deficit (3-month rainfall = $1% of normal up to $2)"
+  ],
+  [
+   "سجل الكشوف الحديث ناقص \\((\\d+) من (\\d+) يوماً\\)، فلا تُميَّز الشعلات الجديدة من الحرائق",
+   "The recent detection history is incomplete ($1 of $2 days), so new flares cannot be told from fires"
   ]
  ]
 }

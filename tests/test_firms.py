@@ -1,11 +1,12 @@
 """الحرائق الزراعية من FIRMS: الطلب وحماية المفتاح، والتصفية، واستبعاد الشعلات الغازية. بلا شبكة ولا مفتاح حقيقي."""
 import io
+import json
 import os
 import sys
 import tempfile
 import unittest
 import urllib.error
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -110,7 +111,19 @@ class FilterTest(unittest.TestCase):
 
     def test_indicators_count_last_three_days(self):
         det = [{"frp": 5.0, "date": "2027-05-20"}, {"frp": 2.5, "date": "2027-05-18"}, {"frp": 9.0, "date": "2027-05-17"}]
-        self.assertEqual(firms.indicators(det, date(2027, 5, 20)), {"fire_count_72h": 2, "fire_frp_72h": 7.5})
+        thr = {"5": [1, 2, 4]}
+        one = {f"2027-05-{d}": 1 for d in range(15, 21)}
+        self.assertEqual(firms.indicators(det, date(2027, 5, 20), one, thr),
+                         {"fire_count_72h": 2, "fire_frp_72h": 7.5, "fire_ratio_1": 2.0, "fire_ratio_2": 1.0, "fire_ratio_3": 0.5})
+        two = {d: 2 for d in one}                                                 # قمران رصدا العدد نفسه: النسبة نصفها
+        self.assertEqual(firms.indicators(det, date(2027, 5, 20), two, thr)["fire_ratio_1"], 1.0)
+        self.assertIsNone(firms.indicators(det, date(2027, 5, 20), {}, thr)["fire_ratio_1"])          # لا قمر عامل
+        self.assertIsNone(firms.indicators(det, date(2027, 5, 20), one, {})["fire_ratio_1"])          # لا عتبات
+
+    def test_window_ending_yesterday_covers_the_incomplete_day(self):
+        det = [{"frp": 1.0, "date": "2027-05-17"}] * 6
+        sats = {f"2027-05-{d}": 1 for d in range(15, 21)}
+        self.assertEqual(firms.indicators(det, date(2027, 5, 20), sats, {"5": [3, 6, 12]})["fire_ratio_2"], 1.0)
 
     def test_real_boundaries_place_points(self):
         a = firms.Area()
@@ -127,6 +140,48 @@ class CacheAndPipelineTest(unittest.TestCase):
     def area(self):
         return firms.Area(boundaries={"g": SQUARE}, cropland={"g": [[44.5, 33.5]]}, steps={"g": 0.1})
 
+    @staticmethod
+    def history(days=30, cells=()):
+        return {(date(2027, 5, 20) - timedelta(days=i)).isoformat(): list(cells) for i in range(days)}
+
+    def test_recent_history_is_backfilled_once(self):
+        from datetime import datetime
+        calls = []
+
+        def op(req):
+            calls.append(req.full_url)
+            return Resp((HEAD + "33.5,44.5,330,0.4,0.4,2027-05-20,1030,N,VIIRS,h,2,290,8.0,D\n").encode())
+        for _ in range(2):
+            firms.update_cache(key=KEY, today=date(2027, 5, 20), opener=op, cache=self.cache, now=datetime(2027, 5, 20, 6))
+        back = [u for u in calls if not u.endswith("/4/2027-05-17")]
+        self.assertEqual(len(back), 6 * len(firms.NRT_SOURCES))                  # 26 يوماً ناقصة، مرة واحدة
+        doc = json.loads((self.cache / "firms_nrt.json").read_text())
+        self.assertEqual(len(doc["recent"]), 30)
+        self.assertEqual(doc["recent"]["2027-05-20"], [list(firms._cell(44.5, 33.5))])
+
+    def test_new_flare_is_masked_and_short_history_gives_no_evidence(self):
+        from datetime import datetime
+        firms.save_static([], "اختبار", cache=self.cache)
+        rows = [row(33.5, 44.5, "h", day="2027-05-20")]
+        cell = [list(firms._cell(44.5, 33.5))]
+
+        def run(recent, at):
+            (self.cache / "firms_nrt.json").write_text(json.dumps({"fetched_at": at, "rows": rows, "recent": recent}))
+            return firms.by_governorate(datetime(2027, 5, 20, 6), cache=self.cache, area=self.area())
+        self.assertEqual(len(run({**self.history(), **self.history(5, cell)}, "2027-05-20T05:00")[0]["g"]), 1)
+        self.assertEqual(run({**self.history(), **self.history(6, cell)}, "2027-05-20T05:10")[0], {})
+        dets, why = run(self.history(10), "2027-05-20T05:20")
+        self.assertIsNone(dets)
+        self.assertIn("ناقص", why)
+
+    def test_climatology_covers_every_governorate_and_month(self):
+        c = firms.climatology()
+        self.assertEqual(set(c), set(firms.Area().crop))
+        for months in c.values():
+            self.assertEqual(set(months), {str(m) for m in range(1, 13)})
+            for a, b, d in months.values():
+                self.assertTrue(0 < a < b < d)
+
     def test_update_cache_keeps_working_sources_and_hides_key(self):
         from datetime import datetime
         calls = []
@@ -140,7 +195,7 @@ class CacheAndPipelineTest(unittest.TestCase):
             n = firms.update_cache(key=KEY, today=date(2027, 5, 20), opener=op, cache=self.cache, now=datetime(2027, 5, 20, 6))
         doc = (self.cache / "firms_nrt.json").read_text()
         self.assertEqual(n, 2)
-        self.assertTrue(all(u.endswith("/3/2027-05-18") for u in calls))       # نافذة 72 ساعة كاملة
+        self.assertTrue(any(u.endswith("/4/2027-05-17") for u in calls))                                # نافذتا 72 ساعة
         self.assertNotIn(KEY, doc)
         self.assertIn("VIIRS_NOAA21_NRT", doc)                                 # الخطأ مسجل باسم المصدر
 
@@ -162,10 +217,10 @@ class CacheAndPipelineTest(unittest.TestCase):
         cfg = json.loads((ROOT / "config" / "hazards.json").read_text("utf-8"))
         self.assertFalse(cfg["hazards"]["fire"]["operational"])                   # معطّل حتى المفتاح والأرشيف
         firms.save_static([firms._cell(44.55, 33.55)], "اختبار", cache=self.cache)
-        rows = [row(33.5 + i * 0.001, 44.5, "h", day="2027-05-20") for i in range(12)] + [row(33.55, 44.55, day="2027-05-20")]
-        (self.cache / "firms_nrt.json").write_text(json.dumps({"fetched_at": "2027-05-20T05:00", "rows": rows}))
+        rows = [row(33.5 + i * 0.001, 44.5, "h", day="2027-05-20") for i in range(12)] + [row(33.55, 44.55, day=f"2027-05-{d}") for d in (18, 19, 20)]
+        (self.cache / "firms_nrt.json").write_text(json.dumps({"fetched_at": "2027-05-20T05:00", "rows": rows, "recent": self.history()}))
         dets, why = firms.by_governorate(datetime(2027, 5, 20, 6), cache=self.cache, area=self.area())
-        ind = firms.indicators(dets["g"], date(2027, 5, 20))
+        ind = firms.indicators(dets["g"], date(2027, 5, 20), why, {"5": [3, 10, 30]})
         self.assertEqual(ind["fire_count_72h"], 12)                              # الشعلة الثابتة مستبعدة
         self.assertEqual(evaluate(cfg["hazards"]["fire"], ind, cfg["indicators"])["level"], 2)
 

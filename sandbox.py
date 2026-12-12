@@ -65,7 +65,7 @@ CASES = {
         ("babil", "livestock_heat", 3, "رطوبة مرتفعة مع حر معتاد: إجهاد للماشية لا للمحاصيل"),
         ("muthanna", "dust", 3, "غبار نادر محلياً"),
         ("dhiqar", "drought", 0, "صيف بلا مطر معتاد: الجفاف المناخي ليس إنذاراً"),
-        ("salahaddin", "fire", 2, "12 كشفاً لحريق حقول على أرض زراعية"),
+        ("salahaddin", "fire", 2, "كشوف حريق حقول بين عتبتي الإنذار والتنبيه لهذا الشهر"),
         ("basra", "fire", 0, "شعلة غاز دائمة: يستبعدها قناع المصادر الثابتة"),
     ],
 }
@@ -161,14 +161,17 @@ def write_fires(scene, today):
     crop = json.loads((ROOT / "config/asis_cropland_points.json").read_text("utf-8"))["governorates"]
     (fx, fy), (gx, gy) = crop["salahaddin"]["points"][0], crop["basra"]["points"][0]
     rows = []
+    recent = {(today - timedelta(days=i)).isoformat(): [] for i in range(FI.RECENT_WINDOW)}
     if scene == "summer":
         day = today.isoformat()
-        rows += [{"latitude": f"{fy + i * 0.001:.4f}", "longitude": f"{fx:.4f}", "confidence": "h", "acq_date": day, "acq_time": "1030",
-                  "satellite": "N", "frp": "8.0"} for i in range(12)]
-        rows += [{"latitude": f"{gy:.4f}", "longitude": f"{gx:.4f}", "confidence": "n", "acq_date": day, "acq_time": "0130",
-                  "satellite": "N", "frp": "40.0"} for _ in range(12)]
+        need = FI.climatology()["salahaddin"][str(today.month)]           # بين عتبتي الإنذار والتنبيه
+        n = round((need[1] + need[2]) / 2)
+        rows += [{"latitude": f"{fy + (i % 12) * 0.001:.4f}", "longitude": f"{fx:.4f}", "confidence": "h", "acq_date": day, "acq_time": "1030",
+                  "satellite": "N", "frp": "8.0"} for i in range(n)]
+    rows += [{"latitude": f"{gy:.4f}", "longitude": f"{gx:.4f}", "confidence": "n", "acq_date": (today - timedelta(days=k % 4)).isoformat(), "acq_time": "0130",
+              "satellite": "N", "frp": "40.0"} for k in range(12)]
     FI.save_static([FI._cell(gx, gy)], SRC, cache=S.CACHE)
-    (S.CACHE / "firms_nrt.json").write_text(json.dumps({"fetched_at": f"{today.isoformat()}T05:00", "rows": rows}), "utf-8")
+    (S.CACHE / "firms_nrt.json").write_text(json.dumps({"fetched_at": f"{today.isoformat()}T05:00", "recent": recent, "rows": rows}), "utf-8")
 
 
 def write_inputs(scene, today):
