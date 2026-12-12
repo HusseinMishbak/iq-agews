@@ -1,13 +1,13 @@
 :root {
   --navy: #1f4e79; --ink: #1b2430; --muted: #5f6b7a; --line: #dde3ea; --bg: #f4f6f9; --card: #fff;
-  --l0: #2e7d32; --l1: #f9a825; --l2: #ef6c00; --l3: #c62828; --rec: #1565c0; --na: #b0b8c1;
+  --l0: #2e7d32; --l1: #f9a825; --l2: #ef6c00; --l3: #c62828; --rec: #1565c0; --na: #b0b8c1; --warn-ink: #9a3d00;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
 header { background: var(--navy); color: #fff; padding: 18px 28px; }
 header h1 { margin: 0; font-size: 22px; }
-header .sub { opacity: .85; font-size: 14px; margin-top: 4px; }
-header .meta { font-size: 13px; opacity: .85; margin-top: 8px; display: flex; gap: 18px; flex-wrap: wrap; }
+header .sub { opacity: .92; font-size: 14px; margin-top: 4px; }
+header .meta { font-size: 13px; opacity: .92; margin-top: 8px; display: flex; gap: 18px; flex-wrap: wrap; }
 header a { color: #fff; }
 .banner { background: #fff4e5; border-bottom: 1px solid #f3d19c; padding: 8px 28px; font-size: 13px; color: #7a4b00; }
 .banner.demo { background: #fdecea; border-color: #f5b5ae; color: #8a1c12; }
@@ -37,8 +37,8 @@ th { background: #eef2f7; color: var(--navy); font-weight: 600; }
 .muted { color: var(--muted); font-size: 13px; }
 .ev { margin: 6px 0; font-size: 13px; }
 .ev .ok { color: var(--l0); font-weight: 700; }
-.ev .no { color: #9aa4af; }
-.ev .na { color: var(--l2); }
+.ev .no { color: var(--muted); }
+.ev .na { color: var(--warn-ink); }
 .haz { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
 .haz-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .haz-head b { font-size: 15px; }
@@ -79,3 +79,10 @@ nav.tabs a .count { display: inline-block; min-width: 18px; padding: 0 5px; bord
 .lang button[aria-pressed="true"] { background: #fff; color: var(--navy); border-color: #fff; cursor: default; }
 .page .lang button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
 .banner.note { background: #eef2f7; color: #33475b; }
+
+/* ---- المستويات: لون ورمز ونص. الأصفر والبرتقالي والرمادي بنص داكن ---- */
+.lv1, .lv2, .lvn, .kpi.lv1, .kpi.lv2, .matrix td.cell.lv1, .matrix td.cell.lv2, .matrix td.cell.lvn { color: #1b1200; }
+.pill.lv0::before { content: "✓ "; } .pill.lv1::before { content: "! "; } .pill.lv2::before { content: "!! "; } .pill.lv3::before { content: "!!! "; } .pill.lvn::before { content: "? "; }
+.kpi.plain { background: #eef2f7; color: var(--ink); }
+:focus-visible { outline: 3px solid #1565c0; outline-offset: 2px; }
+header :focus-visible, nav.tabs :focus-visible { outline-color: #ffd54f; }

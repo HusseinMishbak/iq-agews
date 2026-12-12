@@ -58,6 +58,27 @@ class ForecastLogTest(Tmp):
 class DailyTest(Tmp):
     NOW = datetime(2027, 1, 1, 6)
 
+    def setUp(self):
+        super().setUp()
+        p = mock.patch.object(daily, "BACKUP", self.d / "backup")      # لا يُكتب في مجلد المستخدم
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_irreplaceable_files_are_backed_up_and_old_copies_rotated(self):
+        (self.d / "forecast_log.json").write_text('{"x": 1}')
+        for i in range(33):
+            self.run_daily(self.NOW + timedelta(days=i))
+        days = sorted(p.name for p in (self.d / "backup").iterdir())
+        self.assertEqual((len(days), days[-1]), (30, "2027-02-02"))
+        self.assertEqual((self.d / "backup" / days[-1] / "forecast_log.json").read_text(), '{"x": 1}')
+
+    def test_backup_failure_is_reported_but_does_not_fail_the_run(self):
+        (self.d / "forecast_log.json").write_text("{}")
+        (self.d / "backup").write_text("ملف لا مجلد")
+        r, _ = self.run_daily(self.NOW)
+        self.assertTrue(r["ok"])
+        self.assertIn("النسخ الاحتياطي فشل", daily.describe(r))
+
     def run_daily(self, when, ok=True, fail=()):
         seen = []
 

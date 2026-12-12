@@ -894,7 +894,7 @@
   "كما في thi_run_l1.": "As for thi_run_l1.",
   "≥ 3 أيام إنذار؛ مبدئي.": "≥ 3 days Warning; preliminary.",
   "أيام بإجهاد حراري استثنائي للماشية": "Days of exceptional heat stress for livestock",
-  "عدد أيام التوقع التي يتجاوز فيها THI المئين 99 الشهري والحد 89 (شديد جداً عند Armstrong) معاً.": "Number of forecast days with THI above both the monthly 99th percentile and the limit of 89 (very severe in Armstrong).",
+  "عدد أيام التوقع التي يتجاوز فيها THI المئين 99 الشهري والحد 89 (قرب بداية الفئة الشديدة عند Armstrong 1994) معاً.": "Number of forecast days with THI above both the monthly 99th percentile and the limit of 89 (near the start of the severe class in Armstrong 1994).",
   "كما في thi_run_l1 بالمئين 99.": "As for thi_run_l1 with the 99th percentile.",
   "المئين 99 من نحو 30 سنة غير مستقر نسبياً.": "The 99th percentile from about 30 years is relatively unstable.",
   "≥ 1 يوم تنبيه؛ مبدئي.": "≥ 1 day Alert; preliminary.",

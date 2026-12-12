@@ -15,7 +15,9 @@
   const esc = (s) => String(tx(s ?? '')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
   const lvlName = (l, rec) => rec ? tx(C.recovery.name) : (l == null ? t('txt.ui.001') : tx(C.levels[l].name));
-  const pill = (l, rec) => `<span class="pill" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
+  // الرمز قبل الاسم يميّز المستوى لمن لا يفرّق الألوان (style.css)، ولون النص يحقق تبايناً ≥ 4.5
+  const lvlClass = (l, rec) => `lv${rec ? 'r' : l ?? 'n'}`;
+  const pill = (l, rec) => `<span class="pill ${lvlClass(l, rec)}" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
   const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
   const active = D.results.filter((r) => !r.skipped);
@@ -231,7 +233,7 @@
     if (z.no_data) return h + `<p class="muted">${t('txt.ui.085')}${(z.reasons || []).length ? ` ${t('txt.ui.084')} ` + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
     if (z.reason) h += `<p><b>${t('txt.ui.084')}</b> ${esc(z.reason)}</p>`;
     if (z.level && 'report_status' in z) h += `<p><b>${t('report.status')}:</b> ${esc(REPORT[z.report_status] || t('report.unspecified'))}${z.capped_by_status ? ` (${t('report.capped')})` : ''}</p>`;
-    if (z.held_back) h += `<p style="color:var(--l2)">${t('txt.ui.086', { v1: lvlName(z.raw_level) })}</p>`;
+    if (z.held_back) h += `<p style="color:var(--warn-ink)">${t('txt.ui.086', { v1: lvlName(z.raw_level) })}</p>`;
     if (acts.length) h += `<div class="actions"><b>${t('txt.ui.088')}${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">${t('txt.ui.087', { v1: esc(agency(P.activation.lead)) })} ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
     if (z.evidence?.length) h += `<details><summary>${t('txt.ui.089')}</summary>${evidenceHtml(z)}</details>`;
     return h + '</div>';
@@ -240,13 +242,23 @@
   const matrix = () => {
     const head = `<tr><th>${t('txt.ui.090')}</th>${ORDER.map((k) => `<th>${esc(C.hazards[k].name)}</th>`).join('')}<th>${t('txt.ui.091')}</th></tr>`;
     const rows = active.map((r) => `<tr class="row ${r.id === gov ? 'sel' : ''}"><td class="gov" data-g="${r.id}">${esc(r.name)}</td>${ORDER.map((k) => {
-      const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell" style="background:var(--na)">—</td>';
-      return `<td class="cell" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</td>`;
+      const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell lvn" style="background:var(--na)">—</td>';
+      return `<td class="cell ${lvlClass(z.level, z.recovery)}" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</td>`;
     }).join('')}<td>${overallPill(r)}${covTag(r)}</td></tr>`).join('');
     const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} ${t('txt.ui.092')} <code>python3 run.py --all</code></td></tr>` : '';
     return `<table class="matrix">${head}${rows}${sk}</table>`;
   };
-  const bindGov = () => document.querySelectorAll('[data-g]').forEach((el) => el.addEventListener('click', () => { gov = el.dataset.g; $('govsel').value = gov; render(); }));
+  const pickGov = (id) => { gov = id; $('govsel').value = gov; render(); };
+  const bindGov = () => document.querySelectorAll('[data-g]').forEach((el) => {
+    el.addEventListener('click', () => pickGov(el.dataset.g));
+    if (!el.classList.contains('gov')) return;          // خلايا المصفوفة تكرر الصف نفسه: اسم المحافظة وحده يكفي لوحة المفاتيح
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); pickGov(el.dataset.g);
+      document.querySelector(`.gov[data-g="${el.dataset.g}"]`)?.focus();
+    });
+  });
 
   // ================================================================ الأقسام
   let layerKey = 'overall';
@@ -259,7 +271,7 @@
         <div class="layerbar">${Object.entries(LAYERS).map(([k, L]) => `<button data-layer="${k}" class="${k === layerKey ? 'on' : ''}">${esc(L.name)}</button>`).join('')}</div>
         <div id="map1" class="mapbox"></div><div class="legend">${LAYERS[layerKey].legend()}</div></section>
       <section class="card"><h2>${t('txt.overview.003')}</h2>
-        <div class="kpis">${[0, 1, 2, 3].map((l) => `<div class="kpi" style="background:${C.levels[l].color}"><b>${counts[l]}</b><span>${tx(C.levels[l].name)}</span></div>`).join('')}</div>
+        <div class="kpis">${[0, 1, 2, 3].map((l) => `<div class="kpi ${lvlClass(l)}" style="background:${C.levels[l].color}"><b>${counts[l]}</b><span>${tx(C.levels[l].name)}</span></div>`).join('')}</div>
         <h3>${t('txt.overview.004')}${activeAlerts.length})</h3>
         ${activeAlerts.length ? `<table>${activeAlerts.slice(0, 10).map((a) => `<tr><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.overview.001')}</p>`}
         <p class="muted"><a href="#alerts">${t('txt.overview.005')}</a></p></section></div>
@@ -461,10 +473,10 @@
         `<section class="card"><h2>${t('txt.sources.015')}</h2>` +
           `<p>${t('txt.sources.016')} <b class="ltr">` + esc(synced) + '</b></p>' +
           '<div class="kpis">' +
-            '<div class="kpi"><b>' + esc(N.dataset_total ?? '—') + `</b><span>${t('txt.sources.017')}</span></div>` +
-            '<div class="kpi"><b>' + esc(N.organization_total ?? '—') + `</b><span>${t('txt.sources.018')}</span></div>` +
-            '<div class="kpi"><b>' + datasets.length + `</b><span>${t('txt.sources.019')}</span></div>` +
-            '<div class="kpi"><b>' + organizations.length + `</b><span>${t('txt.sources.020')}</span></div>` +
+            '<div class="kpi plain"><b>' + esc(N.dataset_total ?? '—') + `</b><span>${t('txt.sources.017')}</span></div>` +
+            '<div class="kpi plain"><b>' + esc(N.organization_total ?? '—') + `</b><span>${t('txt.sources.018')}</span></div>` +
+            '<div class="kpi plain"><b>' + datasets.length + `</b><span>${t('txt.sources.019')}</span></div>` +
+            '<div class="kpi plain"><b>' + organizations.length + `</b><span>${t('txt.sources.020')}</span></div>` +
           '</div>' +
           '<p><span class="pill" style="background:' + (N.success && !N.stale ? 'var(--l0)' : 'var(--na)') + '">' + esc(state) + '</span> ' +
           `<span class="muted">${t('txt.sources.021')}</span></p>` +
@@ -516,7 +528,7 @@
   }
 
   // سجل الإنذار الكامل (agews/alerts.py): الثقة وأسبابها، الصلاحية، طبيعة البيانات، القطاعات، التوصية، المراجعة
-  const CONF_COLOR = { 'عالية': 'var(--l0)', 'متوسطة': 'var(--l1)', 'منخفضة': 'var(--l3)' };
+  const CONF_COLOR = { 'عالية': 'var(--l0)', 'متوسطة': 'var(--warn-ink)', 'منخفضة': 'var(--l3)' };
   function alertRecords() {
     const A2 = D.alerts;
     if (!A2) return activeAlerts.length ? `<table><tr><th>${t('txt.drought.002')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.ui.090')}</th><th>${t('txt.ui.111')}</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.overview.001')}</p>`;

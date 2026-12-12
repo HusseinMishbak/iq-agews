@@ -841,7 +841,7 @@
       "alert_suitability": "eligible_provisional",
       "name_ar": "أيام بإجهاد حراري استثنائي للماشية",
       "name_en": "Days with THI ≥ max(local monthly p99, 89)",
-      "definition_ar": "عدد أيام التوقع التي يتجاوز فيها THI المئين 99 الشهري والحد 89 (شديد جداً عند Armstrong) معاً.",
+      "definition_ar": "عدد أيام التوقع التي يتجاوز فيها THI المئين 99 الشهري والحد 89 (قرب بداية الفئة الشديدة عند Armstrong 1994) معاً.",
       "method_ar": "كما في thi_run_l1 بالمئين 99.",
       "validity_limits_ar": "المئين 99 من نحو 30 سنة غير مستقر نسبياً.",
       "threshold_method_ar": "≥ 1 يوم تنبيه؛ مبدئي."

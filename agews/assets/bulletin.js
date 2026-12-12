@@ -5,7 +5,7 @@
   const { t, tx, SEP, SEP2, TO } = window.AGEWS_I18N(A);
   document.title = t('txt.bulletin.001');
   const esc = (s) => String(tx(s ?? '')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const pill = (l, rec) => `<span class="pill" style="background:${rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color)}">${rec ? tx(C.recovery.name) : (l == null ? t('txt.bulletin.002') : tx(C.levels[l].name))}</span>`;
+  const pill = (l, rec) => `<span class="pill lv${rec ? 'r' : l ?? 'n'}" style="background:${rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color)}">${rec ? tx(C.recovery.name) : (l == null ? t('txt.bulletin.002') : tx(C.levels[l].name))}</span>`;
   const PERIODS = { daily: [t('txt.bulletin.003'), 1, t('txt.bulletin.004')], weekly: [t('txt.bulletin.005'), 7, t('txt.bulletin.006')], monthly: [t('txt.bulletin.007'), 30, t('txt.bulletin.008')] };
   const SECTORS = { all: t('txt.bulletin.009'), crops: t('txt.bulletin.010'), livestock: t('txt.bulletin.011'), irrigation_water: t('txt.bulletin.012'),
     soil_land: t('txt.bulletin.013'), rangeland: t('txt.bulletin.014') };
