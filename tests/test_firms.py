@@ -117,5 +117,57 @@ class FilterTest(unittest.TestCase):
         self.assertEqual((a.governorate(44.4, 33.3), a.governorate(47.8, 30.5), a.governorate(40.0, 40.0)), ("baghdad", "basra", None))
 
 
+class CacheAndPipelineTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.cache = Path(self.tmp.name)
+        firms._MEMO.clear()
+
+    def area(self):
+        return firms.Area(boundaries={"g": SQUARE}, cropland={"g": [[44.5, 33.5]]}, steps={"g": 0.1})
+
+    def test_update_cache_keeps_working_sources_and_hides_key(self):
+        from datetime import datetime
+        calls = []
+
+        def op(req):
+            calls.append(req.full_url)
+            if "NOAA21" in req.full_url:
+                raise urllib.error.HTTPError("u", 500, "x", {}, io.BytesIO(KEY.encode()))
+            return Resp((HEAD + "33.5,44.5,330,0.4,0.4,2027-05-20,1030,N,VIIRS,h,2,290,8.0,D\n").encode())
+        with mock.patch("time.sleep"):
+            n = firms.update_cache(key=KEY, today=date(2027, 5, 20), opener=op, cache=self.cache, now=datetime(2027, 5, 20, 6))
+        doc = (self.cache / "firms_nrt.json").read_text()
+        self.assertEqual(n, 2)
+        self.assertNotIn(KEY, doc)
+        self.assertIn("VIIRS_NOAA21_NRT", doc)                                 # الخطأ مسجل باسم المصدر
+
+    def test_no_mask_or_old_detections_means_no_evidence(self):
+        from datetime import datetime
+        dets, why = firms.by_governorate(datetime(2027, 5, 20, 6), cache=self.cache, area=self.area())
+        self.assertIsNone(dets)
+        self.assertIn("الشعلات", why)
+        firms.save_static([], "اختبار", cache=self.cache)
+        (self.cache / "firms_nrt.json").write_text('{"fetched_at": "2027-05-17T06:00", "rows": []}')
+        dets, why = firms.by_governorate(datetime(2027, 5, 20, 6), cache=self.cache, area=self.area())
+        self.assertIsNone(dets)
+        self.assertIn("قديمة", why)
+
+    def test_detections_reach_a_level_when_the_hazard_is_enabled(self):
+        import json
+        from datetime import datetime
+        from agews.triggers import evaluate
+        cfg = json.loads((ROOT / "config" / "hazards.json").read_text("utf-8"))
+        self.assertFalse(cfg["hazards"]["fire"]["operational"])                   # معطّل حتى المفتاح والأرشيف
+        firms.save_static([firms._cell(44.55, 33.55)], "اختبار", cache=self.cache)
+        rows = [row(33.5 + i * 0.001, 44.5, "h", day="2027-05-20") for i in range(12)] + [row(33.55, 44.55, day="2027-05-20")]
+        (self.cache / "firms_nrt.json").write_text(json.dumps({"fetched_at": "2027-05-20T05:00", "rows": rows}))
+        dets, why = firms.by_governorate(datetime(2027, 5, 20, 6), cache=self.cache, area=self.area())
+        ind = firms.indicators(dets["g"], date(2027, 5, 20))
+        self.assertEqual(ind["fire_count_72h"], 12)                              # الشعلة الثابتة مستبعدة
+        self.assertEqual(evaluate(cfg["hazards"]["fire"], ind, cfg["indicators"])["level"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

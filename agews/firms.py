@@ -155,3 +155,59 @@ def indicators(detections, today, hours=72):
     since = (today - timedelta(days=max(1, hours // 24) - 1)).isoformat()
     recent = [d for d in detections if (d.get("date") or "") >= since]
     return {"fire_count_72h": len(recent), "fire_frp_72h": round(sum(d["frp"] for d in recent), 1)}
+
+
+# ------------------------------------------------------------------ التخزين وخط المعالجة
+# data/cache/firms_nrt.json: آخر كشوف NRT للعراق. data/cache/firms_static.json: قناع المصادر الثابتة من الأرشيف.
+CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
+NRT_MAX_AGE_H = 36
+
+
+def update_cache(key=None, today=None, opener=None, cache=None, now=None):
+    """يجلب آخر يومين من كل مصدر VIIRS NRT ويحفظها. يعيد عدد الصفوف. مصدر يفشل لا يوقف البقية."""
+    from datetime import datetime
+    cache, today = Path(cache or CACHE), today or date.today()
+    rows, errors = [], []
+    for src in NRT_SOURCES:
+        try:
+            rows += fetch(src, 2, today - timedelta(days=1), key=key, opener=opener)
+        except FirmsError as e:
+            errors.append(f"{src}: {e}")
+    if not rows and errors:
+        raise FirmsError("؛ ".join(errors))
+    cache.mkdir(parents=True, exist_ok=True)
+    doc = {"fetched_at": (now or datetime.now()).isoformat(timespec="minutes"), "sources": list(NRT_SOURCES),
+           "errors": errors, "rows": rows}
+    (cache / "firms_nrt.json").write_text(json.dumps(doc, ensure_ascii=False), "utf-8")
+    return len(rows)
+
+
+def save_static(cells, built_from, cache=None):
+    cache = Path(cache or CACHE)
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / "firms_static.json").write_text(json.dumps({"built_from": built_from, "cell": STATIC_CELL,
+                                                         "min_days": STATIC_MIN_DAYS, "cells": sorted(cells)}), "utf-8")
+
+
+_MEMO = {}
+
+
+def by_governorate(now=None, cache=None, area=None):
+    """({gov: كشوف}، None) أو (None، سبب غياب الأدلة). يُحسب مرة لكل ملف كشوف."""
+    from datetime import datetime
+    cache, now = Path(cache or CACHE), now or datetime.now()
+    sp, np_ = cache / "firms_static.json", cache / "firms_nrt.json"
+    if not sp.exists():
+        return None, "لم يُبنَ قناع المصادر الثابتة (الشعلات الغازية) من أرشيف FIRMS بعد، فلا يُحكم على الحرائق"
+    if not np_.exists():
+        return None, "لا كشوف FIRMS مخزنة (المفتاح غير محفوظ أو الجلب لم يعمل)"
+    nrt = json.loads(np_.read_text("utf-8"))
+    age = (now - datetime.fromisoformat(nrt["fetched_at"])).total_seconds() / 3600
+    if age > NRT_MAX_AGE_H:
+        return None, f"كشوف FIRMS قديمة ({age:.0f} ساعة)"
+    memo_key = (str(np_), nrt["fetched_at"])
+    if memo_key not in _MEMO:
+        static = {tuple(c) for c in json.loads(sp.read_text("utf-8"))["cells"]}
+        _MEMO.clear()
+        _MEMO[memo_key] = agricultural(nrt["rows"], area or Area(), static)[0]
+    return _MEMO[memo_key], None

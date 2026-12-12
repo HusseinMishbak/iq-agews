@@ -7,6 +7,7 @@ from . import wapor as WP
 from . import verification as VF
 from . import cache as C
 from . import cds as CDS
+from . import firms as FI
 from . import exposure as EX
 from . import health as HL
 from . import indicators as I
@@ -281,6 +282,18 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             r["series"] = ti["_series"]
             r["stale_data"] = arch_stale
             out["hazards"]["livestock_heat"] = r
+
+    # ---------- الحرائق الزراعية (NASA FIRMS، رصد) ----------
+    # بلا قناع للشعلات الغازية أو بكشوف قديمة: "لا توجد أدلة كافية"، لا "عادي"
+    if is_operational(H.get("fire")):
+        dets, why = FI.by_governorate(datetime.combine(today, datetime.now().time()))
+        if dets is None:
+            out["hazards"]["fire"] = {"level": None, "no_data": True, "evidence": [], "missing": ["NASA FIRMS"], "reasons": [why]}
+        else:
+            fi = FI.indicators(dets.get(gov["id"], []), today)
+            r = evaluate(H["fire"], fi, labels)
+            r["indicators"] = fi
+            out["hazards"]["fire"] = r
 
     # ---------- الغبار ----------
     dust = C.future_only(_safe(S.dust_forecast, gov, kind="dust", **kw), today)

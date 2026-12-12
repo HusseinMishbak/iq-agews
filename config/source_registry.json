@@ -1806,6 +1806,55 @@
       "used_in_pipeline": false,
       "agricultural_relevance_ar": "المصدر الوحيد لمؤشر animal_disease_level.",
       "probe": null
+    },
+    {
+      "source_id": "nasa_firms_viirs",
+      "source_name": "NASA FIRMS – كشوف الحرائق النشطة (VIIRS)",
+      "provider": "NASA LANCE FIRMS",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "fire"
+      ],
+      "variables": [
+        "latitude",
+        "longitude",
+        "confidence",
+        "frp",
+        "acq_date"
+      ],
+      "data_format": "CSV (REST)",
+      "api_endpoint": "https://firms.modaps.eosdis.nasa.gov/api/area/csv",
+      "documentation_url": "https://firms.modaps.eosdis.nasa.gov/api/area/",
+      "authentication_required": true,
+      "authentication_method": "MAP_KEY مجاني (~/.firms_map_key)",
+      "license": "بيانات NASA مفتوحة",
+      "attribution": "NASA FIRMS",
+      "spatial_resolution": "375 م",
+      "temporal_resolution": "عدة مرات يومياً",
+      "coverage": "عالمي، VIIRS منذ 2012",
+      "units": {
+        "frp": "MW"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "ساعات",
+      "expected_latency": "~3 ساعات (NRT)",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "يحتاج مفتاحاً يحفظه صاحب المشروع. شعلات الغاز في حقول النفط كشوف دائمة تُستبعد بقناع من الأرشيف قبل أي حكم.",
+      "contact_or_owner": "NASA LANCE",
+      "catalog_status": "requires_auth",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "حرائق الحقول والمراعي، ولا سيما حقول القمح والشعير في أيار وحزيران.",
+      "probe": null
     }
   ]
 }

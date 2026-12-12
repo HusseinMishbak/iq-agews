@@ -941,6 +941,54 @@
       "threshold_method_ar": "لا عتبة ولا يرفع المستوى: السجل أقصر من أن يُعاير عليه.",
       "validation_status": "needs_scientific_validation",
       "alert_suitability": "context_only"
+    },
+    "fire_count_72h": {
+      "hazards": [
+        "fire"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "data_nature": "remote_sensing",
+      "source": "NASA FIRMS (VIIRS)",
+      "code_ref": "agews/firms.py",
+      "spatial_resolution": "كشف VIIRS ‏375 م، داخل خلايا الأراضي الزراعية للمحافظة",
+      "temporal_resolution": "عدة مرات يومياً",
+      "latency": "ساعات (NRT)",
+      "validation_status": "incomplete",
+      "alert_suitability": "not_eligible",
+      "name_ar": "عدد كشوف الحرائق على الأراضي الزراعية في 72 ساعة",
+      "name_en": "Cropland fire detections, 72 h",
+      "unit": "كشف",
+      "definition_ar": "عدد كشوف VIIRS بثقة اسمية أو عالية، داخل المحافظة وعلى خلايا أراضيها الزراعية، بعد استبعاد المصادر الثابتة.",
+      "method_ar": "تصفية رباعية للكشوف ثم العد في آخر 3 أيام.",
+      "validity_limits_ar": "الدخان والغيوم تحجب الكشف. حريق صغير قد لا يُرصد.",
+      "threshold_method_ar": "مبدئي: 3 و10 و30 كشفاً؛ يُعاير على أرشيف VIIRS."
+    },
+    "fire_frp_72h": {
+      "hazards": [
+        "fire"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "data_nature": "remote_sensing",
+      "source": "NASA FIRMS (VIIRS)",
+      "code_ref": "agews/firms.py",
+      "spatial_resolution": "كشف VIIRS ‏375 م، داخل خلايا الأراضي الزراعية للمحافظة",
+      "temporal_resolution": "عدة مرات يومياً",
+      "latency": "ساعات (NRT)",
+      "validation_status": "incomplete",
+      "alert_suitability": "not_eligible",
+      "name_ar": "مجموع القدرة الإشعاعية لحرائق الأراضي الزراعية في 72 ساعة (MW)",
+      "name_en": "Cropland fire radiative power, 72 h",
+      "unit": "MW",
+      "definition_ar": "مجموع القدرة الإشعاعية (FRP) للكشوف الزراعية نفسها في آخر 3 أيام.",
+      "method_ar": "جمع FRP بعد التصفية.",
+      "validity_limits_ar": "FRP لحظي عند مرور القمر، لا طاقة الحريق الكلية.",
+      "threshold_method_ar": "مبدئي: 100 و500 MW؛ يُعاير على أرشيف VIIRS."
     }
   }
 }

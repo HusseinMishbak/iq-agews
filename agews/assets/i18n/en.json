@@ -1312,7 +1312,26 @@
   "العراق، 18 محافظة": "Iraq, 18 governorates",
   "عند تحديث OCHA": "When OCHA updates it",
   "الإملاء العربي في المصدر قد يختلف عن الشائع (ابي الخصيب)، فالمطابقة تطبّع الهمزات والتاء والياء وأبو/أبي، ولا تخمّن. المرجع: config/districts.json.": "Arabic spelling in the source may differ from common usage (Abi rather than Abu Al-Khaseeb), so matching normalises hamza forms, taa marbuta, yaa and Abu/Abi, and does not guess. Reference: config/districts.json.",
-  "مطابقة القضاء في البلاغات الميدانية وعرض اسمه الإنجليزي، وتوحيد الموقع رغم اختلاف الإملاء.": "Matches the district in field reports, shows its English name, and treats spelling variants as one site."
+  "مطابقة القضاء في البلاغات الميدانية وعرض اسمه الإنجليزي، وتوحيد الموقع رغم اختلاف الإملاء.": "Matches the district in field reports, shows its English name, and treats spelling variants as one site.",
+  "عدد كشوف الحرائق على الأراضي الزراعية في 72 ساعة": "Fire detections on cropland in 72 hours",
+  "مجموع القدرة الإشعاعية لحرائق الأراضي الزراعية في 72 ساعة (MW)": "Total fire radiative power on cropland in 72 hours (MW)",
+  "NASA FIRMS (VIIRS)": "NASA FIRMS (VIIRS)",
+  "الحرائق على الأراضي الزراعية": "Fires on agricultural land",
+  "كشف": "detections",
+  "كشف VIIRS ‏375 م، داخل خلايا الأراضي الزراعية للمحافظة": "VIIRS detection, 375 m, within the governorate's cropland cells",
+  "عدة مرات يومياً": "Several times a day",
+  "ساعات (NRT)": "Hours (NRT)",
+  "عدد كشوف VIIRS بثقة اسمية أو عالية، داخل المحافظة وعلى خلايا أراضيها الزراعية، بعد استبعاد المصادر الثابتة.": "Number of VIIRS detections with nominal or high confidence, inside the governorate and on its cropland cells, after excluding static sources.",
+  "تصفية رباعية للكشوف ثم العد في آخر 3 أيام.": "Four-step filtering of detections, then a count over the last 3 days.",
+  "الدخان والغيوم تحجب الكشف. حريق صغير قد لا يُرصد.": "Smoke and cloud hide detections. A small fire may be missed.",
+  "مبدئي: 3 و10 و30 كشفاً؛ يُعاير على أرشيف VIIRS.": "Provisional: 3, 10 and 30 detections; to be calibrated on the VIIRS archive.",
+  "مجموع القدرة الإشعاعية (FRP) للكشوف الزراعية نفسها في آخر 3 أيام.": "Total fire radiative power (FRP) of the same cropland detections over the last 3 days.",
+  "جمع FRP بعد التصفية.": "Sum of FRP after filtering.",
+  "FRP لحظي عند مرور القمر، لا طاقة الحريق الكلية.": "FRP is instantaneous at overpass, not the fire's total energy.",
+  "مبدئي: 100 و500 MW؛ يُعاير على أرشيف VIIRS.": "Provisional: 100 and 500 MW; to be calibrated on the VIIRS archive.",
+  "NASA FIRMS – كشوف الحرائق النشطة (VIIRS)": "NASA FIRMS – active fire detections (VIIRS)",
+  "يحتاج مفتاحاً يحفظه صاحب المشروع. شعلات الغاز في حقول النفط كشوف دائمة تُستبعد بقناع من الأرشيف قبل أي حكم.": "Needs a key saved by the project owner. Gas flares on oil fields are permanent detections and are excluded with an archive-based mask before any judgement.",
+  "معطّل حتى يُحفظ مفتاح FIRMS ويُستورد الأرشيف ويُبنى قناع الشعلات الغازية. العتبات مبدئية وتُعاير على مناخ المحافظة والشهر من أرشيف VIIRS.": "Disabled until the FIRMS key is saved, the archive imported and the gas-flare mask built. Thresholds are provisional and will be calibrated on the governorate's monthly climate from the VIIRS archive."
  },
  "_patterns": [
   [

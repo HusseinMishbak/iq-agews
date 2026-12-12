@@ -121,6 +121,10 @@ class TestIndicatorRegistry(unittest.TestCase):
             self.assertIn(e["alert_suitability"], enums["alert_suitability"], k)
             self.assertIn(e["data_nature"], enums["data_nature"], k)
             for hz in e["hazards"]:
+                # خطر قيد الإعداد (operational=false) مسموح فقط بمؤشر موسوم غير مكتمل ولا يدخل الإنذار
+                if CFG["hazards"].get(hz) and not pipeline.is_operational(CFG["hazards"][hz]):
+                    self.assertEqual((e["validation_status"], e["alert_suitability"]), ("incomplete", "not_eligible"), k)
+                    continue
                 self.assertTrue(pipeline.is_operational(CFG["hazards"].get(hz)), f"{k} → {hz}")
 
     def test_exploratory_indicators_not_alert_eligible(self):
