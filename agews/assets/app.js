@@ -20,7 +20,7 @@
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
   const lvlName = (l, rec) => rec ? C.recovery.name : (l == null ? 'لا بيانات' : C.levels[l].name);
   const pill = (l, rec) => `<span class="pill" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
-  const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">تغطية ناقصة</span>` : pill(r.overall));
+  const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
   const active = D.results.filter((r) => !r.skipped);
   const skipped = D.results.filter((r) => r.skipped);
@@ -111,7 +111,7 @@
   const HYDRO_NAME = { much_below: 'أدنى كثيراً', below: 'أدنى', normal: 'معتاد', above: 'أعلى', much_above: 'أعلى كثيراً' };
 
   const LAYERS = {
-    overall: { name: 'المستوى الإجمالي', color: (r) => (unsure(r) ? C_PARTIAL : lvlColor(r.overall)), tip: (r) => (unsure(r) ? 'لا إنذار في المخاطر المتاحة؛ تغطية ناقصة' : lvlName(r.overall) + (r.coverage?.status === 'partial' ? ' (تغطية جزئية)' : '')), legend: () => lvlLegend() + `<span><i style="background:${C_PARTIAL}"></i>تغطية ناقصة بلا إنذار</span>` },
+    overall: { name: 'المستوى الإجمالي', color: (r) => (unsure(r) ? C_PARTIAL : lvlColor(r.overall)), tip: (r) => (unsure(r) ? t('state.partial_no_alert') : lvlName(r.overall) + (r.coverage?.status === 'partial' ? ' (تغطية جزئية)' : '')), legend: () => lvlLegend() + `<span><i style="background:${C_PARTIAL}"></i>${t('state.partial_legend')}</span>` },
     ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => lvlName(hz(r, k).level, hz(r, k).recovery), legend: lvlLegend }])),
     spi3: { name: 'SPI-3', color: (r) => bin(hz(r, 'drought').indicators?.spi3, SPI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.spi3), legend: () => binLegend(SPI_BINS) },
     sm: { name: 'مئين رطوبة التربة', color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
@@ -224,14 +224,14 @@
       <p class="muted">"آخر بيانات" في التوقعات = نهاية أفق التوقع. التوقع المنتهي لا يُستخدم، لأنه يصف أياماً مضت.</p>`;
   }
 
-  const REPORT = { suspected: 'اشتباه', reported: 'بلاغ ميداني', confirmed: 'مؤكد' };
+  const REPORT = { suspected: t('report.suspected'), reported: t('report.reported'), confirmed: t('report.confirmed') };
   function hazardCard(r, k) {
     const z = hz(r, k); if (!Object.keys(z).length) return '';
     const acts = z.level ? protoActs(k, z.level) : [];
     let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</span></div>`;
     if (z.no_data) return h + `<p class="muted">لا توجد بيانات صالحة لهذا الخطر.${(z.reasons || []).length ? ' السبب: ' + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
     if (z.reason) h += `<p><b>السبب:</b> ${esc(z.reason)}</p>`;
-    if (z.level && 'report_status' in z) h += `<p><b>حالة البلاغ:</b> ${esc(REPORT[z.report_status] || 'غير محددة')}${z.capped_by_status ? ' (الاشتباه لا يتجاوز مستوى المراقبة)' : ''}</p>`;
+    if (z.level && 'report_status' in z) h += `<p><b>${t('report.status')}:</b> ${esc(REPORT[z.report_status] || t('report.unspecified'))}${z.capped_by_status ? ` (${t('report.capped')})` : ''}</p>`;
     if (z.held_back) h += `<p style="color:var(--l2)">شروط مستوى ${lvlName(z.raw_level)} متحققة لكنها لم تستمر المدة المطلوبة بعد.</p>`;
     if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول (${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">يحتاج تأكيد ${esc(agency(P.activation.lead))} خلال ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
     if (z.evidence?.length) h += `<details><summary>الأدلة الكاملة</summary>${evidenceHtml(z)}</details>`;
@@ -274,11 +274,11 @@
     const rows = active.filter((x) => hz(x, 'drought').wapor);
     if (!rows.length) return '';
     const cell = (a, unit, k = 1, d = 0) => !a ? '<td>—</td><td>—</td>' :
-      `<td class="ltr">${(a.value * k).toFixed(d)} ${unit}</td><td>${a.stale ? '<span class="tag">قديمة</span>' : a.pct_of_mean == null ? '—' : `<b class="ltr">${a.pct_of_mean}%</b>`} <span class="muted ltr">${esc(a.month)}</span></td>`;
-    return `<section class="card" style="margin-top:18px"><h2>المياه والإنتاجية على الأراضي الزراعية (FAO WaPOR)</h2>
-      <table><tr><th>المحافظة</th><th>التبخر-نتح الفعلي</th><th>من متوسط الشهر</th><th>الإنتاجية الأولية</th><th>من متوسط الشهر</th><th>رطوبة التربة النسبية</th><th>من متوسط الشهر</th></tr>
+      `<td class="ltr">${(a.value * k).toFixed(d)} ${unit}</td><td>${a.stale ? '<span class="tag">${t('state.old_value')}</span>' : a.pct_of_mean == null ? '—' : `<b class="ltr">${a.pct_of_mean}%</b>`} <span class="muted ltr">${esc(a.month)}</span></td>`;
+    return `<section class="card" style="margin-top:18px"><h2>${t('wapor.title')}</h2>
+      <table><tr><th>المحافظة</th><th>${t('wapor.aeti')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.npp')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.rsm')}</th><th>${t('wapor.of_month_mean')}</th></tr>
       ${rows.map((x) => { const w = hz(x, 'drought').wapor; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td>${cell(w.aeti, 'mm')}${cell(w.npp, 'gC/m²')}${cell(w.rsm, '%', 100)}</tr>`; }).join('')}</table>
-      <p class="muted">النسبة مقارنة بمتوسط الشهر نفسه في السنوات السابقة منذ 2018. السجل قصير، فهذه المؤشرات سياق فقط ولا ترفع مستوى الإنذار. رطوبة WaPOR النسبية مقياس مختلف عن رطوبة ERA5-Land، فلا تُقارنان.</p></section>`;
+      <p class="muted">${t('wapor.note')}</p></section>`;
   }
   V.drought = () => {
     const r = byId[gov], dr = hz(r, 'drought');
@@ -642,21 +642,21 @@
     const lagCls = (d) => (d == null ? '' : d > 45 ? ' style="background:#fdecea"' : d > 10 ? ' style="background:#fff4e5"' : '');
     const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
     const FS = PF.forecast_skill;
-    const contTable = (head, rows) => `<table><tr><th>${head}</th><th>إصابات</th><th>فائتة</th><th>كاذبة</th><th>كشف (POD)</th><th>إنذار كاذب (FAR)</th><th>CSI</th></tr>${rows.map(([n, c]) => `<tr><td>${n}</td><td>${c.hits ?? c.tp}</td><td>${c.misses ?? c.fn}</td><td>${c.false_alarms ?? c.fp}</td><td class="ltr">${pct(c.pod)}</td><td class="ltr">${pct(c.far)}</td><td class="ltr">${fmt(c.csi)}</td></tr>`).join('')}</table>`;
+    const contTable = (head, rows) => `<table><tr><th>${head}</th><th>${t('perf.hits')}</th><th>${t('perf.misses')}</th><th>${t('perf.false_alarms')}</th><th>${t('perf.pod')}</th><th>${t('perf.far')}</th><th>CSI</th></tr>${rows.map(([n, c]) => `<tr><td>${n}</td><td>${c.hits ?? c.tp}</td><td>${c.misses ?? c.fn}</td><td>${c.false_alarms ?? c.fp}</td><td class="ltr">${pct(c.pod)}</td><td class="ltr">${pct(c.far)}</td><td class="ltr">${fmt(c.csi)}</td></tr>`).join('')}</table>`;
     const skill = !FS ? '<p class="muted">لم تُحسب بعد: <code>python3 verify_forecasts.py</code>.</p>' : `
-        <table><tr><th>الأفق (أيام)</th><th>انحياز العظمى (°م)</th><th>خطأ مطلق (°م)</th><th>انحياز الصغرى (°م)</th><th>خطأ مطلق (°م)</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
-        <h3>مستوى الحر بالقواعد التشغيلية (نافذة 7 أيام)</h3>${contTable('المستوى فأعلى', ['1', '2', '3'].map((k) => [lvlName(+k), FS.pooled.heat_level[k]]))}
-        ${FS.bias_trial ? `<h3>برد الشتاء النادر (نافذة 7 أيام، بعد ${esc(FS.bias_trial.split)})</h3>${contTable('التوقع', [['خام', FS.bias_trial.raw.winter_cold['1']], ['مصحَّح الانحياز (المستخدم)', FS.bias_trial.corrected.winter_cold['1']]])}<p class="muted">حالات قليلة من شتاء واحد. مهارة إنذار الصقيع الشتوي منخفضة حالياً.</p>` : ''}
-        <h3>يوم صقيع (الصغرى ≤ 0°م)</h3>${contTable('الأفق (أيام)', ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
+        <table><tr><th>${t('perf.lead_days')}</th><th>${t('perf.tmax_bias')}</th><th>${t('perf.mae')}</th><th>${t('perf.tmin_bias')}</th><th>${t('perf.mae')}</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
+        <h3>${t('perf.heat_rule_title')}</h3>${contTable(t('perf.level_or_above'), ['1', '2', '3'].map((k) => [lvlName(+k), FS.pooled.heat_level[k]]))}
+        ${FS.bias_trial ? `<h3>برد الشتاء النادر (نافذة 7 أيام، بعد ${esc(FS.bias_trial.split)})</h3>${contTable(t('perf.forecast'), [[t('perf.raw'), FS.bias_trial.raw.winter_cold['1']], [t('perf.corrected_used'), FS.bias_trial.corrected.winter_cold['1']]])}<p class="muted">${t('perf.winter_note')}</p>` : ''}
+        <h3>${t('perf.frost_day_title')}</h3>${contTable(t('perf.lead_days'), ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
         <p class="muted">${FS.governorates_n} محافظة، توقعات صادرة منذ شباط 2024. المرجع ERA5-Land، وهو إعادة تحليل لا محطات. الأفق المختبر 7 أيام، والمنظومة تستخدم 16. مهارة الغبار والفيضان والموسمي غير مقيسة.</p>`;
-    $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>كيف تُقرأ هذه الصفحة</h2>
+    $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>${t('perf.read_title')}</h2>
         <p>أربعة أشياء مختلفة: <b>1) مهارة توقع حقيقية</b> بتوقعات صدرت فعلاً. <b>2) كشف أحداث تاريخية</b> (مواسم الجفاف)، داخل عينة المعايرة. <b>3) تقييم العتبات على السجل</b>: كم مرة تُتجاوز، لا دقة توقع. <b>4) جودة تغذية البيانات.</b></p></section>
-      <section class="card" style="margin-bottom:18px"><h2>1) مهارة توقع الحرارة الحقيقية</h2>${skill}</section>
+      <section class="card" style="margin-bottom:18px"><h2>${t('perf.s1')}</h2>${skill}</section>
       <div class="grid two">
-      <section class="card"><h2>2) كشف مواسم الجفاف المرجعية</h2>
+      <section class="card"><h2>${t('perf.s2')}</h2>
         <p>التقاط المواسم المرجعية بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} محافظة × موسم). <b>ليست دقة تنبؤ</b>: العتبات عُويرت على السجل نفسه.</p>
-        ${dr.contingency && dr.contingency.all ? contTable('الفترة', [['كل السجل', dr.contingency.all], ['حتى 2009-10', dr.contingency.to_2010], ['من 2010-11', dr.contingency.from_2010]]) : ''}
-        ${PF.drought_independent ? `<h3>مقابل دراسة محطات مستقلة (${PF.drought_independent.window.join('–')})</h3>${contTable('الوحدة', [['محافظة × موسم', PF.drought_independent.by_gov], ['وطني: نصف المحافظات فأكثر', PF.drought_independent.national]])}
+        ${dr.contingency && dr.contingency.all ? contTable(t('perf.period'), [[t('perf.all_record'), dr.contingency.all], [t('perf.to_2010'), dr.contingency.to_2010], [t('perf.from_2010'), dr.contingency.from_2010]]) : ''}
+        ${PF.drought_independent ? `<h3>مقابل دراسة محطات مستقلة (${PF.drought_independent.window.join('–')})</h3>${contTable(t('perf.unit'), [[t('perf.gov_season'), PF.drought_independent.by_gov], [t('perf.national_half'), PF.drought_independent.national]])}
           <p class="muted ltr">${esc(PF.drought_independent.citation)}</p><p class="muted">القائمة من SPI-12 في 27 محطة. القائمة نفسها لم تُستخدم في المعايرة، لكن 4 من سنواتها السبع (2000 و2008 و2009 و2022) مشتركة مع مواسم المعايرة. من الثلاث الباقية التُقطت 2012 و2018 وفاتت 2010. جفاف مطري وطني، فلا يُنتظر تطابق تام مع الجفاف الزراعي في كل محافظة.</p>` : ''}
         <table><tr><th>المحافظة</th><th>فترات العودة م/إ/ت</th><th>الالتقاط</th><th>مواسم غير مرجعية بلغت "إنذار"</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
         <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فنسبة الإنذار الكاذب هنا حدّ أعلى، لا تقدير نهائي.</p>
@@ -668,7 +668,7 @@
         <h2>التوقع الموسمي: التحقق</h2>
         ${S.n ? `<p>نسبة الإصابة في الفئة (أدنى/ضمن/أعلى من المعتاد): <b>${S.hit_rate}%</b> من ${S.n} توقعاً (الصدفة ${S.chance_pct}%).</p>` : '<p class="muted">لا توقعات مكتملة التحقق بعد.</p>'}
         <p class="muted">يُحفظ كل توقع يصدر، ويُقارن بهطول ERA5 حين تكتمل أشهره الثلاثة. بانتظار التحقق: ${S.pending}. لا تتوفر أرشيفات hindcast لـ SEAS5 في المصادر المفتوحة المستخدمة، لذلك تتراكم المهارة من الآن.</p></section>
-      <section class="card"><h2>3) تقييم العتبات على السجل (لا يقيس مهارة التوقع)</h2><h2>الحر: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('heat')}
+      <section class="card"><h2>${t('perf.s3')}</h2><h2>الحر: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('heat')}
         <h2>الصقيع: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('frost')}
         <p class="muted">الشتاء بندرة البرد محلياً، وأشهر الإزهار بعتبات مطلقة. متاح فقط حيث يوجد أرشيف ERA5-Land (الحرارة الصغرى).</p>
         <h2>الإجهاد الحراري للماشية: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('livestock_heat')}
@@ -676,7 +676,7 @@
         <p class="muted">سجل قصير (منذ آب 2022)، فالمعايرة بأيام الإنذار في السنة (الهدف 40 و10 و3)، لا بفترات العودة.</p>
         <h2>الفيضان: تكرار تجاوز العتبات في GloFAS</h2>${hindTable('flood')}
         <p class="muted">لكل يوم تُستخدم الأيام التالية من إعادة التحليل بدل التوقع، وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق فقط. GloFAS لا يمثّل تشغيل السدود ولا السحب للري. THI يحتاج أرشيف ERA5-Land بالرطوبة.</p></section></div>
-      <section class="card" style="margin-top:18px"><h2>4) انتظام تغذية البيانات</h2>
+      <section class="card" style="margin-top:18px"><h2>${t('perf.s4')}</h2>
         <p>أسوأ تأخر لكل مصدر: ${Object.entries(PF.feeds.worst_lag_days).map(([s, d]) => `${esc(s)} <b>${d}</b> يوماً`).join(' · ') || '—'}</p>
         <details><summary>التفاصيل (${feeds.length})</summary><table><tr><th>المحافظة</th><th>المصدر</th><th>آخر تاريخ</th><th>التأخر (أيام)</th><th>الحالة</th></tr>${feeds.map((f) => `<tr><td>${esc(f.gov)}</td><td>${esc(f.source)}</td><td class="ltr">${esc(f.last || '—')}</td><td${lagCls(f.lag_days)}>${f.lag_days ?? '—'}</td><td>${esc(f.state || '')}</td></tr>`).join('')}</table></details></section>`;
   };
