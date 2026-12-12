@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import forecast_log as FL
 from . import indicators as I
+from . import thresholds as TH
 from . import verification as VF
 from .triggers import evaluate
 
@@ -447,6 +448,9 @@ def build(data, cfg, govs, cache_dir=None, store_dir=None, today=None):
         "forecast_skill": VF.load(),
         "horizon": VF.load(ROOT / "config" / "horizon_verification.json"),
         "impact": VF.load(ROOT / "config" / "impact_verification.json"),
+        "candidates": VF.load(ROOT / "config" / "candidate_evaluation.json"),
+        "specific_thresholds": VF.load(ROOT / "config" / "candidates.json"),
+        "threshold_register": {"n": len(reg["entries"]), "approved": sum(bool(e["approval"]) for e in reg["entries"])} if (reg := TH.load()) else None,
         "issued": FL.verify(FL.record(data, store_dir), observed),
         "drought": drought_skill(data["results"]),
         "drought_independent": (independent_check(data["results"], st) if (st := (cfg["hazards"].get("drought", {}).get("reference_droughts")

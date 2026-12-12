@@ -745,10 +745,20 @@
         <table><tr><th>${t('im.crop')}</th><th>${t('im.measure')}</th><th>${t('im.rho')}</th><th>${t('im.dry_years')}</th><th>${t('im.other_years')}</th></tr>
         ${['wheat', 'barley'].map((c) => [['im.yield', IM.national[c].all], ['im.production', IM.national[c].production_exploratory.all]].map(([m, x]) => `<tr><td>${t(`im.${c}`)}</td><td>${t(m)}</td><td class="ltr">${fmt(x.rho)} (${fmt(x.ci[0])} – ${fmt(x.ci[1])})</td><td class="ltr">${fmt(x.widespread_drought.mean_anomaly_pct)}%</td><td class="ltr">${fmt(x.other.mean_anomaly_pct)}%</td></tr>`).join('')).join('')}</table>
         <p class="muted">${t('im.note', { n: IM.national.wheat.all.n })}</p></section>`;
+    const CE = PF.candidates, SP = PF.specific_thresholds, TR = PF.threshold_register;
+    const candidateCard = !CE ? '' : `<section class="card" style="margin-bottom:18px"><h2>${t('cd.title')}</h2>
+        <p><b>${t('cd.summary')}</b></p>
+        <div style="overflow-x:auto"><table><tr><th>${t('cd.rule')}</th><th>${t('cd.ref')}</th><th>${t('cd.st')}</th><th>${t('cd.diff')}</th></tr>
+        ${Object.entries(CE.drought).map(([k, r]) => { const two = (m) => `${pct(m.pod)} · ${pct(m.far)}`, d = (x) => (x ? `${x.diff} (${x.ci[0]} – ${x.ci[1]})` : '—');
+          return `<tr><td>${t(`cd.${k}`)}</td><td class="ltr">${two(r.from_split)}</td><td class="ltr">${two(r.stations_from_split)}</td><td class="ltr">${d(r.vs_current_from_split)} / ${d(r.vs_current_stations)}</td></tr>`; }).join('')}</table></div>
+        <p class="muted">${t('cd.note', { n: CE.irrigated_path_vs_npp.added_seasons })}</p>
+        ${SP ? `<h3>${t('cd.salinity')}</h3><div style="overflow-x:auto"><table><tr><th>${t('cd.crop')}</th>${['100', '90', '75', '50'].map((y) => `<th>${t('cd.yield', { n: y })}</th>`).join('')}</tr>
+        ${SP.salinity_by_crop.rows.map((r) => `<tr><td>${t(`cd.crop.${r.crop}`)}</td>${['100', '90', '75', '50'].map((y) => `<td class="ltr">${r.ecw_dsm_by_yield_pct[y]}</td>`).join('')}</tr>`).join('')}</table></div><p class="muted">${t('cd.salinity_note')}</p>` : ''}
+        ${TR ? `<p>${t('cd.register', TR)}</p>` : ''}</section>`;
     $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>${t('perf.read_title')}</h2>
         <p>${t('txt.performance.022')} <b>${t('txt.performance.023')}</b> ${t('txt.performance.024')} <b>${t('txt.performance.025')}</b> ${t('txt.performance.026')} <b>${t('txt.performance.027')}</b>${t('txt.performance.028')} <b>${t('txt.performance.029')}</b></p></section>
       <section class="card" style="margin-bottom:18px"><h2>${t('perf.s1')}</h2>${skill}${issuedTable()}</section>
-      ${horizonCard}${impactCard}
+      ${horizonCard}${impactCard}${candidateCard}
       <div class="grid two">
       <section class="card"><h2>${t('perf.s2')}</h2>
         <p>${t('txt.performance.030')} <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} ${t('txt.performance.031')} <b>${t('txt.performance.032')}</b>${t('txt.performance.033')}</p>

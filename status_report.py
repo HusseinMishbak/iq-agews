@@ -155,6 +155,16 @@ def main():
         o += table(["المحصول", "القياس", "سنوات", "الارتباط (95%)"],
                    [[n, m, x["n"], f"{x['rho']} ({x['ci'][0]} إلى {x['ci'][1]})"] for c, n in (("wheat", "القمح"), ("barley", "الشعير"))
                     for m, x in (("الغلة", im["national"][c]["all"]), ("الإنتاج", im["national"][c]["production_exploratory"]["all"]))])
+    ce, reg = load("config/candidate_evaluation.json"), load("config/threshold_register.json")
+    if ce:
+        nm = {"current": "العاملة", "two_sources": "نوعان من الأدلة", "two_sources_irrigated": "نوعان ومسار الري",
+              "current_soil_cropland": "العاملة برطوبة زراعية (5 نقاط)", "current_all_cropland_point": "العاملة بنقطة زراعية واحدة"}
+        o += [f"### قواعد الجفاف المرشحة، اختبار منذ {ce['split']}", "", "**لم يُطبَّق منها شيء.** فرق CSI عن القاعدة العاملة بفاصل 95%، مقابل المواسم المرجعية ثم قائمة المحطات.", ""]
+        df = lambda x: f"{x['diff']} ({x['ci'][0]} إلى {x['ci'][1]})" if x else "—"  # noqa: E731
+        o += table(["القاعدة", "POD", "FAR", "فرق CSI (المرجعية)", "فرق CSI (المحطات)"],
+                   [[nm[n], pct(r["from_split"]["pod"]), pct(r["from_split"]["far"]), df(r.get("vs_current_from_split")), df(r.get("vs_current_stations"))] for n, r in ce["drought"].items()])
+    if reg:
+        o += [f"سجل العتبات (`config/threshold_register.json`): {len(reg['entries'])} عتبة، المعتمد منها رسمياً {sum(bool(e['approval']) for e in reg['entries'])}.", ""]
     ra = load("config/river_assessment.json")
     if ra:
         o += ["### اتساق نقاط GloFAS على الأنهار", "", "النموذج مقابل نفسه، لا مقابل محطات. نسبة المتوسط: المصب ÷ المنبع. ثباتها على الفرات يعني أن النموذج لا يُظهر أثر السحب للري، فتصريفه ليس المياه المتاحة فعلاً. "
