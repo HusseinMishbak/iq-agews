@@ -79,6 +79,13 @@ class RetrieveTest(unittest.TestCase):
         with self.assertRaises(cds.CDSError):
             c.retrieve("d", {}, log=lambda *_: None)
 
+    def test_rejected_job_fails_at_once(self):
+        """CDS يرفض الطلبات الزائدة بحالة rejected؛ الانتظار حتى انتهاء المهلة كان يعلّق الجلب."""
+        c = cds.Client(cds.DEFAULT_URL, FAKE_KEY, opener=scripted([{"jobID": "x"}, {"status": "rejected"}], []),
+                       sleep=lambda s: self.fail("لا انتظار بعد الرفض"))
+        with self.assertRaisesRegex(cds.CDSError, "rejected"):
+            c.retrieve("d", {}, log=lambda *_: None)
+
     def test_timeout(self):
         c = cds.Client(cds.DEFAULT_URL, FAKE_KEY, opener=scripted([{"status": "running"}] * 10, []), sleep=lambda s: None)
         with self.assertRaises(cds.CDSError):

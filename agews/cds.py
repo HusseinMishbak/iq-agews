@@ -99,7 +99,7 @@ class Client:
                 last = status
             if status == "successful":
                 return d
-            if status in ("failed", "dismissed", "deleted"):
+            if status in ("failed", "rejected", "dismissed", "deleted"):
                 raise CDSError(f"فشل الطلب في CDS ({status}): {self._failure_reason(job_id)}")
             self.sleep(delay)
             waited += delay

@@ -1,6 +1,6 @@
 """السيناريوهات المطلوبة قبل الإصدار. الأرقام تتبع قائمة المراجعة (القسم 16).
 
-مغطاة في ملفات أخرى: 1 و3 و4 (test_scenarios)، و2 و11 (test_data_pipeline)، و7 و8 (test_agri_scope)،
+مغطاة في ملفات أخرى: 1 و3 و4 (test_scenarios)، و2 (test_data_pipeline)، و11 (test_source_registry)، و7 و8 (test_agri_scope)،
 و13 (test_wapor: بلاطة ناقصة)، و15 (test_scenarios: توقع لم يتحقق).
 """
 import json
