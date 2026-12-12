@@ -274,7 +274,7 @@
     const rows = active.filter((x) => hz(x, 'drought').wapor);
     if (!rows.length) return '';
     const cell = (a, unit, k = 1, d = 0) => !a ? '<td>—</td><td>—</td>' :
-      `<td class="ltr">${(a.value * k).toFixed(d)} ${unit}</td><td>${a.stale ? '<span class="tag">${t('state.old_value')}</span>' : a.pct_of_mean == null ? '—' : `<b class="ltr">${a.pct_of_mean}%</b>`} <span class="muted ltr">${esc(a.month)}</span></td>`;
+      `<td class="ltr">${(a.value * k).toFixed(d)} ${unit}</td><td>${a.stale ? `<span class="tag">${t('state.old_value')}</span>` : a.pct_of_mean == null ? '—' : `<b class="ltr">${a.pct_of_mean}%</b>`} <span class="muted ltr">${esc(a.month)}</span></td>`;
     return `<section class="card" style="margin-top:18px"><h2>${t('wapor.title')}</h2>
       <table><tr><th>المحافظة</th><th>${t('wapor.aeti')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.npp')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.rsm')}</th><th>${t('wapor.of_month_mean')}</th></tr>
       ${rows.map((x) => { const w = hz(x, 'drought').wapor; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td>${cell(w.aeti, 'mm')}${cell(w.npp, 'gC/m²')}${cell(w.rsm, '%', 100)}</tr>`; }).join('')}</table>
