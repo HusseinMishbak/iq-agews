@@ -140,7 +140,9 @@ def update_alert_log(data, cfg, keep=500, store_dir=None):
             continue
         kind = "جديد" if not la else ("انتهى" if not lb else ("تصاعد" if lb > la else "تراجع"))
         info = b or a
-        log.append({"time": now, "gov": info["gov"], "hazard": info["hazard"], "from": la, "to": lb, "change": kind,
+        # hazard_id ثابت؛ الاسم المعروض قد يتغير لاحقاً في الإعداد، فيُعرض الاسم الحالي حين يتوفر المعرّف
+        log.append({"time": now, "gov": info["gov"], "hazard": info["hazard"], "hazard_id": key.split("|", 1)[1],
+                    "from": la, "to": lb, "change": kind,
                     "reason": (b or {}).get("reason", "")})
     log = log[-keep:]
     state_p.write_text(json.dumps(cur, ensure_ascii=False), "utf-8")

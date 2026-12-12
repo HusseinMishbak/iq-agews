@@ -178,10 +178,12 @@ def content(payload, lang="ar", governorates=None, now=None):
                                      "title": f"{tx(a['gov'])} – {tx(a['hazard'])}", "why": plain_reason(rs[a["gov_id"]], a["hazard_id"], lang),
                                      "action": tx(_first_action(D, a) or "") or None, "until": a["valid_until"][:10],
                                      "confidence": tx(a["confidence"]), "review": tx(a["review"])}))
+        # اسم الخطر الحالي من الإعداد حين يحمل السجل معرّفه (السجلات القديمة تحمل الاسم وقت التسجيل فقط)
+        name = lambda x: cfg["hazards"].get(x.get("hazard_id"), {}).get("name") or x["hazard"]  # noqa: E731
         live, names = {(a["gov"], a["hazard"]) for a in al}, {r["name"] for r in rs.values()}
         since = (datetime.fromisoformat(gen) - timedelta(days=1)).isoformat()
-        ended = dict.fromkeys((x["gov"], x["hazard"]) for x in D.get("alerts_log") or []
-                              if x["to"] == 0 and x["time"] >= since and x["gov"] in names and (x["gov"], x["hazard"]) not in live)
+        ended = dict.fromkeys((x["gov"], name(x)) for x in D.get("alerts_log") or []
+                              if x["to"] == 0 and x["time"] >= since and x["gov"] in names and (x["gov"], name(x)) not in live)
         if ended:
             blocks += [("h", t("mail.ended")), ("ul", [f"{tx(g)} – {tx(h)}" for g, h in ended])]
         blank = {}

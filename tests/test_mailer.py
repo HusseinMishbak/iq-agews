@@ -126,6 +126,26 @@ class ContentTest(unittest.TestCase):
             for a in p["data"]["alerts"]:
                 self.assertNotIn(mailer.i18n.tx(a["hazard"], lang) if lang == "en" else a["hazard"], text)
 
+    def test_ended_alerts_use_the_current_hazard_name(self):
+        p = live()
+        gen = p["data"]["generated"]
+        p["data"]["alerts_log"] = [
+            {"time": gen, "gov": "ميسان", "hazard": "اسم قديم للغبار", "hazard_id": "dust", "from": 1, "to": 0, "change": "انتهى"},
+            {"time": gen, "gov": "ميسان", "hazard": "خطر بلا معرّف", "from": 1, "to": 0, "change": "انتهى"}]
+        _, text, _ = mailer.content(p, "en", now=built_at(p))
+        self.assertIn(f"Maysan – {mailer.i18n.tx(p['cfg']['hazards']['dust']['name'], 'en')}", text)
+        self.assertNotIn("اسم قديم", text)
+        self.assertIn("خطر بلا معرّف", text)                                  # سجل قديم بلا معرّف: يبقى كما سُجل
+
+    def test_alert_log_records_the_hazard_id(self):
+        from agews import report
+        cfg = {"hazards": {"dust": {"name": "الغبار"}}}
+        with tempfile.TemporaryDirectory() as d:
+            report.update_alert_log({"generated": "2027-01-01T06:00", "results": [
+                {"id": "maysan", "name": "ميسان", "hazards": {"dust": {"level": 2}}}]}, cfg, store_dir=d)
+            log = json.loads((Path(d) / "alerts_log.json").read_text("utf-8"))
+        self.assertEqual(log[-1]["hazard_id"], "dust")
+
     def test_governorate_filter(self):
         p = SCENES["winter"]
         _, text, _ = mailer.content(p, "ar", governorates=["basra"], now=built_at(p))
