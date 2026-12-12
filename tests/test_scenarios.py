@@ -73,12 +73,18 @@ class Scenario(unittest.TestCase):
     def put(self, kind, obj):
         S._save(f"{kind}_{GOV['id']}", obj)
 
+    def approve(self):
+        """لجنة التفعيل توافق على كل مهام التأكيد المفتوحة."""
+        tasks = json.loads((self.state / "action_tasks.json").read_text("utf-8"))
+        rows = [f"{t['id']},منفذ,{NOW + timedelta(hours=1)},لجنة," for t in tasks if t["kind"] == "confirm" and t["closed"] is None]
+        (self.state / "status.csv").write_text("task_id,status,date,reporter,note\n" + "\n".join(rows) + "\n", "utf-8")
+
     def run_once(self, when=None):
         r = pipeline.run_governorate(GOV, CFG, {}, offline=True, today=TODAY)
         data = {"generated": (when or NOW).isoformat(timespec="minutes"), "results": [r],
                 "today": TODAY.isoformat(), "demo": False}
         with mock.patch("builtins.print"):
-            report.build(data, CFG, GCFG, self.site, store_dir=self.state)
+            report.build(data, CFG, GCFG, self.site, status_paths=[self.state / "status.csv"], store_dir=self.state, approvers={"لجنة"})
         return data, r
 
     def cap_files(self):
@@ -108,7 +114,12 @@ class Scenario(unittest.TestCase):
         self.assertEqual(a["confidence"], "منخفضة")                      # مهارة توقع برد الشتاء مقيسة ومنخفضة
         self.assertIn("المحاصيل", a["domains"])
         self.assertIn("بانتظار", a["review"])
-        self.assertTrue(any(t["kind"] == "confirm" and t["hazard_id"] == "frost" for t in data["action_tasks"]))
+        frost = [t for t in data["action_tasks"] if t["hazard_id"] == "frost"]
+        self.assertTrue(any(t["kind"] == "confirm" for t in frost))
+        self.assertFalse([t for t in frost if t["kind"] == "action" and t["level"] >= 2])   # لا إجراء قبل الموافقة
+        self.assertEqual(self.cap_files(), [])
+        self.approve()
+        self.run_once(NOW + timedelta(hours=2))
         caps = self.cap_files()
         self.assertEqual(len(caps), 1)
         root = ET.parse(caps[0]).getroot()                              # XML سليم

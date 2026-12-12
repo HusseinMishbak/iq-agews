@@ -125,6 +125,35 @@ def no_data(res):
     return bool(conds) and all(c["value"] is None for c in conds)
 
 
+# الأسبوع الأول من التوقع هو ما تحققت مهارته (verification.py). بلا أيامه كلها لا يُعلن "عادي"
+FULL_DAYS = {"heat": 7, "frost": 7, "livestock_heat": 7, "dust": 3}
+FC_FIELDS = {"heat": ("temperature_2m_max",), "frost": ("temperature_2m_min",),
+             "livestock_heat": ("temperature_2m_max", "relative_humidity_2m_min")}
+
+
+def forecast_gaps(hz, fc, today):
+    """أيام بلا قيمة ضمن الأيام الأولى اللازمة للحكم. الغبار ساعي: اليوم يحتاج 12 ساعة على الأقل."""
+    need = [(today + timedelta(days=i)).isoformat() for i in range(FULL_DAYS[hz])]
+    count = {}
+    for i, t in enumerate(fc["time"]):
+        if all(i < len(fc.get(k) or []) and fc[k][i] is not None for k in FC_FIELDS.get(hz, ("dust",))):
+            count[t[:10]] = count.get(t[:10], 0) + 1
+    return [d for d in need if count.get(d, 0) < (12 if hz == "dust" else 1)]
+
+
+def flag_forecast_gaps(hazards, hz, fc, today):
+    """نقص الأيام: مستوى 0 يصير "بلا بيانات". المستوى الأعلى يبقى، ويُذكر أنه قد يكون أدنى من الواقع."""
+    h = hazards.get(hz)
+    if not h or not fc or h.get("out_of_season"):
+        return
+    gaps = forecast_gaps(hz, fc, today)
+    if gaps:
+        why = f"توقع ناقص: {len(gaps)} من أول {FULL_DAYS[hz]} أيام بلا قيمة، فلا يُحكم بأن الوضع عادي"
+        h["forecast_gaps"] = gaps
+        if h.get("level") == 0:
+            h.update(level=None, no_data=True, reasons=[why])
+
+
 def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=None, asis_series=None, wapor_series=None, chirps_series=None, imerg_series=None):
     today = today or date.today()
     base = cfg["base_period"]
@@ -202,11 +231,14 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         res["forecast_raised"] = bool(fr and fc_ev and fc_ev["met"] and level < fr["max_level"])
         if res["forecast_raised"]:
             level = fr["max_level"]
+        if level == 0 and int(cur[5:7]) in dh["active_months"] and cur_ind["spi1"] is None and cur_ind["spi3"] is None:
+            level, res["no_data"] = None, True       # تصريف النهر وحده لا يثبت غياب الجفاف
+            res["reasons"] = [f"لا مؤشر هطول لشهر {cur} (سجل ناقص أو شهر جاف مناخياً)، فلا يُحكم بأن الوضع عادي"]
         res["raw_level"] = cur_obs["level"]
         res["level"] = level
         res["persistence"] = {str(k): v for k, v in pers.items()}
         res["held_back"] = cur_obs["level"] > eff[-1]  # الشروط متحققة لكن لم تستمر بعد
-        res["recovery"] = len(eff) > 1 and eff[-2] >= 2 and level < eff[-2]
+        res["recovery"] = level is not None and len(eff) > 1 and eff[-2] >= 2 and level < eff[-2]
         res["data_month"] = cur
         res["indicators"] = cur_ind
         # CHIRPS v3 على الأراضي الزراعية: دليل مستقل مكانياً يدخل الثقة، ولا يدخل قواعد المستوى
@@ -276,6 +308,8 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         elif fi:
             r = evaluate(H["frost"], fi, labels)
             r["indicators"] = fi
+            if r["level"] == 0 and fi.get("tmin_fc_min_spring") is not None:   # شرطه استكشافي: لا إنذار ولا طمأنة
+                r.update(level=None, context_only=True, context_reason=H["frost"]["context_reason"])
             r["stale_data"] = arch_stale
             out["hazards"]["frost"] = r
 
@@ -345,6 +379,9 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             r["report_status"] = next(iter(st)) if len(st) == 1 else None
             if st == {"suspected"} and (r["level"] or 0) > 1:  # اشتباه غير مؤكد: مراقبة كحد أقصى
                 r["level"], r["capped_by_status"] = 1, True
+        if any(x.get("pending") for x in reports):           # لم يعتمده شخص ثانٍ: مراقبة داخلية كحد أقصى
+            r["pending_approval"] = True
+            r["level"] = min(r["level"] or 0, 1)
         if reports:  # صلاحية الإنذار من تاريخ البلاغ نفسه، لا من تاريخ التشغيل
             days = cfg.get("manual_validity_days", {})
             r["report_until"] = min((date.fromisoformat(out["manual"][i]["date"]) + timedelta(days=days.get(i, 30))).isoformat()
@@ -368,6 +405,12 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
     for hz, h in out["hazards"].items():
         if h.get("level") == 0 and not h.get("out_of_season") and h.get("evidence") and no_data(h):
             h["level"], h["no_data"] = None, True
+    for hz in FULL_DAYS:
+        flag_forecast_gaps(out["hazards"], hz, dust if hz == "dust" else fc16, today)
+    # خطر سياقي (context_only في الإعداد): قيمه تُعرض، ولا مستوى له ولا مهام ولا CAP، وغيابه ليس "عادي"
+    for hz, h in out["hazards"].items():
+        if H[hz].get("context_only") and h.get("level") is not None:
+            h.update(context_only=True, context_level=h["level"], level=None, context_reason=H[hz].get("context_reason", ""))
     for hz in ("heat", "frost", "livestock_heat", "dust", "flood"):  # آخر يوم يغطيه التوقع: حد صلاحية الإنذار
         kind = {"dust": "dust", "flood": "river"}.get(hz, "fc16")
         if hz in out["hazards"]:
@@ -386,13 +429,15 @@ def coverage(hazards, cfg):
     ops = [k for k in operational_hazards(cfg) if k in hazards]
     auto = [k for k in ops if cfg["hazards"][k].get("type") != "manual"]
     evaluated = [k for k in ops if hazards[k].get("level") is not None]
+    context = [k for k in auto if hazards[k].get("context_only") or cfg["hazards"][k].get("context_only")]
+    auto = [k for k in auto if k not in context]
     missing = [k for k in auto if hazards[k].get("level") is None]
-    missing_manual = [k for k in ops if k not in auto and hazards[k].get("level") is None]
+    missing_manual = [k for k in ops if k not in auto and k not in context and hazards[k].get("level") is None]
     ok_auto = [k for k in auto if k not in missing]
     status = "none" if not ok_auto else ("partial" if missing else "complete")
     # بيانات قديمة: الخطر قُيِّم، لكن على سلسلة متأخرة أكثر من المقبول
     stale = [k for k in evaluated if hazards[k].get("stale_data")]
-    return {"status": status, "evaluated": evaluated, "missing": missing, "missing_manual": missing_manual, "stale": stale}
+    return {"status": status, "evaluated": evaluated, "missing": missing, "missing_manual": missing_manual, "stale": stale, "context": context}
 
 
 def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_rows=None):

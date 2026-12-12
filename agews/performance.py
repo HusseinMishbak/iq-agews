@@ -100,6 +100,8 @@ def frost_hindcast(daily, hazard, labels, base=(1991, 2020), today=None, zone=No
     times = [t for t in daily["time"] if t < today]
     tmin = daily["temperature_2m_min"][:len(times)]
     clim = I.tmin_climatology(daily, base)
+    # شرط أشهر الإزهار معلّق كإنذار (exploratory). يُقاس هنا كعتبة مرشحة: كم مرة كان سيتحقق
+    hazard = {**hazard, "levels": [{**b, "any": [{k: v for k, v in c.items() if k != "validation"} for c in b["any"]]} for b in hazard["levels"]]}
     levels, starts = [], []
     for i in range(0, len(times) - HEAT_WINDOW + 1):
         fi = I.frost_indicators({"time": times[i:i + HEAT_WINDOW], "temperature_2m_min": tmin[i:i + HEAT_WINDOW]},

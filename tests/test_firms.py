@@ -309,7 +309,7 @@ class ReasonTest(unittest.TestCase):
         self.assertIn("12", ar)
         self.assertIn("96", ar)
         self.assertIn("12 fire detections on cropland", en)
-        self.assertEqual(alerts.valid_until("fire", {"type": "observed"}, datetime(2027, 5, 20, 6), {}), "2027-05-23T06:00")
+        self.assertEqual(alerts.valid_until("fire", {"type": "observed"}, datetime(2027, 5, 20, 6), {}), "2027-05-23T23:59")
         self.assertEqual(alerts.NATURE["observed"], "رصد بالأقمار الصناعية")
 
 

@@ -107,8 +107,12 @@ def main():
     paths = [ROOT / "inputs" / "observations.csv"] + sorted((ROOT / "inputs" / "connectors").glob("*.csv"))
     if a.demo:
         paths.append(ROOT / "inputs" / "examples" / "observations_demo.csv")
+    people = manual.load_reporters(ROOT / "inputs" / "reporters.csv")
+    if a.demo:
+        people |= manual.load_reporters(ROOT / "inputs" / "examples" / "reporters_demo.csv")
     man, issues, nrows = manual.load(paths, {g["id"] for g in gcfg["governorates"]},
-                                     set(cfg["indicators"]), cfg["manual_validity_days"])
+                                     set(cfg["indicators"]), cfg["manual_validity_days"],
+                                     reporters=people)
     print(f"الإدخالات اليدوية: {nrows} سطر، {len(man)} قياس صالح، {len(issues)} ملاحظة جودة")
     for i in issues:
         print("  ! " + i)
@@ -128,7 +132,7 @@ def main():
     data["today"] = date.today().isoformat()
     data["performance"] = performance.build(data, cfg, gcfg["governorates"])
     spaths = [ROOT / "inputs" / "action_status.csv"]
-    report.build(data, cfg, gcfg, ROOT / "site", status_paths=spaths)
+    report.build(data, cfg, gcfg, ROOT / "site", status_paths=spaths, approvers={who for who, role in people if role == "activate"})
     if data.get("action_issues"):
         for i in data["action_issues"]:
             print("  ! " + i)

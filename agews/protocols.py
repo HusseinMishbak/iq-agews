@@ -2,8 +2,8 @@
 
 - config/protocols.json يحدد لكل خطر ومستوى: الإجراء، والجهة القائدة، والجهات الداعمة،
   والمهلة بالساعات، وهل يعتمد على تمويل متفق عليه مسبقاً.
-- عند ارتفاع المستوى تُفتح مهام المتابعة لكل إجراء (المستويات تراكمية)، ومهمة تأكيد
-  لجنة التفعيل لمستوى "إنذار" فأعلى. عند انخفاض المستوى تُغلق المهام الأعلى منه.
+- مستوى "مراقبة" داخلي: تُفتح مهامه مباشرة. مستوى "إنذار" فأعلى يفتح مهمة تأكيد لجنة التفعيل وحدها،
+  ولا تُفتح إجراءاته إلا بعد موافقتها. الرفض يسحب ما فُتح. عند انخفاض المستوى تُغلق المهام الأعلى منه.
 - الوزارات تحدّث حالة المهام عبر inputs/action_status.csv، فتُحسب المهام المتأخرة
   ومؤشرات الأداء: نسبة التنفيذ في الموعد، ووسيط الزمن من صدور المستوى حتى التنفيذ.
 """
@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LEVELS = ("1", "2", "3")
 OPEN, IN_PROGRESS, DONE, FAILED = "مفتوح", "جارٍ", "منفذ", "متعذر"
 CANCELLED = "أُلغي: انخفض المستوى"
+NOT_APPROVED = "أُلغي: لا موافقة من لجنة التفعيل"
 REPORTABLE = {IN_PROGRESS, DONE, FAILED}
 STATUS_COLUMNS = ["task_id", "status", "date", "reporter", "note"]
 
@@ -113,7 +114,7 @@ def _parse_time(s):
     return t.replace(tzinfo=None)
 
 
-def load_status(paths):
+def load_status(paths, approvers=frozenset()):
     """يقرأ تحديثات الحالة من الوزارات. يرجع ({task_id: update}, ملاحظات الجودة)."""
     updates, issues = {}, []
     for p in paths:
@@ -133,26 +134,42 @@ def load_status(paths):
                 if when is None:
                     issues.append(f"{p.name} سطر {n}: تاريخ غير صالح '{row.get('date', '')}'")
                     continue
+                who = (row.get("reporter") or "").strip()
+                if tid.split("-")[-2:-1] == ["C"] and who not in approvers:      # قرار اللجنة: باسم عضو مسجَّل فقط
+                    issues.append(f"{p.name} سطر {n}: '{who}' غير مسجَّل بدور activate في inputs/reporters.csv، فلا يُعدّ قراره موافقة ولا رفضاً")
+                    continue
                 prev = updates.get(tid)
                 if prev is None or when >= prev["date"]:
-                    updates[tid] = {"status": st, "date": when, "reporter": (row.get("reporter") or "").strip(),
+                    updates[tid] = {"status": st, "date": when, "reporter": who,
                                     "note": (row.get("note") or "").strip()}
     return updates, issues
 
 
-def _new_tasks(cfg, r, hz, lv, now):
+def confirm_hours(cfg, lv):
+    """مهلة التأكيد بالساعات إن كان المستوى يحتاج موافقة لجنة التفعيل."""
+    return ((cfg["protocols"].get("activation") or {}).get("confirm_within_hours") or {}).get(str(lv))
+
+
+def approved_level(tasks, gid, hz, cur):
+    """أعلى مستوى وافقت عليه لجنة التفعيل ضمن المستوى القائم، أو 0. مصدر الحكم مهمة التأكيد المفتوحة وحدها."""
+    return max((t["level"] for t in tasks if t["kind"] == "confirm" and t["closed"] is None and t["status"] == DONE
+                and t["gov_id"] == gid and t["hazard_id"] == hz and t["level"] <= cur), default=0)
+
+
+def _new_tasks(cfg, r, hz, lv, now, kind):
     proto = cfg["protocols"]
     stamp = now.strftime("%Y%m%d%H%M")
     base = {"gov_id": r["id"], "gov": r["name"], "hazard_id": hz, "hazard": cfg["hazards"][hz]["name"],
             "level": lv, "opened": now.isoformat(timespec="minutes"), "status": OPEN, "closed": None}
     out = []
-    confirm = (proto.get("activation") or {}).get("confirm_within_hours", {}).get(str(lv))
-    if confirm:
+    if kind == "confirm":
+        confirm = confirm_hours(cfg, lv)
         act = proto["activation"]
         out.append({**base, "id": f"{r['id']}-{hz}-L{lv}-C-{stamp}", "action": "تأكيد المستوى رسمياً أو رفضه",
                     "lead": act["lead"], "support": act.get("support", []), "within_hours": confirm,
                     "finance": False, "kind": "confirm",
                     "due": (now + timedelta(hours=confirm)).isoformat(timespec="minutes")})
+        return out
     for i, a in enumerate(proto["hazards"].get(hz, {}).get("levels", {}).get(str(lv), []), 1):
         out.append({**base, "id": f"{r['id']}-{hz}-L{lv}-{i}-{stamp}", "action": a["do"], "lead": a["lead"],
                     "support": a.get("support", []), "within_hours": a["within_hours"],
@@ -171,7 +188,7 @@ def track(data, cfg, tasks, updates, now=None):
               for r in data["results"] for hz, h in (r.get("hazards") or {}).items() if hz in ops}
     # بيانات آلية منقطعة: المستوى مجهول لا "عادي"، فتبقى المهام مفتوحة حتى تعود البيانات أو تغلقها الجهة
     unknown = {(r["id"], hz) for r in data["results"] for hz, h in (r.get("hazards") or {}).items()
-               if h.get("level") is None and cfg["hazards"].get(hz, {}).get("type") != "manual"}
+               if h.get("level") is None and not h.get("context_only") and cfg["hazards"].get(hz, {}).get("type") != "manual"}
     active = {}
     for t in tasks:
         if t.get("closed") is None:
@@ -184,20 +201,36 @@ def track(data, cfg, tasks, updates, now=None):
                 t["closed"] = now.isoformat(timespec="minutes")
                 if t["status"] in (OPEN, IN_PROGRESS):
                     t["status"] = CANCELLED
-    # 2) فتح مهام المستويات الجديدة (تراكمياً)
+    def standing(gid, hz, lv, kind):
+        return any(t["closed"] is None and t["kind"] == kind and (t["gov_id"], t["hazard_id"], t["level"]) == (gid, hz, lv) for t in tasks)
+
+    # 2) مهام التأكيد، ومهام المستويات التي لا تحتاج موافقة (تراكمياً)
     for (gid, hz), (cur, r) in levels.items():
         for lv in range(1, cur + 1):
-            if not active.get((gid, hz, lv)) or all(t["closed"] for t in active[(gid, hz, lv)]):
-                tasks.extend(_new_tasks(cfg, r, hz, lv, now))
+            kind = "confirm" if confirm_hours(cfg, lv) else "action"
+            if not standing(gid, hz, lv, kind):
+                tasks.extend(_new_tasks(cfg, r, hz, lv, now, kind))
     # 3) تحديثات الوزارات
     for t in tasks:
         u = updates.get(t["id"])
-        if u and t["status"] != CANCELLED:
+        if u and t["status"] not in (CANCELLED, NOT_APPROVED):
             t["status"], t["updated"] = u["status"], u["date"].isoformat(timespec="minutes")
             t["reporter"], t["note"] = u["reporter"], u["note"]
             if u["status"] == DONE:
                 t["done"] = t["updated"]
-    # 4) التأخر
+    # 4) بوابة الموافقة: إجراءات "إنذار" فأعلى تُفتح بموافقة اللجنة، وتُسحب بغيابها أو بالرفض
+    for (gid, hz), (cur, r) in levels.items():
+        ok = approved_level(tasks, gid, hz, cur)
+        for lv in range(1, cur + 1):
+            if confirm_hours(cfg, lv) and lv <= ok and not standing(gid, hz, lv, "action"):
+                tasks.extend(_new_tasks(cfg, r, hz, lv, now, "action"))
+    for t in tasks:
+        if t["kind"] == "action" and t["closed"] is None and confirm_hours(cfg, t["level"]) \
+                and t["level"] > approved_level(tasks, t["gov_id"], t["hazard_id"], 3):
+            t["closed"] = now.isoformat(timespec="minutes")
+            if t["status"] in (OPEN, IN_PROGRESS):
+                t["status"] = NOT_APPROVED
+    # 5) التأخر
     for t in tasks:
         t["overdue"] = t["closed"] is None and t["status"] in (OPEN, IN_PROGRESS) and now > _parse_time(t["due"])
     return tasks
@@ -222,13 +255,14 @@ def kpis(tasks):
     }
 
 
-def update(data, cfg, status_paths, store_dir=None, keep=2000):
-    """يقرأ السجل المحفوظ، ويحدّثه، ويحفظه، ويرجع (المهام، المؤشرات، ملاحظات الجودة)."""
+def update(data, cfg, status_paths, store_dir=None, keep=2000, approvers=frozenset()):
+    """approvers: معرّفات أعضاء لجنة التفعيل (دور activate في inputs/reporters.csv).
+    يقرأ السجل المحفوظ، ويحدّثه، ويحفظه، ويرجع (المهام، المؤشرات، ملاحظات الجودة)."""
     store = Path(store_dir or ROOT / "data")
     store.mkdir(parents=True, exist_ok=True)
     p = store / f"action_tasks{'_demo' if data.get('demo') else ''}.json"
     tasks = json.loads(p.read_text("utf-8")) if p.exists() else []
-    updates, issues = load_status(status_paths)
+    updates, issues = load_status(status_paths, approvers)
     known = {t["id"] for t in tasks}
     tasks = track(data, cfg, tasks, updates)
     known |= {t["id"] for t in tasks}

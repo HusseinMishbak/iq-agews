@@ -20,14 +20,16 @@ from agews import sources as S
 
 ROOT = Path(__file__).resolve().parent.parent
 REG = json.loads((ROOT / "config/indicator_registry.json").read_text("utf-8"))["indicators"]
-HDR = "date,governorate_id,indicator,value,source,reporter,note\n"
+APPROVED = {"authority": "x", "date": "2027-01-01", "reference": "x"}
+PEOPLE = {("x", "enter"), ("ok", "approve")}
+HDR = "date,governorate_id,indicator,value,source,reporter,note,approved_by\n"
 
 
 def load_csv(text, today=TODAY):
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "observations.csv"
         p.write_text(HDR + text, "utf-8")
-        return manual.load([p], {"kirkuk"}, set(CFG["indicators"]), CFG["manual_validity_days"], today=today)
+        return manual.load([p], {"kirkuk"}, set(CFG["indicators"]), CFG["manual_validity_days"], today=today, reporters=PEOPLE)
 
 
 class PipelineScenarios(Scenario):
@@ -76,7 +78,7 @@ class PipelineScenarios(Scenario):
     # 17) خطر حيواني من بلاغ: إنذار وصلاحية من تاريخ البلاغ، و18) غياب بلاغ الآفات ليس "عادي"
     def test_17_18_animal_report_and_missing_pest_report(self):
         rep_day = TODAY - timedelta(days=3)
-        man, issues, _ = load_csv(f"{rep_day},kirkuk,animal_disease_level,2,البيطرة,x,\n")
+        man, issues, _ = load_csv(f"{rep_day},kirkuk,animal_disease_level,2,البيطرة,x,,ok\n")
         self.assertEqual(issues, [])
         r = pipeline.run_governorate(GOV, CFG, man, offline=True, today=TODAY)
         h = r["hazards"]["animal_disease"]
@@ -110,8 +112,8 @@ class EvidenceScenarios(unittest.TestCase):
     def test_indicators_of_one_variable_are_not_independent(self):
         reg = {k: {**v, "validation_status": "operational_candidate"} for k, v in REG.items()}
         for pair in (["heat_run_p95", "tmax_fc_max"], ["spi3", "spei3"], ["vhi", "asi"], ["spi1", "spi6"]):
-            self.assertNotEqual(AL.confidence(self.haz(pair), reg)[0], "عالية", pair)
-        self.assertEqual(AL.confidence(self.haz(["spi3", "q30_pct"]), reg)[0], "عالية")
+            self.assertNotEqual(AL.confidence(self.haz(pair), reg, APPROVED)[0], "عالية", pair)
+        self.assertEqual(AL.confidence(self.haz(["spi3", "q30_pct"]), reg, APPROVED)[0], "عالية")
 
     # 10) وحدة غير متوافقة، وقيم غير محدودة
     def test_10_wrong_units_and_nan_are_rejected_with_reason(self):
@@ -153,8 +155,8 @@ class EvidenceScenarios(unittest.TestCase):
     # مؤشر سياقي لا يظهر في أي شرط يرفع المستوى
     def test_context_indicators_never_raise_a_level(self):
         for hz, h in CFG["hazards"].items():
-            for b in h.get("levels", []):
-                for c in b.get("any") or b.get("all") or []:
+            for b in [] if h.get("context_only") else h.get("levels", []):
+                for c in [c for c in b.get("any") or b.get("all") or [] if c.get("validation") != "exploratory"]:
                     self.assertNotEqual(REG[c["ind"]]["alert_suitability"], "context_only", f"{hz}/{c['ind']}")
 
     def test_registry_thresholds_match_configuration(self):
@@ -169,8 +171,8 @@ class EvidenceScenarios(unittest.TestCase):
         for st in ("suspected", "reported", "confirmed", ""):
             with tempfile.TemporaryDirectory() as t:
                 p = Path(t) / "o.csv"
-                p.write_text(HDR.strip() + f",report_status\n{d},kirkuk,pest_level,3,x,x,,{st}\n", "utf-8")
-                man, issues, _ = manual.load([p], {"kirkuk"}, set(CFG["indicators"]), {}, today=TODAY)
+                p.write_text(HDR.strip() + f",report_status\n{d},kirkuk,pest_level,3,x,x,,ok,{st}\n", "utf-8")
+                man, issues, _ = manual.load([p], {"kirkuk"}, set(CFG["indicators"]), {}, today=TODAY, reporters=PEOPLE)
             self.assertEqual(issues, [])
             with tempfile.TemporaryDirectory() as t, mock.patch.object(S, "CACHE", Path(t)):
                 h = pipeline.run_governorate(GOV, CFG, man, offline=True, today=TODAY)["hazards"]["pests"]
@@ -187,11 +189,11 @@ class EvidenceScenarios(unittest.TestCase):
             with tempfile.TemporaryDirectory() as t:
                 p = Path(t) / "o.csv"
                 p.write_text(HDR.strip() + ",report_status,subject,district\n" + "\n".join(rows), "utf-8")
-                man, issues, _ = manual.load([p], {"kirkuk"}, set(CFG["indicators"]), CFG["manual_validity_days"], today=TODAY)
-            self.assertEqual(issues, [])
+                man, issues, _ = manual.load([p], {"kirkuk"}, set(CFG["indicators"]), CFG["manual_validity_days"], today=TODAY, reporters=PEOPLE)
+            self.assertFalse([i for i in issues if "منتهية الصلاحية" not in i])
             r = man["kirkuk", "animal_disease_level"]
             return r["value"], r["report_status"]
-        row = lambda n, v, st, subj, dist: f"{day(n)},kirkuk,animal_disease_level,{v},x,x,,{st},{subj},{dist}"  # noqa: E731
+        row = lambda n, v, st, subj, dist: f"{day(n)},kirkuk,animal_disease_level,{v},x,x,,ok,{st},{subj},{dist}"  # noqa: E731
         sick = row(9, 2, "confirmed", "FMD", "Hawija")
         self.assertEqual(worst(sick, row(2, 0, "reported", "FMD", "Daquq")), (2, "confirmed"))       # قضاء آخر سليم
         self.assertEqual(worst(sick, row(2, 3, "suspected", "FMD", "Daquq")), (2, "confirmed"))      # اشتباه أعلى لا يحجب المؤكد

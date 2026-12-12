@@ -100,16 +100,17 @@ class TestManual(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "obs.csv"
             p.write_text(
-                "﻿date,governorate_id,indicator,value,source,reporter,note\n"
-                "2026-12-01,basra,ec_dsm,3.0,MoWR,a,\n"
-                "2026-12-05,basra,ec_dsm,4.0,MoWR,b,\n"
+                "﻿date,governorate_id,indicator,value,source,reporter,note,approved_by\n"
+                "2026-12-01,basra,ec_dsm,3.0,MoWR,a,,x\n"
+                "2026-12-05,basra,ec_dsm,4.0,MoWR,b,,x\n"
                 "2026-10-01,basra,ec_dsm,9.0,MoWR,old,\n"
                 "2026-12-05,mars,ec_dsm,1,x,y,\n"
                 "2026-12-05,basra,ec_dsm,abc,x,y,\n", "utf-8")
-            latest, issues, n = manual.load([p], {"basra"}, {"ec_dsm"}, {"ec_dsm": 15}, today=date(2026, 12, 11))
+            latest, issues, n = manual.load([p], {"basra"}, {"ec_dsm"}, {"ec_dsm": 15}, today=date(2026, 12, 11),
+                                            reporters={("a", "enter"), ("b", "enter"), ("x", "approve")})
             self.assertEqual(latest[("basra", "ec_dsm")]["value"], 4.0)
             self.assertEqual(n, 5)
-            self.assertEqual(len(issues), 2)
+            self.assertEqual(len(issues), 3)            # محافظة مجهولة، وقيمة غير رقمية، وسطر منتهي الصلاحية
 
 
 

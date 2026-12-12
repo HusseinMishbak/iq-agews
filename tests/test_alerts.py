@@ -31,7 +31,8 @@ class ConfidenceTest(unittest.TestCase):
         c, why = AL.confidence(haz(3, ["spi3", "sm_pct"]), REG)
         self.assertNotEqual(c, "عالية")
         reg = {k: {**v, "validation_status": "operational_candidate"} for k, v in REG.items()}
-        self.assertEqual(AL.confidence(haz(3, ["spi3", "sm_pct"]), reg)[0], "عالية")
+        ok = {"authority": "x", "date": "2027-01-01", "reference": "x"}
+        self.assertEqual(AL.confidence(haz(3, ["spi3", "sm_pct"]), reg, ok)[0], "عالية")
 
     def test_stale_data_and_seasonal_trigger_lower_confidence(self):
         self.assertEqual(AL.confidence(haz(2, ["spi3"], stale_data=True), REG)[0], "منخفضة")
@@ -69,9 +70,9 @@ class RecordTest(unittest.TestCase):
 
     def test_validity_by_hazard_type(self):
         now = datetime(2027, 3, 1, 6, 0)
-        self.assertEqual(AL.valid_until("frost", CFG["hazards"]["frost"], now, {}), "2027-03-17T06:00")
-        self.assertEqual(AL.valid_until("drought", CFG["hazards"]["drought"], now, {}), "2027-04-15T06:00")
-        self.assertEqual(AL.valid_until("pests", CFG["hazards"]["pests"], now, {"pest_level": 30}), "2027-03-31T06:00")
+        self.assertEqual(AL.valid_until("frost", CFG["hazards"]["frost"], now, {}), "2027-03-17T23:59")
+        self.assertEqual(AL.valid_until("drought", CFG["hazards"]["drought"], now, {}), "2027-04-15T23:59")
+        self.assertEqual(AL.valid_until("pests", CFG["hazards"]["pests"], now, {"pest_level": 30}), "2027-03-31T23:59")
 
     def test_review_status_follows_confirmation_task(self):
         t = {"kind": "confirm", "gov_id": "basra", "hazard_id": "frost", "level": 2, "closed": None, "status": "مفتوح"}

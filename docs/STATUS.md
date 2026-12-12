@@ -1,6 +1,6 @@
 # حالة المنظومة بالأرقام
 
-ملف مولَّد بالأمر `python3 status_report.py` في 2026-12-12 على commit `3d1340b`. لا يُعدَّل يدوياً.
+ملف مولَّد بالأمر `python3 status_report.py` في 2026-12-12 على commit `66dbb0b`. لا يُعدَّل يدوياً.
 البيانات المخزنة (`data/cache/`) تختلف من جهاز إلى آخر؛ الجدول يصف الجهاز الذي وُلّد عليه.
 
 ## 1. المحافظات ومصادر تغطيتها
@@ -34,10 +34,10 @@
 |---|---|---|---|---|---|
 | الجفاف الزراعي | شهري آلي | `spi1`، `spi3`، `q30_pct`، `sm_pct`، `reservoir_pct`، `vhi`، `asi`، `spei6` | ERA5-Land اليومي من Copernicus CDS (المفضَّل، متاح للمحافظات الثماني عشرة)، وإلا ERA5 عبر Open-Meteo archive-api؛ لا خلط بين المصدرين داخل المحافظة الواحدة، ERA5-Land اليومي من Copernicus CDS (المفضَّل، متاح للمحافظات الثماني عشرة)، وإلا ERA5 عبر Open-Meteo archive-api؛ لا خلط بين المصدرين داخل المحافظة الواحدة. التبخر-نتح المرجعي ET0 بمعادلة FAO-56 من متغيرات ERA5-Land.، FAO ASIS (أرشيف آلي)، FAO ASIS (أرشيف مستورد بـ import_asis.py) أو إدخال يدوي، GloFAS عبر Open-Meteo flood-api، إدخال يدوي – وزارة الموارد المائية، رطوبة الطبقة 0–7 سم: swvl1 من ERA5-Land (CDS)، أو soil_moisture_0_to_7cm_mean من ERA5 عبر Open-Meteo عند غيابه | 2026-12-11 على تكرار التجاوز | 29/30 |
 | موجات الحر والإجهاد الحراري | توقع آلي | `heat_run_p90`، `tmax_fc_max`، `heat_run_p95`، `heat_run_p99` | Open-Meteo forecast (ECMWF/GFS) + مناخ ERA5-Land (أو ERA5 عند غيابه)، Open-Meteo forecast (best_match) | 2026-12-12 على تكرار التجاوز | 49/54 |
-| الصقيع | توقع آلي | `winter_cold_rp`، `tmin_fc_min_spring` | Open-Meteo forecast (ECMWF/GFS)، Open-Meteo forecast + مناخ ERA5-Land | لم يُعاير | — |
+| الصقيع | توقع آلي | `winter_cold_rp` | Open-Meteo forecast + مناخ ERA5-Land | لم يُعاير | — |
 | الإجهاد الحراري للماشية | توقع آلي | `thi_run_l1`، `thi_run_l2`، `thi_days_l3` | Open-Meteo forecast + مناخ ERA5-Land | لم يُعاير | — |
 | العواصف الترابية والغبار | توقع آلي | `dust_ratio_p90`، `dust_fc_max`، `dust_ratio_p98`، `dust_ratio_p995` | CAMS Global عبر Open-Meteo (domains=cams_global)، CAMS عبر Open-Meteo air-quality-api | 2026-12-12 على تكرار التجاوز | — |
-| الفيضانات على الأراضي الزراعية | توقع آلي | `flood_ratio_p95`، `flood_ratio_p99`، `flood_ratio_rp5` | GloFAS عبر Open-Meteo flood-api | 2026-12-12 على تكرار التجاوز | 15/39 |
+| الفيضانات على الأراضي الزراعية | سياق فقط، لا يُصدر إنذاراً | `flood_ratio_p95`، `flood_ratio_p99`، `flood_ratio_rp5` | GloFAS عبر Open-Meteo flood-api | 2026-12-12 على تكرار التجاوز | 15/39 |
 | ملوحة مياه الري | بلاغات يدوية | `ec_dsm` | إدخال يدوي – الموارد المائية/البيئة | لم يُعاير | — |
 | الآفات والأمراض النباتية | بلاغات يدوية | `pest_level` | إدخال يدوي – وقاية المزروعات | لم يُعاير | — |
 | الأمراض الحيوانية (بيطري) | بلاغات يدوية | `animal_disease_level` | إدخال يدوي – البيطرة | لم يُعاير | — |

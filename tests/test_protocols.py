@@ -24,6 +24,13 @@ def data(level, when="2026-12-01T08:00", hz="drought"):
         {"id": "ninawa", "name": "نينوى", "hazards": {hz: {"level": level}}}]}
 
 
+def opened(level, c):
+    """مهام المستوى بعد موافقة لجنة التفعيل على كل مستوياته في اليوم نفسه."""
+    tasks = PR.track(data(level), c, [], {})
+    yes = {t["id"]: {"status": PR.DONE, "date": datetime(2026, 12, 1, 8), "reporter": "لجنة", "note": ""} for t in tasks if t["kind"] == "confirm"}
+    return PR.track(data(level), c, tasks, yes)
+
+
 class ProtocolConfigTest(unittest.TestCase):
     def test_shipped_config_is_valid_and_covers_every_hazard(self):
         proto = json.loads((ROOT / "config" / "protocols.json").read_text("utf-8"))
@@ -62,7 +69,7 @@ class ProtocolConfigTest(unittest.TestCase):
 class TrackingTest(unittest.TestCase):
     def test_levels_are_cumulative_and_confirmation_task_opens(self):
         c = cfg()
-        tasks = PR.track(data(3), c, [], {})
+        tasks = opened(3, c)
         levels = sorted({t["level"] for t in tasks})
         self.assertEqual(levels, [1, 2, 3])
         confirms = [t for t in tasks if t["kind"] == "confirm"]
@@ -81,9 +88,10 @@ class TrackingTest(unittest.TestCase):
 
     def test_drop_cancels_higher_level_tasks_and_keeps_lower(self):
         c = cfg()
-        tasks = PR.track(data(3), c, [], {})
+        tasks = opened(3, c)
         tasks = PR.track(data(1, "2026-12-03T08:00"), c, tasks, {})
-        hi = [t for t in tasks if t["level"] >= 2]
+        hi = [t for t in tasks if t["level"] >= 2 and t["kind"] == "action"]
+        self.assertTrue(hi and all(t["closed"] for t in tasks if t["level"] >= 2))
         lo = [t for t in tasks if t["level"] == 1]
         self.assertTrue(all(t["closed"] and t["status"] == PR.CANCELLED for t in hi))
         self.assertTrue(all(t["closed"] is None for t in lo))
