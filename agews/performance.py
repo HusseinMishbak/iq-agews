@@ -445,6 +445,8 @@ def build(data, cfg, govs, cache_dir=None, store_dir=None, today=None):
     return {
         "generated": datetime.now().isoformat(timespec="minutes"),
         "forecast_skill": VF.load(),
+        "horizon": VF.load(ROOT / "config" / "horizon_verification.json"),
+        "impact": VF.load(ROOT / "config" / "impact_verification.json"),
         "issued": FL.verify(FL.record(data, store_dir), observed),
         "drought": drought_skill(data["results"]),
         "drought_independent": (independent_check(data["results"], st) if (st := (cfg["hazards"].get("drought", {}).get("reference_droughts")

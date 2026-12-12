@@ -725,9 +725,30 @@
         ${FS.bias_trial ? `<h3>${t('txt.performance.009')} ${esc(FS.bias_trial.split)})</h3>${contTable(t('perf.forecast'), [[t('perf.raw'), FS.bias_trial.raw.winter_cold['1']], [t('perf.corrected_used'), FS.bias_trial.operational.winter_cold['1']]])}<p class="muted">${t('perf.winter_note')}</p>` : ''}
         <h3>${t('perf.frost_day_title')}</h3>${contTable(t('perf.lead_days'), ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
         <p class="muted">${FS.governorates_n} ${t('txt.performance.010')}</p>`;
+    const HZ = PF.horizon, IM = PF.impact;
+    const ci = (c, k) => (c[k] == null ? '—' : `${pct(c[k])}${c[`${k}_ci`] ? ` (${pct(c[`${k}_ci`][0])}–${pct(c[`${k}_ci`][1])})` : ''}`);
+    const horizonCard = !HZ ? '' : (() => {
+      const R = HZ.references, refs = ['gsod', 'airports', 'era5land'].filter((k) => R[k]);
+      const days = Object.keys(R.gsod.leads);
+      return `<section class="card" style="margin-bottom:18px"><h2>${t('hz.title')}</h2>
+        <p><b>${t('hz.summary', { day: R.gsod.skill_to_day, st: pct(R.gsod.heat['8-14']['1'].far), far: pct(R.era5land.heat['8-14']['1'].far) })}</b></p>
+        <div style="overflow-x:auto"><table><tr><th>${t('perf.lead_days')}</th>${refs.map((k) => `<th>${t(`hz.${k}`)}<br><span class="muted">${t('hz.error_vs_clim')}</span></th>`).join('')}<th>${t('hz.hot_day')}</th></tr>
+        ${days.map((k) => `<tr><td>${k}</td>${refs.map((f) => { const e = R[f].leads[k].tmax; return `<td class="ltr">${e ? `${fmt(e.mae)} / ${fmt(e.clim_mae)}` : '—'}</td>`; }).join('')}<td class="ltr">${ci(R.gsod.leads[k].tmax_p95, 'pod')} · ${ci(R.gsod.leads[k].tmax_p95, 'far')}</td></tr>`).join('')}</table></div>
+        <h3>${t('hz.levels_title')}</h3>
+        <div style="overflow-x:auto"><table><tr><th>${t('hz.reference')}</th><th>${t('hz.window')}</th><th>${t('perf.level_or_above')}</th><th>${t('hz.events')}</th><th>${t('perf.pod')}</th><th>${t('perf.far')}</th></tr>
+        ${refs.map((f) => ['1-7', '8-14'].map((w) => ['1', '2'].map((l) => { const c = R[f].heat[w][l]; return `<tr><td>${t(`hz.${f}`)}</td><td class="ltr">${w}</td><td>${lvlName(+l)}</td><td>${c.hits + c.misses}</td><td class="ltr">${ci(c, 'pod')}</td><td class="ltr">${ci(c, 'far')}</td></tr>`; }).join('')).join('')).join('')}</table></div>
+        <p class="muted">${t('hz.note', { issues: HZ.issues, first: esc(HZ.first_issue), last: esc(HZ.last_issue) })}</p>
+        <p class="muted">${t('hz.no_target')}</p></section>`;
+    })();
+    const impactCard = !IM ? '' : `<section class="card" style="margin-bottom:18px"><h2>${t('im.title')}</h2>
+        <p><b>${t('im.summary')}</b></p>
+        <table><tr><th>${t('im.crop')}</th><th>${t('im.measure')}</th><th>${t('im.rho')}</th><th>${t('im.dry_years')}</th><th>${t('im.other_years')}</th></tr>
+        ${['wheat', 'barley'].map((c) => [['im.yield', IM.national[c].all], ['im.production', IM.national[c].production_exploratory.all]].map(([m, x]) => `<tr><td>${t(`im.${c}`)}</td><td>${t(m)}</td><td class="ltr">${fmt(x.rho)} (${fmt(x.ci[0])} – ${fmt(x.ci[1])})</td><td class="ltr">${fmt(x.widespread_drought.mean_anomaly_pct)}%</td><td class="ltr">${fmt(x.other.mean_anomaly_pct)}%</td></tr>`).join('')).join('')}</table>
+        <p class="muted">${t('im.note', { n: IM.national.wheat.all.n })}</p></section>`;
     $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>${t('perf.read_title')}</h2>
         <p>${t('txt.performance.022')} <b>${t('txt.performance.023')}</b> ${t('txt.performance.024')} <b>${t('txt.performance.025')}</b> ${t('txt.performance.026')} <b>${t('txt.performance.027')}</b>${t('txt.performance.028')} <b>${t('txt.performance.029')}</b></p></section>
       <section class="card" style="margin-bottom:18px"><h2>${t('perf.s1')}</h2>${skill}${issuedTable()}</section>
+      ${horizonCard}${impactCard}
       <div class="grid two">
       <section class="card"><h2>${t('perf.s2')}</h2>
         <p>${t('txt.performance.030')} <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} ${t('txt.performance.031')} <b>${t('txt.performance.032')}</b>${t('txt.performance.033')}</p>

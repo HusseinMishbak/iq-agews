@@ -137,6 +137,24 @@ def main():
                         for hz, n in (("heat", "الحر"), ("winter_cold", "برد الشتاء النادر")) for k in "12"
                         for r, lab in (("raw", "خام"), ("corrected", "مصحَّح في كل المحافظات"), ("operational", "كما يعمل فعلاً"))
                         if hz in bt[r] for m in [bt[r][hz][k]]])
+    hv = load("config/horizon_verification.json")
+    if hv:
+        R, ci = hv["references"], lambda c, k: pct(c[k]) + (f" ({pct(c[k + '_ci'][0])}–{pct(c[k + '_ci'][1])})" if c[k + "_ci"] else "")
+        names = {"gsod": "محطات يومية NOAA", "airports": "مطارات، قياس ساعي", "era5land": "ERA5-Land"}
+        o += [f"### مهارة الحرارة حسب الأفق (توقعات ECMWF كما صدرت، {hv['issues']} إصداراً، {hv['first_issue']} إلى {hv['last_issue']})", "",
+              "خطأ العظمى / خطأ من يتوقع متوسط الشهر دائماً (°م). ما دون الثاني فيه مهارة.", ""]
+        o += table(["الأفق (أيام)"] + [f"{names[r]} ({R[r]['stations']})" for r in names],
+                   [[k] + [f"{e['mae']} / {e['clim_mae']}" if (e := R[r]["leads"][k]["tmax"]) else "—" for r in names] for k in R["gsod"]["leads"]])
+        o += table(["المرجع", "الأيام", "مستوى الحر فأعلى", "أحداث", "POD (95%)", "FAR (95%)"],
+                   [[names[r], w, cfg["levels"][k]["name"], c["hits"] + c["misses"], ci(c, "pod"), ci(c, "far")]
+                    for r in names for w in ("1-7", "8-14") for k in "12" for c in [R[r]["heat"][w][k]]])
+        o += ["لا هدف أداء رسمياً بعد (`config/verification_protocol.json`). المحطات عامة لا من هيئة الأنواء، واليومان 15 و16 غير مقيسين.", ""]
+    im = load("config/impact_verification.json")
+    if im:
+        o += ["### الجفاف وغلة القمح والشعير الوطنية (FAO)", "", "ارتباط رتب مع نسبة المحافظات التي بلغ موسمها \"إنذار\". مقارنة الإنتاج استكشافية، أُضيفت بعد رؤية نتيجة الغلة.", ""]
+        o += table(["المحصول", "القياس", "سنوات", "الارتباط (95%)"],
+                   [[n, m, x["n"], f"{x['rho']} ({x['ci'][0]} إلى {x['ci'][1]})"] for c, n in (("wheat", "القمح"), ("barley", "الشعير"))
+                    for m, x in (("الغلة", im["national"][c]["all"]), ("الإنتاج", im["national"][c]["production_exploratory"]["all"]))])
     ra = load("config/river_assessment.json")
     if ra:
         o += ["### اتساق نقاط GloFAS على الأنهار", "", "النموذج مقابل نفسه، لا مقابل محطات. نسبة المتوسط: المصب ÷ المنبع. ثباتها على الفرات يعني أن النموذج لا يُظهر أثر السحب للري، فتصريفه ليس المياه المتاحة فعلاً. "
