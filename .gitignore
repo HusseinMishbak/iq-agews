@@ -10,6 +10,8 @@ inputs/moe_drop/*
 inputs/empres_drop/
 inputs/observations.csv
 inputs/reporters.csv
+inputs/yields.csv
+inputs/impact_events.csv
 inputs/health_weekly.csv
 inputs/action_status.csv
 config/hazards.backup-*.json
