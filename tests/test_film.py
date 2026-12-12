@@ -22,6 +22,13 @@ class FilmTest(unittest.TestCase):
             self.assertTrue((ASSETS / r).is_file(), r)
         self.assertIn("media-src 'self'", (ASSETS / "index.html").read_text("utf-8"))
 
+    def test_film_is_silent(self):
+        """الموسيقى مكتومة: الفيديو muted ولا شيء في الصفحة يلغي الكتم."""
+        app = (ASSETS / "app.js").read_text("utf-8")
+        self.assertRegex(app, r'<video id="agews-hero-video"[^>]* muted ')
+        self.assertNotIn("hero-audio-toggle", app)
+        self.assertNotRegex(app, r"\.muted = (?!true)")
+
     def test_server_answers_range_requests(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, "a.mp4").write_bytes(bytes(range(100)))

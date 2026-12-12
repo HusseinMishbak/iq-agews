@@ -7,7 +7,7 @@
 
 The source description states that the music is free to use under its license and is registered with YouTube Content ID. Keep the specific Pixabay license/download record with the project's publication records; a Content ID claim may still be raised and should be disputed using that license. The extracted audio is embedded only in the finished IQ-AgEWS video and is not distributed as a separate music file.
 
-The site player starts muted to comply with browser autoplay behaviour. Visitors can enable the soundtrack using the on-video sound control.
+The music is currently silenced on the site: the film plays muted and the page has no sound control or music credit. The audio track is still in the file; restore both if the sound is enabled again.
 
 ## File in the repository
 
