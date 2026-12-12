@@ -9,6 +9,7 @@ from . import cache as C
 from . import cds as CDS
 from . import health as HL
 from . import indicators as I
+from . import soilcrop as SC
 from . import sources as S
 from .triggers import evaluate
 
@@ -159,6 +160,13 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             "vhi": (asis_series or {}).get("vhi", {}).get(gov["id"], {}),
             "asi": (asis_series or {}).get("asi", {}).get(gov["id"], {}),
         }
+        # رطوبة التربة: نقطة المركز أو الأراضي الزراعية (config: soil_moisture_source). مصدر واحد للسلسلة كلها
+        crop_pct, crop_share = ({}, {})
+        if cfg.get("soil_moisture_source", "centre") != "centre" and arch_kind == "archive_era5land":
+            crop_pct, crop_share = SC.percentiles(SC.load(gov["id"]), base)
+            if crop_pct:
+                series["sm_pct"] = crop_pct
+        out["soil_moisture_source"] = "cropland" if crop_pct else "centre"
         months = sorted(k for k in monthly if monthly[k]["complete"])
         cur = months[-1]
         seas_pct, seas_detail = I.seasonal_pct_normal(seas)
@@ -212,6 +220,8 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             res["wapor"] = wp
             for key, a in wp.items():
                 res["indicators"][f"{key}_pct_mean"] = None if a["stale"] else a["pct_of_mean"]
+        if cur in crop_share:
+            res["dry_cropland_share"] = {"month": cur, "pct": crop_share[cur], "points": SC.N_POINTS}
         res["seasonal"] = {"pct_normal": seas_pct, "months": seas_detail}
         res["stale_data"] = arch_stale
 
