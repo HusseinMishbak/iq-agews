@@ -1,6 +1,6 @@
 # IQ-AgEWS — Publication Readiness Register
 Baseline inspected: main at 66dbb0b922e2a91c4b29f224dc74f6cb98d461c3
-Working branch: feature/knowledge-publications-center
+Working branch: feature/knowledge-publications-center (head e8172cec66fd3a49c2b61c4ea1f44ab742b49ff8)
 Date: 2026-12-12
 Release status: Draft / review required. No production deployment performed.
 
@@ -44,8 +44,11 @@ Release status: Draft / review required. No production deployment performed.
 - [x] Draft content labels proposed thresholds/actions as unapproved.
 - [x] External references link to publisher pages; no copyrighted PDFs copied into the repository.
 - [x] Interactive tools export local CSV and offer browser printing.
+- [x] JavaScript syntax parsing passed for the catalogue and both embedded tool scripts.
+- [x] Internal relative links checked across all eight HTML pages; no unresolved local targets found.
+- [x] The main index header includes a link to the new knowledge centre on this branch.
 - [ ] Exact local server process path and running commit SHA verified (device offline).
-- [ ] Branch preview served locally and visually checked at desktop/tablet/mobile sizes.
+- [ ] Branch preview served locally and visually checked at desktop/tablet/mobile sizes (not possible while the development Mac is offline).
 - [ ] Keyboard and screen-reader testing completed.
 - [ ] Arabic/English editorial review completed by subject-matter specialists.
 - [ ] External URLs and licensing statements rechecked at release time.
