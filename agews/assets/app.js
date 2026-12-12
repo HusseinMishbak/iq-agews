@@ -16,6 +16,8 @@
   const tr = t;   // للنطاقات التي تستخدم t اسماً لمهمة أو صف
   document.documentElement.lang = LANG;
   document.documentElement.dir = (I18N[LANG] || {})._dir || 'rtl';
+  document.title = t('page.title');
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
