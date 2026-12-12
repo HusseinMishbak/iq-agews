@@ -169,6 +169,9 @@ def track(data, cfg, tasks, updates, now=None):
     ops = operational(cfg)
     levels = {(r["id"], hz): (h.get("level") or 0, r)
               for r in data["results"] for hz, h in (r.get("hazards") or {}).items() if hz in ops}
+    # بيانات آلية منقطعة: المستوى مجهول لا "عادي"، فتبقى المهام مفتوحة حتى تعود البيانات أو تغلقها الجهة
+    unknown = {(r["id"], hz) for r in data["results"] for hz, h in (r.get("hazards") or {}).items()
+               if h.get("level") is None and cfg["hazards"].get(hz, {}).get("type") != "manual"}
     active = {}
     for t in tasks:
         if t.get("closed") is None:
@@ -176,7 +179,7 @@ def track(data, cfg, tasks, updates, now=None):
     # 1) إغلاق مهام المستويات التي لم تعد قائمة
     for (gid, hz, lv), ts in active.items():
         cur = levels.get((gid, hz), (0, None))[0]
-        if cur < lv:
+        if cur < lv and (gid, hz) not in unknown:
             for t in ts:
                 t["closed"] = now.isoformat(timespec="minutes")
                 if t["status"] in (OPEN, IN_PROGRESS):
