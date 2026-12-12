@@ -10,6 +10,7 @@
 - اللوحة تُكتب في آخر خطوة، فيبقى البناء السابق إن فشل ما قبلها.
 - نجاح التشغيل لا يعني بيانات جديدة: يُذكر عدد المدخلات التي استُخدمت من المخزن بعد فشل جلبها.
 - سجل التوقعات والإنذارات والمهام يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً).
+- النشرة البريدية تُرسل إن كان enabled: true في ~/.iq-agews-mail.json (send_bulletin.py). فشلها يُذكر ولا يُفشل التشغيل.
 - السجلات في data/logs/ (آخر 30 يوماً)، والنتيجة في data/last_run.json.
 """
 import argparse
@@ -20,11 +21,13 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from agews import mailer
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 IMPORT_DAYS, KEEP_LOGS = 7, 30
 STEPS = {"run.py": (["run.py", "--all"], 3 * 3600), "import_asis.py": (["import_asis.py"], 2 * 3600), "import_wapor.py": (["import_wapor.py"], 2 * 3600),
-         "import_chirps.py": (["import_chirps.py"], 2 * 3600)}
+         "import_chirps.py": (["import_chirps.py"], 2 * 3600), "send_bulletin.py": (["send_bulletin.py", "--send"], 900)}
 
 
 def last_run(data=DATA):
@@ -76,7 +79,7 @@ def backup(data, now, dest=None):
         return f"فشل: {e}"
 
 
-def daily(now=None, data=DATA, runner=step, site=ROOT / "site"):
+def daily(now=None, data=DATA, runner=step, site=ROOT / "site", mail=False):
     """يعيد {started, finished, ok, steps, imports}، أو None إن كان تشغيل آخر قائماً."""
     import fcntl      # macOS وLinux فقط؛ --status يعمل على أي نظام
     now, data = now or datetime.now(), Path(data)
@@ -97,6 +100,8 @@ def daily(now=None, data=DATA, runner=step, site=ROOT / "site"):
                     if res["steps"][name]:
                         imports[name] = res["started"]
             res["steps"]["run.py"] = runner("run.py", log)
+            if mail:      # بعد فشل البناء أيضاً: النشرة تقول إن المنظومة لم تُحدَّث
+                res["steps"]["send_bulletin.py"] = runner("send_bulletin.py", log)
         ok = res["steps"]["run.py"]
         res["fallbacks"] = fallbacks(site) if ok else None
         res.update(finished=datetime.now().isoformat(timespec="seconds"), ok=ok, imports=imports,
@@ -151,7 +156,7 @@ def main():
     if a.status:
         print(describe(last_run()))
         return
-    r = daily()
+    r = daily(mail=mailer.enabled())
     if r is None:
         sys.exit("تشغيل آخر قائم الآن.")
     print(describe(r))
