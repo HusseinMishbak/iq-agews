@@ -1,6 +1,6 @@
 # حالة المنظومة بالأرقام
 
-ملف مولَّد بالأمر `python3 status_report.py` في 2026-12-12 على commit `6f7cd94`. لا يُعدَّل يدوياً.
+ملف مولَّد بالأمر `python3 status_report.py` في 2026-12-12 على commit `3d1340b`. لا يُعدَّل يدوياً.
 البيانات المخزنة (`data/cache/`) تختلف من جهاز إلى آخر؛ الجدول يصف الجهاز الذي وُلّد عليه.
 
 ## 1. المحافظات ومصادر تغطيتها
@@ -42,9 +42,9 @@
 | الآفات والأمراض النباتية | بلاغات يدوية | `pest_level` | إدخال يدوي – وقاية المزروعات | لم يُعاير | — |
 | الأمراض الحيوانية (بيطري) | بلاغات يدوية | `animal_disease_level` | إدخال يدوي – البيطرة | لم يُعاير | — |
 | الأوبئة والصحة (One Health) | مؤرشف، خارج النطاق | — | — | لم يُعاير | — |
-| الحرائق على الأراضي الزراعية | مبرمج ومعطّل | `fire_count_72h`، `fire_frp_72h` | NASA FIRMS (VIIRS) | لم يُعاير | — |
+| الحرائق على الأراضي الزراعية | مبرمج ومعطّل | `fire_ratio_1`، `fire_ratio_2`، `fire_ratio_3` | NASA FIRMS (VIIRS) | 2026-12-12 على تكرار التجاوز | — |
 
-المؤشرات المسجلة: 41. حالات التحقق العلمي: `needs_scientific_validation` 27، `incomplete` 6، `operational_candidate` 4، `needs_improvement` 3، `needs_alternative_source` 1.
+المؤشرات المسجلة: 44. حالات التحقق العلمي: `needs_scientific_validation` 27، `incomplete` 9، `operational_candidate` 4، `needs_improvement` 3، `needs_alternative_source` 1.
 
 ## 3. الأداء
 

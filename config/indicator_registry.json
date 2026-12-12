@@ -128,7 +128,7 @@
       "spatial_resolution": "0.1°، عند النقاط الزراعية (قناع ASIS)",
       "temporal_resolution": "شهري",
       "latency": "Late: نحو 14 ساعة. النهائي V07: حتى أيلول 2025",
-      "validity_limits_ar": "لم تُقرأ قيم حقيقية بعد: ينتظر رمز Earthdata. مناخ CHIRPS v3 مبني جزئياً على IMERG، فيُحسبان دليلاً واحداً. يُهمل في الموسم الجاف، وحين يقل التداخل عن 8 أشهر.",
+      "validity_limits_ar": "معامل تصحيح Late من سنة واحدة ويتفاوت بين المحافظات، فلا يؤثر المؤشر إلا إن بقي الحكم نفسه بالتصحيح وبدونه. يُهمل حين يخرج المعامل عن 0.5–2 (البصرة حالياً)، وفي الموسم الجاف. مناخ CHIRPS v3 مبني جزئياً على IMERG، فيُحسبان دليلاً واحداً.",
       "threshold_method_ar": "لا يرفع المستوى. يدخل الثقة: ≤ −1 يؤكد العجز (يرفعها)، و≥ 0 لا يؤكده (يخفضها).",
       "validation_status": "needs_scientific_validation",
       "alert_suitability": "context_only"
@@ -988,7 +988,7 @@
       "definition_ar": "عدد كشوف VIIRS بثقة اسمية أو عالية، داخل المحافظة وعلى خلايا أراضيها الزراعية، بعد استبعاد المصادر الثابتة.",
       "method_ar": "تصفية رباعية للكشوف ثم العد في آخر 3 أيام.",
       "validity_limits_ar": "الدخان والغيوم تحجب الكشف. حريق صغير قد لا يُرصد.",
-      "threshold_method_ar": "مبدئي: 3 و10 و30 كشفاً؛ يُعاير على أرشيف VIIRS."
+      "threshold_method_ar": "يُعرض للسياق. المستوى من fire_ratio_1 إلى fire_ratio_3."
     },
     "fire_frp_72h": {
       "hazards": [
@@ -1012,7 +1012,79 @@
       "definition_ar": "مجموع القدرة الإشعاعية (FRP) للكشوف الزراعية نفسها في آخر 3 أيام.",
       "method_ar": "جمع FRP بعد التصفية.",
       "validity_limits_ar": "FRP لحظي عند مرور القمر، لا طاقة الحريق الكلية.",
-      "threshold_method_ar": "مبدئي: 100 و500 MW؛ يُعاير على أرشيف VIIRS."
+      "threshold_method_ar": "يُعرض للسياق. المستوى من fire_ratio_1 إلى fire_ratio_3."
+    },
+    "fire_ratio_1": {
+      "hazards": [
+        "fire"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "data_nature": "remote_sensing",
+      "source": "NASA FIRMS (VIIRS)",
+      "code_ref": "agews/firms.py، calibrate_fires.py",
+      "spatial_resolution": "كشف VIIRS ‏375 م، داخل خلايا الأراضي الزراعية للمحافظة",
+      "temporal_resolution": "عدة مرات يومياً",
+      "latency": "ساعات (NRT)",
+      "validation_status": "incomplete",
+      "alert_suitability": "not_eligible",
+      "name_ar": "كشوف الحرائق ÷ عتبة \"مراقبة\" المحلية",
+      "name_en": "Fire detections ÷ local \"Watch\" threshold",
+      "unit": "نسبة",
+      "definition_ar": "كشوف 72 ساعة على الأراضي الزراعية لكل قمر VIIRS عامل، مقسومة على عتبة المحافظة في الشهر الجاري.",
+      "method_ar": "أعلى نافذتين من ثلاثة أيام، المنتهية اليوم أو أمس. العتبة مئين من أيام الشهر ± 15 يوماً في أرشيف VIIRS، ولا تقل عن حد أدنى.",
+      "validity_limits_ar": "الدخان والغيوم تحجب الكشف. لا يميّز حرق المخلفات المتعمد من حريق المحصول.",
+      "threshold_method_ar": "النسبة ≥ 1. العتبات في config/fire_climatology.json، مبدئية ومعايرة على المناخ لا على الضرر."
+    },
+    "fire_ratio_2": {
+      "hazards": [
+        "fire"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "data_nature": "remote_sensing",
+      "source": "NASA FIRMS (VIIRS)",
+      "code_ref": "agews/firms.py، calibrate_fires.py",
+      "spatial_resolution": "كشف VIIRS ‏375 م، داخل خلايا الأراضي الزراعية للمحافظة",
+      "temporal_resolution": "عدة مرات يومياً",
+      "latency": "ساعات (NRT)",
+      "validation_status": "incomplete",
+      "alert_suitability": "not_eligible",
+      "name_ar": "كشوف الحرائق ÷ عتبة \"إنذار\" المحلية",
+      "name_en": "Fire detections ÷ local \"Warning\" threshold",
+      "unit": "نسبة",
+      "definition_ar": "كشوف 72 ساعة على الأراضي الزراعية لكل قمر VIIRS عامل، مقسومة على عتبة المحافظة في الشهر الجاري.",
+      "method_ar": "أعلى نافذتين من ثلاثة أيام، المنتهية اليوم أو أمس. العتبة مئين من أيام الشهر ± 15 يوماً في أرشيف VIIRS، ولا تقل عن حد أدنى.",
+      "validity_limits_ar": "الدخان والغيوم تحجب الكشف. لا يميّز حرق المخلفات المتعمد من حريق المحصول.",
+      "threshold_method_ar": "النسبة ≥ 1. العتبات في config/fire_climatology.json، مبدئية ومعايرة على المناخ لا على الضرر."
+    },
+    "fire_ratio_3": {
+      "hazards": [
+        "fire"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "data_nature": "remote_sensing",
+      "source": "NASA FIRMS (VIIRS)",
+      "code_ref": "agews/firms.py، calibrate_fires.py",
+      "spatial_resolution": "كشف VIIRS ‏375 م، داخل خلايا الأراضي الزراعية للمحافظة",
+      "temporal_resolution": "عدة مرات يومياً",
+      "latency": "ساعات (NRT)",
+      "validation_status": "incomplete",
+      "alert_suitability": "not_eligible",
+      "name_ar": "كشوف الحرائق ÷ عتبة \"تنبيه\" المحلية",
+      "name_en": "Fire detections ÷ local \"Alert\" threshold",
+      "unit": "نسبة",
+      "definition_ar": "كشوف 72 ساعة على الأراضي الزراعية لكل قمر VIIRS عامل، مقسومة على عتبة المحافظة في الشهر الجاري.",
+      "method_ar": "أعلى نافذتين من ثلاثة أيام، المنتهية اليوم أو أمس. العتبة مئين من أيام الشهر ± 15 يوماً في أرشيف VIIRS، ولا تقل عن حد أدنى.",
+      "validity_limits_ar": "الدخان والغيوم تحجب الكشف. لا يميّز حرق المخلفات المتعمد من حريق المحصول.",
+      "threshold_method_ar": "النسبة ≥ 1. العتبات في config/fire_climatology.json، مبدئية ومعايرة على المناخ لا على الضرر."
     }
   }
 }

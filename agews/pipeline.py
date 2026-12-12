@@ -293,11 +293,18 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
     # بلا قناع للشعلات الغازية أو بكشوف قديمة: "لا توجد أدلة كافية"، لا "عادي"
     if is_operational(H.get("fire")):
         dets, why = FI.by_governorate(datetime.combine(today, datetime.now().time()))
+        thr = FI.climatology().get(gov["id"])
+        if dets is not None and not thr:
+            dets, why = None, "لم تُعاير عتبات الحرائق لهذه المحافظة"
         if dets is None:
             out["hazards"]["fire"] = {"level": None, "no_data": True, "evidence": [], "missing": ["NASA FIRMS"], "reasons": [why]}
         else:
-            fi = FI.indicators(dets.get(gov["id"], []), today)
-            r = evaluate(H["fire"], fi, labels)
+            fi = FI.indicators(dets.get(gov["id"], []), today, why, thr)
+            if fi["fire_ratio_1"] is None:
+                r = {"level": None, "no_data": True, "evidence": [], "missing": ["NASA FIRMS"],
+                     "reasons": ["لا رصد كافياً من أقمار VIIRS في آخر ثلاثة أيام، فلا يُحكم على الحرائق"]}
+            else:
+                r = evaluate(H["fire"], fi, labels)
             r["indicators"] = fi
             out["hazards"]["fire"] = r
 

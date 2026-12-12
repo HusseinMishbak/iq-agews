@@ -1085,7 +1085,7 @@
       "availability_status": null,
       "operational_status": "candidate",
       "alert_eligible": false,
-      "limitations": "يحتاج رمز Earthdata يحفظه صاحب المشروع. الشهري النهائي V07 يتوقف في أيلول 2025، فتُؤخذ الأشهر الأحدث من Late بعد تصحيح الفرق. يميل للخطأ في الهطول الخفيف بالمناطق الجافة. لم تُقرأ قيم حقيقية بعد.",
+      "limitations": "يحتاج رمز Earthdata يحفظه صاحب المشروع. الشهري النهائي V07 يتوقف في أيلول 2025، فتُؤخذ الأشهر الأحدث من Late بعد تصحيح الفرق. يميل للخطأ في الهطول الخفيف بالمناطق الجافة. يقلّل هطول الجبال.",
       "contact_or_owner": "NASA GES DISC",
       "catalog_status": "requires_auth",
       "used_in_pipeline": false,

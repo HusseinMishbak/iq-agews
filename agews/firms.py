@@ -20,14 +20,20 @@ from pathlib import Path
 from . import cropmask, net
 
 API = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+AVAILABILITY = "https://firms.modaps.eosdis.nasa.gov/api/data_availability/csv"
 IRAQ_BBOX = (38.7, 28.9, 48.7, 37.4)              # west,south,east,north مع هامش صغير حول الحدود
 NRT_SOURCES = ("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT")
-SP_SOURCES = ("VIIRS_SNPP_SP", "VIIRS_NOAA20_SP")
+SP_SOURCES = ("VIIRS_SNPP_SP", "VIIRS_NOAA20_SP", "VIIRS_NOAA21_SP")
 MAX_DAYS = 5
 UA = "IQ-AgEWS-firms/0.1"
 KEEP_CONFIDENCE = {"n", "h", "nominal", "high"}
 STATIC_CELL = 0.01                                   # درجة
 STATIC_MIN_DAYS = 30                                 # أيام كشف في السنة تجعل الخلية مصدراً ثابتاً
+
+
+RECENT_WINDOW = 30                                   # القناع المتحرك: شعلة جديدة لم يلحق بها القناع السنوي
+RECENT_MIN_COVER = 25                                # أيام مغطاة على الأقل ليُحكم بالقناع المتحرك
+RECENT_MIN_DAYS = 6                                  # حقل واحد لا يحترق 6 أيام متفرقة في 30 يوماً
 
 
 class FirmsError(RuntimeError):
@@ -60,13 +66,27 @@ def fetch(source, day_range=1, day=None, key=None, opener=None, bbox=IRAQ_BBOX):
         raise FirmsError(f"DAY_RANGE من 1 إلى {MAX_DAYS}")
     url = f"{API}/{key}/{source}/{','.join(str(v) for v in bbox)}/{day_range}" + (f"/{day.isoformat()}" if day else "")
     try:
-        r = net.request(url, ua=UA, timeout=120, opener=opener)
+        r = net.with_retry(lambda: net.request(url, ua=UA, timeout=120, opener=opener))
     except net.HttpError as e:
         raise FirmsError(_hide(e, key)) from None
     text = r.text().strip()
     if not text.lower().startswith("latitude"):     # FIRMS يعيد نص خطأ بحالة 200 أحياناً (مفتاح غير صالح، حد)
         raise FirmsError(f"استجابة FIRMS ليست بيانات: {_hide(text[:160], key)}")
     return list(csv.DictReader(io.StringIO(text)))
+
+
+def availability(key=None, opener=None):
+    """{المصدر: (أول يوم، آخر يوم)} كما يعلنه FIRMS. أرشيف SP يتأخر أشهراً، والطلب خارج مداه يعيد صفراً بلا خطأ."""
+    key = key or map_key()
+    if not key:
+        raise FirmsError("لا مفتاح FIRMS. يحفظه صاحب المشروع في ~/.firms_map_key (انظر docs/HANDOFF.md).")
+    try:
+        text = net.with_retry(lambda: net.request(f"{AVAILABILITY}/{key}/ALL", ua=UA, timeout=60, opener=opener)).text().strip()
+    except net.HttpError as e:
+        raise FirmsError(_hide(e, key)) from None
+    if not text.startswith("data_id"):
+        raise FirmsError(f"استجابة FIRMS ليست بيانات: {_hide(text[:160], key)}")
+    return {r["data_id"]: (date.fromisoformat(r["min_date"]), date.fromisoformat(r["max_date"])) for r in csv.DictReader(io.StringIO(text))}
 
 
 def fetch_range(source, start, end, key=None, opener=None):
@@ -150,11 +170,43 @@ def agricultural(rows, area, static=frozenset()):
     return out, dropped
 
 
-def indicators(detections, today, hours=72):
-    """عدد الكشوف ومجموع القدرة الإشعاعية في آخر 72 ساعة (بالأيام الكاملة حتى اليوم)."""
-    since = (today - timedelta(days=max(1, hours // 24) - 1)).isoformat()
-    recent = [d for d in detections if (d.get("date") or "") >= since]
-    return {"fire_count_72h": len(recent), "fire_frp_72h": round(sum(d["frp"] for d in recent), 1)}
+CLIMATOLOGY = Path(__file__).resolve().parent.parent / "config" / "fire_climatology.json"
+
+
+def climatology(path=None):
+    """{محافظة: {شهر: [عتبة المستوى 1، 2، 3]}} من calibrate_fires.py، أو {} إن لم تُحسب."""
+    p = Path(path or CLIMATOLOGY)
+    return json.loads(p.read_text("utf-8"))["thresholds"] if p.exists() else {}
+
+
+def satellite_days(rows):
+    """{اليوم: عدد الأقمار التي أعادت كشفاً في العراق}. الشعلات الدائمة تُكشف كل ليلة، فغياب قمر يعني أنه لا يعمل."""
+    out = {}
+    for r in rows:
+        out.setdefault(r.get("acq_date"), set()).add(r.get("satellite"))
+    return {d: len(s) for d, s in out.items()}
+
+
+def indicators(detections, today, sats=None, thresholds=None):
+    """كشوف آخر 72 ساعة وقدرتها، ونسبة كشوف القمر الواحد إلى عتبات المحافظة في هذا الشهر.
+
+    اليوم الجاري ناقص دائماً (مرور الظهر لم يقع عند تشغيل 06:00)، فتُقارن نافذتان من ثلاثة أيام: المنتهية اليوم
+    والمنتهية أمس، وتُؤخذ الأعلى. بلا عتبات أو أقمار: النسب None، فلا مستوى."""
+    best = None
+    for end in (today, today - timedelta(days=1)):
+        days = {(end - timedelta(days=i)).isoformat() for i in range(3)}
+        recent = [d for d in detections if d.get("date") in days]
+        seen = [(sats or {}).get(d, 0) for d in days]
+        n = max(seen) if sum(x > 0 for x in seen) >= 2 else 0      # يوم بلا رصد لا يُضخَّم منه الباقي؛ ويومان غائبان: لا حكم
+        per = len(recent) / n if n else None
+        if best is None or (per or 0) > (best[0] or 0):
+            best = (per, recent)
+    per, recent = best
+    out = {"fire_count_72h": len(recent), "fire_frp_72h": round(sum(d["frp"] for d in recent), 1)}
+    for k in (1, 2, 3):
+        t = (thresholds or {}).get(str(today.month))
+        out[f"fire_ratio_{k}"] = round(per / t[k - 1], 2) if per is not None and t else None
+    return out
 
 
 # ------------------------------------------------------------------ التخزين وخط المعالجة
@@ -163,22 +215,64 @@ CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
 NRT_MAX_AGE_H = 36
 
 
+def _recent_history(old, rows, covered, key, opener, today):
+    """{اليوم: خلايا رُصدت فيه} لآخر RECENT_WINDOW يوماً. الأيام الناقصة تُجلب مرة واحدة، وما يفشل يبقى ناقصاً."""
+    window = [today - timedelta(days=i) for i in range(RECENT_WINDOW)]
+    keep = {d.isoformat() for d in window}
+    hist = {d: {tuple(c) for c in v} for d, v in old.items() if d in keep}
+
+    def add(batch, days):
+        for d in days:
+            hist.setdefault(d, set())
+        for r in batch:
+            if r.get("acq_date") in hist and str(r.get("confidence", "")).strip().lower() in KEEP_CONFIDENCE:
+                hist[r["acq_date"]].add(_cell(float(r["longitude"]), float(r["latitude"])))
+    add(rows, covered)
+    missing = sorted(keep - set(hist))
+    while missing:
+        start = date.fromisoformat(missing[0])
+        block = [d for d in missing if d < (start + timedelta(days=MAX_DAYS)).isoformat()]
+        batch, ok = [], False
+        for src in NRT_SOURCES:
+            try:
+                batch += fetch(src, MAX_DAYS, start, key=key, opener=opener)
+                ok = True
+            except FirmsError:
+                continue
+        if ok:
+            add(batch, block)
+        missing = [d for d in missing if d not in block]
+    return {d: sorted(hist[d]) for d in sorted(hist)}
+
+
+def recurring_cells(history):
+    """خلايا رُصدت RECENT_MIN_DAYS يوماً أو أكثر في النافذة: شعلة أو مصنع، لا حقل."""
+    n = {}
+    for cells in history.values():
+        for c in cells:
+            n[tuple(c)] = n.get(tuple(c), 0) + 1
+    return {c for c, k in n.items() if k >= RECENT_MIN_DAYS}
+
+
 def update_cache(key=None, today=None, opener=None, cache=None, now=None):
-    """يجلب آخر يومين من كل مصدر VIIRS NRT ويحفظها. يعيد عدد الصفوف. مصدر يفشل لا يوقف البقية."""
+    """يجلب آخر أربعة أيام (نافذتا 72 ساعة في indicators) من كل مصدر VIIRS NRT ويحفظها. يعيد عدد الصفوف. مصدر يفشل لا يوقف البقية."""
     from datetime import datetime
     cache, today = Path(cache or CACHE), today or date.today()
     rows, errors = [], []
     for src in NRT_SOURCES:
         try:
-            rows += fetch(src, 2, today - timedelta(days=1), key=key, opener=opener)
+            rows += fetch(src, 4, today - timedelta(days=3), key=key, opener=opener)
         except FirmsError as e:
             errors.append(f"{src}: {e}")
     if not rows and errors:
         raise FirmsError("؛ ".join(errors))
     cache.mkdir(parents=True, exist_ok=True)
+    f = cache / "firms_nrt.json"
+    old = json.loads(f.read_text("utf-8")).get("recent", {}) if f.exists() else {}
+    recent = _recent_history(old, rows, [(today - timedelta(days=i)).isoformat() for i in range(4)], key, opener, today)
     doc = {"fetched_at": (now or datetime.now()).isoformat(timespec="minutes"), "sources": list(NRT_SOURCES),
-           "errors": errors, "rows": rows}
-    (cache / "firms_nrt.json").write_text(json.dumps(doc, ensure_ascii=False), "utf-8")
+           "errors": errors, "recent": recent, "rows": rows}
+    f.write_text(json.dumps(doc, ensure_ascii=False), "utf-8")
     return len(rows)
 
 
@@ -193,7 +287,7 @@ _MEMO = {}
 
 
 def by_governorate(now=None, cache=None, area=None):
-    """({gov: كشوف}، None) أو (None، سبب غياب الأدلة). يُحسب مرة لكل ملف كشوف."""
+    """({gov: كشوف}، الأقمار لكل يوم) أو (None، سبب غياب الأدلة). يُحسب مرة لكل ملف كشوف."""
     from datetime import datetime
     cache, now = Path(cache or CACHE), now or datetime.now()
     sp, np_ = cache / "firms_static.json", cache / "firms_nrt.json"
@@ -205,17 +299,21 @@ def by_governorate(now=None, cache=None, area=None):
     age = (now - datetime.fromisoformat(nrt["fetched_at"])).total_seconds() / 3600
     if age > NRT_MAX_AGE_H:
         return None, f"كشوف FIRMS قديمة ({age:.0f} ساعة)"
+    recent = nrt.get("recent", {})
+    if len(recent) < RECENT_MIN_COVER:
+        return None, f"سجل الكشوف الحديث ناقص ({len(recent)} من {RECENT_WINDOW} يوماً)، فلا تُميَّز الشعلات الجديدة من الحرائق"
     memo_key = (str(np_), nrt["fetched_at"])
     if memo_key not in _MEMO:
-        static = {tuple(c) for c in json.loads(sp.read_text("utf-8"))["cells"]}
+        static = {tuple(c) for c in json.loads(sp.read_text("utf-8"))["cells"]} | recurring_cells(recent)
         _MEMO.clear()
-        _MEMO[memo_key] = agricultural(nrt["rows"], area or Area(), static)[0]
-    return _MEMO[memo_key], None
+        _MEMO[memo_key] = agricultural(nrt["rows"], area or Area(), static)[0], satellite_days(nrt["rows"])
+    return _MEMO[memo_key]
 
 
 # ------------------------------------------------------------------ الأرشيف (VIIRS SP)
 # data/cache/firms_archive.json: {"months": {"YYYY-MM": [مصادر مكتملة]}, "rows": [[date, lat, lon, frp, conf, type, source]]}
 # يُستأنف: الشهر المكتمل لا يُطلب ثانية. صيغة مضغوطة، فسنوات VIIRS كلها للعراق تبقى بحجم معقول.
+MASK_KEEP_DAYS = 400      # الشعلات 78% من الكشوف: تُحفظ لسنة القناع فقط، وإلا بلغ الأرشيف ملايين الصفوف
 ARCHIVE_FIELDS = ("acq_date", "latitude", "longitude", "frp", "confidence", "type", "source")
 
 
@@ -237,16 +335,19 @@ def import_archive(start, end, sources=SP_SOURCES, key=None, opener=None, cache=
     cache = Path(cache or CACHE)
     p = cache / "firms_archive.json"
     doc = json.loads(p.read_text("utf-8")) if p.exists() else {"months": {}, "rows": []}
-    done, d = 0, date(start.year, start.month, 1)
+    done, d, avail = 0, date(start.year, start.month, 1), availability(key=key, opener=opener)
     while d <= end:
         nxt = date(d.year + (d.month == 12), d.month % 12 + 1, 1)
         month, last = d.strftime("%Y-%m"), min(nxt - timedelta(days=1), end)
         complete = last == nxt - timedelta(days=1)
-        todo = [s for s in sources if s not in doc["months"].get(month, [])]
+        todo = [s for s in sources if s not in doc["months"].get(month, []) and s in avail and avail[s][0] <= last and avail[s][1] >= d]
         for src in todo:
-            rows = [c for c in (_compact(r, src) for r in fetch_range(src, d, last, key=key, opener=opener)) if c]
+            a, b = max(d, avail[src][0]), min(last, avail[src][1])      # شهر خارج مدى المصدر لا يُطلب ولا يُسجَّل مكتملاً
+            rows = [c for c in (_compact(r, src) for r in fetch_range(src, a, b, key=key, opener=opener)) if c]
+            if last < avail[src][1] - timedelta(days=MASK_KEEP_DAYS):      # أقدم من سنة القناع: للمناخ المرجعي فقط
+                rows = [c for c in rows if c[5] in ("", "0") and c[4] in KEEP_CONFIDENCE]
             doc["rows"] = [c for c in doc["rows"] if not (c[0][:7] == month and c[6] == src)] + rows
-            if complete:
+            if complete and b == last:
                 doc["months"].setdefault(month, []).append(src)
             log(f"  FIRMS {src} {month}: {len(rows)} كشفاً")
         if todo:
@@ -263,8 +364,9 @@ def build_static_from_archive(today, days=365, cache=None):
     """قناع المصادر الثابتة من آخر سنة في الأرشيف. يعيد عدد الخلايا الثابتة."""
     cache = Path(cache or CACHE)
     doc = json.loads((cache / "firms_archive.json").read_text("utf-8"))
-    since = (today - timedelta(days=days)).isoformat()
+    last = max((c[0] for c in doc["rows"]), default=today.isoformat())       # الأرشيف يتأخر أشهراً: السنة حتى آخر كشف فيه
+    since = (date.fromisoformat(last) - timedelta(days=days)).isoformat()
     rows = [_expand(c) for c in doc["rows"] if c[0] >= since]
     cells = static_cells(rows)
-    save_static(cells, f"أرشيف VIIRS SP من {since} إلى {today.isoformat()}، {len(rows)} كشفاً", cache=cache)
+    save_static(cells, f"أرشيف VIIRS SP من {since} إلى {last}، {len(rows)} كشفاً", cache=cache)
     return len(cells)
