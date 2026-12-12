@@ -64,10 +64,17 @@ def dashboard():
     return (WARN if age > 24 or note else OK), "اللوحة الحقيقية", f"{n} محافظة، بُنيت قبل {age:.0f} ساعة{note}"
 
 
+def daily_run():
+    import daily
+    r = daily.last_run()
+    late = not r or not r.get("last_ok") or (datetime.now() - datetime.fromisoformat(r["last_ok"])).total_seconds() > 36 * 3600
+    return (WARN if late or not r["ok"] or (r.get("fallbacks") or [0])[0] else OK), "التشغيل اليومي", daily.describe(r)
+
+
 def main():
     rows = [python_version()]
     if rows[0][0] == OK:
-        for step in (unit_tests, sandbox_checks, real_data, dashboard):
+        for step in (unit_tests, sandbox_checks, real_data, dashboard, daily_run):
             r = step()
             rows += r if isinstance(r, list) else [r]
     for mark, name, text in rows:

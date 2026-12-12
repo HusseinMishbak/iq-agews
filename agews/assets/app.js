@@ -649,6 +649,13 @@
     const lagCls = (d) => (d == null ? '' : d > 45 ? ' style="background:#fdecea"' : d > 10 ? ' style="background:#fff4e5"' : '');
     const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
     const FS = PF.forecast_skill;
+    const issuedTable = () => {
+      const L = PF.issued; if (!L) return '';
+      const cell = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
+      return `<h3>${t('issued.title')}</h3><table><tr><th>${t('txt.ui.094')}</th><th>${t('issued.days')}</th><th>${t('issued.verified')}</th><th>${t('issued.pending')}</th><th>${t('issued.reference')}</th><th>${t('issued.events')}</th><th>${t('perf.pod')}</th><th>${t('perf.far')}</th></tr>
+        ${ORDER.filter((k) => L.hazards[k]).map((k) => { const x = L.hazards[k], c = x.levels[1]; return `<tr><td>${esc(C.hazards[k].name)}</td><td>${x.days}</td><td>${x.verified}</td><td>${x.pending}</td><td class="ltr">${esc(x.reference)}</td><td>${c.hits + c.misses}</td><td>${cell(c.pod)}</td><td>${cell(c.far)}</td></tr>`; }).join('')}</table>
+        <p class="muted">${t('issued.note', { n: L.min_events })}</p>`;
+    };
     const contTable = (head, rows) => `<table><tr><th>${head}</th><th>${t('perf.hits')}</th><th>${t('perf.misses')}</th><th>${t('perf.false_alarms')}</th><th>${t('perf.pod')}</th><th>${t('perf.far')}</th><th>CSI</th></tr>${rows.map(([n, c]) => `<tr><td>${n}</td><td>${c.hits ?? c.tp}</td><td>${c.misses ?? c.fn}</td><td>${c.false_alarms ?? c.fp}</td><td class="ltr">${pct(c.pod)}</td><td class="ltr">${pct(c.far)}</td><td class="ltr">${fmt(c.csi)}</td></tr>`).join('')}</table>`;
     const skill = !FS ? `<p class="muted">${t('txt.performance.008')} <code>python3 verify_forecasts.py</code>.</p>` : `
         <table><tr><th>${t('perf.lead_days')}</th><th>${t('perf.tmax_bias')}</th><th>${t('perf.mae')}</th><th>${t('perf.tmin_bias')}</th><th>${t('perf.mae')}</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
@@ -658,7 +665,7 @@
         <p class="muted">${FS.governorates_n} ${t('txt.performance.010')}</p>`;
     $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>${t('perf.read_title')}</h2>
         <p>${t('txt.performance.022')} <b>${t('txt.performance.023')}</b> ${t('txt.performance.024')} <b>${t('txt.performance.025')}</b> ${t('txt.performance.026')} <b>${t('txt.performance.027')}</b>${t('txt.performance.028')} <b>${t('txt.performance.029')}</b></p></section>
-      <section class="card" style="margin-bottom:18px"><h2>${t('perf.s1')}</h2>${skill}</section>
+      <section class="card" style="margin-bottom:18px"><h2>${t('perf.s1')}</h2>${skill}${issuedTable()}</section>
       <div class="grid two">
       <section class="card"><h2>${t('perf.s2')}</h2>
         <p>${t('txt.performance.030')} <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} ${t('txt.performance.031')} <b>${t('txt.performance.032')}</b>${t('txt.performance.033')}</p>

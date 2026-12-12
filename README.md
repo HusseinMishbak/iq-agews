@@ -44,6 +44,8 @@ python3 run.py --serve
 | `python3 verify_forecasts.py` | مهارة توقع الحرارة بتوقعات صدرت فعلاً |
 | `python3 assess_spatial.py` | حساسية مؤشرات الجفاف لموضع النقطة |
 | `python3 import_asis.py` و`python3 import_wapor.py` | استيراد أرشيفي ASIS وWaPOR على الأراضي الزراعية (يُستأنفان) |
+| `python3 daily.py` | التشغيل اليومي: تحديث وبناء وتسجيل. `--status` لآخر نتيجة، و`--print-schedule` لإعداد الجدولة |
+| `python3 assess_rivers.py` | اتساق نقاط GloFAS على الأنهار |
 | `python3 probe_sources.py` | فحص الاتصال بكل المصادر |
 | `python3 status_report.py` | توليد `docs/STATUS.md` |
 | `python3 -m unittest discover -s tests` | اختبارات المحرك |

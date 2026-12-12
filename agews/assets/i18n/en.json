@@ -513,6 +513,13 @@
  "sep.item": "; ",
  "sep.to": "→",
  "page.unofficial": "English display translation, pending review by specialists. The Arabic text prevails.",
+ "issued.title": "Record of forecasts issued by this system",
+ "issued.days": "Issue days",
+ "issued.verified": "Forecasts whose horizon is complete",
+ "issued.pending": "Awaiting verification",
+ "issued.reference": "Reference",
+ "issued.events": "Events observed (Watch or above)",
+ "issued.note": "Every live forecast is stored as issued and compared with what happened once its horizon is complete: 16 days for temperature, 4 for dust and 30 for floods. Ratios are not shown before {n} observed events. The reference for dust and floods is the analysis of the same model, not stations, so their result is optimistic. Comparison is per governorate and day, and consecutive days overlap.",
  "_data": {
   "نينوى": "Nineveh",
   "دجلة": "Tigris",
