@@ -21,6 +21,8 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from agews import csvsafe
+
 ROOT = Path(__file__).resolve().parent.parent
 UA = "IQ-AgEWS-connector/0.1"
 OBS_FIELDS = ["date", "governorate_id", "indicator", "value", "source", "reporter", "note"]
@@ -248,7 +250,7 @@ def run_all(cfg_path=None, govs=None, only=None):
                 with (obs_dir / f"{conn['id']}.csv").open("w", encoding="utf-8-sig", newline="") as f:
                     w = csv.DictWriter(f, fieldnames=OBS_FIELDS)
                     w.writeheader()
-                    w.writerows(rows)
+                    w.writerows(csvsafe.row(r) for r in rows)
                 st.update(state="ناجح", written=len(rows), rejected=rejected[:20], rejected_count=len(rejected))
             elif conn["purpose"] == "boundaries":
                 idx = alias_index(cfg["governorate_aliases"])

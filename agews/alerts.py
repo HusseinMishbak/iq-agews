@@ -11,6 +11,7 @@
 - مصدر الإطلاق: المحفز الاستشرافي الموسمي وحده ثقته منخفضة.
 """
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -24,6 +25,15 @@ NATURE = {"forecast": "توقع مستقبلي", "monthly": "رصد وإعادة
 # أفق صلاحية الإنذار بعد صدوره، بالأيام، حسب نوع الخطر
 HORIZON_DAYS = {"heat": 16, "frost": 16, "livestock_heat": 16, "dust": 5, "flood": 30}
 VALIDATED = {"operational_candidate"}
+# مؤشرات العائلة الواحدة مشتقة من المتغير والمصدر نفسيهما، فاجتماعها ليس تقاطع أدلة مستقلة.
+# SPEI وSPI يتشاركان الهطول؛ وVHI وASI من أرشيف ASIS نفسه (وASI مشتق من VHI).
+FAMILY = {"spi": "الهطول", "spei": "الهطول", "seas3": "الهطول", "sm": "رطوبة التربة", "q30": "تصريف الأنهار",
+          "reservoir": "الخزانات", "vhi": "الغطاء النباتي", "asi": "الغطاء النباتي", "heat": "الحرارة", "tmax": "الحرارة",
+          "tmin": "الحرارة", "frost": "الحرارة", "winter": "الحرارة", "thi": "الحرارة والرطوبة", "dust": "الغبار", "flood": "التصريف"}
+
+
+def family(ind):
+    return FAMILY.get(re.match(r"[a-z]+\d*", ind)[0], FAMILY.get(re.match(r"[a-z]+", ind)[0], ind))
 
 
 def _met_conditions(h):
@@ -47,9 +57,10 @@ def confidence(h, registry):
         reasons.append("المؤشرات المستخدمة بمنهجية معيارية")
     else:
         reasons.append("عتبات مبدئية تحتاج تحققاً علمياً")
-    if len(inds) >= 2:
+    fams = sorted({family(i) for i in inds})
+    if len(fams) >= 2:
         score += 1
-        reasons.append(f"تقاطع {len(inds)} مؤشرات مستقلة")
+        reasons.append(f"تقاطع أدلة من مصادر مختلفة: {'، '.join(fams)}")
     # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً لإشارة الجفاف (متأخر نحو شهرين ونصف)
     ch = h.get("chirps") or {}
     if ch.get("spi3") is not None and h.get("level"):
@@ -75,15 +86,19 @@ def confidence(h, registry):
     return CONF[max(0, min(score, 2))], reasons
 
 
-def valid_until(hz, hcfg, now, manual_validity):
-    t = hcfg.get("type")
+def valid_until(hz, hcfg, now, manual_validity, h=None):
+    """نهاية صلاحية الإنذار. لا تتجاوز آخر يوم يغطيه التوقع، ولا صلاحية البلاغ الميداني نفسه."""
+    t, h = hcfg.get("type"), h or {}
     if t == "monthly":   # يُراجَع مع بيانات الشهر التالي
         first_next = (now.replace(day=1) + timedelta(days=32)).replace(day=1)
         return (first_next + timedelta(days=14)).isoformat(timespec="minutes")
     if t == "manual":
+        if h.get("report_until"):
+            return h["report_until"] + "T23:59"
         days = max((manual_validity or {}).values() or [30])
         return (now + timedelta(days=days)).isoformat(timespec="minutes")
-    return (now + timedelta(days=HORIZON_DAYS.get(hz, 7))).isoformat(timespec="minutes")
+    end = (now + timedelta(days=HORIZON_DAYS.get(hz, 7))).isoformat(timespec="minutes")
+    return min(end, str(h["forecast_until"])[:10] + "T23:59") if h.get("forecast_until") else end
 
 
 def review_status(tasks, gid, hz, lvl):
@@ -126,7 +141,7 @@ def build(data, cfg, registry, tasks, store_dir=None):
             alerts.append({
                 "id": f"IQAG-{r['id']}-{hz}-L{lvl}-{start[:10].replace('-', '')}",
                 "gov_id": r["id"], "gov": r["name"], "hazard_id": hz, "hazard": hcfg["name"], "level": lvl,
-                "since": start, "valid_until": valid_until(hz, hcfg, now, cfg.get("manual_validity_days")),
+                "since": start, "valid_until": valid_until(hz, hcfg, now, cfg.get("manual_validity_days"), h),
                 "data_nature": NATURE.get(nature, nature or ""), "confidence": conf, "confidence_reasons": why,
                 "domains": [DOMAINS.get(d, d) for d in hcfg.get("agricultural_domain", [])],
                 "recommendation_status": ("توصية آلية أولية – غير معتمدة" if "غير معتمد" in proto_status or not proto_status

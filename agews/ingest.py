@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Iterable
 from zoneinfo import ZoneInfo
 
+from agews import csvsafe
+
 ROOT = Path(__file__).resolve().parent.parent
 IRAQ_TIMEZONE = ZoneInfo("Asia/Baghdad")
 REQUIRED = (
@@ -258,7 +260,7 @@ def stage_result(input_path: Path, accepted: list[dict], rejected: list[dict], o
     with accepted_path.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(accepted)
+        writer.writerows(csvsafe.row(r) for r in accepted)
     rejected_path.write_text(json.dumps(rejected, ensure_ascii=False, indent=2), encoding="utf-8")
     summary = {
         "input_file": Path(input_path).name,
@@ -421,7 +423,7 @@ def stage_station_registry_result(
     with accepted_path.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(accepted)
+        writer.writerows(csvsafe.row(r) for r in accepted)
     rejected_path.write_text(json.dumps(rejected, ensure_ascii=False, indent=2), encoding="utf-8")
     summary = {
         "accepted": len(accepted),

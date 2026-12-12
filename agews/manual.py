@@ -4,8 +4,16 @@
 يُعتمد آخر قياس صالح لكل محافظة ومؤشر ضمن مدة الصلاحية المحددة في الإعداد.
 """
 import csv
+import math
 from datetime import date, timedelta
 from pathlib import Path
+
+MAX_BYTES = 20_000_000
+# المدى المقبول لكل مؤشر يدوي. القيمة خارجه تُرفض مع السبب، ولا تُصحَّح آلياً
+RANGES = {"ec_dsm": (0, 100, "EC بوحدة dS/m؛ قيمة بالمئات أو الآلاف تعني µS/cm، فتُقسم على 1000 عند المصدر"),
+          "pest_level": (0, 3, "0 لا إصابة، 1–3 درجة البلاغ"), "animal_disease_level": (0, 3, "0 لا إصابة، 1–3 درجة البلاغ"),
+          "vhi": (0, 1, "VHI كسر بين 0 و1؛ قيمة بين 1 و100 تُقسم على 100 عند المصدر"), "asi": (0, 100, "نسبة مئوية"),
+          "reservoir_pct": (0, 120, "نسبة مئوية من السعة"), "sm_pct": (0, 100, "مئين، لا رطوبة حجمية")}
 
 REQUIRED = ["date", "governorate_id", "indicator", "value", "source", "reporter"]
 
@@ -16,6 +24,9 @@ def load(paths, gov_ids, valid_inds, validity_days, today=None):
     for path in paths:
         path = Path(path)
         if not path.exists():
+            continue
+        if path.stat().st_size > MAX_BYTES:
+            issues.append(f"{path.name}: الملف أكبر من الحد المسموح ({MAX_BYTES // 1_000_000} MB)، ولم يُقرأ")
             continue
         with path.open(encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
@@ -44,6 +55,13 @@ def load(paths, gov_ids, valid_inds, validity_days, today=None):
                     v = float(row["value"])
                 except ValueError:
                     issues.append(f"{where}: قيمة غير رقمية '{row['value']}'")
+                    continue
+                if not math.isfinite(v):  # nan يمر من كل مقارنة فيبدو "عادياً"
+                    issues.append(f"{where}: قيمة غير محدودة '{row['value']}'")
+                    continue
+                lo, hi, hint = RANGES.get(ind, (-math.inf, math.inf, ""))
+                if not lo <= v <= hi:
+                    issues.append(f"{where}: {ind} = {v:g} خارج المدى {lo}–{hi} ({hint})")
                     continue
                 if d > today:
                     issues.append(f"{where}: تاريخ في المستقبل")

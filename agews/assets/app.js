@@ -20,6 +20,7 @@
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
   const lvlName = (l, rec) => rec ? C.recovery.name : (l == null ? 'لا بيانات' : C.levels[l].name);
   const pill = (l, rec) => `<span class="pill" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
+  const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">تغطية ناقصة</span>` : pill(r.overall));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
   const active = D.results.filter((r) => !r.skipped);
   const skipped = D.results.filter((r) => r.skipped);
@@ -102,12 +103,15 @@
   const SEAS_BINS = [[60, '#c62828', '< 60%'], [80, '#f9a825', '60–80%'], [120, '#e0e0e0', '80–120%'], [9999, '#1565c0', '> 120%']];
   const bin = (v, bins) => { if (v == null) return 'var(--na)'; const b = bins.find((x) => v <= x[0]); return (b || bins[bins.length - 1])[1]; };
   const binLegend = (bins) => bins.map((b) => `<span><i style="background:${b[1]}"></i>${b[2]}</span>`).join('');
+  // لا إنذار في المتاح، لكن خطراً آلياً واحداً على الأقل بلا بيانات: لا يُعرض بالأخضر
+  const C_PARTIAL = '#b0bec5';
+  const unsure = (r) => r.overall === 0 && r.coverage?.status !== 'complete';
   const lvlLegend = () => [0, 1, 2, 3].map((l) => `<span><i style="background:${C.levels[l].color}"></i>${C.levels[l].name}</span>`).join('') + '<span><i style="background:var(--na)"></i>لا بيانات</span>';
   const HYDRO = { much_below: '#7f0000', below: '#ef6c00', normal: '#9e9e9e', above: '#64b5f6', much_above: '#0d47a1' };
   const HYDRO_NAME = { much_below: 'أدنى كثيراً', below: 'أدنى', normal: 'معتاد', above: 'أعلى', much_above: 'أعلى كثيراً' };
 
   const LAYERS = {
-    overall: { name: 'المستوى الإجمالي', color: (r) => lvlColor(r.overall), tip: (r) => lvlName(r.overall) + (r.coverage?.status === 'partial' ? ' (تغطية جزئية)' : ''), legend: lvlLegend },
+    overall: { name: 'المستوى الإجمالي', color: (r) => (unsure(r) ? C_PARTIAL : lvlColor(r.overall)), tip: (r) => (unsure(r) ? 'لا إنذار في المخاطر المتاحة؛ تغطية ناقصة' : lvlName(r.overall) + (r.coverage?.status === 'partial' ? ' (تغطية جزئية)' : '')), legend: () => lvlLegend() + `<span><i style="background:${C_PARTIAL}"></i>تغطية ناقصة بلا إنذار</span>` },
     ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => lvlName(hz(r, k).level, hz(r, k).recovery), legend: lvlLegend }])),
     spi3: { name: 'SPI-3', color: (r) => bin(hz(r, 'drought').indicators?.spi3, SPI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.spi3), legend: () => binLegend(SPI_BINS) },
     sm: { name: 'مئين رطوبة التربة', color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
@@ -209,7 +213,7 @@
   }
 
   // حالة مدخلات المحافظة: متى جُمعت، وآخر بيانات فعلية، وصلاحيتها
-  const DS_LABEL = { archive_era5: 'ERA5 (إعادة تحليل)', river: 'GloFAS (تصريف)', seas: 'SEAS5 (موسمي)', fc16: 'توقع 16 يوماً', dust: 'CAMS (غبار)' };
+  const DS_LABEL = { archive_era5land: 'ERA5-Land (إعادة تحليل، CDS)', chirps: 'CHIRPS (هطول)', dust_hist: 'CAMS (أرشيف الغبار)', archive_era5: 'ERA5 (إعادة تحليل)', river: 'GloFAS (تصريف)', seas: 'SEAS5 (موسمي)', fc16: 'توقع 16 يوماً', dust: 'CAMS (غبار)' };
   const DS_STATUS = { fresh: ['حديثة', 'var(--l0)'], stale: ['قديمة – تُستخدم مع وسم', 'var(--l2)'], expired: ['منتهية – لا تُستخدم', 'var(--l3)'], missing: ['غير موجودة', 'var(--na)'] };
   const DS_MODE = { live: 'جلب حي', cache_fallback: 'نسخة مخزنة بعد فشل الجلب', offline: 'نسخة مخزنة (بلا اتصال)' };
   function dataStatusTable(r) {
@@ -237,7 +241,7 @@
     const rows = active.map((r) => `<tr class="row ${r.id === gov ? 'sel' : ''}"><td class="gov" data-g="${r.id}">${esc(r.name)}</td>${ORDER.map((k) => {
       const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell" style="background:var(--na)">—</td>';
       return `<td class="cell" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td>`;
-    }).join('')}<td>${pill(r.overall)}${covTag(r)}</td></tr>`).join('');
+    }).join('')}<td>${overallPill(r)}${covTag(r)}</td></tr>`).join('');
     const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} محافظة خارج التشغيل. لتشغيلها: <code>python3 run.py --all</code></td></tr>` : '';
     return `<table class="matrix">${head}${rows}${sk}</table>`;
   };
@@ -547,7 +551,8 @@
   const STATE_BG = { ok: '', stale: '#fff4e5', missing: '#fdecea' };
   function csvOf(id) {
     const m = IR.indicators[id] || {};
-    const q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+    const safe = (s) => (/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s);  // منع حقن الصيغ في Excel
+    const q = (s) => `"${safe(String(s ?? '')).replace(/"/g, '""')}"`;
     const head = [`# indicator=${id}`, `# name_ar=${m.name_ar || ''}`, `# unit=${m.unit || ''}`, `# source=${m.source || ''}`,
       `# validation_status=${m.validation_status || ''}`, `# generated=${D.generated}`].join('\n');
     const rows = D.results.map((r) => { const c = indCell(r, id); return [r.id, r.name, c.value ?? '', c.state, t('state.' + c.state)].map(q).join(','); });
@@ -633,11 +638,23 @@
     const S = PF.seasonal;
     const feeds = PF.feeds.rows;
     const lagCls = (d) => (d == null ? '' : d > 45 ? ' style="background:#fdecea"' : d > 10 ? ' style="background:#fff4e5"' : '');
-    $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>الجفاف: التقاط المواسم المرجعية</h2>
-        <p>نسبة الالتقاط (POD) بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total}).</p>
+    const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
+    const FS = PF.forecast_skill;
+    const contTable = (head, rows) => `<table><tr><th>${head}</th><th>إصابات</th><th>فائتة</th><th>كاذبة</th><th>كشف (POD)</th><th>إنذار كاذب (FAR)</th><th>CSI</th></tr>${rows.map(([n, c]) => `<tr><td>${n}</td><td>${c.hits ?? c.tp}</td><td>${c.misses ?? c.fn}</td><td>${c.false_alarms ?? c.fp}</td><td class="ltr">${pct(c.pod)}</td><td class="ltr">${pct(c.far)}</td><td class="ltr">${fmt(c.csi)}</td></tr>`).join('')}</table>`;
+    const skill = !FS ? '<p class="muted">لم تُحسب بعد: <code>python3 verify_forecasts.py</code>.</p>' : `
+        <table><tr><th>الأفق (أيام)</th><th>انحياز العظمى (°م)</th><th>خطأ مطلق (°م)</th><th>انحياز الصغرى (°م)</th><th>خطأ مطلق (°م)</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
+        <h3>مستوى الحر بالقواعد التشغيلية (نافذة 7 أيام)</h3>${contTable('المستوى فأعلى', ['1', '2', '3'].map((k) => [lvlName(+k), FS.pooled.heat_level[k]]))}
+        <h3>يوم صقيع (الصغرى ≤ 0°م)</h3>${contTable('الأفق (أيام)', ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
+        <p class="muted">${FS.governorates_n} محافظة، توقعات صادرة منذ شباط 2024. المرجع ERA5-Land، وهو إعادة تحليل لا محطات. الأفق المختبر 7 أيام، والمنظومة تستخدم 16. مهارة الغبار والفيضان والموسمي غير مقيسة.</p>`;
+    $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>كيف تُقرأ هذه الصفحة</h2>
+        <p>أربعة أشياء مختلفة: <b>1) مهارة توقع حقيقية</b> بتوقعات صدرت فعلاً. <b>2) كشف أحداث تاريخية</b> (مواسم الجفاف)، داخل عينة المعايرة. <b>3) تقييم العتبات على السجل</b>: كم مرة تُتجاوز، لا دقة توقع. <b>4) جودة تغذية البيانات.</b></p></section>
+      <section class="card" style="margin-bottom:18px"><h2>1) مهارة توقع الحرارة الحقيقية</h2>${skill}</section>
+      <div class="grid two">
+      <section class="card"><h2>2) كشف مواسم الجفاف المرجعية</h2>
+        <p>التقاط المواسم المرجعية بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} محافظة × موسم). <b>ليست دقة تنبؤ</b>: العتبات عُويرت على السجل نفسه.</p>
+        ${dr.contingency && dr.contingency.all ? contTable('الفترة', [['كل السجل', dr.contingency.all], ['حتى 2009-10', dr.contingency.to_2010], ['من 2010-11', dr.contingency.from_2010]]) : ''}
         <table><tr><th>المحافظة</th><th>فترات العودة م/إ/ت</th><th>الالتقاط</th><th>مواسم غير مرجعية بلغت "إنذار"</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
-        <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فالمواسم غير المرجعية ليست إنذاراً كاذباً بالضرورة.</p>
+        <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فنسبة الإنذار الكاذب هنا حدّ أعلى، لا تقدير نهائي.</p>
         <h2>اتفاق ERA5-Land (نقطة المركز) مع CHIRPS (الأراضي الزراعية)</h2>
         ${(() => { const rows = D.results.filter((r) => hz(r, 'drought').chirps).map((r) => { const c = hz(r, 'drought').chirps, g = c.agreement || {};
             return `<tr><td>${esc(r.name)}</td><td class="ltr">${fmt(g.r)}</td><td class="ltr">${g.drought_agreement == null ? '—' : Math.round(100 * g.drought_agreement) + '%'}</td><td class="ltr">${esc(c.month)}: ${fmt(c.spi3)} / ${fmt(c.spi3_era5)}</td></tr>`; }).join('');
@@ -646,15 +663,15 @@
         <h2>التوقع الموسمي: التحقق</h2>
         ${S.n ? `<p>نسبة الإصابة في الفئة (أدنى/ضمن/أعلى من المعتاد): <b>${S.hit_rate}%</b> من ${S.n} توقعاً (الصدفة ${S.chance_pct}%).</p>` : '<p class="muted">لا توقعات مكتملة التحقق بعد.</p>'}
         <p class="muted">يُحفظ كل توقع يصدر، ويُقارن بهطول ERA5 حين تكتمل أشهره الثلاثة. بانتظار التحقق: ${S.pending}. لا تتوفر أرشيفات hindcast لـ SEAS5 في المصادر المفتوحة المستخدمة، لذلك تتراكم المهارة من الآن.</p></section>
-      <section class="card"><h2>الحر: الاختبار الرجعي على ERA5</h2>${hindTable('heat')}
-        <h2>الصقيع: الاختبار الرجعي على ERA5-Land</h2>${hindTable('frost')}
-        <p class="muted">عتبات تجمّد زراعية مطلقة، فتكرارها يختلف بين الشمال والجنوب بطبيعة المناخ. متاح فقط حيث يوجد أرشيف ERA5-Land (الحرارة الصغرى).</p>
-        <h2>الإجهاد الحراري للماشية: الاختبار الرجعي على ERA5-Land</h2>${hindTable('livestock_heat')}
-        <h2>الغبار: الاختبار الرجعي على أرشيف CAMS Global</h2>${hindTable('dust')}
+      <section class="card"><h2>3) تقييم العتبات على السجل (لا يقيس مهارة التوقع)</h2><h2>الحر: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('heat')}
+        <h2>الصقيع: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('frost')}
+        <p class="muted">الشتاء بندرة البرد محلياً، وأشهر الإزهار بعتبات مطلقة. متاح فقط حيث يوجد أرشيف ERA5-Land (الحرارة الصغرى).</p>
+        <h2>الإجهاد الحراري للماشية: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('livestock_heat')}
+        <h2>الغبار: تكرار تجاوز العتبات في أرشيف CAMS Global</h2>${hindTable('dust')}
         <p class="muted">سجل قصير (منذ آب 2022)، فالمعايرة بأيام الإنذار في السنة (الهدف 40 و10 و3)، لا بفترات العودة.</p>
-        <h2>الفيضان: الاختبار الرجعي على GloFAS</h2>${hindTable('flood')}
-        <p class="muted">"توقع كامل": لكل يوم تُستخدم الأيام التالية المرصودة بدل التوقع وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق، لا خطأ التوقع. THI يحتاج أرشيف ERA5-Land بالرطوبة.</p></section></div>
-      <section class="card" style="margin-top:18px"><h2>انتظام تغذية البيانات</h2>
+        <h2>الفيضان: تكرار تجاوز العتبات في GloFAS</h2>${hindTable('flood')}
+        <p class="muted">لكل يوم تُستخدم الأيام التالية من إعادة التحليل بدل التوقع، وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق فقط. GloFAS لا يمثّل تشغيل السدود ولا السحب للري. THI يحتاج أرشيف ERA5-Land بالرطوبة.</p></section></div>
+      <section class="card" style="margin-top:18px"><h2>4) انتظام تغذية البيانات</h2>
         <p>أسوأ تأخر لكل مصدر: ${Object.entries(PF.feeds.worst_lag_days).map(([s, d]) => `${esc(s)} <b>${d}</b> يوماً`).join(' · ') || '—'}</p>
         <details><summary>التفاصيل (${feeds.length})</summary><table><tr><th>المحافظة</th><th>المصدر</th><th>آخر تاريخ</th><th>التأخر (أيام)</th><th>الحالة</th></tr>${feeds.map((f) => `<tr><td>${esc(f.gov)}</td><td>${esc(f.source)}</td><td class="ltr">${esc(f.last || '—')}</td><td${lagCls(f.lag_days)}>${f.lag_days ?? '—'}</td><td>${esc(f.state || '')}</td></tr>`).join('')}</table></details></section>`;
   };
@@ -663,7 +680,7 @@
     const r = byId[gov];
     const q = D.quality_issues || [];
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${pill(r.overall)}${covTag(r)}</h2>
+      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${overallPill(r)}${covTag(r)}</h2>
         ${ORDER.map((k) => hazardCard(r, k)).join('')}
         ${dataStatusTable(r)}
         ${Object.keys(r.manual || {}).length ? `<h3>الإدخالات المعتمدة</h3><table><tr><th>المؤشر</th><th>القيمة</th><th>التاريخ</th><th>المصدر</th><th>المُدخِل</th></tr>${Object.entries(r.manual).map(([k, v]) => `<tr><td>${esc(C.indicators[k].label)}</td><td>${fmt(v.value)}</td><td class="ltr">${esc(v.date)}</td><td>${esc(v.source)}</td><td>${esc(v.reporter)}</td></tr>`).join('')}</table>` : ''}

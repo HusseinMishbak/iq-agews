@@ -146,12 +146,12 @@ def monthly_percentile(monthly, var, base):
     return out
 
 
-def river_monthly_q30_pct(river, base):
+def river_monthly_q30_pct(river, base, today=None):
     """مئين متوسط التصريف لآخر 30 يوماً من كل شهر مقابل الأشهر نفسها في فترة الأساس."""
     if not river:
         return {}
     times, q = river["time"], river["river_discharge"]
-    today = date.today().isoformat()
+    today = (today or date.today()).isoformat()
     month_end_idx = {}
     for i, t in enumerate(times):
         if t <= today and q[i] is not None:
@@ -393,11 +393,30 @@ def gev_quantile(params, T):
     return xi - alpha * math.log(y) if k == 0 else xi + alpha / k * (1 - y ** k)
 
 
+# حدود قبول هندسية مقترحة لملاءمة GEV، لا معياراً معتمداً من جهة مائية
+GEV_MIN_PPCC, GEV_MAX_REL_CI = 0.95, 1.0
+
+
+def ppcc(sample, params):
+    """معامل ارتباط الرسم الاحتمالي بين القمم المرتبة وكمّيات GEV (مواضع Gringorten): فحص حسن الملاءمة."""
+    x = sorted(sample)
+    n = len(x)
+    q = [gev_quantile(params, 1 / (1 - (i - 0.44) / (n + 0.12))) for i in range(1, n + 1)]
+    mx, mq = mean(x), mean(q)
+    sx, sq = sum((v - mx) ** 2 for v in x), sum((v - mq) ** 2 for v in q)
+    return sum((a - mx) * (b - mq) for a, b in zip(x, q)) / (sx * sq) ** 0.5 if sx and sq else 0.0
+
+
 def return_level(annual_max, T=5, n_boot=500, seed=1991):
     """قيمة فترة العودة مع فاصل ثقة 90% بإعادة المعاينة (bootstrap)."""
     if len(annual_max) < 20:
         return None
-    est = gev_quantile(gev_fit(annual_max), T)
+    if len(set(annual_max)) < 4:  # سلسلة شبه ثابتة: لا توزيع يُلاءَم، والقيمة للعرض فقط
+        top = max(annual_max)
+        return {"value": top, "lo": top, "hi": top, "n_years": len(annual_max), "T": T, "method": "GEV غير قابل للملاءمة",
+                "shape_k": None, "ppcc": 0.0, "rel_ci": 0.0, "stable": False}
+    params = gev_fit(annual_max)
+    est = gev_quantile(params, T)
     rng = random.Random(seed)
     boots = []
     for _ in range(n_boot):
@@ -409,7 +428,10 @@ def return_level(annual_max, T=5, n_boot=500, seed=1991):
         lo = hi = est
     else:
         lo, hi = boots[int(0.05 * len(boots))], boots[int(0.95 * len(boots)) - 1]
-    return {"value": est, "lo": lo, "hi": hi, "n_years": len(annual_max), "T": T, "method": "GEV (L-moments) + bootstrap 90%"}
+    r = ppcc(annual_max, params)
+    rel = (hi - lo) / est if est > 0 else float("inf")
+    return {"value": est, "lo": lo, "hi": hi, "n_years": len(annual_max), "T": T, "method": "GEV (L-moments) + bootstrap 90%",
+            "shape_k": params[2], "ppcc": r, "rel_ci": rel, "stable": est > 0 and r >= GEV_MIN_PPCC and rel <= GEV_MAX_REL_CI}
 
 
 def flood_thresholds(river, base):
@@ -421,18 +443,20 @@ def flood_thresholds(river, base):
     ann = {}
     for t, v in zip(river["time"], river["river_discharge"]):
         if v is not None and base[0] <= int(t[:4]) <= base[1]:
-            ann[t[:4]] = max(ann.get(t[:4], 0), v)
+            ann.setdefault(t[:4], []).append(v)
+    ann = {y: max(v) for y, v in ann.items() if len(v) >= 350}  # سنة ناقصة قد تفوتها الذروة
     rl = return_level(list(ann.values()), 5)
     if not rl:
         return None
     return {"p95": quantile(hist, 0.95), "p99": quantile(hist, 0.99), "rp5": rl["value"],
-            "rp5_lo": rl["lo"], "rp5_hi": rl["hi"], "n_years": rl["n_years"], "rp5_method": rl["method"]}
+            "rp5_lo": rl["lo"], "rp5_hi": rl["hi"], "n_years": rl["n_years"], "rp5_method": rl["method"],
+            "rp5_stable": rl["stable"], "rp5_ppcc": round(rl["ppcc"], 3), "rp5_period": [min(ann), max(ann)]}
 
 
-def flood_indicators(river, base):
+def flood_indicators(river, base, today=None):
     if not river:
         return {}
-    today = date.today().isoformat()
+    today = (today or date.today()).isoformat()
     fc = [v for t, v in zip(river["time"], river["river_discharge"]) if v is not None and t >= today]
     th = flood_thresholds(river, base)
     if not th or not fc:
@@ -441,10 +465,12 @@ def flood_indicators(river, base):
     return {
         "flood_ratio_p95": round(peak / th["p95"], 2),
         "flood_ratio_p99": round(peak / th["p99"], 2),
-        "flood_ratio_rp5": round(peak / th["rp5"], 2),
+        # ملاءمة غير مستقرة: لا قيمة لفترة العودة، فلا يُبنى عليها مستوى
+        "flood_ratio_rp5": round(peak / th["rp5"], 2) if th["rp5_stable"] else None,
         "_q": {"peak_fc": round(peak, 0), "p95": round(th["p95"], 0), "p99": round(th["p99"], 0), "rp5": round(th["rp5"], 0),
                "rp5_lo": round(th["rp5_lo"], 0), "rp5_hi": round(th["rp5_hi"], 0), "rp5_years": th["n_years"],
-               "rp5_method": th["rp5_method"]},
+               "rp5_method": th["rp5_method"], "rp5_stable": th["rp5_stable"], "rp5_ppcc": th["rp5_ppcc"],
+               "rp5_period": th["rp5_period"]},
     }
 
 
@@ -466,12 +492,13 @@ def hydro_status(pct):
             return {"code": code, "label": label, "pct": pct}
 
 
-def river_series(river, days_back=60):
+def river_series(river, days_back=60, today=None):
     """هيدروغراف على نمط GloFAS: آخر 60 يوماً (محاكاة تاريخية) + توقع 30 يوماً."""
-    today = date.today().isoformat()
+    today = today or date.today()
+    start, today = date.fromordinal(today.toordinal() - days_back).isoformat(), today.isoformat()
     out = []
     for t, v in zip(river["time"], river["river_discharge"]):
-        if v is not None and t >= (date.fromordinal(date.today().toordinal() - days_back)).isoformat():
+        if v is not None and t >= start:
             out.append({"t": t, "q": round(v, 1), "fc": t >= today})
     return out
 

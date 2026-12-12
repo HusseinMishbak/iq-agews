@@ -1,5 +1,5 @@
 """خط المعالجة: سحب ← مؤشرات ← محفزات ← تاريخ واختبار رجعي."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from . import asis as AS
 from . import chirps as CH
@@ -84,6 +84,12 @@ def backtest(by_year, cfg, current_hy, ref):
     freq = {str(k): sum(1 for l in full.values() if l >= k) for k in (1, 2, 3)}
     hits = sum(1 for s in ref if (by_year.get(s) or 0) >= 2)
     others = [l for y, l in full.items() if y not in ref]
+
+    def table(seasons):
+        c = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+        for y, l in seasons.items():
+            c[("tp" if y in ref else "fp") if l >= 2 else ("fn" if y in ref else "tn")] += 1
+        return c
     return {
         "years": n,
         "by_year": by_year,
@@ -92,6 +98,8 @@ def backtest(by_year, cfg, current_hy, ref):
         "reference": [{"season": s, "level": by_year.get(s)} for s in ref],
         "ref_hits": hits,
         "ref_total": len(ref),
+        "contingency": {"all": table(full), "to_2010": table({y: l for y, l in full.items() if int(y[:4]) < 2010}),
+                        "from_2010": table({y: l for y, l in full.items() if int(y[:4]) >= 2010})},
         # نسبة المواسم غير المرجعية التي بلغت "إنذار": ليست إنذاراً كاذباً بالضرورة
         # (القائمة المرجعية غير شاملة)، لكنها مؤشر على الإفراط في الإطلاق
         "other_warning_rate": round(sum(1 for l in others if l >= 2) / len(others), 2) if others else None,
@@ -145,7 +153,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             "spei3": I.standardized_index(monthly, "wb", 3, base),
             "spei6": I.standardized_index(monthly, "wb", 6, base),
             "sm_pct": I.monthly_percentile(monthly, "sm", base),
-            "q30_pct": I.river_monthly_q30_pct(river, base),
+            "q30_pct": I.river_monthly_q30_pct(river, base, today),
             # أرشيف FAO ASIS (يُستورد بـ import_asis.py)
             "vhi": (asis_series or {}).get("vhi", {}).get(gov["id"], {}),
             "asi": (asis_series or {}).get("asi", {}).get(gov["id"], {}),
@@ -242,6 +250,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         elif fi:
             r = evaluate(H["frost"], fi, labels)
             r["indicators"] = fi
+            r["stale_data"] = arch_stale
             out["hazards"]["frost"] = r
 
     # ---------- الإجهاد الحراري للماشية (THI) ----------
@@ -251,6 +260,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             r = evaluate(H["livestock_heat"], ti, labels)
             r["indicators"] = {k: v for k, v in ti.items() if not k.startswith("_")}
             r["series"] = ti["_series"]
+            r["stale_data"] = arch_stale
             out["hazards"]["livestock_heat"] = r
 
     # ---------- الغبار ----------
@@ -266,14 +276,14 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
     # ---------- الفيضان ----------
     river_fc_ok = river is not None and status.get("river", {}).get("status") != "expired"
     if river:
-        fi = I.flood_indicators(river, base) if river_fc_ok else None
+        fi = I.flood_indicators(river, base, today) if river_fc_ok else None
         if fi:
             r = evaluate(H["flood"], fi, labels)
             r["indicators"] = {k: v for k, v in fi.items() if not k.startswith("_")}
             r["discharge"] = fi["_q"]
             out["hazards"]["flood"] = r
-        q30 = I.river_monthly_q30_pct(river, base)
-        out["water"] = {"river": gov.get("river"), "series": I.river_series(river),
+        q30 = I.river_monthly_q30_pct(river, base, today)
+        out["water"] = {"river": gov.get("river"), "series": I.river_series(river, today=today),
                         "thresholds": (fi or {}).get("_q"),
                         "status": I.hydro_status(q30.get(max(q30)) if q30 else None),
                         "status_month": max(q30) if q30 else None}
@@ -284,6 +294,11 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         if no_data(r):
             r["level"], r["no_data"] = None, True
         r["indicators"] = {c["ind"]: c["value"] for e in r["evidence"] for c in e["conditions"]}
+        reports = [out["manual"][i] for i in r["indicators"] if i in out["manual"]]
+        if reports:  # صلاحية الإنذار من تاريخ البلاغ نفسه، لا من تاريخ التشغيل
+            days = cfg.get("manual_validity_days", {})
+            r["report_until"] = min((date.fromisoformat(out["manual"][i]["date"]) + timedelta(days=days.get(i, 30))).isoformat()
+                                    for i in r["indicators"] if i in out["manual"])
         out["hazards"][hz] = r
 
     # ---------- الصحة البشرية: خارج النطاق الزراعي ----------
@@ -298,6 +313,15 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
                             ("flood", "GloFAS", ("river",))):
         if hz not in out["hazards"] and is_operational(H.get(hz)) and (hz != "flood" or gov.get("river_point")):
             out["hazards"][hz] = _missing(need, [status.get(k) for k in kinds if status.get(k, {}).get("status") != "fresh"])
+
+    # خطر آلي حُسب لكن كل شروطه بلا قيمة (مثل صقيع الشتاء بلا مناخ مرجعي): "بلا بيانات"، لا "عادي"
+    for hz, h in out["hazards"].items():
+        if h.get("level") == 0 and not h.get("out_of_season") and h.get("evidence") and no_data(h):
+            h["level"], h["no_data"] = None, True
+    for hz in ("heat", "frost", "livestock_heat", "dust", "flood"):  # آخر يوم يغطيه التوقع: حد صلاحية الإنذار
+        kind = {"dust": "dust", "flood": "river"}.get(hz, "fc16")
+        if hz in out["hazards"]:
+            out["hazards"][hz]["forecast_until"] = (status.get(kind) or {}).get("last_data_time")
 
     levels = [h["level"] for hz, h in out["hazards"].items()
               if h.get("level") is not None and is_operational(H.get(hz))]

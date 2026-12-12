@@ -37,14 +37,16 @@ class HindcastTest(unittest.TestCase):
     def test_flood_hindcast_uses_future_peak(self):
         t = days("1991-01-01", 365 * 30)
         q = [100.0] * len(t)
+        for n, y in enumerate(range(1991, 2021)):  # قمم سنوية متفاوتة حتى تُلاءَم GEV
+            q[t.index(f"{y}-05-01")] = 110.0 + 5 * (n % 7)
         i = t.index("2010-03-01")
-        q[i] = 1000.0                             # ذروة واحدة كبيرة
+        q[i] = 170.0                              # أكبر ذروة في السجل
         levels, starts = PF.flood_hindcast({"time": t, "river_discharge": q}, CFG["hazards"]["flood"], LABELS,
                                            [1991, 2020], today=date(2030, 1, 1))
         s = PF._years_summary(levels, starts)
         self.assertEqual(s["by_year"]["2010"], 3)
         # النافذة تلتقط الذروة قبل وقوعها بثلاثين يوماً (المهلة)
-        first = next(st for st, lv in zip(starts, levels) if lv >= 1)
+        first = next(st for st, lv in zip(starts, levels) if lv == 3)
         self.assertEqual(first, (date(2010, 3, 1) - timedelta(days=PF.FLOOD_WINDOW - 1)).isoformat())
 
     def test_complete_years_drops_partial_edges(self):
