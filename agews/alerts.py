@@ -20,10 +20,10 @@ CONF = ("منخفضة", "متوسطة", "عالية")
 CAP_CERTAINTY = {"عالية": "Likely", "متوسطة": "Possible", "منخفضة": "Unknown"}  # Unlikely في CAP تعني "لا يُتوقع حدوثه"، لا "ثقة منخفضة"
 DOMAINS = {"crops": "المحاصيل", "livestock": "الثروة الحيوانية", "rangeland": "المراعي",
            "irrigation_water": "مياه الري", "soil_land": "التربة والأراضي الزراعية"}
-NATURE = {"forecast": "توقع مستقبلي", "monthly": "رصد وإعادة تحليل واستشعار عن بعد", "manual": "بلاغ ميداني مؤسسي",
+NATURE = {"forecast": "توقع مستقبلي", "observed": "رصد بالأقمار الصناعية", "monthly": "رصد وإعادة تحليل واستشعار عن بعد", "manual": "بلاغ ميداني مؤسسي",
           "seasonal": "توقع موسمي"}
 # أفق صلاحية الإنذار بعد صدوره، بالأيام، حسب نوع الخطر
-HORIZON_DAYS = {"heat": 16, "frost": 16, "livestock_heat": 16, "dust": 5, "flood": 30}
+HORIZON_DAYS = {"heat": 16, "frost": 16, "livestock_heat": 16, "dust": 5, "flood": 30, "fire": 3}
 SINCE_KEEP_DAYS = 7
 VALIDATED = {"operational_candidate"}
 # مؤشرات العائلة الواحدة مشتقة من المتغير والمصدر نفسيهما، فاجتماعها ليس تقاطع أدلة مستقلة.

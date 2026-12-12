@@ -579,6 +579,7 @@
  "why.frost_winter": "Locally rare cold is forecast: minimum {t}°C.",
  "why.frost_spring": "A minimum of {t}°C is forecast in the heading and flowering months, a stage sensitive to frost.",
  "why.livestock": "Heat and humidity are forecast above what animals in this governorate are used to.",
+ "why.fire": "{n} fire detections on cropland in the last 72 hours, with total radiative power of {f} MW. Permanent gas flares are excluded.",
  "why.dust1": "Dust above normal for the governorate is forecast within 4 days.",
  "why.dust2": "Heavy dust is forecast within 4 days, at a level seen on only a few days a year.",
  "why.flood1": "High discharge is forecast on the {r} within 30 days. It does not necessarily mean flooded fields.",
@@ -1331,7 +1332,8 @@
   "مبدئي: 100 و500 MW؛ يُعاير على أرشيف VIIRS.": "Provisional: 100 and 500 MW; to be calibrated on the VIIRS archive.",
   "NASA FIRMS – كشوف الحرائق النشطة (VIIRS)": "NASA FIRMS – active fire detections (VIIRS)",
   "يحتاج مفتاحاً يحفظه صاحب المشروع. شعلات الغاز في حقول النفط كشوف دائمة تُستبعد بقناع من الأرشيف قبل أي حكم.": "Needs a key saved by the project owner. Gas flares on oil fields are permanent detections and are excluded with an archive-based mask before any judgement.",
-  "معطّل حتى يُحفظ مفتاح FIRMS ويُستورد الأرشيف ويُبنى قناع الشعلات الغازية. العتبات مبدئية وتُعاير على مناخ المحافظة والشهر من أرشيف VIIRS.": "Disabled until the FIRMS key is saved, the archive imported and the gas-flare mask built. Thresholds are provisional and will be calibrated on the governorate's monthly climate from the VIIRS archive."
+  "معطّل حتى يُحفظ مفتاح FIRMS ويُستورد الأرشيف ويُبنى قناع الشعلات الغازية. العتبات مبدئية وتُعاير على مناخ المحافظة والشهر من أرشيف VIIRS.": "Disabled until the FIRMS key is saved, the archive imported and the gas-flare mask built. Thresholds are provisional and will be calibrated on the governorate's monthly climate from the VIIRS archive.",
+  "رصد بالأقمار الصناعية": "Satellite observation"
  },
  "_patterns": [
   [

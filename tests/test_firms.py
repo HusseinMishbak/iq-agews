@@ -217,5 +217,18 @@ class ArchiveTest(unittest.TestCase):
         self.assertNotIn("2026-06", doc["months"])                               # الشهر الناقص لا يُعلَّم مكتملاً
 
 
+class ReasonTest(unittest.TestCase):
+    def test_fire_reason_in_both_languages_and_alert_validity(self):
+        from datetime import datetime
+        from agews import alerts, mailer
+        r = {"hazards": {"fire": {"level": 2, "indicators": {"fire_count_72h": 12, "fire_frp_72h": 96.0}, "evidence": []}}}
+        ar, en = mailer.plain_reason(r, "fire", "ar"), mailer.plain_reason(r, "fire", "en")
+        self.assertIn("12", ar)
+        self.assertIn("96", ar)
+        self.assertIn("12 fire detections on cropland", en)
+        self.assertEqual(alerts.valid_until("fire", {"type": "observed"}, datetime(2027, 5, 20, 6), {}), "2027-05-23T06:00")
+        self.assertEqual(alerts.NATURE["observed"], "رصد بالأقمار الصناعية")
+
+
 if __name__ == "__main__":
     unittest.main()
