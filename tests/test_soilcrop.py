@@ -83,5 +83,33 @@ class PercentileTest(unittest.TestCase):
         self.assertEqual(SC.percentiles(None, [1991, 2020]), ({}, {}))
 
 
+class PipelineSourceTest(unittest.TestCase):
+    """مصدر الرطوبة واحد للسلسلة كلها، والمصدر المتأخر لا يُسقط دليل الشهر الجاري."""
+
+    def run_with(self, last_crop_month, source):
+        from unittest import mock
+
+        from agews import cache as C
+        from agews import pipeline
+        from agews import sources as S
+        from tests.test_scenarios import CFG, GOV, TODAY, archive
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            m = {f"{y}-{k:02d}": 0.2 + 0.001 * (y - 1991) for y in range(1991, 2027) for k in range(1, 13)}
+            m = {k: v for k, v in m.items() if k <= last_crop_month}
+            (root / f"soilcrop_{GOV['id']}.json").write_text(json.dumps(
+                {"points": [{"point": [44 + i, 35], "weight": 1, "monthly": m} for i in range(5)]}))
+            with mock.patch.object(S, "CACHE", root), mock.patch.object(C, "CACHE", root), mock.patch.object(SC, "CACHE", root):
+                S._save(f"archive_era5land_{GOV['id']}", archive(TODAY - timedelta(days=5)))
+                return pipeline.run_governorate(GOV, {**CFG, "soil_moisture_source": source}, {}, offline=True, today=TODAY)
+
+    def test_source_choice_and_fallback(self):
+        self.assertEqual(self.run_with("2026-12", "cropland")["soil_moisture_source"], "cropland")
+        late = self.run_with("2026-10", "cropland")
+        self.assertEqual(late["soil_moisture_source"], "centre")
+        self.assertIsNotNone(late["hazards"]["drought"]["indicators"]["sm_pct"])
+        self.assertEqual(self.run_with("2026-12", "centre")["soil_moisture_source"], "centre")
+
+
 if __name__ == "__main__":
     unittest.main()

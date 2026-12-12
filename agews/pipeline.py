@@ -164,8 +164,11 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         crop_pct, crop_share = ({}, {})
         if cfg.get("soil_moisture_source", "centre") != "centre" and arch_kind == "archive_era5land":
             crop_pct, crop_share = SC.percentiles(SC.load(gov["id"]), base)
-            if crop_pct:
+            # متأخرة عن آخر شهر مكتمل: تعود السلسلة كلها إلى نقطة المركز بدل فقدان دليل الشهر الجاري
+            if max((k for k in monthly if monthly[k]["complete"]), default=None) in crop_pct:
                 series["sm_pct"] = crop_pct
+            else:
+                crop_pct, crop_share = {}, {}
         out["soil_moisture_source"] = "cropland" if crop_pct else "centre"
         months = sorted(k for k in monthly if monthly[k]["complete"])
         cur = months[-1]
