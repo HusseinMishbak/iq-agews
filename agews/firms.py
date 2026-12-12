@@ -211,3 +211,60 @@ def by_governorate(now=None, cache=None, area=None):
         _MEMO.clear()
         _MEMO[memo_key] = agricultural(nrt["rows"], area or Area(), static)[0]
     return _MEMO[memo_key], None
+
+
+# ------------------------------------------------------------------ الأرشيف (VIIRS SP)
+# data/cache/firms_archive.json: {"months": {"YYYY-MM": [مصادر مكتملة]}, "rows": [[date, lat, lon, frp, conf, type, source]]}
+# يُستأنف: الشهر المكتمل لا يُطلب ثانية. صيغة مضغوطة، فسنوات VIIRS كلها للعراق تبقى بحجم معقول.
+ARCHIVE_FIELDS = ("acq_date", "latitude", "longitude", "frp", "confidence", "type", "source")
+
+
+def _compact(r, src):
+    try:
+        return [r.get("acq_date"), round(float(r["latitude"]), 4), round(float(r["longitude"]), 4),
+                round(float(r.get("frp") or 0), 1), (r.get("confidence") or "").strip().lower()[:1],
+                str(r.get("type", "")).strip(), src]
+    except (KeyError, ValueError):
+        return None
+
+
+def _expand(c):
+    return dict(zip(ARCHIVE_FIELDS, c))
+
+
+def import_archive(start, end, sources=SP_SOURCES, key=None, opener=None, cache=None, log=print):
+    """يستورد أرشيف SP شهراً شهراً بين تاريخين، ويحفظ بعد كل شهر. يعيد عدد الأشهر المستوردة."""
+    cache = Path(cache or CACHE)
+    p = cache / "firms_archive.json"
+    doc = json.loads(p.read_text("utf-8")) if p.exists() else {"months": {}, "rows": []}
+    done, d = 0, date(start.year, start.month, 1)
+    while d <= end:
+        nxt = date(d.year + (d.month == 12), d.month % 12 + 1, 1)
+        month, last = d.strftime("%Y-%m"), min(nxt - timedelta(days=1), end)
+        complete = last == nxt - timedelta(days=1)
+        todo = [s for s in sources if s not in doc["months"].get(month, [])]
+        for src in todo:
+            rows = [c for c in (_compact(r, src) for r in fetch_range(src, d, last, key=key, opener=opener)) if c]
+            doc["rows"] = [c for c in doc["rows"] if not (c[0][:7] == month and c[6] == src)] + rows
+            if complete:
+                doc["months"].setdefault(month, []).append(src)
+            log(f"  FIRMS {src} {month}: {len(rows)} كشفاً")
+        if todo:
+            done += 1
+            cache.mkdir(parents=True, exist_ok=True)
+            tmp = p.with_suffix(".tmp")
+            tmp.write_text(json.dumps(doc, ensure_ascii=False), "utf-8")
+            tmp.replace(p)
+        d = nxt
+    return done
+
+
+def build_static_from_archive(today, days=365, cache=None):
+    """قناع المصادر الثابتة من آخر سنة في الأرشيف. يعيد عدد الخلايا الثابتة."""
+    cache = Path(cache or CACHE)
+    doc = json.loads((cache / "firms_archive.json").read_text("utf-8"))
+    since = (today - timedelta(days=days)).isoformat()
+    rows = [_expand(c) for c in doc["rows"] if c[0] >= since]
+    cells = static_cells(rows)
+    save_static(cells, f"أرشيف VIIRS SP من {since} إلى {today.isoformat()}، {len(rows)} كشفاً", cache=cache)
+    return len(cells)

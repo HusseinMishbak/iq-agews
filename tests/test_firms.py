@@ -169,5 +169,53 @@ class CacheAndPipelineTest(unittest.TestCase):
         self.assertEqual(evaluate(cfg["hazards"]["fire"], ind, cfg["indicators"])["level"], 2)
 
 
+class ArchiveTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.cache = Path(self.tmp.name)
+
+    def opener(self, calls):
+        def op(req):
+            calls.append(req.full_url)
+            from datetime import timedelta
+            n, day = req.full_url.rsplit("/", 2)[1:]
+            d0 = date.fromisoformat(day)
+            # شعلة ثابتة كل ليلة، وحريق حقل مرة واحدة
+            body = HEAD + "".join(f"30.5,47.8,330,0.4,0.4,{d0 + timedelta(days=i)},0100,N,VIIRS,n,2,290,20.0,N\n" for i in range(int(n)))
+            if day == "2026-06-06":
+                body += f"30.9,47.0,330,0.4,0.4,{day},1030,N,VIIRS,h,2,290,9.0,D\n"
+            return Resp(body.encode())
+        return op
+
+    def test_import_is_resumable_and_builds_the_flare_mask(self):
+        calls = []
+        n = firms.import_archive(date(2026, 5, 1), date(2026, 6, 30), sources=("VIIRS_SNPP_SP",), key=KEY,
+                                 opener=self.opener(calls), cache=self.cache, log=lambda m: None)
+        self.assertEqual(n, 2)
+        first = len(calls)
+        again = firms.import_archive(date(2026, 5, 1), date(2026, 6, 30), sources=("VIIRS_SNPP_SP",), key=KEY,
+                                     opener=self.opener(calls), cache=self.cache, log=lambda m: None)
+        self.assertEqual((again, len(calls)), (0, first))                       # الأشهر المكتملة لا تُطلب ثانية
+        self.assertNotIn(KEY, (self.cache / "firms_archive.json").read_text())
+        cells = firms.build_static_from_archive(date(2026, 7, 1), cache=self.cache)
+        static = {tuple(c) for c in __import__("json").loads((self.cache / "firms_static.json").read_text())["cells"]}
+        self.assertEqual(cells, 1)
+        self.assertIn(firms._cell(47.8, 30.5), static)                           # الشعلة (كشف في كل دفعة)
+        self.assertNotIn(firms._cell(47.0, 30.9), static)                        # حريق الحقل
+
+    def test_incomplete_month_is_replaced_not_duplicated(self):
+        import json
+        calls = []
+        firms.import_archive(date(2026, 6, 1), date(2026, 6, 10), sources=("VIIRS_SNPP_SP",), key=KEY,
+                             opener=self.opener(calls), cache=self.cache, log=lambda m: None)
+        n1 = len(json.loads((self.cache / "firms_archive.json").read_text())["rows"])
+        firms.import_archive(date(2026, 6, 1), date(2026, 6, 10), sources=("VIIRS_SNPP_SP",), key=KEY,
+                             opener=self.opener(calls), cache=self.cache, log=lambda m: None)
+        doc = json.loads((self.cache / "firms_archive.json").read_text())
+        self.assertEqual(len(doc["rows"]), n1)
+        self.assertNotIn("2026-06", doc["months"])                               # الشهر الناقص لا يُعلَّم مكتملاً
+
+
 if __name__ == "__main__":
     unittest.main()

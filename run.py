@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from agews import connectors, health, manual, nogp, performance, pipeline, protocols, report  # noqa: E402
+from agews import connectors, firms, health, manual, nogp, performance, pipeline, protocols, report  # noqa: E402
 from agews.source_probe import load_agri_sources  # noqa: E402
 
 
@@ -54,7 +54,16 @@ def main():
         for s in cstatus:
             if s.get("enabled"):
                 print(f"موصل {s['id']}: {s['state']} {s.get('written', '')} {s.get('error', '')}".rstrip())
-    else:
+    # كشوف الحرائق من FIRMS: فقط إن كان الخطر مفعّلاً والمفتاح محفوظاً. فشلها لا يوقف التشغيل
+    if not a.offline and cfg["hazards"].get("fire", {}).get("operational"):
+        try:
+            if firms.map_key():
+                print(f"FIRMS: {firms.update_cache()} كشفاً")
+            else:
+                print("FIRMS: لا مفتاح محفوظ (~/.firms_map_key)")
+        except firms.FirmsError as e:
+            print(f"FIRMS: {e}")
+    if a.offline or a.no_connectors:
         sp = ROOT / "data" / "connectors_status.json"
         cstatus = json.loads(sp.read_text("utf-8")) if sp.exists() else []
         national_catalog, nogp_status = nogp.load_cached()
