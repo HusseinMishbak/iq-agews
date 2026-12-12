@@ -34,22 +34,23 @@ def monthly_aggregate(daily):
     acc = {}
     for i, t in enumerate(daily["time"]):
         k = ym(t)
-        a = acc.setdefault(k, {"p": 0.0, "et0": 0.0, "sm": [], "n": 0, "np": 0})
+        a = acc.setdefault(k, {"p": 0.0, "et0": 0.0, "sm": [], "np": 0, "ne": 0})
         p = daily["precipitation_sum"][i]
         e = daily["et0_fao_evapotranspiration"][i]
         s = daily["soil_moisture_0_to_7cm_mean"][i]
-        if p is not None and e is not None:
+        if p is not None:       # اكتمال كل متغير على حدة: نقص ET0 يُسقط SPEI وحده
             a["p"] += p
-            a["et0"] += e
             a["np"] += 1
+        if e is not None:
+            a["et0"] += e
+            a["ne"] += 1
         if s is not None:
             a["sm"].append(s)
-        a["n"] += 1
     out = {}
     for k, a in acc.items():
         days = calendar.monthrange(int(k[:4]), int(k[5:7]))[1]
         out[k] = {
-            "p": a["p"], "wb": a["p"] - a["et0"],
+            "p": a["p"], "wb": a["p"] - a["et0"] if a["ne"] >= days else None,
             "sm": mean(a["sm"]) if a["sm"] else None,
             "complete": a["np"] >= days,
         }
@@ -87,7 +88,7 @@ def standardized_index(monthly, var, k, base, min_clim=None):
     totals = {}
     for key in keys:
         win = prev_months(key, k)
-        if all(w in keyset for w in win):
+        if all(w in keyset and monthly[w][var] is not None for w in win):
             totals[key] = sum(monthly[w][var] for w in win)
     by_cal = {}
     for key, v in totals.items():
