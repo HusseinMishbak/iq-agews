@@ -1132,6 +1132,46 @@
       ],
       "reuse_rights": "سجل داخلي للمشروع؛ يعكس حالة التطوير ولا يمثل إعلان إصدار رسمي.",
       "reuse_rights_en": "Internal project log; reflects development status and is not an official release announcement."
+    },
+    {
+      "id": "internal-reference-library",
+      "type": "reference",
+      "audience": "analyst",
+      "hazard": "multi",
+      "title_ar": "مكتبة المراجع والأدلة الدولية",
+      "title_en": "International References and Guidance Library",
+      "description_ar": "صفحة مجمعة بروابط الناشرين الأصليين لمراجع نظم الإنذار المبكر متعددة المخاطر، وبروتوكول CAP، والعمل الاستباقي، والموارد الخاصة بالعراق.",
+      "description_en": "A curated page of original publisher links for multi-hazard early warning systems, CAP, anticipatory action and Iraq-specific resources.",
+      "language": "ar",
+      "path": "references.html",
+      "published_on": null,
+      "updated_on": "2026-12-12",
+      "version": "0.3",
+      "review_status": "draft",
+      "status": "قائمة مراجع داخلية للمراجعة",
+      "status_en": "Curated internal reference list – draft",
+      "author": "فريق إعداد IQ-AgEWS",
+      "author_en": "IQ-AgEWS editorial team",
+      "publisher": "IQ-AgEWS Knowledge Centre",
+      "publisher_en": "IQ-AgEWS Knowledge Centre",
+      "sources": [
+        "https://www.undrr.org/reports/global-status-mhews-2026",
+        "https://www.undrr.org/publication/handbook-use-risk-knowledge-multi-hazard-early-warning-systems-2024",
+        "https://public.wmo.int/site/wmo-common-alerting-protocol/cap-resources",
+        "https://www.fao.org/emergencies/our-focus/anticipatory-action/8/en",
+        "https://www.fao.org/giews/countrybrief/country.jsp?code=IRQ&lang=en",
+        "https://www.worldbank.org/en/country/iraq/publication/iraq-country-climate-and-development-report"
+      ],
+      "sources_en": [
+        "https://www.undrr.org/reports/global-status-mhews-2026",
+        "https://www.undrr.org/publication/handbook-use-risk-knowledge-multi-hazard-early-warning-systems-2024",
+        "https://public.wmo.int/site/wmo-common-alerting-protocol/cap-resources",
+        "https://www.fao.org/emergencies/our-focus/anticipatory-action/8/en",
+        "https://www.fao.org/giews/countrybrief/country.jsp?code=IRQ&lang=en",
+        "https://www.worldbank.org/en/country/iraq/publication/iraq-country-climate-and-development-report"
+      ],
+      "reuse_rights": "صفحة تلخيصية وروابط خارجية فقط؛ المواد الأصلية مملوكة لناشريها. راجع شروط كل ناشر قبل النسخ أو إعادة النشر.",
+      "reuse_rights_en": "Curated summaries and external links only; original materials remain owned by their publishers. Check each publisher's terms before copying or republishing."
     }
   ]
 }
