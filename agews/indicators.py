@@ -308,9 +308,28 @@ def thi_indicators(fc16, clim=None):
             "_series": [{"t": t, "thi": v} for t, v in zip(fc16["time"], daily)]}
 
 
-def dust_indicators(dust):
+DUST_PCTL = {"p90": 0.90, "p98": 0.98, "p995": 0.995}
+# المناخ المرجعي من CAMS Global وحده (النموذج نفسه الذي يُصدر التوقع، انظر sources.DUST_DOMAIN)
+DUST_MODEL_SINCE = "2022-08-04"
+
+
+def dust_climatology(hist, min_years=4):
+    """مئينات أقصى الغبار اليومي في أرشيف CAMS للمحافظة (منذ تغيير النموذج). النموذج يقلل الذروات
+    مقارنة بالمحطات، فالعتبة تُقاس على مناخ النموذج نفسه الذي يُصدر التوقع، لا بقيم القياسات الأرضية."""
+    if not hist or not hist.get("dust"):
+        return None
+    vals = [v for t, v in zip(hist["time"], hist["dust"]) if v is not None and t >= DUST_MODEL_SINCE]
+    if len(vals) < 365 * min_years:
+        return None
+    return {k: quantile(vals, q) for k, q in DUST_PCTL.items()}
+
+
+def dust_indicators(dust, clim=None):
     vals = [v for v in dust["dust"] if v is not None]
-    return {"dust_fc_max": round(max(vals), 0) if vals else None}
+    out = {"dust_fc_max": round(max(vals), 0) if vals else None}
+    for k in DUST_PCTL:
+        out[f"dust_ratio_{k}"] = round(max(vals) / clim[k], 2) if vals and clim and clim[k] > 0 else None
+    return out
 
 
 # ---------------------------------------------------------------- فترات العودة (GEV)

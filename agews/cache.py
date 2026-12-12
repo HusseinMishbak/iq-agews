@@ -32,6 +32,9 @@ KINDS = {
              "max_fetch_age_h": 48, "max_data_lag_days": None},
     "dust": {"source_id": "om_cams_dust", "data_nature": "forecast", "key_var": "dust",
              "max_fetch_age_h": 36, "max_data_lag_days": None},
+    # أرشيف CAMS للغبار (أقصى يومي) منذ 2018: المناخ المرجعي للنموذج نفسه الذي يُصدر التوقع
+    "dust_hist": {"source_id": "om_cams_dust", "data_nature": "reanalysis", "key_var": "dust",
+                  "max_fetch_age_h": None, "max_data_lag_days": 30},
     "seas": {"source_id": "om_seas5", "data_nature": "forecast", "key_var": "precipitation_mean",
              "max_fetch_age_h": 24 * 40, "max_data_lag_days": None},
     "riverpt": {"source_id": "om_glofas", "data_nature": "static", "key_var": None,

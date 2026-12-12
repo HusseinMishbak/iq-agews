@@ -244,12 +244,45 @@ def forecast_16d(gov):
 
 def dust_forecast(gov):
     d = _get("https://air-quality-api.open-meteo.com/v1/air-quality", {
-        "latitude": gov["lat"], "longitude": gov["lon"], "hourly": "dust",
+        "latitude": gov["lat"], "longitude": gov["lon"], "hourly": "dust", "domains": DUST_DOMAIN,
         "forecast_days": 4, "timezone": "Asia/Baghdad",
     })["hourly"]
     d, qc = _clean(d)
     _save(f"dust_{gov['id']}", d, url="https://air-quality-api.open-meteo.com/v1/air-quality", qc=qc)
     return d
+
+
+# نموذج واحد للعراق كله: الاختيار الآلي يعطي CAMS Europe غرب خط 45° شرقاً وCAMS Global شرقه،
+# وبينهما فرق نحو عشرة أضعاف (وسيط أقصى بغداد اليومي 29 مقابل 305 μg/m³)، فينقسم العراق عند خط طول.
+DUST_DOMAIN = "cams_global"
+DUST_ARCHIVE_START = "2022-08-04"  # أول يوم في أرشيف CAMS Global لدى Open-Meteo
+
+
+def dust_archive(gov, today=None):
+    """أقصى تركيز غبار يومي (بتوقيت بغداد) من أرشيف CAMS منذ 2018، بتحديث تزايدي."""
+    today = today or date.today()
+    name = f"dust_hist_{gov['id']}"
+    cached = _load(name)
+    start = DUST_ARCHIVE_START
+    if cached and cached.get("time"):
+        last = date.fromisoformat(cached["time"][-1])
+        if (today - last).days < 7:
+            return cached
+        start = (last - timedelta(days=2)).isoformat()
+    h = _get("https://air-quality-api.open-meteo.com/v1/air-quality", {
+        "latitude": gov["lat"], "longitude": gov["lon"], "hourly": "dust", "domains": DUST_DOMAIN,
+        "timezone": "Asia/Baghdad", "start_date": start, "end_date": (today - timedelta(days=1)).isoformat(),
+    })["hourly"]
+    h, _ = _clean(h)
+    days = {}
+    for t, v in zip(h["time"], h["dust"]):
+        if v is not None:
+            days.setdefault(t[:10], []).append(v)
+    new = {"time": sorted(d for d, v in days.items() if len(v) >= 20)}
+    new["dust"] = [round(max(days[d]), 1) for d in new["time"]]
+    merged = _merge_daily(cached, new)
+    _save(name, merged, url="https://air-quality-api.open-meteo.com/v1/air-quality")
+    return merged
 
 
 def seasonal_monthly(gov):

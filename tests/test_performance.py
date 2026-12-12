@@ -140,6 +140,36 @@ class ThiHindcastTest(unittest.TestCase):
         self.assertAlmostEqual(out["relative_humidity_2m_min"][0], 16.5, delta=0.5)   # 40°م ونقطة ندى 10°م
 
 
+class DustTest(unittest.TestCase):
+    def test_dust_relative_thresholds_with_absolute_fallback(self):
+        from agews import indicators as I
+        from agews.triggers import evaluate
+        H = CFG["hazards"]["dust"]
+        t = days("2022-08-04", 365 * 4)
+        hist = {"time": t, "dust": [100.0 + (i % 100) for i in range(len(t))]}           # 100–199
+        clim = I.dust_climatology(hist)
+        self.assertAlmostEqual(clim["p90"], 190, delta=2)
+        hi = I.dust_indicators({"dust": [400.0]}, clim)                                  # > 1.4×p90 وأكثر
+        self.assertGreaterEqual(evaluate(H, hi, LABELS)["level"], 2)
+        lo = I.dust_indicators({"dust": [200.0]}, clim)                                  # فوق p90 بقليل: معتاد
+        self.assertEqual(evaluate(H, lo, LABELS)["level"], 0)
+        none = I.dust_indicators({"dust": [900.0]}, None)                               # بلا أرشيف: البديل المطلق
+        self.assertIsNone(none["dust_ratio_p90"])
+        self.assertEqual(evaluate(H, none, LABELS)["level"], 2)
+        old = {"time": days("2018-01-01", 365 * 4), "dust": [5.0] * 1460}
+        self.assertIsNone(I.dust_climatology(old))                                       # قبل CAMS Global لا يُحتسب
+
+    def test_dust_hindcast_counts_storm(self):
+        t = days("2022-08-04", 365 * 4)
+        v = [100.0 + (i % 100) for i in range(len(t))]
+        i = t.index("2024-05-10")
+        v[i] = 2000.0
+        lv, st = PF.dust_hindcast({"time": t, "dust": v}, CFG["hazards"]["dust"], LABELS, today=date(2030, 1, 1))
+        s = PF._years_summary(lv, st)
+        self.assertEqual(s["by_year"]["2024"], 3)
+        self.assertEqual(s["freq"]["3"], 1)
+
+
 class GevTest(unittest.TestCase):
     def test_gev_recovers_gumbel_return_level(self):
         import math

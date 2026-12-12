@@ -236,8 +236,9 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
 
     # ---------- الغبار ----------
     dust = C.future_only(_safe(S.dust_forecast, gov, kind="dust", **kw), today)
+    dust_hist = _safe(S.dust_archive, gov, today, kind="dust_hist", **kw) if is_operational(H.get("dust")) else None
     if dust and dust["time"]:
-        di = I.dust_indicators(dust)
+        di = I.dust_indicators(dust, I.dust_climatology(dust_hist))
         r = evaluate(H["dust"], di, labels)
         r["indicators"] = di
         r["series"] = I.dust_daily(dust)

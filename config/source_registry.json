@@ -380,7 +380,7 @@
       "availability_status": null,
       "operational_status": "operational_prototype",
       "alert_eligible": true,
-      "limitations": "تركيز هوائي لا ترسب على المحاصيل؛ لا معايرة مع أضرار زراعية. واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus.",
+      "limitations": "تركيز هوائي لا ترسب على المحاصيل؛ لا معايرة مع أضرار زراعية. واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus. يُطلب CAMS Global صراحة (domains=cams_global): الاختيار الآلي يعطي CAMS Europe غرب خط 45° شرقاً وGlobal شرقه، وبينهما فرق نحو عشرة أضعاف. أرشيف Global لدى Open-Meteo يبدأ في 2022-08-04.",
       "contact_or_owner": "Copernicus CAMS",
       "catalog_status": "available_tested",
       "used_in_pipeline": true,

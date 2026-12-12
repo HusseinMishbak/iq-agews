@@ -131,6 +131,30 @@ def thi_hindcast(daily, hazard, labels, today=None, base=(1991, 2020)):
     return levels, starts
 
 
+# ------------------------------------------------------------------ الغبار
+
+DUST_WINDOW = 4  # أفق توقع CAMS المستخدم
+
+
+def dust_hindcast(hist, hazard, labels, today=None):
+    """مستوى الغبار لكل يوم لو كان أقصى الأيام الأربعة التالية معروفاً (أرشيف CAMS Global)."""
+    if not hist or not hist.get("dust"):
+        return [], []
+    today = (today or date.today()).isoformat()
+    clim = I.dust_climatology(hist)
+    if not clim:
+        return [], []
+    pairs = [(t, v) for t, v in zip(hist["time"], hist["dust"]) if t < today and t >= I.DUST_MODEL_SINCE]
+    levels, starts = [], []
+    for i in range(0, len(pairs) - DUST_WINDOW + 1):
+        w = [v for _, v in pairs[i:i + DUST_WINDOW] if v is not None]
+        if not w:
+            continue
+        levels.append(evaluate(hazard, I.dust_indicators({"dust": w}, clim), labels)["level"])
+        starts.append(pairs[i][0])
+    return levels, starts
+
+
 # ------------------------------------------------------------------ الفيضان
 
 flood_thresholds = I.flood_thresholds
@@ -191,6 +215,7 @@ def data_feeds(data, cache_dir=None, today=None):
         gid = r["id"]
         for kind, label, observed in (("archive_era5land", "ERA5-Land (رصد، CDS)", True), ("archive_era5", "ERA5 (رصد)", True), ("river", "GloFAS (تصريف)", True),
                                       ("fc16", "توقع 16 يوماً", False), ("dust", "CAMS (غبار)", False),
+                                      ("dust_hist", "CAMS (أرشيف الغبار)", True),
                                       ("seas", "SEAS5 (موسمي)", False)):
             last = last_time(f"{kind}_{gid}", observed)
             if last is None and kind in ("river", "archive_era5land"):
@@ -301,7 +326,7 @@ def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}
     """فترات العودة للحر (كل المحافظات المشمولة) والفيضان (حيث يتوفر تصريف)."""
     cache = Path(cache_dir or ROOT / "data" / "cache")
     base, labels, H = cfg["base_period"], cfg["indicators"], cfg["hazards"]
-    out = {"heat": [], "frost": [], "livestock_heat": [], "flood": []}
+    out = {"heat": [], "frost": [], "livestock_heat": [], "dust": [], "flood": []}
     for g in govs:
         ap = era5_path(cache, g["id"])
         if ap.exists() and "heat" in H and only in (None, "heat"):
@@ -321,6 +346,12 @@ def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}
             if lv:
                 s = _years_summary(lv, st, _complete_years(st))
                 out["livestock_heat"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
+        dp = cache / f"dust_hist_{g['id']}.json"
+        if dp.exists() and "dust" in H and only in (None, "dust"):
+            lv, st = dust_hindcast(json.loads(dp.read_text("utf-8")), H["dust"], labels, today)
+            if lv:
+                s = _years_summary(lv, st, _complete_years(st))
+                out["dust"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
         rp = cache / f"river_{g['id']}.json"
         if rp.exists() and "flood" in H and only in (None, "flood"):
             river = _cache.get(rp) or _cache.setdefault(rp, json.loads(rp.read_text("utf-8")))

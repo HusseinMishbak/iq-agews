@@ -416,7 +416,79 @@
       "temporal_resolution": "ساعي (توقع 4 أيام)",
       "latency": "يومي",
       "validity_limits_ar": "يقيس تركيز الهواء لا الترسب على المحاصيل؛ العلاقة بالضرر الزراعي غير معايرة.",
-      "threshold_method_ar": "300 / 800 / 1500 ميكروغرام/م³؛ مبدئية.",
+      "threshold_method_ar": "بديل فقط (300، 800، 1500 μg/m³) حين لا يتوفر أرشيف CAMS للمحافظة؛ الإنذار من نسب المئينات المحلية.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "dust_ratio_p90": {
+      "name_ar": "الغبار المتوقع نسبةً إلى المئين 90 المحلي",
+      "name_en": "Forecast dust peak / local p90 of CAMS daily max",
+      "definition_ar": "أعلى تركيز غبار متوقع في الأيام الأربعة القادمة، مقسوماً على المئين 90 لأقصى الغبار اليومي في أرشيف CAMS Global للمحافظة.",
+      "hazards": [
+        "dust"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "CAMS Global عبر Open-Meteo (domains=cams_global)",
+      "method_ar": "مئينات أقصى الغبار اليومي (بتوقيت بغداد) منذ 2022-08-04، وهو أول يوم في أرشيف CAMS Global لدى Open-Meteo.",
+      "code_ref": "agews/indicators.py: dust_indicators",
+      "spatial_resolution": "خلية CAMS Global ‏0.4° عند مركز المحافظة",
+      "temporal_resolution": "ساعي → أقصى يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "النموذج يقلل الذروات مقارنة بالمحطات، والقيم ليست تركيزات PM10 مقاسة. 4.3 سنوات فقط من الأرشيف، فالمئين 99.5 غير مستقر.",
+      "threshold_method_ar": "≥ 1.4 مراقبة؛ معايَر على أيام الإنذار في السنة (40 و10 و3 هدفاً)، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "dust_ratio_p98": {
+      "name_ar": "الغبار المتوقع نسبةً إلى المئين 98 المحلي",
+      "name_en": "Forecast dust peak / local p98 of CAMS daily max",
+      "definition_ar": "أعلى تركيز غبار متوقع في الأيام الأربعة القادمة، مقسوماً على المئين 98 لأقصى الغبار اليومي في أرشيف CAMS Global للمحافظة.",
+      "hazards": [
+        "dust"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "CAMS Global عبر Open-Meteo (domains=cams_global)",
+      "method_ar": "مئينات أقصى الغبار اليومي (بتوقيت بغداد) منذ 2022-08-04، وهو أول يوم في أرشيف CAMS Global لدى Open-Meteo.",
+      "code_ref": "agews/indicators.py: dust_indicators",
+      "spatial_resolution": "خلية CAMS Global ‏0.4° عند مركز المحافظة",
+      "temporal_resolution": "ساعي → أقصى يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "النموذج يقلل الذروات مقارنة بالمحطات، والقيم ليست تركيزات PM10 مقاسة. 4.3 سنوات فقط من الأرشيف، فالمئين 99.5 غير مستقر.",
+      "threshold_method_ar": "≥ 1.3 إنذار؛ معايَر على أيام الإنذار في السنة (40 و10 و3 هدفاً)، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "dust_ratio_p995": {
+      "name_ar": "الغبار المتوقع نسبةً إلى المئين 99.5 المحلي",
+      "name_en": "Forecast dust peak / local p99.5 of CAMS daily max",
+      "definition_ar": "أعلى تركيز غبار متوقع في الأيام الأربعة القادمة، مقسوماً على المئين 99.5 لأقصى الغبار اليومي في أرشيف CAMS Global للمحافظة.",
+      "hazards": [
+        "dust"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "CAMS Global عبر Open-Meteo (domains=cams_global)",
+      "method_ar": "مئينات أقصى الغبار اليومي (بتوقيت بغداد) منذ 2022-08-04، وهو أول يوم في أرشيف CAMS Global لدى Open-Meteo.",
+      "code_ref": "agews/indicators.py: dust_indicators",
+      "spatial_resolution": "خلية CAMS Global ‏0.4° عند مركز المحافظة",
+      "temporal_resolution": "ساعي → أقصى يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "النموذج يقلل الذروات مقارنة بالمحطات، والقيم ليست تركيزات PM10 مقاسة. 4.3 سنوات فقط من الأرشيف، فالمئين 99.5 غير مستقر.",
+      "threshold_method_ar": "≥ 1.15 تنبيه؛ معايَر على أيام الإنذار في السنة (40 و10 و3 هدفاً)، مبدئي.",
       "validation_status": "needs_scientific_validation",
       "alert_suitability": "eligible_provisional"
     },
