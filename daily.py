@@ -6,7 +6,7 @@
   python3 daily.py --print-schedule    # يطبع إعداد الجدولة، ولا يثبّت شيئاً
 
 - لا يعمل تشغيلان معاً (قفل).
-- ASIS وWaPOR يُحدَّثان كل 7 أيام. فشلهما لا يوقف اللوحة.
+- ASIS وWaPOR وCHIRPS تُحدَّث كل 7 أيام. فشلهما لا يوقف اللوحة.
 - اللوحة تُكتب في آخر خطوة، فيبقى البناء السابق إن فشل ما قبلها.
 - نجاح التشغيل لا يعني بيانات جديدة: يُذكر عدد المدخلات التي استُخدمت من المخزن بعد فشل جلبها.
 - سجل التوقعات والإنذارات والمهام يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً).
@@ -23,7 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 IMPORT_DAYS, KEEP_LOGS = 7, 30
-STEPS = {"run.py": (["run.py", "--all"], 3 * 3600), "import_asis.py": (["import_asis.py"], 2 * 3600), "import_wapor.py": (["import_wapor.py"], 2 * 3600)}
+STEPS = {"run.py": (["run.py", "--all"], 3 * 3600), "import_asis.py": (["import_asis.py"], 2 * 3600), "import_wapor.py": (["import_wapor.py"], 2 * 3600),
+         "import_chirps.py": (["import_chirps.py"], 2 * 3600)}
 
 
 def last_run(data=DATA):
@@ -89,7 +90,7 @@ def daily(now=None, data=DATA, runner=step, site=ROOT / "site"):
         imports = dict(prev.get("imports", {}))
         res = {"started": now.isoformat(timespec="seconds"), "steps": {}}
         with (data / "logs" / f"{now:%Y-%m-%d}.log").open("a", encoding="utf-8") as log:
-            for name in ("import_asis.py", "import_wapor.py"):      # قبل البناء، ليدخل الجديد في لوحة اليوم
+            for name in ("import_asis.py", "import_wapor.py", "import_chirps.py"):      # قبل البناء، ليدخل الجديد في لوحة اليوم
                 done = imports.get(name)
                 if not done or (now - datetime.fromisoformat(done)).days >= IMPORT_DAYS:
                     res["steps"][name] = runner(name, log)

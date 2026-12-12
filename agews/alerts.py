@@ -66,15 +66,16 @@ def confidence(h, registry):
     if len(fams) >= 2:
         score += 1
         reasons.append(f"تقاطع أدلة من مصادر مختلفة: {'، '.join(fams)}")
-    # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً لإشارة الجفاف (متأخر نحو شهرين ونصف)
+    # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً لإشارة الجفاف. شهر قديم لا يؤكد الحاضر ولا يخالفه
     ch = h.get("chirps") or {}
-    if ch.get("spi3") is not None and h.get("level"):
+    if ch.get("spi3") is not None and h.get("level") and ch.get("usable", True):
+        tag = "، أولي" if ch.get("prelim") else ""
         if ch["spi3"] <= -1:
             score += 1
-            reasons.append(f"CHIRPS على الأراضي الزراعية يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']})")
+            reasons.append(f"CHIRPS على الأراضي الزراعية يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']}{tag})")
         elif ch["spi3"] >= 0:
             score -= 1
-            reasons.append(f"CHIRPS على الأراضي الزراعية لا يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']})")
+            reasons.append(f"CHIRPS على الأراضي الزراعية لا يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']}{tag})")
     if inds and set(inds) <= LOW_SKILL:
         score -= 1
         reasons.append("مهارة هذا التوقع منخفضة في الاختبار بتوقعات سابقة (docs/STATUS.md)")

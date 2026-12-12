@@ -44,8 +44,8 @@
       "source": "ERA5 / Open-Meteo"
     },
     "spi3_chirps": {
-      "label": "SPI-3 من CHIRPS على الأراضي الزراعية (تقاطع، متأخر نحو شهرين)",
-      "source": "CHIRPS عبر ClimateSERV"
+      "label": "SPI-3 من CHIRPS v3 على الأراضي الزراعية (تقاطع، لا يرفع المستوى)",
+      "source": "CHIRPS v3 (Climate Hazards Center)"
     },
     "spi6": {
       "label": "SPI-6 (ستة أشهر)",

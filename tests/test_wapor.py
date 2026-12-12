@@ -92,6 +92,33 @@ class CogTest(unittest.TestCase):
             got = c.sample([[40.05, 33.95], [40.25, 33.95], [40.05, 33.85], [40.15, 33.85], [10, 10]])
             self.assertEqual(got, [0, 2, 16, -9999, None], comp)
 
+    def test_stripped_file_is_read_with_few_requests(self):
+        """ملف CHIRPS الأولي: شريط لكل صف، والترويسة في آخر الملف. القيم صحيحة، والطلبات قليلة."""
+        w, h = 40, 300
+        rows = [zlib.compress(struct.pack(f"<{w}f", *[r * 1000 + c for c in range(w)])) for r in range(h)]
+        body, off = b"", []
+        for r in rows:
+            off.append(70000 + len(body))
+            body += r
+        ifd_at = 70000 + len(body)
+        n, extra = 10, ifd_at + 2 + 10 * 12 + 4
+        blobs = [struct.pack(f"<{h}I", *off), struct.pack(f"<{h}I", *map(len, rows)), struct.pack("<3d", 1, 1, 0), struct.pack("<6d", 0, 0, 0, 0, 300, 0)]
+        ptr = [extra + sum(map(len, blobs[:k])) for k in range(4)]
+        ent = [(256, 4, 1, w), (257, 4, 1, h), (258, 3, 1, 32), (259, 3, 1, 8), (273, 4, h, ptr[0]), (278, 4, 1, 1), (279, 4, h, ptr[1]), (339, 3, 1, 3), (33550, 12, 3, ptr[2]), (33922, 12, 6, ptr[3])]
+        data = (b"II" + struct.pack("<HI", 42, ifd_at)).ljust(70000, b"\0") + body + struct.pack("<H", n) + b"".join(struct.pack("<HHII", *e) for e in ent) + struct.pack("<I", 0) + b"".join(blobs)
+        calls = []
+
+        def opener(req):
+            a, b = map(int, req.get_header("Range")[6:].split("-"))
+            calls.append((a, b))
+            r = io.BytesIO(data[a:b + 1])
+            r.status = 206
+            return r
+        c = cog.COG("https://x/y.tif", opener=opener)
+        pts = [[col + 0.5, 300 - row - 0.5] for row, col in ((5, 3), (120, 0), (299, 39))]
+        self.assertEqual(c.sample(pts), [5003.0, 120000.0, 299039.0])
+        self.assertLessEqual(len(calls), 4)
+
     def test_truncated_tile_is_an_error_not_zeros(self):
         blob = tiff([5] * 256, 16, 1)[:-100]
         with self.assertRaises(cog.COGError):

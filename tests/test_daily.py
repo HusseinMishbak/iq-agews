@@ -89,12 +89,12 @@ class DailyTest(Tmp):
 
     def test_imports_weekly_and_their_failure_does_not_stop_the_dashboard(self):
         r, seen = self.run_daily(self.NOW, fail=("import_asis.py",))
-        self.assertEqual(seen, ["import_asis.py", "import_wapor.py", "run.py"])
+        self.assertEqual(seen, ["import_asis.py", "import_wapor.py", "import_chirps.py", "run.py"])
         self.assertTrue(r["ok"])
         _, seen = self.run_daily(self.NOW + timedelta(days=1))
         self.assertEqual(seen, ["import_asis.py", "run.py"])          # الفاشل يُعاد غداً، والناجح بعد أسبوع
         _, seen = self.run_daily(self.NOW + timedelta(days=7))
-        self.assertEqual(seen, ["import_wapor.py", "run.py"])
+        self.assertEqual(seen, ["import_wapor.py", "import_chirps.py", "run.py"])
 
     def test_failures_are_counted_and_last_success_is_kept(self):
         self.run_daily(self.NOW)

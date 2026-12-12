@@ -88,7 +88,7 @@
     "spi3_chirps": {
       "name_ar": "SPI-3 من CHIRPS على الأراضي الزراعية",
       "name_en": "SPI-3 from CHIRPS averaged over cropland",
-      "definition_ar": "مؤشر الهطول المعياري لثلاثة أشهر من هطول CHIRPS اليومي، بمتوسط مساحي على خلايا الأراضي الزراعية للمحافظة.",
+      "definition_ar": "مؤشر الهطول المعياري لثلاثة أشهر من هطول CHIRPS v3 الشهري، بمتوسط على النقاط الزراعية للمحافظة.",
       "hazards": [
         "drought"
       ],
@@ -98,13 +98,13 @@
       ],
       "unit": "انحراف معياري",
       "data_nature": "remote_sensing",
-      "source": "CHIRPS عبر SERVIR ClimateSERV",
-      "method_ar": "الطريقة نفسها في SPI-3 (لا-معلمي، فترة الأساس 1991–2020)، على مجاميع شهرية من متوسط مساحي يومي.",
-      "code_ref": "agews/chirps.py، agews/indicators.py: monthly_precip",
-      "spatial_resolution": "0.05°، متوسطاً على الأراضي الزراعية (قناع ASIS)",
+      "source": "CHIRPS v3 (Climate Hazards Center, UCSB)",
+      "method_ar": "الطريقة نفسها في SPI-3 (لا-معلمي، فترة الأساس 1991–2020)، على المجاميع الشهرية عند النقاط الزراعية. يُقبل الشهر إن كانت 80% من النقاط صالحة.",
+      "code_ref": "agews/chirps.py، agews/cog.py",
+      "spatial_resolution": "0.05°، عند النقاط الزراعية (قناع ASIS)",
       "temporal_resolution": "شهري",
-      "latency": "~75 يوماً",
-      "validity_limits_ar": "متأخر نحو شهرين ونصف، فلا يصف الشهر الجاري. يُعرض مع شهره صراحة.",
+      "latency": "أولي: أيام بعد نهاية الشهر. نهائي: نحو 3 أسابيع",
+      "validity_limits_ar": "النسخة الأولية بمحطات أقل، وتُستبدل بالنهائية. لا تُخلط بالإصدار 2: الإصدار 3 أرطب عموماً. يُعرض مع شهره صراحة، ويُهمل إن بعد أكثر من 3 أشهر.",
       "threshold_method_ar": "لا يرفع المستوى. يدخل الثقة: ≤ −1 يؤكد العجز (يرفعها)، و≥ 0 لا يؤكده (يخفضها).",
       "validation_status": "needs_scientific_validation",
       "alert_suitability": "context_only"

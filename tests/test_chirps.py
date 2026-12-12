@@ -1,4 +1,4 @@
-"""اختبارات CHIRPS على الأراضي الزراعية: الطلب على دفعات، وnodata، والتجميع الشهري، والاتفاق، والثقة."""
+"""اختبارات CHIRPS v3 على الأراضي الزراعية: الأولي والنهائي، وnodata، وحد الطلبات، والاتفاق، والثقة."""
 import json
 import sys
 import tempfile
@@ -19,51 +19,103 @@ from agews import sources as S  # noqa: E402
 REG = json.loads((ROOT / "config" / "indicator_registry.json").read_text("utf-8"))["indicators"]
 
 
-class FakeServ:
-    """يحاكي ClimateSERV: كل طلب يعيد قيمة ثابتة لكل يوم في مداه، مع يوم nodata."""
-    def __init__(self):
-        self.jobs, self.submits = {}, []
+class Inline:
+    """منفّذ متزامن بدل العمليات."""
+    def __init__(self, n):
+        pass
 
-    def __call__(self, url, data=None):
-        if url.endswith("submitDataRequest/"):
-            from urllib.parse import parse_qs
-            q = {k: v[0] for k, v in parse_qs(data.decode()).items()}
-            jid = f"j{len(self.jobs)}"
-            self.jobs[jid] = q
-            self.submits.append(q)
-            return json.dumps([jid])
-        jid = url.split("id=")[1]
-        if "Progress" in url:
-            return "[100.0]"
-        q = self.jobs[jid]
-        a = date(*map(int, (q["begintime"][6:], q["begintime"][:2], q["begintime"][3:5])))
-        b = date(*map(int, (q["endtime"][6:], q["endtime"][:2], q["endtime"][3:5])))
-        rows, d = [], a
-        while d <= b:
-            v = -9999.0 if d == date(2000, 1, 1) else 1.0
-            rows.append({"year": d.year, "month": d.month, "day": d.day, "value": {"avg": v}})
-            d += timedelta(days=1)
-        return json.dumps({"data": rows})
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def submit(self, f, *a):
+        from concurrent.futures import Future
+        r = Future()
+        try:
+            r.set_result(f(*a))
+        except Exception as e:
+            r.set_exception(e)
+        return r
+
+
+def index(*months, ext="cog"):
+    return "".join(f'<a href="chirps-v3.0.{m}.{ext}">x</a>' for m in months) + '<a href="../">up</a>'
 
 
 class ChirpsTest(unittest.TestCase):
-    def test_geometry_from_cropland_points(self):
-        g = CH.cropland_geometry("baghdad")
-        self.assertEqual(g["type"], "MultiPolygon")
-        ring = g["coordinates"][0][0]
-        self.assertEqual(ring[0], ring[-1])
-        self.assertIsNone(CH.cropland_geometry("nowhere"))
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        p = mock.patch.object(CH, "CACHE", Path(t.name))
+        p.start()
+        self.addCleanup(p.stop)
+        self.read = []
 
-    def test_fetch_in_ten_year_chunks_and_nodata(self):
-        fake = FakeServ()
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(S, "CACHE", Path(d)), mock.patch.object(C, "CACHE", Path(d)):
-            out = CH.fetch({"id": "baghdad", "name": "بغداد"}, today=date(2026, 12, 12), http=fake, sleep=lambda s: None, log=lambda m: None)
-            self.assertEqual(len(fake.submits), 4)                       # 1991–2000، 2001–2010، 2011–2020، 2021–الآن
-            self.assertEqual(out["time"][0], "1991-01-01")
-            self.assertIsNone(out["precipitation_sum"][out["time"].index("2000-01-01")])
-            again = CH.fetch({"id": "baghdad", "name": "بغداد"}, today=date(2027, 1, 10), http=fake, sleep=lambda s: None, log=lambda m: None)
-            self.assertEqual(len(fake.submits), 4)                       # أقل من 90 يوماً على آخر قيمة: لا طلب
-            self.assertEqual(len(again["time"]), len(out["time"]))
+    def run_import(self, final, prelim, fail=()):
+        def reader(url, pts, owner):
+            self.read.append(url.rsplit("/", 1)[1])
+            if any(f in url for f in fail):
+                raise OSError("x")
+            return {"baghdad": {"mean": 5.0 if "prelim" in url else 9.0, "n": 38}}
+        return CH.import_archive(log=lambda *_: None, get=lambda u: index(*final) if u == CH.FINAL else index(*prelim, ext="tif"), reader=reader, pool=Inline)
+
+    def test_final_replaces_preliminary_and_import_resumes(self):
+        r = self.run_import(["1990.12", "2026.09", "2026.10"], ["2026.10", "2026.11"])
+        self.assertEqual(self.read, ["chirps-v3.0.2026.09.cog", "chirps-v3.0.2026.10.cog", "chirps-v3.0.2026.11.tif"])   # قبل 1991 لا يُجلب، والنهائي يغني عن الأولي
+        self.assertEqual((r["last"], r["prelim"]), ("2026-11", ["2026-11"]))
+        self.assertTrue(CH.monthly_series()["baghdad"]["2026-11"]["prelim"])
+        self.read.clear()
+        self.run_import(["2026.09", "2026.10", "2026.11"], ["2026.11"])
+        self.assertEqual(self.read, ["chirps-v3.0.2026.11.cog"])
+        self.assertEqual(CH.monthly_series()["baghdad"]["2026-11"], {"p": 9.0, "complete": True, "prelim": False})
+
+    def test_failed_month_is_reported_and_retried(self):
+        self.assertEqual(self.run_import(["2026.09", "2026.10"], [], fail=["2026.09"])["failed"], ["2026-09"])
+        self.assertNotIn("2026-09", CH.load())
+        self.read.clear()
+        self.run_import(["2026.09", "2026.10"], [])
+        self.assertEqual(self.read, ["chirps-v3.0.2026.09.cog"])
+
+    def test_data_for_old_cropland_points_is_not_used(self):
+        self.run_import(["2026.10"], [])
+        with mock.patch.object(CH.cropmask, "outdated", lambda *a: {"baghdad"}):
+            self.assertEqual(CH.monthly_series(), {})
+            self.read.clear()
+            self.run_import(["2026.10"], [])
+            self.assertEqual(len(self.read), 1)
+
+    def test_month_mean_drops_nodata_and_sparse_governorates(self):
+        class Fake:
+            def __init__(self, url):
+                pass
+
+            def sample(self, pts, level):
+                return [10.0, 20.0, 30.0, 40.0, -9999.0, float("nan"), None, 1.0]
+        r = CH.read_month("u", [[0, 0]] * 8, ["a"] * 5 + ["b"] * 3, opener=Fake)
+        self.assertEqual(r, {"a": {"mean": 25.0, "n": 4}})           # 80% صالحة تُقبل، و33% لا
+
+    def test_rate_limit_waits_as_the_server_asks(self):
+        import urllib.error
+        waits, calls = [], []
+
+        def fn():
+            calls.append(1)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError("u", 429, "x", {"Retry-After": "7"} if len(calls) == 1 else {}, None)
+            return "ok"
+        self.assertEqual(CH.patient(fn, sleep=waits.append), "ok")
+        self.assertEqual(waits, [7, 120])
+
+    def test_old_month_neither_confirms_nor_contradicts(self):
+        self.assertTrue(CH.usable("2026-10", "2026-11"))
+        self.assertFalse(CH.usable("2026-07", "2026-11"))
+        base = {"level": 2, "evidence": [{"level": 2, "met": True, "conditions": [{"ind": "sm_pct", "met": True}]}]}
+        old = {"spi3": 0.9, "month": "2026-07", "usable": False, "prelim": False}
+        self.assertEqual(AL.confidence({**base, "chirps": old}, REG), AL.confidence(base, REG))
+        why = AL.confidence({**base, "chirps": {**old, "month": "2026-11", "usable": True, "prelim": True}}, REG)[1]
+        self.assertTrue(any("2026-11، أولي" in w for w in why))
 
     def test_monthly_precip_and_agreement(self):
         daily = {"time": ["2020-02-01", "2020-02-02"], "precipitation_sum": [1.0, None]}

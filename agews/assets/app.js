@@ -226,7 +226,7 @@
   }
 
   // حالة مدخلات المحافظة: متى جُمعت، وآخر بيانات فعلية، وصلاحيتها
-  const DS_LABEL = { archive_era5land: t('txt.ui.060'), chirps: t('txt.ui.061'), dust_hist: t('txt.ui.062'), archive_era5: t('txt.ui.063'), river: t('txt.ui.064'), seas: t('txt.ui.065'), fc16: t('txt.ui.066'), dust: t('txt.ui.067') };
+  const DS_LABEL = { archive_era5land: t('txt.ui.060'), dust_hist: t('txt.ui.062'), archive_era5: t('txt.ui.063'), river: t('txt.ui.064'), seas: t('txt.ui.065'), fc16: t('txt.ui.066'), dust: t('txt.ui.067') };
   const DS_STATUS = { fresh: [t('txt.ui.068'), 'var(--l0)'], stale: [t('txt.ui.069'), 'var(--l2)'], expired: [t('txt.ui.070'), 'var(--l3)'], missing: [t('txt.ui.071'), 'var(--na)'] };
   const DS_MODE = { live: t('txt.ui.072'), cache_fallback: t('txt.ui.073'), offline: t('txt.ui.074') };
   function dataStatusTable(r) {

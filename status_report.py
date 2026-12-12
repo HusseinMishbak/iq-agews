@@ -56,12 +56,14 @@ def main():
          "البيانات المخزنة (`data/cache/`) تختلف من جهاز إلى آخر؛ الجدول يصف الجهاز الذي وُلّد عليه.", ""]
     o += ["## 1. المحافظات ومصادر تغطيتها", ""]
     rows = []
+    ch = load("data/cache/chirps3.json") or {}
+    chirps_span = f"{min(ch)} – {max(ch)}" + (" (أولي)" if ch[max(ch)]["prelim"] else "") if ch else "—"
     for g in govs:
         r = res.get(g["id"], {})
         miss = [cfg["hazards"][k]["name"] for k in r.get("coverage", {}).get("missing", [])]
         s = spatial.get(g["id"], {})
         rows.append([g["name"], span(f"archive_era5land_{g['id']}"), span(f"river_{g['id']}") if g.get("river_point") else "بلا نقطة نهر",
-                     f"{len(pts[g['id']]['points'])} ({pts[g['id']]['step']}°)", span(f"chirps_{g['id']}"),
+                     f"{len(pts[g['id']]['points'])} ({pts[g['id']]['step']}°)", chirps_span,
                      s.get("spi3_r", "—"), "، ".join(miss) or ("لا شيء" if r else "—")])
     o += table(["المحافظة", "ERA5-Land", "GloFAS", "نقاط زراعية (خطوة)", "CHIRPS", "ارتباط SPI-3: المركز والأرض الزراعية", "مخاطر آلية بلا بيانات"], rows)
     o += ["## 2. المخاطر", "", "كل العتبات والبروتوكولات غير معتمدة رسمياً من أي جهة.", ""]
