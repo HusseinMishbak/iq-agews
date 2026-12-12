@@ -10,6 +10,7 @@ CHIRPS v3 (ثقة الجفاف) وWaPOR v3 (سياق)، ملفات COG      agew
 موصلات مؤسسية (وزارة البيئة، EMPRES-i+...)               agews/connectors.py (config/connectors.json)
 إدخال يدوي (وزارات)                                      agews/manual.py
 رصد صحي بشري – مؤرشف، خارج النطاق (operational=false)  agews/health.py
+   ↑ كل طلبات الشبكة أعلاه عبر agews/net.py: https فقط، وفحص الشهادة إلزامي، وسياسة إعادة واحدة (NOGP وحده عبر curl)
         │
         ▼
 محرك المؤشرات  agews/indicators.py   SPI/SPEI لا-معلمي، مئينات، حر، غبار، فيضان، HydroSOS، أمطار الموسم
