@@ -105,6 +105,35 @@ def standardized_index(monthly, var, k, base, min_clim=None):
     return out
 
 
+def monthly_precip(daily):
+    """{YYYY-MM: {p, complete}} من سلسلة هطول يومية فقط (مثل CHIRPS). الشهر ناقص إذا نقص يوم."""
+    acc = {}
+    for t, v in zip(daily["time"], daily["precipitation_sum"]):
+        a = acc.setdefault(t[:7], {"p": 0.0, "n": 0})
+        if v is not None:
+            a["p"] += v
+            a["n"] += 1
+    return {k: {"p": a["p"], "complete": a["n"] >= calendar.monthrange(int(k[:4]), int(k[5:7]))[1]}
+            for k, a in acc.items()}
+
+
+def series_agreement(a, b, threshold=-1.0):
+    """اتفاق سلسلتين شهريتين من SPI: ارتباط بيرسون، ونسبة الأشهر التي يتفقان فيها على الجفاف (≤ العتبة)
+    من أشهر الجفاف في أيٍّ منهما."""
+    keys = sorted(k for k in a if a.get(k) is not None and b.get(k) is not None)
+    if len(keys) < 60:
+        return None
+    x, y = [a[k] for k in keys], [b[k] for k in keys]
+    mx, my = mean(x), mean(y)
+    sxy = sum((p - mx) * (q - my) for p, q in zip(x, y))
+    sx = sum((p - mx) ** 2 for p in x) ** 0.5
+    sy = sum((q - my) ** 2 for q in y) ** 0.5
+    either = [k for k in keys if a[k] <= threshold or b[k] <= threshold]
+    both = [k for k in either if a[k] <= threshold and b[k] <= threshold]
+    return {"n_months": len(keys), "r": round(sxy / (sx * sy), 2) if sx and sy else None,
+            "drought_agreement": round(len(both) / len(either), 2) if either else None, "drought_months": len(either)}
+
+
 def monthly_percentile(monthly, var, base):
     by_cal = {}
     for key, a in monthly.items():

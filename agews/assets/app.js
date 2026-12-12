@@ -619,6 +619,11 @@
         <p>نسبة الالتقاط (POD) بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total}).</p>
         <table><tr><th>المحافظة</th><th>فترات العودة م/إ/ت</th><th>الالتقاط</th><th>مواسم غير مرجعية بلغت "إنذار"</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
         <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فالمواسم غير المرجعية ليست إنذاراً كاذباً بالضرورة.</p>
+        <h2>اتفاق ERA5-Land (نقطة المركز) مع CHIRPS (الأراضي الزراعية)</h2>
+        ${(() => { const rows = D.results.filter((r) => hz(r, 'drought').chirps).map((r) => { const c = hz(r, 'drought').chirps, g = c.agreement || {};
+            return `<tr><td>${esc(r.name)}</td><td class="ltr">${fmt(g.r)}</td><td class="ltr">${g.drought_agreement == null ? '—' : Math.round(100 * g.drought_agreement) + '%'}</td><td class="ltr">${esc(c.month)}: ${fmt(c.spi3)} / ${fmt(c.spi3_era5)}</td></tr>`; }).join('');
+          return rows ? `<table><tr><th>المحافظة</th><th>ارتباط SPI-3</th><th>اتفاق أشهر الجفاف</th><th>آخر شهر CHIRPS: SPI-3 CHIRPS / ERA5-Land</th></tr>${rows}</table>
+            <p class="muted">اتفاق الجفاف: نسبة الأشهر التي يتفق فيها المصدران على SPI-3 ≤ −1 من أشهر الجفاف في أيٍّ منهما. CHIRPS متأخر نحو شهرين ونصف، فيدخل ثقة الإنذار ولا يرفع المستوى.</p>` : '<p class="muted">لا سلاسل CHIRPS مخزنة بعد.</p>'; })()}
         <h2>التوقع الموسمي: التحقق</h2>
         ${S.n ? `<p>نسبة الإصابة في الفئة (أدنى/ضمن/أعلى من المعتاد): <b>${S.hit_rate}%</b> من ${S.n} توقعاً (الصدفة ${S.chance_pct}%).</p>` : '<p class="muted">لا توقعات مكتملة التحقق بعد.</p>'}
         <p class="muted">يُحفظ كل توقع يصدر، ويُقارن بهطول ERA5 حين تكتمل أشهره الثلاثة. بانتظار التحقق: ${S.pending}. لا تتوفر أرشيفات hindcast لـ SEAS5 في المصادر المفتوحة المستخدمة، لذلك تتراكم المهارة من الآن.</p></section>

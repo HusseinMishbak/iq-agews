@@ -2,6 +2,7 @@
 from datetime import date, datetime
 
 from . import asis as AS
+from . import chirps as CH
 from . import cache as C
 from . import cds as CDS
 from . import health as HL
@@ -184,6 +185,17 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         res["recovery"] = len(eff) > 1 and eff[-2] >= 2 and level < eff[-2]
         res["data_month"] = cur
         res["indicators"] = cur_ind
+        # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً، يتأخر نحو شهرين ونصف، فلا يدخل قواعد المستوى
+        ch = _safe(lambda g: CH.fetch(g, today), gov, kind="chirps", **kw)
+        if ch:
+            cm = I.monthly_precip(ch)
+            spi_ch = I.standardized_index(cm, "p", 3, base, dh["min_clim_mm"])
+            done = sorted(spi_ch)   # آخر شهر مكتمل، وقيمته None في الأشهر الجافة مناخياً
+            if done:
+                last = done[-1]
+                res["chirps"] = {"month": last, "spi3": spi_ch[last], "spi3_era5": series["spi3"].get(last),
+                                 "agreement": I.series_agreement(series["spi3"], spi_ch)}
+                res["indicators"]["spi3_chirps"] = spi_ch[last]
         res["seasonal"] = {"pct_normal": seas_pct, "months": seas_detail}
         res["stale_data"] = arch_stale
 

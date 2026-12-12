@@ -50,6 +50,15 @@ def confidence(h, registry):
     if len(inds) >= 2:
         score += 1
         reasons.append(f"تقاطع {len(inds)} مؤشرات مستقلة")
+    # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً لإشارة الجفاف (متأخر نحو شهرين ونصف)
+    ch = h.get("chirps") or {}
+    if ch.get("spi3") is not None and h.get("level"):
+        if ch["spi3"] <= -1:
+            score += 1
+            reasons.append(f"CHIRPS على الأراضي الزراعية يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']})")
+        elif ch["spi3"] >= 0:
+            score -= 1
+            reasons.append(f"CHIRPS على الأراضي الزراعية لا يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']})")
     if h.get("stale_data"):
         score -= 1
         reasons.append("بيانات متأخرة عن موعدها")

@@ -35,6 +35,9 @@ KINDS = {
     # أرشيف CAMS للغبار (أقصى يومي) منذ 2018: المناخ المرجعي للنموذج نفسه الذي يُصدر التوقع
     "dust_hist": {"source_id": "om_cams_dust", "data_nature": "reanalysis", "key_var": "dust",
                   "max_fetch_age_h": None, "max_data_lag_days": 30},
+    # CHIRPS بمتوسط على الأراضي الزراعية (ClimateSERV)؛ تأخره المعتاد نحو 75 يوماً
+    "chirps": {"source_id": "climateserv_chirps", "data_nature": "remote_sensing", "key_var": "precipitation_sum",
+               "max_fetch_age_h": None, "max_data_lag_days": 120},
     "seas": {"source_id": "om_seas5", "data_nature": "forecast", "key_var": "precipitation_mean",
              "max_fetch_age_h": 24 * 40, "max_data_lag_days": None},
     "riverpt": {"source_id": "om_glofas", "data_nature": "static", "key_var": None,

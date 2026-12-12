@@ -891,6 +891,53 @@
       }
     },
     {
+      "source_id": "climateserv_chirps",
+      "source_name": "CHIRPS – متوسط الهطول اليومي على الأراضي الزراعية (ClimateSERV)",
+      "provider": "SERVIR (NASA/USAID) ClimateSERV، بيانات Climate Hazards Center, UCSB",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "precipitation"
+      ],
+      "data_format": "JSON (REST، طلب غير متزامن)",
+      "api_endpoint": "https://climateserv.servirglobal.net/api/submitDataRequest/",
+      "documentation_url": "https://climateserv.servirglobal.net/help",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CHIRPS ملكية عامة حسب CHC؛ ClimateSERV خدمة مفتوحة",
+      "attribution": "CHIRPS (Climate Hazards Center, UCSB) عبر SERVIR ClimateSERV",
+      "spatial_resolution": "0.05° (~5 كم)، متوسطاً على خلايا الأراضي الزراعية (قناع ASIS، شبكة 0.1°)",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي ±50°، 1981–الآن",
+      "units": {
+        "precipitation": "mm/day"
+      },
+      "scaling_factor": null,
+      "nodata_values": [
+        "قيم سالبة"
+      ],
+      "update_frequency": "شهري",
+      "expected_latency": "~75 يوماً (آخر قيمة في 2026-12-12 كانت 2026-09-30)",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": false,
+      "limitations": "دليل مستقل للتقاطع فقط: تأخره نحو شهرين ونصف يمنع استخدامه في الرصد الجاري. طلب واحد لـ 36 سنة يفشل، فيُجلب على دفعات عشر سنوات. نسخة CHIRPS في ClimateSERV (الإصدار 2) غير مؤكدة في التوثيق.",
+      "contact_or_owner": "SERVIR / UCSB CHC",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "هطول بمتوسط مساحي على الأراضي الزراعية، يؤكد إشارة الجفاف من ERA5-Land عند نقطة المركز أو يخالفها.",
+      "probe": null
+    },
+    {
       "source_id": "nasa_modis_vi",
       "source_name": "MODIS MOD13Q1 – مؤشرات الغطاء النباتي (NDVI/EVI)",
       "provider": "NASA LP DAAC",
