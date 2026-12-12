@@ -140,6 +140,7 @@ class CacheAndPipelineTest(unittest.TestCase):
             n = firms.update_cache(key=KEY, today=date(2027, 5, 20), opener=op, cache=self.cache, now=datetime(2027, 5, 20, 6))
         doc = (self.cache / "firms_nrt.json").read_text()
         self.assertEqual(n, 2)
+        self.assertTrue(all(u.endswith("/3/2027-05-18") for u in calls))       # نافذة 72 ساعة كاملة
         self.assertNotIn(KEY, doc)
         self.assertIn("VIIRS_NOAA21_NRT", doc)                                 # الخطأ مسجل باسم المصدر
 
@@ -177,6 +178,8 @@ class ArchiveTest(unittest.TestCase):
 
     def opener(self, calls):
         def op(req):
+            if "data_availability" in req.full_url:
+                return Resp(b"data_id,min_date,max_date\nVIIRS_SNPP_SP,2012-01-20,2026-08-31\n")
             calls.append(req.full_url)
             from datetime import timedelta
             n, day = req.full_url.rsplit("/", 2)[1:]
@@ -203,6 +206,15 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual(cells, 1)
         self.assertIn(firms._cell(47.8, 30.5), static)                           # الشعلة (كشف في كل دفعة)
         self.assertNotIn(firms._cell(47.0, 30.9), static)                        # حريق الحقل
+
+    def test_months_beyond_the_archive_are_not_marked_complete(self):
+        import json
+        calls = []
+        firms.import_archive(date(2026, 8, 1), date(2026, 11, 30), sources=("VIIRS_SNPP_SP",), key=KEY,
+                             opener=self.opener(calls), cache=self.cache, log=lambda m: None)
+        doc = json.loads((self.cache / "firms_archive.json").read_text())
+        self.assertEqual(list(doc["months"]), ["2026-08"])                       # أيلول وما بعده لم يُنشر: يُطلب لاحقاً
+        self.assertLessEqual(max(c[0] for c in doc["rows"]), "2026-08-31")
 
     def test_incomplete_month_is_replaced_not_duplicated(self):
         import json

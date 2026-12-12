@@ -20,9 +20,10 @@ from pathlib import Path
 from . import cropmask, net
 
 API = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+AVAILABILITY = "https://firms.modaps.eosdis.nasa.gov/api/data_availability/csv"
 IRAQ_BBOX = (38.7, 28.9, 48.7, 37.4)              # west,south,east,north مع هامش صغير حول الحدود
 NRT_SOURCES = ("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT")
-SP_SOURCES = ("VIIRS_SNPP_SP", "VIIRS_NOAA20_SP")
+SP_SOURCES = ("VIIRS_SNPP_SP", "VIIRS_NOAA20_SP", "VIIRS_NOAA21_SP")
 MAX_DAYS = 5
 UA = "IQ-AgEWS-firms/0.1"
 KEEP_CONFIDENCE = {"n", "h", "nominal", "high"}
@@ -60,13 +61,27 @@ def fetch(source, day_range=1, day=None, key=None, opener=None, bbox=IRAQ_BBOX):
         raise FirmsError(f"DAY_RANGE من 1 إلى {MAX_DAYS}")
     url = f"{API}/{key}/{source}/{','.join(str(v) for v in bbox)}/{day_range}" + (f"/{day.isoformat()}" if day else "")
     try:
-        r = net.request(url, ua=UA, timeout=120, opener=opener)
+        r = net.with_retry(lambda: net.request(url, ua=UA, timeout=120, opener=opener))
     except net.HttpError as e:
         raise FirmsError(_hide(e, key)) from None
     text = r.text().strip()
     if not text.lower().startswith("latitude"):     # FIRMS يعيد نص خطأ بحالة 200 أحياناً (مفتاح غير صالح، حد)
         raise FirmsError(f"استجابة FIRMS ليست بيانات: {_hide(text[:160], key)}")
     return list(csv.DictReader(io.StringIO(text)))
+
+
+def availability(key=None, opener=None):
+    """{المصدر: (أول يوم، آخر يوم)} كما يعلنه FIRMS. أرشيف SP يتأخر أشهراً، والطلب خارج مداه يعيد صفراً بلا خطأ."""
+    key = key or map_key()
+    if not key:
+        raise FirmsError("لا مفتاح FIRMS. يحفظه صاحب المشروع في ~/.firms_map_key (انظر docs/HANDOFF.md).")
+    try:
+        text = net.with_retry(lambda: net.request(f"{AVAILABILITY}/{key}/ALL", ua=UA, timeout=60, opener=opener)).text().strip()
+    except net.HttpError as e:
+        raise FirmsError(_hide(e, key)) from None
+    if not text.startswith("data_id"):
+        raise FirmsError(f"استجابة FIRMS ليست بيانات: {_hide(text[:160], key)}")
+    return {r["data_id"]: (date.fromisoformat(r["min_date"]), date.fromisoformat(r["max_date"])) for r in csv.DictReader(io.StringIO(text))}
 
 
 def fetch_range(source, start, end, key=None, opener=None):
@@ -164,13 +179,13 @@ NRT_MAX_AGE_H = 36
 
 
 def update_cache(key=None, today=None, opener=None, cache=None, now=None):
-    """يجلب آخر يومين من كل مصدر VIIRS NRT ويحفظها. يعيد عدد الصفوف. مصدر يفشل لا يوقف البقية."""
+    """يجلب آخر ثلاثة أيام (نافذة المؤشر 72 ساعة) من كل مصدر VIIRS NRT ويحفظها. يعيد عدد الصفوف. مصدر يفشل لا يوقف البقية."""
     from datetime import datetime
     cache, today = Path(cache or CACHE), today or date.today()
     rows, errors = [], []
     for src in NRT_SOURCES:
         try:
-            rows += fetch(src, 2, today - timedelta(days=1), key=key, opener=opener)
+            rows += fetch(src, 3, today - timedelta(days=2), key=key, opener=opener)
         except FirmsError as e:
             errors.append(f"{src}: {e}")
     if not rows and errors:
@@ -237,16 +252,17 @@ def import_archive(start, end, sources=SP_SOURCES, key=None, opener=None, cache=
     cache = Path(cache or CACHE)
     p = cache / "firms_archive.json"
     doc = json.loads(p.read_text("utf-8")) if p.exists() else {"months": {}, "rows": []}
-    done, d = 0, date(start.year, start.month, 1)
+    done, d, avail = 0, date(start.year, start.month, 1), availability(key=key, opener=opener)
     while d <= end:
         nxt = date(d.year + (d.month == 12), d.month % 12 + 1, 1)
         month, last = d.strftime("%Y-%m"), min(nxt - timedelta(days=1), end)
         complete = last == nxt - timedelta(days=1)
-        todo = [s for s in sources if s not in doc["months"].get(month, [])]
+        todo = [s for s in sources if s not in doc["months"].get(month, []) and s in avail and avail[s][0] <= last and avail[s][1] >= d]
         for src in todo:
-            rows = [c for c in (_compact(r, src) for r in fetch_range(src, d, last, key=key, opener=opener)) if c]
+            a, b = max(d, avail[src][0]), min(last, avail[src][1])      # شهر خارج مدى المصدر لا يُطلب ولا يُسجَّل مكتملاً
+            rows = [c for c in (_compact(r, src) for r in fetch_range(src, a, b, key=key, opener=opener)) if c]
             doc["rows"] = [c for c in doc["rows"] if not (c[0][:7] == month and c[6] == src)] + rows
-            if complete:
+            if complete and b == last:
                 doc["months"].setdefault(month, []).append(src)
             log(f"  FIRMS {src} {month}: {len(rows)} كشفاً")
         if todo:
@@ -263,8 +279,9 @@ def build_static_from_archive(today, days=365, cache=None):
     """قناع المصادر الثابتة من آخر سنة في الأرشيف. يعيد عدد الخلايا الثابتة."""
     cache = Path(cache or CACHE)
     doc = json.loads((cache / "firms_archive.json").read_text("utf-8"))
-    since = (today - timedelta(days=days)).isoformat()
+    last = max((c[0] for c in doc["rows"]), default=today.isoformat())       # الأرشيف يتأخر أشهراً: السنة حتى آخر كشف فيه
+    since = (date.fromisoformat(last) - timedelta(days=days)).isoformat()
     rows = [_expand(c) for c in doc["rows"] if c[0] >= since]
     cells = static_cells(rows)
-    save_static(cells, f"أرشيف VIIRS SP من {since} إلى {today.isoformat()}، {len(rows)} كشفاً", cache=cache)
+    save_static(cells, f"أرشيف VIIRS SP من {since} إلى {last}، {len(rows)} كشفاً", cache=cache)
     return len(cells)
