@@ -120,10 +120,23 @@ class SourceSelectionTest(unittest.TestCase):
         from datetime import date
         import json
         (self.root / "archive_era5land_anbar.json").write_text(json.dumps(
-            {"time": ["2026-11-30"], "precipitation_sum": [0.0]}), "utf-8")
+            {"time": ["2026-11-30"], "precipitation_sum": [0.0], "relative_humidity_2m_min": [40.0]}), "utf-8")
         c = FakeClient([])
         self.S.archive_daily_cds(self.gov, "1991-01-01", today=date(2026, 12, 11), client=c)
         self.assertEqual(c.calls, [])
+
+    def test_cache_without_humidity_is_backfilled_from_start(self):
+        from datetime import date
+        import json
+        (self.root / "archive_era5land_anbar.json").write_text(json.dumps(
+            {"time": ["2026-11-30"], "precipitation_sum": [0.0]}), "utf-8")
+        c = FakeClient([])
+        try:
+            self.S.archive_daily_cds(self.gov, "1991-01-01", today=date(2026, 12, 11), client=c)
+        except Exception:
+            pass                                      # FakeClient بلا بيانات؛ يكفي أن الطلب أُرسل من البداية
+        self.assertEqual(len(c.calls), 1)
+        self.assertTrue(json.dumps(c.calls[0], ensure_ascii=False).find("1991-01-01") >= 0)
 
     def test_pipeline_uses_one_source_only(self):
         from datetime import date

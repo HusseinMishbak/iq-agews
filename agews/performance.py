@@ -109,6 +109,27 @@ def frost_hindcast(daily, hazard, labels, base=(1991, 2020), today=None, zone=No
     return levels, starts
 
 
+# ------------------------------------------------------------------ الإجهاد الحراري للماشية
+
+def thi_hindcast(daily, hazard, labels, today=None):
+    """مستوى THI لكل يوم لو كانت العظمى والرطوبة الصغرى في الأيام الستة عشر التالية معروفة
+    (ERA5-Land بعد إضافة الرطوبة)."""
+    if not daily.get("relative_humidity_2m_min"):
+        return [], []
+    today = (today or date.today()).isoformat()
+    n = sum(1 for t in daily["time"] if t < today)
+    times, tmax, rh = daily["time"][:n], daily["temperature_2m_max"][:n], daily["relative_humidity_2m_min"][:n]
+    levels, starts = [], []
+    for i in range(0, n - HEAT_WINDOW + 1):
+        ti = I.thi_indicators({"time": times[i:i + HEAT_WINDOW], "temperature_2m_max": tmax[i:i + HEAT_WINDOW],
+                               "relative_humidity_2m_min": rh[i:i + HEAT_WINDOW]})
+        if not ti:
+            continue
+        levels.append(evaluate(hazard, {k: v for k, v in ti.items() if not k.startswith("_")}, labels)["level"])
+        starts.append(times[i])
+    return levels, starts
+
+
 # ------------------------------------------------------------------ الفيضان
 
 flood_thresholds = I.flood_thresholds
@@ -279,7 +300,7 @@ def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}
     """فترات العودة للحر (كل المحافظات المشمولة) والفيضان (حيث يتوفر تصريف)."""
     cache = Path(cache_dir or ROOT / "data" / "cache")
     base, labels, H = cfg["base_period"], cfg["indicators"], cfg["hazards"]
-    out = {"heat": [], "frost": [], "flood": []}
+    out = {"heat": [], "frost": [], "livestock_heat": [], "flood": []}
     for g in govs:
         ap = era5_path(cache, g["id"])
         if ap.exists() and "heat" in H and only in (None, "heat"):
@@ -293,6 +314,12 @@ def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}
             if lv:
                 s = _years_summary(lv, st, _complete_years(st))
                 out["frost"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
+        if ap.exists() and "livestock_heat" in H and H["livestock_heat"].get("operational", True) and only in (None, "livestock_heat"):
+            daily = _cache.get(ap) or _cache.setdefault(ap, json.loads(ap.read_text("utf-8")))
+            lv, st = thi_hindcast(daily, H["livestock_heat"], labels, today)
+            if lv:
+                s = _years_summary(lv, st, _complete_years(st))
+                out["livestock_heat"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
         rp = cache / f"river_{g['id']}.json"
         if rp.exists() and "flood" in H and only in (None, "flood"):
             river = _cache.get(rp) or _cache.setdefault(rp, json.loads(rp.read_text("utf-8")))

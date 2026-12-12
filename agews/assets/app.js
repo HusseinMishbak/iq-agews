@@ -616,8 +616,9 @@
       <section class="card"><h2>الحر: الاختبار الرجعي على ERA5</h2>${hindTable('heat')}
         <h2>الصقيع: الاختبار الرجعي على ERA5-Land</h2>${hindTable('frost')}
         <p class="muted">عتبات تجمّد زراعية مطلقة، فتكرارها يختلف بين الشمال والجنوب بطبيعة المناخ. متاح فقط حيث يوجد أرشيف ERA5-Land (الحرارة الصغرى).</p>
+        <h2>الإجهاد الحراري للماشية: الاختبار الرجعي على ERA5-Land</h2>${hindTable('livestock_heat')}
         <h2>الفيضان: الاختبار الرجعي على GloFAS</h2>${hindTable('flood')}
-        <p class="muted">"توقع كامل": لكل يوم تُستخدم الأيام التالية المرصودة بدل التوقع وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق، لا خطأ التوقع. الغبار والإجهاد الحراري للماشية (THI) بلا أرشيف بعد.</p></section></div>
+        <p class="muted">"توقع كامل": لكل يوم تُستخدم الأيام التالية المرصودة بدل التوقع وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق، لا خطأ التوقع. الغبار بلا أرشيف بعد. THI يحتاج أرشيف ERA5-Land بالرطوبة.</p></section></div>
       <section class="card" style="margin-top:18px"><h2>انتظام تغذية البيانات</h2>
         <p>أسوأ تأخر لكل مصدر: ${Object.entries(PF.feeds.worst_lag_days).map(([s, d]) => `${esc(s)} <b>${d}</b> يوماً`).join(' · ') || '—'}</p>
         <details><summary>التفاصيل (${feeds.length})</summary><table><tr><th>المحافظة</th><th>المصدر</th><th>آخر تاريخ</th><th>التأخر (أيام)</th><th>الحالة</th></tr>${feeds.map((f) => `<tr><td>${esc(f.gov)}</td><td>${esc(f.source)}</td><td class="ltr">${esc(f.last || '—')}</td><td${lagCls(f.lag_days)}>${f.lag_days ?? '—'}</td><td>${esc(f.state || '')}</td></tr>`).join('')}</table></details></section>`;

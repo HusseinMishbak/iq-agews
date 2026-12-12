@@ -113,6 +113,26 @@ class FrostThiTest(unittest.TestCase):
         self.assertEqual(s["freq"]["3"], 1)
 
 
+class ThiHindcastTest(unittest.TestCase):
+    def test_thi_hindcast_and_era5land_humidity(self):
+        t = days("1991-01-01", 365 * 22)
+        tmax = [25.0] * len(t)
+        rh = [30.0] * len(t)
+        i = t.index("2005-07-10")
+        for k in range(i, i + 4):
+            tmax[k] = 46.0                                # THI ≈ 91: إجهاد شديد في صيف واحد
+        lv, st = PF.thi_hindcast({"time": t, "temperature_2m_max": tmax, "relative_humidity_2m_min": rh},
+                                 CFG["hazards"]["livestock_heat"], LABELS, today=date(2030, 1, 1))
+        s = PF._years_summary(lv, st, PF._complete_years(st))
+        self.assertEqual(s["by_year"]["2005"], 3)
+        self.assertEqual(s["freq"]["1"], 1)
+        self.assertEqual(PF.thi_hindcast({"time": t, "temperature_2m_max": tmax}, CFG["hazards"]["livestock_heat"], LABELS), ([], []))
+        from agews import era5land as EL
+        hours = {"2020-07-01": {"t2m": [313.15] * 24, "d2m": [283.15] * 24}}
+        out = EL.daily(hours, 33.0)
+        self.assertAlmostEqual(out["relative_humidity_2m_min"][0], 16.5, delta=0.5)   # 40°م ونقطة ندى 10°م
+
+
 class GevTest(unittest.TestCase):
     def test_gev_recovers_gumbel_return_level(self):
         import math

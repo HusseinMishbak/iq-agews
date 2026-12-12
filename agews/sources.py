@@ -155,7 +155,9 @@ def archive_daily_cds(gov, start, today=None, client=None, log=print):
     name = f"archive_era5land_{gov['id']}"
     cached = _load(name)
     fetch_from = start
-    if cached and cached["time"]:
+    # ملف قديم بلا رطوبة (أُضيفت لاحقاً لمؤشر THI): يُعاد جلبه كاملاً مرة واحدة
+    backfill = bool(cached and cached.get("time") and "relative_humidity_2m_min" not in cached)
+    if cached and cached["time"] and not backfill:
         last = date.fromisoformat(cached["time"][-1])
         if (end - last).days < 7:  # أقل من أسبوع جديد: لا يستحق طابور CDS
             return cached
@@ -174,7 +176,7 @@ def archive_daily_cds(gov, start, today=None, client=None, log=print):
     keep = [i for i, t in enumerate(new["time"]) if new["precipitation_sum"][i] is not None]
     new = {k: [v[i] for i in keep] for k, v in new.items()}
     new, qc = _clean(new)
-    merged = _merge_daily(cached, new)
+    merged = new if backfill else _merge_daily(cached, new)
     _save(name, merged, url=f"{client.url}/retrieve/v1/processes/{CDS_DATASET}", qc=qc)
     return merged
 

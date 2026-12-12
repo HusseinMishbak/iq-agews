@@ -2,7 +2,7 @@
 
 المدخل: ملفات CSV من reanalysis-era5-land-timeseries (عمود valid_time بتوقيت UTC، وعمود المتغير).
 المخرج: {time, precipitation_sum, et0_fao_evapotranspiration, temperature_2m_max, temperature_2m_min,
-         soil_moisture_0_to_7cm_mean, soil_moisture_7_to_28cm_mean}
+         soil_moisture_0_to_7cm_mean, soil_moisture_7_to_28cm_mean, relative_humidity_2m_min}
 بالأسماء نفسها التي يستخدمها أرشيف Open-Meteo، حتى لا تتغير المؤشرات.
 
 قواعد:
@@ -82,7 +82,8 @@ def et0_fao56(tmax, tmin, ea, u2, rs, p_kpa, lat_deg, doy):
 def daily(days, lat):
     """{date: {var: hourly}} → سلسلة يومية بصيغة الأرشيف."""
     out = {k: [] for k in ("time", "precipitation_sum", "et0_fao_evapotranspiration", "temperature_2m_max",
-                           "temperature_2m_min", "soil_moisture_0_to_7cm_mean", "soil_moisture_7_to_28cm_mean")}
+                           "temperature_2m_min", "soil_moisture_0_to_7cm_mean", "soil_moisture_7_to_28cm_mean",
+                           "relative_humidity_2m_min")}
     for d in sorted(days):
         h = days[d]
         full = {k: v for k, v in h.items() if len(v) == 24}
@@ -94,6 +95,12 @@ def daily(days, lat):
         tmin = min(t) - 273.15 if t else None
         out["temperature_2m_max"].append(round(tmax, 2) if t else None)
         out["temperature_2m_min"].append(round(tmin, 2) if t else None)
+        # الرطوبة النسبية الساعية = es(نقطة الندى) ÷ es(الحرارة)؛ الصغرى اليومية للمؤشر THI (مثل التوقع)
+        if t and full.get("d2m"):
+            rh = [min(100.0, 100 * _es(d - 273.15) / _es(x - 273.15)) for x, d in zip(t, full["d2m"])]
+            out["relative_humidity_2m_min"].append(round(min(rh), 1))
+        else:
+            out["relative_humidity_2m_min"].append(None)
         for col, key in (("swvl1", "soil_moisture_0_to_7cm_mean"), ("swvl2", "soil_moisture_7_to_28cm_mean")):
             s = full.get(col)
             out[key].append(round(sum(s) / 24, 4) if s else None)
