@@ -76,50 +76,50 @@
   },
   "diyala": {
    "point": [
-    45.0,
-    34.0
+    45.1,
+    34.2
    ],
-   "distance_km": 43,
-   "spi3_r": 0.94,
-   "spi3_drought_agreement": 0.69,
-   "sm_pct_r": 0.9,
-   "sm_dry_agreement": 0.66,
+   "distance_km": 66,
+   "spi3_r": 0.91,
+   "spi3_drought_agreement": 0.57,
+   "sm_pct_r": 0.84,
+   "sm_dry_agreement": 0.55,
    "n_months": 430
   },
   "anbar": {
    "point": [
-    43.3,
+    43.2,
     33.5
    ],
-   "distance_km": 9,
+   "distance_km": 13,
    "spi3_r": 0.99,
-   "spi3_drought_agreement": 0.88,
-   "sm_pct_r": 0.88,
-   "sm_dry_agreement": 0.56,
+   "spi3_drought_agreement": 0.84,
+   "sm_pct_r": 0.89,
+   "sm_dry_agreement": 0.52,
    "n_months": 430
   },
   "baghdad": {
    "point": [
-    44.375,
-    33.4
+    44.4,
+    33.2
    ],
-   "distance_km": 10,
+   "distance_km": 13,
    "spi3_r": 0.99,
-   "spi3_drought_agreement": 0.95,
-   "sm_pct_r": 0.97,
-   "sm_dry_agreement": 0.81,
+   "spi3_drought_agreement": 0.91,
+   "sm_pct_r": 0.99,
+   "sm_dry_agreement": 0.94,
    "n_months": 430
   },
   "babil": {
    "point": [
-    44.5,
-    32.7
+    44.6,
+    32.6
    ],
-   "distance_km": 25,
-   "spi3_r": 0.97,
+   "distance_km": 21,
+   "spi3_r": 0.98,
    "spi3_drought_agreement": 0.76,
    "sm_pct_r": 0.94,
-   "sm_dry_agreement": 0.7,
+   "sm_dry_agreement": 0.66,
    "n_months": 430
   },
   "karbala": {
