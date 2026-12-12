@@ -4,6 +4,7 @@
 واختياري للآفات والأمراض الحيوانية: report_status (suspected | reported | confirmed)، وsubject (الآفة أو المرض
 والنوع الحيواني أو المحصول)، وdistrict، وarea_ha. لا تُسجَّل أسماء المربين ولا المزارعين.
 يُعتمد آخر قياس صالح لكل محافظة ومؤشر ضمن مدة الصلاحية المحددة في الإعداد.
+البلاغات الموضعية (SITE_INDICATORS) يُحفظ آخرها لكل قضاء وموضوع، ثم يُؤخذ أشدها: "لا إصابة" في قضاء لا تمحو إصابة في قضاء آخر.
 """
 import csv
 import math
@@ -19,6 +20,13 @@ RANGES = {"ec_dsm": (0, 100, "EC بوحدة dS/m؛ قيمة بالمئات أو 
 
 REPORT_STATUS = {"suspected": "اشتباه", "reported": "بلاغ ميداني", "confirmed": "مؤكد"}
 OPTIONAL = ("subject", "district", "area_ha")
+SITE_INDICATORS = {"ec_dsm", "pest_level", "animal_disease_level"}  # الأعلى أسوأ، والقيمة تخص موقعها
+
+
+def severity(ind, rec):
+    """الشدة الفعلية. الاشتباه لا يتجاوز 1، فلا يحجب إصابة مؤكدة أدنى درجة."""
+    suspected = ind != "ec_dsm" and rec["report_status"] == "suspected"
+    return (min(rec["value"], 1) if suspected else rec["value"], rec["report_status"] == "confirmed", rec["date"])
 
 REQUIRED = ["date", "governorate_id", "indicator", "value", "source", "reporter"]
 
@@ -77,9 +85,15 @@ def load(paths, gov_ids, valid_inds, validity_days, today=None):
                 if st and st not in REPORT_STATUS:
                     issues.append(f"{where}: حالة بلاغ غير مقبولة '{st}' (المقبول: {'، '.join(REPORT_STATUS)})")
                     continue
-                key = (g, ind)
+                # بلاغ بلا قضاء ولا موضوع موقع قائم بذاته: لا يلغي بلاغات الأقضية
+                site = tuple(" ".join((row.get(k) or "").split()).casefold() for k in ("district", "subject")) if ind in SITE_INDICATORS else ()
+                key = (g, ind, site)
                 if key not in latest or d >= latest[key]["date"]:
                     latest[key] = {"date": d, "value": v, "source": row["source"], "reporter": row["reporter"],
                                    "note": row.get("note", ""), "file": path.name, "report_status": st or None,
                                    **{k: row[k].strip() for k in OPTIONAL if (row.get(k) or "").strip()}}
-    return latest, issues, rows_read
+    worst = {}
+    for (g, ind, _), rec in latest.items():
+        if (g, ind) not in worst or severity(ind, rec) > severity(ind, worst[g, ind]):
+            worst[g, ind] = rec
+    return worst, issues, rows_read

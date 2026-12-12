@@ -24,6 +24,7 @@ NATURE = {"forecast": "توقع مستقبلي", "monthly": "رصد وإعادة
           "seasonal": "توقع موسمي"}
 # أفق صلاحية الإنذار بعد صدوره، بالأيام، حسب نوع الخطر
 HORIZON_DAYS = {"heat": 16, "frost": 16, "livestock_heat": 16, "dust": 5, "flood": 30}
+SINCE_KEEP_DAYS = 7
 VALIDATED = {"operational_candidate"}
 # مؤشرات العائلة الواحدة مشتقة من المتغير والمصدر نفسيهما، فاجتماعها ليس تقاطع أدلة مستقلة.
 # SPEI وSPI يتشاركان الهطول؛ وVHI وASI من أرشيف ASIS نفسه (وASI مشتق من VHI).
@@ -137,6 +138,14 @@ def build(data, cfg, registry, tasks, store_dir=None):
     ops = {k for k, h in cfg["hazards"].items() if h.get("operational", True) is not False}
     proto_status = (cfg.get("protocols") or {}).get("status", "")
     alerts, cur = [], {}
+    # انقطاع بيانات مؤقت ليس زوال خطر: يُحفظ تاريخ البدء والمعرّف حتى تعود البيانات، بحد SINCE_KEEP_DAYS
+    for r in data["results"]:
+        for hz, h in (r.get("hazards") or {}).items():
+            prev = since.get(f"{r['id']}|{hz}")
+            if prev and h.get("level") is None and (cfg["hazards"].get(hz) or {}).get("type") != "manual":  # البلاغ اليدوي ينتهي بصلاحيته
+                seen = prev.get("seen", data["generated"])
+                if now - datetime.fromisoformat(seen) <= timedelta(days=SINCE_KEEP_DAYS):
+                    cur[f"{r['id']}|{hz}"] = {**prev, "seen": seen}
     for r in data["results"]:
         for hz, h in (r.get("hazards") or {}).items():
             lvl = h.get("level") or 0
@@ -145,7 +154,7 @@ def build(data, cfg, registry, tasks, store_dir=None):
             key = f"{r['id']}|{hz}"
             prev = since.get(key)
             start = prev["since"] if prev and prev["level"] == lvl else data["generated"]
-            cur[key] = {"level": lvl, "since": start}
+            cur[key] = {"level": lvl, "since": start, "seen": data["generated"]}
             hcfg = cfg["hazards"][hz]
             conf, why = confidence(h, registry)
             nature = "seasonal" if h.get("forecast_raised") else hcfg.get("type")

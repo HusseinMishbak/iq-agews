@@ -21,11 +21,11 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from agews import csvsafe
+from agews import csvsafe, manual
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = "IQ-AgEWS-connector/0.1"
-OBS_FIELDS = ["date", "governorate_id", "indicator", "value", "source", "reporter", "note"]
+OBS_FIELDS = ["date", "governorate_id", "indicator", "value", "source", "reporter", "note", "report_status", "subject", "district", "area_ha"]
 
 
 class ConnectorError(Exception):
@@ -219,7 +219,14 @@ def to_observations(recs, conn, aliases, govs):
         if problems:
             rejected.append(f"{where}: تعذّر استخراج {'، '.join(problems)}")
             continue
-        rows.append({"date": d.isoformat(), "governorate_id": gid, "indicator": ind, "value": val,
+        extra = {k: str(r[fm[k]]).strip() for k in ("subject", "district", "area_ha") if k in fm and r.get(fm[k]) not in (None, "")}
+        if "district" not in extra and "__lat" in r:  # محطة بلا قضاء: إحداثياتها تميزها عن محطات المحافظة الأخرى
+            extra["district"] = f"{r['__lat']:.3f};{r['__lon']:.3f}"
+        # حالة غير معروفة تُترك فارغة ("غير محددة") ولا تُسقط البلاغ
+        sraw = str(r.get(fm.get("report_status", "report_status")) or "").strip()
+        st = {_norm(k): v for k, v in conn.get("status_map", {}).items()}.get(_norm(sraw), sraw.lower())
+        extra["report_status"] = st if st in manual.REPORT_STATUS else ""
+        rows.append({**extra, "date": d.isoformat(), "governorate_id": gid, "indicator": ind, "value": val,
                      "source": conn["provider"], "reporter": f"connector:{conn['id']}",
                      "note": r.get("__file") or conn.get("url", "")})
     return rows, rejected

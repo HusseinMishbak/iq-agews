@@ -58,6 +58,15 @@ class RecordTest(unittest.TestCase):
         self.assertNotEqual(a3[0]["id"], a2[0]["id"])
         self.assertEqual([a["hazard_id"] for a in a1], ["frost"])          # الصحة البشرية المؤرشفة لا تُصدر إنذاراً
 
+    def test_data_outage_keeps_the_alert_identity_for_a_limited_time(self):
+        for gap_end, same in (("2027-03-05T06:00", True), ("2027-03-20T06:00", False)):
+            with tempfile.TemporaryDirectory() as d:
+                first = AL.build(self.data(2, "2027-03-01T06:00"), CFG, REG, [], d)
+                self.assertEqual(AL.build(self.data(None, "2027-03-03T06:00"), CFG, REG, [], d), [])
+                AL.build(self.data(None, gap_end), CFG, REG, [], d)
+                back = AL.build(self.data(2, gap_end), CFG, REG, [], d)
+            self.assertEqual(back[0]["id"] == first[0]["id"], same, gap_end)
+
     def test_validity_by_hazard_type(self):
         now = datetime(2027, 3, 1, 6, 0)
         self.assertEqual(AL.valid_until("frost", CFG["hazards"]["frost"], now, {}), "2027-03-17T06:00")

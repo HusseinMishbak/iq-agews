@@ -180,6 +180,25 @@ class EvidenceScenarios(unittest.TestCase):
         self.assertEqual(out["confirmed"][1], "متوسطة")
         self.assertEqual({out[k][1] for k in ("suspected", "reported", "")}, {"منخفضة"})
 
+    def test_reports_from_one_district_do_not_erase_another(self):
+        day = lambda n: (TODAY - timedelta(days=n)).isoformat()  # noqa: E731
+
+        def worst(*rows):
+            with tempfile.TemporaryDirectory() as t:
+                p = Path(t) / "o.csv"
+                p.write_text(HDR.strip() + ",report_status,subject,district\n" + "\n".join(rows), "utf-8")
+                man, issues, _ = manual.load([p], {"kirkuk"}, set(CFG["indicators"]), CFG["manual_validity_days"], today=TODAY)
+            self.assertEqual(issues, [])
+            r = man["kirkuk", "animal_disease_level"]
+            return r["value"], r["report_status"]
+        row = lambda n, v, st, subj, dist: f"{day(n)},kirkuk,animal_disease_level,{v},x,x,,{st},{subj},{dist}"  # noqa: E731
+        sick = row(9, 2, "confirmed", "FMD", "Hawija")
+        self.assertEqual(worst(sick, row(2, 0, "reported", "FMD", "Daquq")), (2, "confirmed"))       # قضاء آخر سليم
+        self.assertEqual(worst(sick, row(2, 3, "suspected", "FMD", "Daquq")), (2, "confirmed"))      # اشتباه أعلى لا يحجب المؤكد
+        self.assertEqual(worst(sick, row(2, 0, "reported", "PPR", "Hawija")), (2, "confirmed"))      # مرض آخر
+        self.assertEqual(worst(sick, row(2, 0, "confirmed", "fmd ", " Hawija")), (0, "confirmed"))   # إغلاق البلاغ نفسه
+        self.assertEqual(worst(row(40, 3, "confirmed", "FMD", "Hawija"), row(2, 1, "reported", "FMD", "Daquq")), (1, "reported"))
+
     def test_csv_formula_injection_is_neutralised(self):
         self.assertEqual(csvsafe.row({"a": "=HYPERLINK(1)", "b": "-3.5", "c": "@x", "d": -2, "e": "عادي"}),
                          {"a": "'=HYPERLINK(1)", "b": "-3.5", "c": "'@x", "d": -2, "e": "عادي"})

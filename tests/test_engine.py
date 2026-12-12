@@ -146,6 +146,17 @@ class TestConnectors(unittest.TestCase):
             self.assertEqual(got, {("basra", 4.1), ("dhiqar", 2.4)})   # الأولى من الموقع، الثانية من الاسم
             self.assertEqual(len(rejected), 1)                           # نقطة خارج العراق تُرفض
 
+    def test_connector_keeps_site_and_report_status(self):
+        conn = {"id": "t", "provider": "اختبار", "indicator": "pest_level", "status_map": {"مؤكدة": "confirmed"},
+                "field_map": {"date": "d", "governorate": "g", "value": "v", "district": "qadaa", "subject": "pest", "report_status": "state"}}
+        base = {"d": "2026-12-01", "g": "البصرة", "v": 2, "pest": "سوسة النخيل"}
+        rows, rejected = self.C.to_observations(
+            [{**base, "qadaa": "الفاو", "state": "مؤكدة"}, {**base, "state": "غير معروف", "__lat": 30.5, "__lon": 47.8}],
+            conn, self.cfg["governorate_aliases"], self.govs)
+        self.assertEqual(rejected, [])
+        self.assertEqual([(r["district"], r["subject"], r["report_status"]) for r in rows],
+                         [("الفاو", "سوسة النخيل", "confirmed"), ("30.500;47.800", "سوسة النخيل", "")])
+
     def test_https_only(self):
         with self.assertRaises(self.C.ConnectorError):
             self.C.http_get("http://example.com")
