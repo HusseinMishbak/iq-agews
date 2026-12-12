@@ -25,6 +25,10 @@ TEMPLATE = {"enabled": False, "host": "smtp.example.org", "port": 587, "user": "
             "recipients": [{"email": "", "lang": "ar", "governorates": []}]}
 EMAIL = re.compile(r"[^@\s<>,;\"]+@[^@\s<>,;\"]+\.[^@\s<>,;\".]+")
 KEEP_LOG = 60
+# اتجاه النص في HTML: في العربية تُعزل الأرقام والتواريخ والوحدات اتجاهاً من اليسار، وفي الإنجليزية يُعزل النص
+# العربي (أسماء الأقضية وموضوعات البلاغات) من اليمين؛ وإلا قلبها المتصفح ("28-01-2027" و"dS/m 6.5").
+LTR_RUN = re.compile(r"(?<![\w.])-?\d[\d.,:\-]*(?:[ T]\d[\d:]*)?(?:\s?(?:dS/m|μg/m³|m³/s|%))?(?:\s/\s\d+)?")
+RTL_RUN = re.compile(r"[\u0600-\u06FF](?:[\u0600-\u06FF\s–\-]*[\u0600-\u06FF])?")
 
 
 class MailError(Exception):
@@ -137,6 +141,13 @@ def plain_reason(r, k, lang):
     return t("why.report", subject=subject, place=place, status=t(st))
 
 
+def _bidi(escaped, lang):
+    """يعزل المقاطع ذات الاتجاه المعاكس داخل نص HTML مهروب سلفاً."""
+    if lang == "ar":
+        return LTR_RUN.sub(lambda m: f'<span dir="ltr">{m[0]}</span>', escaped)
+    return RTL_RUN.sub(lambda m: f'<span dir="rtl">{m[0]}</span>', escaped)
+
+
 def _first_action(D, a):
     tasks = [x for x in D.get("action_tasks") or [] if not x.get("closed") and x["gov_id"] == a["gov_id"] and x["hazard_id"] == a["hazard_id"]
              and x["level"] == a["level"] and x.get("kind") == "action" and x["status"] in ("مفتوح", "جارٍ")]
@@ -186,14 +197,17 @@ def content(payload, lang="ar", governorates=None, now=None):
     foot = [t("mail.trial"), t("page.unofficial"), t("mail.generated", date=gen.replace("T", " "))]
     foot = [x for x in foot if x]
     text = [t("mail.title"), ""]
-    e, h = html.escape, []
+    h = []
+
+    def e(x):
+        return _bidi(html.escape(x), lang)
     for kind, v in blocks:
         if kind == "alert":
             text += [f"[{v['name']}] {v['title']}", f"  {v['why']}"]
             rows = [(t("mail.action"), v["action"])] if v["action"] else []
             rows += [(t("mail.until"), v["until"]), (t("mail.confidence"), v["confidence"]), (t("mail.review"), v["review"])]
             text += [f"  {k}: {x}" for k, x in rows] + [""]
-            h.append(f'<div style="border:1px solid #ccd;border-inline-start:6px solid {e(v["color"])};border-radius:6px;padding:10px 14px;margin:10px 0">'
+            h.append(f'<div style="border:1px solid #ccd;border-inline-start:6px solid {html.escape(v["color"])};border-radius:6px;padding:10px 14px;margin:10px 0">'
                      f'<b>{e(v["title"])}</b> <span style="white-space:nowrap">[{e(v["name"])}]</span><p style="margin:6px 0">{e(v["why"])}</p>'
                      + "".join(f'<div style="font-size:14px;color:#444">{e(k)}: {e(x)}</div>' for k, x in rows) + "</div>")
         elif kind == "ul":
@@ -205,7 +219,7 @@ def content(payload, lang="ar", governorates=None, now=None):
                       "warn": '<p style="background:#fff4e5;padding:10px 12px;border-radius:6px">{}</p>'}[kind].format(e(v)))
     text += ["--", *foot]
     rtl = "rtl" if lang == "ar" else "ltr"
-    doc = (f'<!doctype html><html lang="{lang}" dir="{rtl}"><head><meta charset="utf-8"><title>{e(subject)}</title></head>'
+    doc = (f'<!doctype html><html lang="{lang}" dir="{rtl}"><head><meta charset="utf-8"><title>{html.escape(subject)}</title></head>'
            f'<body dir="{rtl}" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;line-height:1.6;color:#222;max-width:640px;margin:0 auto;padding:16px">'
            f'<h1 style="font-size:20px;color:#1b3a5c">{e(t("mail.title"))}</h1>{"".join(h)}<hr>'
            + "".join(f'<p style="font-size:13px;color:#555;margin:4px 0">{e(x)}</p>' for x in foot) + "</body></html>")

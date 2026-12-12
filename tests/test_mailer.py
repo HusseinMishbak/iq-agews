@@ -103,6 +103,19 @@ class ContentTest(unittest.TestCase):
         self.assertIn("&amp; co", doc)
         self.assertIn('<script>alert("x")</script> & co', text)                # النص العادي بلا هروب
 
+    def test_opposite_direction_runs_are_isolated_in_html_only(self):
+        p = SCENES["winter"]
+        _, text_ar, doc_ar = mailer.content(p, "ar", now=built_at(p))
+        _, text_en, doc_en = mailer.content(p, "en", now=built_at(p))
+        until = p["data"]["alerts"][0]["valid_until"][:10]
+        self.assertIn(f'<span dir="ltr">{until}</span>', doc_ar)                # وإلا ظهر التاريخ مقلوباً
+        self.assertIn('<span dir="ltr">6.5 dS/m</span>', doc_ar)                # الرقم قبل الوحدة
+        self.assertRegex(doc_ar, r'<span dir="ltr">\d+ / \d+</span>')
+        self.assertIn('<span dir="rtl">أبو الخصيب</span>', doc_en)              # النص العربي الحر في سطر إنجليزي
+        self.assertNotIn('dir="ltr">', doc_en.split("<body", 1)[1].split(">", 1)[1])
+        self.assertNotIn("<span", text_ar + text_en)                            # النص العادي بلا وسوم
+        self.assertIn('<title>IQ-AgEWS', doc_ar)                                 # العنوان بلا وسوم
+
     def test_stale_dashboard_hides_old_alerts(self):
         p = SCENES["winter"]
         later = datetime(2027, 1, 17, 6)
