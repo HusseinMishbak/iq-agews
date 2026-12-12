@@ -798,7 +798,7 @@
       "definition_ar": "أطول سلسلة أيام في التوقع يتجاوز فيها THI المئين 90 الشهري للمحافظة والحد 79 معاً.",
       "method_ar": "مئينات THI الشهرية من ERA5-Land (الحرارة العظمى والرطوبة الصغرى)، 1991–2020.",
       "validity_limits_ar": "يفترض تأقلم القطعان مع الإجهاد المعتاد، وهو افتراض جزئي: الإجهاد المزمن يخفض الإنتاج ويحتاج إرشاداً موسمياً.",
-      "threshold_method_ar": "≥ 3 أيام مراقبة؛ مبدئي."
+      "threshold_method_ar": "≥ 3 أيام مراقبة؛ مبدئي. الحد 79 هو حد \"خطر\" في Livestock Weather Hazard Guide (Missouri G2099)، للأبقار."
     },
     "thi_run_l2": {
       "hazards": [
@@ -821,7 +821,7 @@
       "definition_ar": "أطول سلسلة أيام يتجاوز فيها THI المئين 95 الشهري والحد 84 معاً.",
       "method_ar": "كما في thi_run_l1 بالمئين 95.",
       "validity_limits_ar": "كما في thi_run_l1.",
-      "threshold_method_ar": "≥ 3 أيام إنذار؛ مبدئي."
+      "threshold_method_ar": "≥ 3 أيام إنذار؛ مبدئي. الحد 84 هو حد \"طوارئ\" في Livestock Weather Hazard Guide (Missouri G2099)، للأبقار."
     },
     "thi_days_l3": {
       "hazards": [

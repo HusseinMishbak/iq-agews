@@ -16,6 +16,14 @@
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
   const lvlName = (l, rec) => rec ? tx(C.recovery.name) : (l == null ? t('txt.ui.001') : tx(C.levels[l].name));
   // الرمز قبل الاسم يميّز المستوى لمن لا يفرّق الألوان (style.css)، ولون النص يحقق تبايناً ≥ 4.5
+  // نص داكن أو أبيض حسب الخلفية: أيهما أعلى تبايناً
+  const ink = (bg) => {
+    const h = (bg.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(bg.slice(4, -1)) : bg).trim().replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return '';
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return 1.05 / (y + 0.05) >= (y + 0.05) / 0.056 ? ';color:#fff' : ';color:#1b1200';
+  };
   const lvlClass = (l, rec) => `lv${rec ? 'r' : l ?? 'n'}`;
   const pill = (l, rec) => `<span class="pill ${lvlClass(l, rec)}" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
   const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
@@ -51,20 +59,24 @@
   active.forEach((r) => Object.entries(r.hazards).forEach(([k, z]) => { if (z.level >= 1) activeAlerts.push({ r, k, z }); }));
   activeAlerts.sort((a, b) => b.z.level - a.z.level);
 
-  const VIEWS = [
+  // أربع صفحات رئيسة، والصفحات الفنية السابقة تحت "المرجع" بروابطها نفسها
+  const MAIN = ['today', 'governorate', 'tasks', 'reference'].map((id) => [id, t('nav.' + id)]);
+  const REF = [
     'overview', 'drought', 'climate', 'water', ...(ORDER.includes('health') ? ['health'] : []), 'environment', 'sources',
     'indicators', 'alerts', 'performance', 'reports',
   ].map((id) => [id, t('nav.' + id)]);
+  const VIEWS = [...MAIN, ...REF];
   function tabs(cur) {
-    $('tabs').innerHTML = VIEWS.map(([id, name]) => {
-      const n = id === 'alerts' ? activeAlerts.length : 0;
-      return `<a href="#${id}" class="${id === cur ? 'on' : ''}">${name}${n ? `<span class="count">${n}</span>` : ''}</a>`;
-    }).join('');
+    const ref = REF.some(([id]) => id === cur), link = (n) => ([id, name]) =>
+      `<a href="#${id}" class="${id === cur || (id === 'reference' && ref) ? 'on' : ''}"${id === cur ? ' aria-current="page"' : ''}>${name}${n(id) ? `<span class="count">${n(id)}</span>` : ''}</a>`;
+    const late = (D.action_tasks || []).filter((x) => !x.closed && x.overdue).length;
+    $('tabs').innerHTML = MAIN.map(link((id) => (id === 'today' ? activeAlerts.length : id === 'tasks' ? late : 0))).join('');
+    $('subtabs').innerHTML = ref ? REF.map(link(() => 0)).join('') : ''; $('subtabs').hidden = !ref;
   }
 
   // ================================================================ الخريطة
   let maps = [];
-  function makeMap(el, colorOf, tipOf) {
+  function makeMap(el, colorOf, tipOf, onPick = (id) => pickGov(id)) {
     if (!window.L) { $(el).outerHTML = `<div class="mapfallback">${t('txt.ui.012')}</div>`; return null; }
     const map = L.map(el).setView([33.2, 43.9], 6);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap · geoBoundaries (CC0), Iraq CSO/OCHA (CC BY 3.0 IGO)' }).addTo(map);
@@ -78,7 +90,7 @@
             const r = byId[f.properties.gov_id];
             if (!r) return;
             l.bindTooltip(`${esc(r.name)}: ${r.skipped ? t('txt.ui.013') : tipOf(r)}`, { sticky: true });
-            if (!r.skipped) l.on('click', () => { gov = r.id; $('govsel').value = gov; render(); });
+            if (!r.skipped) l.on('click', () => onPick(r.id));
           },
         }).addTo(layer);
         return;  // المضلع نفسه يحمل اللون والتلميح؛ الدوائر للحالة التي لا حدود فيها
@@ -86,7 +98,7 @@
       D.results.forEach((r) => {
         const m = L.circleMarker([r.lat, r.lon], { radius: r.skipped ? 6 : 12, color: r.id === gov ? '#000' : '#fff', weight: r.id === gov ? 3 : 2, fillOpacity: 0.95, fillColor: r.skipped ? '#9aa4af' : colorOf(r) }).addTo(layer);
         m.bindTooltip(`${esc(r.name)}: ${r.skipped ? t('txt.ui.013') : tipOf(r)}`, { direction: 'top' });
-        if (!r.skipped) m.on('click', () => { gov = r.id; $('govsel').value = gov; render(); });
+        if (!r.skipped) m.on('click', () => onPick(r.id));
       });
     };
     paint();
@@ -221,7 +233,7 @@
     const st = r.data_status || {}; const keys = Object.keys(st); if (!keys.length) return '';
     return `<h3>${t('txt.ui.076')}</h3><table><tr><th>${t('txt.ui.077')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.ui.079')}</th><th>${t('txt.ui.080')}</th><th>${t('txt.ui.081')}</th></tr>${keys.map((k) => {
       const f = st[k]; const [lbl, col] = DS_STATUS[f.status] || [f.status, 'var(--na)'];
-      return `<tr><td>${esc(DS_LABEL[k] || k)}</td><td><span class="pill" style="background:${col}">${esc(lbl)}</span>${(f.reasons || []).length ? `<div class="muted">${esc(f.reasons.join('؛ '))}</div>` : ''}</td><td>${esc(DS_MODE[f.mode] || f.mode || '—')}</td><td class="ltr">${esc((f.fetched_at || '—').replace('T', ' ').replace('+00:00', ' UTC'))}${f.estimated ? ` <span class="muted">${t('txt.ui.075')}</span>` : ''}</td><td class="ltr">${esc(f.last_data_time || '—')}</td></tr>`; }).join('')}</table>
+      return `<tr><td>${esc(DS_LABEL[k] || k)}</td><td><span class="pill" style="background:${col}${ink(col)}">${esc(lbl)}</span>${(f.reasons || []).length ? `<div class="muted">${esc(f.reasons.join('؛ '))}</div>` : ''}</td><td>${esc(DS_MODE[f.mode] || f.mode || '—')}</td><td class="ltr">${esc((f.fetched_at || '—').replace('T', ' ').replace('+00:00', ' UTC'))}${f.estimated ? ` <span class="muted">${t('txt.ui.075')}</span>` : ''}</td><td class="ltr">${esc(f.last_data_time || '—')}</td></tr>`; }).join('')}</table>
       <p class="muted">${t('txt.ui.082')}</p>`;
   }
 
@@ -377,7 +389,7 @@
           const purpose = { observations: t('txt.environment.002'), context: t('txt.environment.003'), boundaries: t('txt.environment.004'), catalog: t('txt.environment.005') }[c.purpose] || c.purpose;
           const col = c.state === 'ناجح' ? 'var(--l0)' : (c.state === 'فشل' ? 'var(--l3)' : 'var(--na)');
           const det = c.error ? esc(c.error) : (c.written != null ? `${c.records ?? 0} ${t('txt.environment.007')} ${c.written}${c.rejected_count ? `${t('txt.environment.006')} ${c.rejected_count}` : ''}` : esc(c.note));
-          return `<tr><td>${esc(c.provider)}<div class="muted ltr">${esc(c.id)} · ${esc(c.type)}</div></td><td>${purpose}</td><td><span class="pill" style="background:${col}">${esc(c.state)}</span></td><td class="muted">${det}</td></tr>`;
+          return `<tr><td>${esc(c.provider)}<div class="muted ltr">${esc(c.id)} · ${esc(c.type)}</div></td><td>${purpose}</td><td><span class="pill" style="background:${col}${ink(col)}">${esc(c.state)}</span></td><td class="muted">${det}</td></tr>`;
         }).join('')}</table>` : `<p class="muted">${t('txt.environment.011')}</p>`}
         <p class="muted">${t('txt.environment.014')} <code>inputs/moe_drop</code>${t('txt.environment.015')} <code>python3 connectors.py probe https://eis-iraq.gov.iq</code>.</p>
         <h3>${t('txt.environment.016')}</h3><p class="muted">${t('txt.environment.017')}</p></section></div>`;
@@ -427,7 +439,7 @@
       const api = sourceLink(source.api_url);
       const styles = {
         connected_catalog: 'var(--l0)',
-        public_archive: '#567ca5',
+        public_archive: '#4a6f97',
         portal_api_unverified: 'var(--l2)',
         authenticated_pending: 'var(--na)',
         inventory_verification: 'var(--na)',
@@ -435,7 +447,7 @@
       };
       return '<tr>' +
         '<td><b>' + esc(source.institution_ar) + '</b><div class="muted">' + esc(source.domain_ar) + '</div></td>' +
-        '<td><span class="pill" style="background:' + (styles[source.status] || 'var(--na)') + '">' + esc(source.status_ar) + '</span><div class="muted">' + esc(source.access_model_ar) + '</div></td>' +
+        '<td><span class="pill" style="background:' + (styles[source.status] || 'var(--na)') + ink((styles[source.status] || 'var(--na)')) + '">' + esc(source.status_ar) + '</span><div class="muted">' + esc(source.access_model_ar) + '</div></td>' +
         '<td>' + esc(source.verified_ar) + '</td>' +
         '<td>' + esc(source.next_step_ar) + '</td>' +
         '<td>' + (href ? '<a href="' + esc(href) + `" target="_blank" rel="noopener">${t('txt.sources.010')}</a>` : '—') +
@@ -443,7 +455,7 @@
       '</tr>';
     }).join('');
     const AS = D.agri_sources || {};
-    const avColor = { ok: 'var(--l0)', reachable: '#567ca5', empty: 'var(--l1)', auth_required: 'var(--na)', rate_limited: 'var(--l2)',
+    const avColor = { ok: 'var(--l0)', reachable: '#4a6f97', empty: 'var(--l1)', auth_required: 'var(--na)', rate_limited: 'var(--l2)',
       forbidden: 'var(--l3)', tls_error: 'var(--l3)', dns_error: 'var(--l3)', unreachable: 'var(--l3)', http_error: 'var(--l3)',
       invalid_response: 'var(--l3)', not_tested: 'var(--na)' };
     const catLabels = (AS.enums && AS.enums.catalog_status) || {};
@@ -455,7 +467,7 @@
       return '<tr>' +
         '<td><b>' + esc(s.source_name) + '</b><div class="muted">' + esc(s.provider) + '</div><div class="muted ltr">' + esc(s.source_id) + '</div></td>' +
         '<td>' + esc(catLabels[s.catalog_status] || s.catalog_status) + (s.used_in_pipeline ? `<div><span class="tag">${t('txt.sources.013')}</span></div>` : '') + '</td>' +
-        '<td><span class="pill" style="background:' + (avColor[av] || 'var(--na)') + '">' + esc(avLabels[av] || av) + '</span>' +
+        '<td><span class="pill" style="background:' + (avColor[av] || 'var(--na)') + ink((avColor[av] || 'var(--na)')) + '">' + esc(avLabels[av] || av) + '</span>' +
           (s.http_status ? ' <span class="muted ltr">HTTP ' + esc(s.http_status) + '</span>' : '') + '</td>' +
         '<td>' + esc(qLabels[s.quality_status] || s.quality_status || '—') + (findings ? '<div class="muted">' + findings + '</div>' : '') + '</td>' +
         '<td class="ltr">' + esc(s.last_data_timestamp || '—') + '</td>' +
@@ -478,7 +490,7 @@
             '<div class="kpi plain"><b>' + datasets.length + `</b><span>${t('txt.sources.019')}</span></div>` +
             '<div class="kpi plain"><b>' + organizations.length + `</b><span>${t('txt.sources.020')}</span></div>` +
           '</div>' +
-          '<p><span class="pill" style="background:' + (N.success && !N.stale ? 'var(--l0)' : 'var(--na)') + '">' + esc(state) + '</span> ' +
+          '<p><span class="pill" style="background:' + (N.success && !N.stale ? 'var(--l0)' : 'var(--na)') + ink((N.success && !N.stale ? 'var(--l0)' : 'var(--na)')) + '">' + esc(state) + '</span> ' +
           `<span class="muted">${t('txt.sources.021')}</span></p>` +
           `<p><a href="https://nogp.gov.iq/ApiDocs.aspx" target="_blank" rel="noopener">${t('txt.sources.022')}</a> · <a href="https://nogp.gov.iq/" target="_blank" rel="noopener">${t('txt.sources.023')}</a></p>` +
         '</section>' +
@@ -639,7 +651,7 @@
         <h3>${t('txt.alerts.005')}</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : `<span class="muted">${t('txt.alerts.001')}</span>`}</p>
         <p class="muted">${t('txt.alerts.006')}</p></section>
       <section class="card"><h2>${t('txt.alerts.007')}</h2>
-        ${log.length ? `<table><tr><th>${t('txt.alerts.002')}</th><th>${t('txt.ui.090')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.alerts.003')}</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ${TO} ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.alerts.004')}</p>`}</section></div>${tasksCard()}`;
+        ${log.length ? `<table><tr><th>${t('txt.alerts.002')}</th><th>${t('txt.ui.090')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.alerts.003')}</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ${TO} ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.alerts.004')}</p>`}</section></div>`;
     bindGov();
   };
 
@@ -732,13 +744,110 @@
         <h3>${t('txt.reports.027')}</h3><ul class="muted"><li>${t('txt.reports.028')}</li><li>${t('txt.reports.029')}</li><li>${t('txt.reports.030')}</li><li>${t('txt.reports.031')}</li></ul></section></div>`;
   };
 
+
+  // ================================================================ السبب بلغة غير المختص
+  // جملة من الشروط المتحققة فعلاً. الأرقام والمؤشرات كاملة تحت "الأدلة الكاملة". "إجهاد" لا "ضرر": المؤشرات لا تقيس الضرر
+  function plainReason(r, k) {
+    const z = hz(r, k), i = z.indicators || {}, l = z.level;
+    const met = new Set((z.evidence || []).filter((e) => e.level !== 'forecast' && e.level <= l).flatMap((e) => e.conditions.filter((c) => c.met).map((c) => c.ind)));
+    const any = (...xs) => xs.some((x) => met.has(x)), one = (v) => (v == null ? '—' : `<span class="ltr">${Number(v).toFixed(1).replace(/\.0$/, '')}</span>`);
+    if (k === 'drought') {
+      if (z.forecast_raised) return t('why.seasonal', { p: Math.round(i.seas3_pct_normal) });
+      const parts = [any('spi1', 'spi3') && t('why.rain'), any('sm_pct') && t('why.soil'), any('q30_pct') && t('why.river_low'), any('reservoir_pct') && t('why.reservoir'), any('vhi', 'asi', 'spei6') && t('why.veg')].filter(Boolean);
+      if (!parts.length) return esc(z.reason);
+      let n = 0; for (const h of (z.history || []).slice().reverse()) { if (h.level >= 1) n += 1; else break; }
+      return parts.join(SEP) + (n >= 3 ? SEP + t('why.months', { n }) : '') + '.';
+    }
+    if (k === 'heat') return t('why.heat', { t: one(i.tmax_fc_max), n: i.heat_run_p90 });
+    if (k === 'frost') return any('tmin_fc_min_spring') ? t('why.frost_spring', { t: one(i.tmin_fc_min_spring) }) : t('why.frost_winter', { t: one(i.tmin_fc_min) });
+    if (k === 'livestock_heat') return t('why.livestock');
+    if (k === 'dust') return t(l >= 2 ? 'why.dust2' : 'why.dust1');
+    if (k === 'flood') return t(l >= 3 ? 'why.flood3' : l === 2 ? 'why.flood2' : 'why.flood1', { r: esc(r.water?.river || '') });
+    const m = (r.manual || {})[{ salinity: 'ec_dsm', pests: 'pest_level', animal_disease: 'animal_disease_level' }[k]] || {};
+    const place = m.district ? t('why.place', { d: esc(m.district) }) : '';
+    if (k === 'salinity') return t('why.salinity', { v: one(m.value ?? i.ec_dsm), place });
+    const ST = { confirmed: t('why.st_confirmed'), reported: t('why.st_reported'), suspected: t('why.st_suspected') };
+    return t('why.report', { subject: m.subject ? esc(m.subject) : t('why.unnamed', { v: m.value ?? l }), place, status: ST[m.report_status] || t('why.st_none') });
+  }
+
+  // أول إجراء مستحق من المهام المفتوحة، وإلا من البروتوكول
+  function nextAction(r, k, l) {
+    const open = (D.action_tasks || []).filter((x) => !x.closed && x.gov_id === r.id && x.hazard_id === k && x.level === l && x.kind === 'action' && (x.status === 'مفتوح' || x.status === 'جارٍ')).sort((a, b) => a.due.localeCompare(b.due));
+    if (open.length) return { text: open[0].action, lead: open[0].lead, due: open[0].due, overdue: open[0].overdue, more: open.length - 1 };
+    const p = protoActs(k, l); return p.length ? { text: p[0].do, lead: p[0].lead, hours: p[0].within_hours, more: p.length - 1 } : null;
+  }
+  const alertOf = (r, k) => (D.alerts || []).find((a) => a.gov_id === r.id && a.hazard_id === k) || {};
+  const badge = (l) => `<span class="badge ${lvlClass(l)}">${lvlName(l)} · ${t('lvl.of', { n: l })}</span>`;
+
+  function alertCard({ r, k, z }, inGov) {
+    const a = nextAction(r, k, z.level), rec = alertOf(r, k);
+    return `<article class="alert-card ${lvlClass(z.level)}"><div class="alert-top"><h3>${inGov ? '' : `${esc(r.name)}: `}${esc(C.hazards[k].name)}</h3>${badge(z.level)}</div>
+      <p class="why">${plainReason(r, k)}</p>
+      ${a ? `<div class="next${a.overdue ? ' late' : ''}"><b>${esc(a.text)}</b><span>${esc(agency(a.lead))}${a.due ? ` · ${a.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(a.due.replace('T', ' '))}</span>` : a.hours ? `${t('txt.ui.005')} ${hrs(a.hours)}` : ''}</span>${a.more ? `<span class="muted">${t('today.more', { n: a.more })}</span>` : ''}</div>` : ''}
+      <div class="alert-foot"><span class="muted">${rec.confidence ? `${t('today.confidence', { c: esc(rec.confidence) })} · ${esc(rec.review)}` : ''}</span>${inGov ? '' : `<a class="btn" href="#governorate" data-open="${r.id}">${t('today.details')}<span class="sr"> ${esc(r.name)}</span></a>`}</div></article>`;
+  }
+  const bindOpen = () => document.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => { gov = el.dataset.open; $('govsel').value = gov; }));
+
+  // ================================================================ اليوم
+  const SECTORS = { crops: t('txt.bulletin.010'), livestock: t('txt.bulletin.011'), irrigation_water: t('txt.bulletin.012'), soil_land: t('txt.bulletin.013'), rangeland: t('txt.bulletin.014') };
+  let sector = 'all', todayLayer = 'overall';
+  V.today = () => {
+    const inSector = (a) => sector === 'all' || (C.hazards[a.k].agricultural_domain || []).includes(sector);
+    const list = activeAlerts.filter(inSector), act = list.filter((a) => a.z.level >= 2), watch = list.filter((a) => a.z.level === 1);
+    const need = new Set(act.map((a) => a.r.id)).size, none = active.filter((r) => r.coverage?.status === 'none');
+    const since = new Date(new Date(D.generated) - 864e5), log = (D.alerts_log || []).filter((e) => new Date(e.time) > since);
+    const up = log.filter((e) => e.to > e.from).length, n = (f) => active.filter(f).length;
+    const tiles = [[3, n((r) => r.overall === 3)], [2, n((r) => r.overall === 2)], [1, n((r) => r.overall === 1)], [0, n((r) => r.overall === 0 && !unsure(r))]];
+    $('view').innerHTML = `<section class="lead"><h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
+        <p>${t('today.since', { up, down: log.length - up })}${none.length ? ` <b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b>` : ''}</p>
+        <label>${t('today.sector')} <select id="sector"><option value="all">${t('today.all_sectors')}</option>${Object.entries(SECTORS).map(([k, v]) => `<option value="${k}" ${k === sector ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        ${sector !== 'all' && activeAlerts.length > list.length ? `<p class="muted">${t('today.filtered', { n: activeAlerts.length - list.length })}</p>` : ''}</section>
+      ${act.length ? `<div class="alert-grid">${act.map((a) => alertCard(a)).join('')}</div>` : ''}
+      ${watch.length ? `<h2 class="sect">${t('today.watch_title')}</h2><div class="alert-grid">${watch.map((a) => alertCard(a)).join('')}</div>` : ''}
+      <div class="tiles">${tiles.map(([l, c]) => `<div class="tile ${lvlClass(l)}"><b>${c}</b><span>${lvlName(l)}</span></div>`).join('')}<div class="tile lvn"><b>${n((r) => unsure(r) || r.overall == null)}</b><span>${t('today.incomplete')}</span></div></div>
+      <section class="card"><div class="alert-top"><h2>${t('today.map')}</h2><label>${t('today.layer')} <select id="tlayer">${['overall', ...ORDER].map((k) => `<option value="${k}" ${k === todayLayer ? 'selected' : ''}>${esc(LAYERS[k].name)}</option>`).join('')}</select></label></div>
+        <div id="map0" class="mapbox"></div><div class="legend">${LAYERS[todayLayer].legend()}</div></section>
+      <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>`;
+    makeMap('map0', LAYERS[todayLayer].color, LAYERS[todayLayer].tip, (id) => { gov = id; $('govsel').value = id; location.hash = '#governorate'; });
+    $('sector').addEventListener('change', (e) => { sector = e.target.value; render(); $('sector').focus(); });
+    $('tlayer').addEventListener('change', (e) => { todayLayer = e.target.value; render(); $('tlayer').focus(); });
+    bindOpen();
+  };
+
+  // ================================================================ المحافظة
+  V.governorate = () => {
+    const r = byId[gov], mine = activeAlerts.filter((a) => a.r.id === gov), dr = hz(r, 'drought'), e = dr.exposure;
+    const rest = ORDER.filter((k) => Object.keys(hz(r, k)).length && !mine.some((a) => a.k === k));
+    const open = (D.action_tasks || []).filter((x) => !x.closed && x.gov_id === gov);
+    $('view').innerHTML = `<section class="lead"><h2>${esc(r.name)} ${overallPill(r)}${covTag(r)}</h2><p class="muted">${esc(A.zones[r.zone])}</p></section>
+      ${mine.length ? `<h2 class="sect">${t('gov.alerts')}</h2><div class="alert-grid">${mine.map((a) => `<div>${alertCard(a, true)}<details class="card"><summary>${t('txt.ui.089')}</summary>${hazardCard(r, a.k)}</details></div>`).join('')}</div>` : `<p>${t('gov.none')}</p>`}
+      <div class="grid two">
+        <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)}</span>${pill(hz(r, k).level, hz(r, k).recovery)}</summary>${hazardCard(r, k)}</details>`).join('')}</section>
+        <section class="card"><h2>${t('gov.tasks')} (${open.length})</h2>${open.length ? taskList(open) : `<p class="muted">${t('txt.ui.105')}</p>`}</section>
+        <section class="card"><h2>${t('gov.drought')}</h2>${dr.history ? lineChart(dr.history) : `<p class="muted">${t('txt.ui.032')}</p>`}${e ? `<p>${t('gov.veg', { p: e.pct, m: `<span class="ltr">${esc(e.month)}</span>` })}. ${e.usual_pct == null ? '' : t('gov.veg_usual', { u: e.usual_pct })}</p>` : ''}</section>
+        <section class="card"><h2>${t('gov.rain')}</h2>${rainChart(r.rain_season)}</section>
+        <section class="card"><h2>${t('gov.heat')}</h2>${bars(hz(r, 'heat').series, 'tmax', t('txt.climate.001'))}</section>
+        ${r.water ? `<section class="card"><h2>${t('gov.river')}: ${esc(r.water.river)}</h2>${hydrograph(r.water)}</section>` : ''}
+      </div>
+      <details class="card"><summary>${t('txt.ui.076')}</summary>${dataStatusTable(r)}</details>
+      <p><a href="bulletin.html?gov=${encodeURIComponent(gov)}">${t('gov.bulletin')}</a></p>`;
+  };
+  const taskList = (T) => `<ul class="tasks">${T.slice().sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due)).map((x) => `<li class="${x.overdue ? 'late' : ''}"><b>${esc(x.action)}</b><span>${esc(agency(x.lead))} · ${x.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(x.due.replace('T', ' '))}</span></span></li>`).join('')}</ul>`;
+
+  V.tasks = () => { $('view').innerHTML = tasksCard(); bindGov(); };
+
+  V.reference = () => {
+    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p></section><div class="alert-grid">${REF.map(([id, name]) => `<a class="card ref" href="#${id}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')}</div>`;
+  };
+
   // ================================================================ التوجيه
   function render() {
     maps.forEach((m) => m.remove()); maps = [];
-    const v = (location.hash || '#overview').slice(1);
-    const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'overview';
+    const v = (location.hash || '#today').slice(1);
+    const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'today';
     tabs(view);
-    $('toolbar-note').textContent = ['overview', 'alerts', 'sources'].includes(view) ? '' : t('txt.ui.112');
+    $('toolbar').hidden = ['today', 'tasks', 'reference', 'alerts', 'sources', 'performance'].includes(view);
+    $('toolbar-note').textContent = ['overview', 'governorate'].includes(view) ? '' : t('txt.ui.112');
     V[view]();
   }
   window.addEventListener('hashchange', render);
