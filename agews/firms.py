@@ -1,0 +1,157 @@
+"""الحرائق الزراعية من NASA FIRMS (كشوف VIIRS للنقاط الحرارية). رصد بالأقمار الصناعية، لا توقع.
+
+الطلب: /api/area/csv/[MAP_KEY]/[SOURCE]/[west,south,east,north]/[DAY_RANGE]/[DATE]، وDAY_RANGE من 1 إلى 5.
+المفتاح من ~/.firms_map_key أو FIRMS_MAP_KEY. لا يظهر في أي رسالة أو سجل أو رابط مخزن.
+
+التصفية قبل أن يُعد الكشف حريقاً زراعياً:
+1. الثقة: confidence = n (اسمية) أو h (عالية). المنخفضة تُستبعد.
+2. داخل حدود المحافظة (config/boundaries/irq_adm1.geojson).
+3. داخل خلية أرض زراعية (config/asis_cropland_points.json، الخطوة نفسها لكل محافظة).
+4. ليس مصدراً ثابتاً: في البصرة وكركوك وميسان حقول نفط بشعلات غاز دائمة. خلية 0.01° تتكرر فيها الكشوف
+   في أيام كثيرة من الأرشيف تُعد ثابتة وتُستبعد، وكذلك ما يصنّفه أرشيف SP بنوع غير "حريق نباتي" (type ≠ 0).
+"""
+import csv
+import io
+import json
+import os
+from datetime import date, timedelta
+from pathlib import Path
+
+from . import cropmask, net
+
+API = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+IRAQ_BBOX = (38.7, 28.9, 48.7, 37.4)              # west,south,east,north مع هامش صغير حول الحدود
+NRT_SOURCES = ("VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT")
+SP_SOURCES = ("VIIRS_SNPP_SP", "VIIRS_NOAA20_SP")
+MAX_DAYS = 5
+UA = "IQ-AgEWS-firms/0.1"
+KEEP_CONFIDENCE = {"n", "h", "nominal", "high"}
+STATIC_CELL = 0.01                                   # درجة
+STATIC_MIN_DAYS = 30                                 # أيام كشف في السنة تجعل الخلية مصدراً ثابتاً
+
+
+class FirmsError(RuntimeError):
+    pass
+
+
+def map_key(path=None):
+    """المفتاح من متغير البيئة أو الملف (صلاحية 600). None إن لم يُحفظ."""
+    k = os.environ.get("FIRMS_MAP_KEY")
+    if k:
+        return k.strip()
+    p = Path(path or Path.home() / ".firms_map_key")
+    if not p.exists():
+        return None
+    if p.stat().st_mode & 0o077:
+        raise FirmsError(f"ملف المفتاح يقرؤه غيرك. نفّذ: chmod 600 {p}")
+    return p.read_text("utf-8").strip() or None
+
+
+def _hide(text, key):
+    return str(text).replace(key, "<MAP_KEY>") if key else str(text)
+
+
+def fetch(source, day_range=1, day=None, key=None, opener=None, bbox=IRAQ_BBOX):
+    """قائمة صفوف CSV كما أعادها FIRMS. أي خطأ يُرفع FirmsError بلا المفتاح."""
+    key = key or map_key()
+    if not key:
+        raise FirmsError("لا مفتاح FIRMS. يحفظه صاحب المشروع في ~/.firms_map_key (انظر docs/HANDOFF.md).")
+    if not 1 <= day_range <= MAX_DAYS:
+        raise FirmsError(f"DAY_RANGE من 1 إلى {MAX_DAYS}")
+    url = f"{API}/{key}/{source}/{','.join(str(v) for v in bbox)}/{day_range}" + (f"/{day.isoformat()}" if day else "")
+    try:
+        r = net.request(url, ua=UA, timeout=120, opener=opener)
+    except net.HttpError as e:
+        raise FirmsError(_hide(e, key)) from None
+    text = r.text().strip()
+    if not text.lower().startswith("latitude"):     # FIRMS يعيد نص خطأ بحالة 200 أحياناً (مفتاح غير صالح، حد)
+        raise FirmsError(f"استجابة FIRMS ليست بيانات: {_hide(text[:160], key)}")
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def fetch_range(source, start, end, key=None, opener=None):
+    """كل الصفوف بين تاريخين (شاملين)، على دفعات من 5 أيام."""
+    out, d = [], start
+    while d <= end:
+        n = min(MAX_DAYS, (end - d).days + 1)
+        out += fetch(source, n, d, key=key, opener=opener)
+        d += timedelta(days=n)
+    return out
+
+
+# ------------------------------------------------------------------ التصفية
+
+def _cell(x, y, step=STATIC_CELL):
+    return (round(x / step), round(y / step))
+
+
+def static_cells(rows, min_days=STATIC_MIN_DAYS):
+    """خلايا 0.01° تتكرر فيها الكشوف في أيام كثيرة (شعلات غاز، مصانع)، أو يصنّفها أرشيف SP غير نباتية."""
+    days, other = {}, set()
+    for r in rows:
+        try:
+            c = _cell(float(r["longitude"]), float(r["latitude"]))
+        except (KeyError, ValueError):
+            continue
+        days.setdefault(c, set()).add(r.get("acq_date"))
+        if str(r.get("type", "0")).strip() not in ("", "0"):
+            other.add(c)
+    return {c for c, ds in days.items() if len(ds) >= min_days} | other
+
+
+class Area:
+    """حدود المحافظات وخلايا أراضيها الزراعية."""
+
+    def __init__(self, boundaries=None, cropland=None, steps=None):
+        """cropland: {gov: [[x, y], ...]}، steps: {gov: خطوة الشبكة}. الافتراضي من ملفات config."""
+        self.bounds = boundaries if boundaries is not None else cropmask.load_boundaries()
+        if cropland is None:
+            raw = json.loads(cropmask.POINTS.read_text("utf-8"))["governorates"]
+            cropland = {g: v["points"] for g, v in raw.items()}
+            steps = steps or {g: v.get("step", 0.1) for g, v in raw.items()}
+        self.steps = steps or {}
+        self.crop = {g: {_cell(x, y, self.steps.get(g, 0.1)) for x, y in ps} for g, ps in cropland.items()}
+
+    def governorate(self, x, y):
+        for g, mp in self.bounds.items():
+            if cropmask.contains(mp, x, y):
+                return g
+        return None
+
+    def is_cropland(self, g, x, y):
+        return _cell(x, y, self.steps.get(g, 0.1)) in self.crop.get(g, set())
+
+
+def agricultural(rows, area, static=frozenset()):
+    """{gov_id: [كشوف زراعية]} بعد التصفية الرباعية، و{سبب: عدد} لما استُبعد."""
+    out, dropped = {}, {"confidence": 0, "outside": 0, "not_cropland": 0, "static": 0, "invalid": 0}
+    for r in rows:
+        try:
+            x, y = float(r["longitude"]), float(r["latitude"])
+            frp = float(r.get("frp") or 0)
+        except (KeyError, ValueError):
+            dropped["invalid"] += 1
+            continue
+        if str(r.get("confidence", "")).strip().lower() not in KEEP_CONFIDENCE:
+            dropped["confidence"] += 1
+            continue
+        if _cell(x, y) in static or str(r.get("type", "0")).strip() not in ("", "0"):
+            dropped["static"] += 1
+            continue
+        g = area.governorate(x, y)
+        if not g:
+            dropped["outside"] += 1
+            continue
+        if not area.is_cropland(g, x, y):
+            dropped["not_cropland"] += 1
+            continue
+        out.setdefault(g, []).append({"lat": y, "lon": x, "frp": frp, "date": r.get("acq_date"), "time": r.get("acq_time"),
+                                      "satellite": r.get("satellite"), "confidence": r.get("confidence")})
+    return out, dropped
+
+
+def indicators(detections, today, hours=72):
+    """عدد الكشوف ومجموع القدرة الإشعاعية في آخر 72 ساعة (بالأيام الكاملة حتى اليوم)."""
+    since = (today - timedelta(days=max(1, hours // 24) - 1)).isoformat()
+    recent = [d for d in detections if (d.get("date") or "") >= since]
+    return {"fire_count_72h": len(recent), "fire_frp_72h": round(sum(d["frp"] for d in recent), 1)}
