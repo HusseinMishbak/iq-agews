@@ -51,6 +51,7 @@ Release status: Draft / review required. No production deployment performed.
 - [ ] Branch preview served locally and visually checked at desktop/tablet/mobile sizes (not possible while the development Mac is offline).
 - [ ] Keyboard and screen-reader testing completed.
 - [ ] Arabic/English editorial review completed by subject-matter specialists.
+- [ ] Full English versions of the detailed guides and tool instructions produced (the catalogue labels/descriptions are bilingual; the detailed materials are currently Arabic-first).
 - [ ] External URLs and licensing statements rechecked at release time.
 - [ ] Institutional approval and role/authority review completed.
 - [ ] Additional role-specific operator and governorate manuals produced.
@@ -63,8 +64,9 @@ Release status: Draft / review required. No production deployment performed.
 3. All newly authored operational guides and tools are drafts, not ministry-approved procedures.
 4. Trigger values must be calibrated using Iraqi observations, crop calendars, impact records and independent validation before operational use.
 5. Prototype alerts and CAP output must not be represented as official warnings.
-6. Additional country-specific references and Arabic translations need subject-matter review.
-7. Interactive forms are client-side only; no central storage, accounts, access control or audit trail are implied.
+6. Detailed guide bodies and tool instructions are currently Arabic-first; complete English editions and specialist terminology review remain outstanding.
+7. Additional country-specific references need to be added and checked.
+8. Interactive forms are client-side only; no central storage, accounts, access control or audit trail are implied.
 
 ## 6. Release recommendation
 Keep this branch for review. Do not merge or publish until the local source identity is confirmed, tests are run, and scientific and institutional reviews are recorded.
