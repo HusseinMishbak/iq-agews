@@ -72,7 +72,7 @@ def main():
         conds = [c for b in h.get("levels", []) for c in b.get("any") or b.get("all") or []]
         inds = list(dict.fromkeys(c["ind"] for c in conds))
         cal = h.get("calibration", {})
-        rows.append([h["name"], "مؤرشف، خارج النطاق" if h.get("operational") is False else {"manual": "بلاغات يدوية", "monthly": "شهري آلي", "forecast": "توقع آلي"}[h["type"]],
+        rows.append([h["name"], "مؤرشف، خارج النطاق" if h.get("scope") == "out_of_scope_human_health" else "مبرمج ومعطّل" if h.get("operational") is False else {"observed": "رصد آلي", "manual": "بلاغات يدوية", "monthly": "شهري آلي", "forecast": "توقع آلي"}[h["type"]],
                      "، ".join(f"`{i}`" for i in inds) or "—", "، ".join(sorted({reg[i]["source"] for i in inds})) or "—",
                      f"{cal['date']} على تكرار التجاوز" if cal else "لم يُعاير", cal.get("inside_targets") or cal.get("reference_hits") or "—"])
     o += table(["الخطر", "النوع", "المؤشرات المؤثرة في المستوى", "المصادر", "المعايرة", "خلايا ضمن الأهداف أو مواسم ملتقطة عند المعايرة"], rows)

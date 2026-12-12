@@ -14,7 +14,7 @@
 | المرحلة | الحالة |
 |---|---|
 | 1–4 التدقيق والنطاق والمصادر والمعالجة | منجزة. يبقى توحيد واجهة الموصلات |
-| 5 الاستشعار عن بعد | ASIS وWaPOR وCHIRPS على الأراضي الزراعية، وERA5-Land من CDS. لم يبدأ IMERG وSentinel وMODIS وSMAP |
+| 5 الاستشعار عن بعد | ASIS وWaPOR وCHIRPS على الأراضي الزراعية، وERA5-Land من CDS. IMERG وحرائق FIRMS مبرمجان وينتظران المفتاحين. لم يبدأ Sentinel وMODIS وSMAP |
 | 6 نماذج المخاطر | تسعة مخاطر تشغيلية بعتبات مبدئية. يبقى المتوسط المكاني لرطوبة ERA5-Land، وتقويم المحاصيل |
 | 7 الإنذارات والإجراءات | منجزة تقنياً. البروتوكولات مسودة غير معتمدة |
 | 8 الواجهة العربية | أربع صفحات رئيسة (اليوم، المحافظة، المهام، المرجع)، والصفحات الفنية تحت المرجع بروابطها نفسها. السبب المبسط في `plainReason` داخل `app.js` |
@@ -28,7 +28,8 @@
 | الخدمة | الحالة | مكان المفتاح |
 |---|---|---|
 | Copernicus CDS | يعمل | `~/.cdsapirc` أو `CDSAPI_KEY` |
-| NASA Earthdata | الحساب موجود، والربط مؤجل | – |
+| NASA Earthdata (IMERG) | الحساب موجود، والرمز لم يُحفظ بعد | `~/.earthdata_token` أو `EARTHDATA_TOKEN` |
+| NASA FIRMS (الحرائق) | المفتاح لم يُطلب بعد | `~/.firms_map_key` أو `FIRMS_MAP_KEY` |
 | Copernicus Data Space | الحساب موجود، ولم يُربط | – |
 | Open-Meteo وFAO وClimateSERV | بلا مفتاح، بحدود طلبات | – |
 
@@ -36,6 +37,18 @@
 
 ```bash
 read -rs "K?Paste CDS API key: " && printf 'url: https://cds.climate.copernicus.eu/api\nkey: %s\n' "$K" > ~/.cdsapirc && chmod 600 ~/.cdsapirc && unset K && echo Saved
+```
+
+رمز Earthdata، من <https://urs.earthdata.nasa.gov/profile> (Generate Token). يلزم أيضاً تفويض تطبيق **NASA GESDISC DATA ARCHIVE** في Applications ثم Authorized Apps. مدة الرمز محدودة، وعند انتهائها يظهر خطأ 401 في سجل التشغيل اليومي:
+
+```bash
+read -rs "K?Paste Earthdata token: " && (umask 077; printf '%s' "$K" > ~/.earthdata_token) && chmod 600 ~/.earthdata_token && unset K && echo Saved
+```
+
+مفتاح FIRMS، من <https://firms.modaps.eosdis.nasa.gov/api/map_key/>:
+
+```bash
+read -rs "K?Paste FIRMS MAP_KEY: " && (umask 077; printf '%s' "$K" > ~/.firms_map_key) && chmod 600 ~/.firms_map_key && unset K && echo Saved
 ```
 
 ## البيانات المحلية
@@ -48,11 +61,13 @@ read -rs "K?Paste CDS API key: " && printf 'url: https://cds.climate.copernicus.
 | `python3 import_asis.py` | VHI وASI منذ 1991 | ساعة إلى ساعتين |
 | `python3 import_wapor.py` | AETI وNPP وRSM منذ 2018 | نحو نصف ساعة |
 | `python3 import_chirps.py` | CHIRPS v3 الشهري منذ 1991 | نحو ساعة، لأن الخادم يحدّ الطلبات |
+| `python3 import_imerg.py` | IMERG الشهري منذ 2001، واليومي للأشهر الحديثة | غير مقيسة (نحو 750 طلباً) |
+| `python3 import_firms.py` | كشوف VIIRS لآخر 13 شهراً | غير مقيسة |
 | `python3 verify_forecasts.py` | التوقعات السابقة منذ 2024 | ساعة إلى ساعتين |
 | `python3 assess_spatial.py` | ERA5-Land عند نقطة زراعية | نحو ساعة |
 | `python3 import_soil.py` | رطوبة التربة عند 5 نقاط زراعية لكل محافظة (اختياري) | نحو ساعة |
 
-**بعد تغيّر حدود محافظة:** `build_points.py` ثم `import_asis.py` و`import_wapor.py` و`import_chirps.py` و`run.py --all`. البيانات المخزنة بنقاط قديمة لا تُستخدم حتى يُعاد جلبها، فتظهر ناقصة مؤقتاً.
+**بعد تغيّر حدود محافظة:** `build_points.py` ثم `import_asis.py` و`import_wapor.py` و`import_chirps.py` و`import_imerg.py` و`run.py --all`. البيانات المخزنة بنقاط قديمة لا تُستخدم حتى يُعاد جلبها، فتظهر ناقصة مؤقتاً.
 
 ## التشغيل اليومي وسجل التوقعات
 
@@ -78,6 +93,25 @@ read -rs "K?Paste CDS API key: " && printf 'url: https://cds.climate.copernicus.
 7. **تقويم المحاصيل وبيانات الإنتاج**، ثم معايرة على الأثر.
 8. **التفاوض مع الجهات** وفق [INSTITUTIONAL_DATA_NEEDS.md](INSTITUTIONAL_DATA_NEEDS.md).
 9. **مراجعة الترجمة الإنجليزية** من مختصين في الزراعة والأرصاد والبيطرة. بعدها تُغيَّر `_review` في `en.json` ويُحذف تنبيه `page.unofficial`.
+
+## بعد حفظ المفتاحين
+
+الكود مختبر باستجابات وهمية فقط. تحقق من أول استجابة حقيقية قبل الاعتماد عليها.
+
+**IMERG:**
+1. `python3 import_imerg.py --probe` يطبع هطول كانون الثاني 2020 لكل محافظة بلا حفظ. قارنه بـ CHIRPS للشهر نفسه: فرق بأضعاف يعني خطأ في الوحدة أو ترتيب الأبعاد.
+2. `python3 import_imerg.py` للاستيراد الكامل، ثم `run.py --all --offline`.
+3. راجع `factor` لكل محافظة (نسبة النهائي إلى Late). القيم خارج 0.5–2 تُهمل آلياً.
+4. بعدها يدخل المصدر في `daily.py` كل 7 أيام تلقائياً، لأن الرمز محفوظ.
+
+ما تأكد من الخادم بلا رمز (2026-12-12): الأبعاد `[time][lon][lat]`، والوحدة mm/hr شهرياً وmm/day يومياً، وآخر شهري V07 هو أيلول 2025، واسم ملف Late تغيّر من V07B إلى V07C خلال 2026، فتُقرأ الأسماء من الفهرس. لا يُخلط الإصداران 07 و08.
+
+**الحرائق (الخطر `fire` معطّل: `"operational": false`):**
+1. `python3 import_firms.py` لآخر 13 شهراً، ثم افحص أعمدة الاستجابة وعدد خلايا المصادر الثابتة في البصرة وكركوك وميسان. المتوقع عشرات.
+2. `python3 import_firms.py --from 2012-01` للمناخ المرجعي.
+3. معايرة العتبات لكل محافظة وشهر. العتبات الحالية (3 و10 و30 كشفاً، أو 100 و500 MW) مبدئية.
+4. بروتوكول في `config/protocols.json` مع التفعيل، لا قبله: الاختبار يرفض بروتوكولاً لخطر معطّل.
+5. ثم `"operational": true` في commit مستقل.
 
 ## قواعد العمل
 
