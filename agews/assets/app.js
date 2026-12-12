@@ -6,22 +6,15 @@
   const A = window.AGEWS;
   if (!A) { document.body.innerHTML = '<p style="padding:30px">لم يُعثر على data.js. شغّل <code>python3 run.py</code> أولاً.</p>'; return; }
   const D = A.data, C = A.cfg, ORDER = A.order;
-  // ترجمة مركزية (agews/assets/i18n/*.json): لغة غير مكتملة لا تُفعَّل، والمفتاح الناقص يعود إلى العربية
-  const I18N = A.i18n || {};
-  const LANG = (() => { const l = localStorage.getItem('agews_lang'); return l && I18N[l] && I18N[l]._complete ? l : 'ar'; })();
-  const t = (key, vars) => {
-    const s = (I18N[LANG] || {})[key] ?? (I18N.ar || {})[key] ?? key;
-    return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s;
-  };
+  // لغة العرض (i18n.js): t لنصوص الواجهة، وtx لنصوص البيانات. لغة غير مكتملة لا تُفعَّل
+  const { t, tx, LANG, SEP, SEP2, TO } = window.AGEWS_I18N(A);
   const tr = t;   // للنطاقات التي تستخدم t اسماً لمهمة أو صف
-  document.documentElement.lang = LANG;
-  document.documentElement.dir = (I18N[LANG] || {})._dir || 'rtl';
   document.title = t('page.title');
-  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (t('page.unofficial')) { const n = $('langnote'); n.textContent = t('page.unofficial'); n.hidden = false; }
+  const esc = (s) => String(tx(s ?? '')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
-  const lvlName = (l, rec) => rec ? C.recovery.name : (l == null ? t('txt.ui.001') : C.levels[l].name);
+  const lvlName = (l, rec) => rec ? tx(C.recovery.name) : (l == null ? t('txt.ui.001') : tx(C.levels[l].name));
   const pill = (l, rec) => `<span class="pill" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
   const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
@@ -34,7 +27,7 @@
   const agency = (id) => P.agencies[id] || id || '';
   const protoActs = (k, l) => ((P.hazards[k] || {}).levels || {})[l] || (C.actions?.[k]?.[l] || []).map((d) => ({ do: d }));
   const hrs = (h) => (h >= 48 && h % 24 === 0 ? `${h / 24} ${t('txt.ui.002')}` : `${h} ${t('txt.ui.003')}`);
-  const actLi = (a) => `<li>${esc(a.do)}${a.lead ? ` <span class="muted">– ${esc(agency(a.lead))}${a.support?.length ? ` ${t('txt.ui.004')} ${a.support.map(agency).map(esc).join('، ')})` : ''}${t('txt.ui.005')} ${hrs(a.within_hours)}</span>` : ''}${a.finance ? ` <span class="tag">${t('txt.ui.006')}</span>` : ''}</li>`;
+  const actLi = (a) => `<li>${esc(a.do)}${a.lead ? ` <span class="muted">– ${esc(agency(a.lead))}${a.support?.length ? ` ${t('txt.ui.004')} ${a.support.map(agency).map(esc).join(SEP)})` : ''}${t('txt.ui.005')} ${hrs(a.within_hours)}</span>` : ''}${a.finance ? ` <span class="tag">${t('txt.ui.006')}</span>` : ''}</li>`;
   let gov = (active.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))[0] || {}).id;
 
   // ================================================================ الرأس
@@ -72,7 +65,7 @@
   function makeMap(el, colorOf, tipOf) {
     if (!window.L) { $(el).outerHTML = `<div class="mapfallback">${t('txt.ui.012')}</div>`; return null; }
     const map = L.map(el).setView([33.2, 43.9], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap · geoBoundaries (CC0)، Iraq CSO/OCHA (CC BY 3.0 IGO)' }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap · geoBoundaries (CC0), Iraq CSO/OCHA (CC BY 3.0 IGO)' }).addTo(map);
     const layer = L.layerGroup().addTo(map);
     const paint = () => {
       layer.clearLayers();
@@ -110,7 +103,7 @@
   // لا إنذار في المتاح، لكن خطراً آلياً واحداً على الأقل بلا بيانات: لا يُعرض بالأخضر
   const C_PARTIAL = '#b0bec5';
   const unsure = (r) => r.overall === 0 && r.coverage?.status !== 'complete';
-  const lvlLegend = () => [0, 1, 2, 3].map((l) => `<span><i style="background:${C.levels[l].color}"></i>${C.levels[l].name}</span>`).join('') + `<span><i style="background:var(--na)"></i>${t('txt.ui.001')}</span>`;
+  const lvlLegend = () => [0, 1, 2, 3].map((l) => `<span><i style="background:${C.levels[l].color}"></i>${tx(C.levels[l].name)}</span>`).join('') + `<span><i style="background:var(--na)"></i>${t('txt.ui.001')}</span>`;
   const HYDRO = { much_below: '#7f0000', below: '#ef6c00', normal: '#9e9e9e', above: '#64b5f6', much_above: '#0d47a1' };
   const HYDRO_NAME = { much_below: t('txt.ui.019'), below: t('txt.ui.020'), normal: t('txt.ui.021'), above: t('txt.ui.022'), much_above: t('txt.ui.023') };
 
@@ -126,10 +119,12 @@
   };
 
   // ================================================================ رسوم
+  // محور الزمن يتبع اتجاه القراءة: الأقدم يميناً بالعربية، ويساراً في لغات LTR
+  const RTL = document.documentElement.dir === 'rtl';
   const svgOpen = (W, H, extra = '') => `<svg viewBox="0 0 ${W} ${H}" width="100%" ${extra}>`;
   function lineChart(hist) {
     const W = 640, H = 210, P = { l: 34, r: 10, t: 12, b: 34 }, n = hist.length; if (!n) return '';
-    const x = (i) => W - P.r - (i * (W - P.l - P.r)) / Math.max(n - 1, 1); // اتجاه عربي: الأقدم يميناً
+    const step = (W - P.l - P.r) / Math.max(n - 1, 1), x = (i) => (RTL ? W - P.r - i * step : P.l + i * step);
     const y = (v) => P.t + ((3 - v) * (H - P.t - P.b - 14)) / 6;
     let s = svgOpen(W, H);
     [-2, -1, 0, 1, 2].forEach((v) => { s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#9aa4af' : '#e6eaef'}" stroke-dasharray="${v === -1 ? '4 3' : ''}"/><text x="${P.l - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${v}</text>`; });
@@ -149,7 +144,7 @@
     let s = `<div class="muted">${label}</div>` + svgOpen(W, H, 'style="max-width:620px"');
     series.forEach((d, i) => {
       const v = d[key]; if (v == null) return;
-      const xx = W - P - (i + 1) * bw;
+      const xx = RTL ? W - P - (i + 1) * bw : P + i * bw;
       s += `<rect x="${xx + 2}" y="${yy(v)}" width="${Math.max(bw - 4, 1)}" height="${H - P - yy(v)}" fill="${opts.color ? opts.color(d) : '#ef6c00'}" opacity=".8"><title>${d.t || d.w}: ${v}</title></rect>`;
       if (series.length <= 20) s += `<text x="${xx + bw / 2}" y="${yy(v) - 3}" font-size="9" text-anchor="middle">${Math.round(v)}</text>`;
       if (i % Math.ceil(series.length / 8) === 0) s += `<text x="${xx + bw / 2}" y="${H - 8}" font-size="9" text-anchor="middle" fill="#5f6b7a">${String(d.t || d.w).slice(5, 10)}</text>`;
@@ -163,10 +158,10 @@
     const S = w.series, W = 660, H = 240, P = { l: 46, r: 10, t: 14, b: 28 }, T = w.thresholds || {};
     const vals = S.map((s) => s.q).concat([T.p95, T.p99].filter(Boolean));
     const mx = Math.max(...vals) * 1.08, n = S.length;
-    const x = (i) => W - P.r - (i * (W - P.l - P.r)) / (n - 1), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
+    const step = (W - P.l - P.r) / (n - 1), x = (i) => (RTL ? W - P.r - i * step : P.l + i * step), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
     let s = svgOpen(W, H);
     const fc0 = S.findIndex((d) => d.fc);
-    if (fc0 >= 0) s += `<rect x="${x(n - 1)}" y="${P.t}" width="${x(fc0) - x(n - 1)}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">${t('txt.ui.034')}</text>`;
+    if (fc0 >= 0) s += `<rect x="${Math.min(x(fc0), x(n - 1))}" y="${P.t}" width="${Math.abs(x(fc0) - x(n - 1))}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">${t('txt.ui.034')}</text>`;
     [['p95', t('txt.ui.035'), '#f9a825'], ['p99', t('txt.ui.036'), '#ef6c00'], ['rp5', t('txt.ui.037'), '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
     [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
     let d = ''; S.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.q).toFixed(1)} `; });
@@ -179,7 +174,7 @@
     if (!rs) return `<p class="muted">${t('txt.ui.032')}</p>`;
     const M = rs.months, W = 640, H = 220, P = { l: 40, r: 10, t: 14, b: 28 };
     const mx = (Math.max(...M.map((m) => Math.max(m.p80 || 0, m.actual || 0))) * 1.1) || 1, n = M.length;
-    const x = (i) => W - P.r - 20 - (i * (W - P.l - P.r - 40)) / (n - 1), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
+    const step = (W - P.l - P.r - 40) / (n - 1), x = (i) => (RTL ? W - P.r - 20 - i * step : P.l + 20 + i * step), y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
     let s = svgOpen(W, H);
     const band = M.map((m, i) => `${x(i)},${y(m.p80)}`).join(' ') + ' ' + M.map((m, i) => `${x(i)},${y(m.p20)}`).reverse().join(' ');
     s += `<polygon points="${band}" fill="#e3f2fd"/>`;
@@ -195,7 +190,7 @@
 
   function evidenceHtml(z) {
     return (z.evidence || []).map((e) => {
-      const title = e.level === 'forecast' ? esc(e.label) : `${t('txt.ui.048')} ${C.levels[e.level].name}`;
+      const title = e.level === 'forecast' ? esc(e.label) : `${t('txt.ui.048')} ${tx(C.levels[e.level].name)}`;
       const conds = e.conditions.map((c) => {
         const st = c.met === null ? `<span class="na">${t('txt.ui.001')}</span>`
           : c.exploratory ? `<span class="na">${t('txt.ui.050', { v1: c.exploratory_met ? ` ${t('txt.ui.049')}` : '' })}</span>`
@@ -209,9 +204,9 @@
   // غياب البيانات لا يعني انخفاض الخطر: وسم صريح حين يُحسب المستوى الإجمالي من بعض المخاطر الآلية فقط
   function covTag(r) {
     const c = r.coverage; if (!c) return '';
-    const stale = (c.stale || []).length ? `<span class="tag" title="${t('txt.ui.055')} ${esc(c.stale.map((k) => C.hazards[k]?.name || k).join('، '))}">${t('txt.ui.056')}</span>` : '';
+    const stale = (c.stale || []).length ? `<span class="tag" title="${t('txt.ui.055')} ${esc(c.stale.map((k) => tx(C.hazards[k]?.name || k)).join(SEP))}">${t('txt.ui.056')}</span>` : '';
     if (c.status === 'complete') return stale;
-    const names = c.missing.map((k) => C.hazards[k]?.name || k).join('، ');
+    const names = c.missing.map((k) => tx(C.hazards[k]?.name || k)).join(SEP);
     return (c.status === 'none' ? `<span class="tag">${t('txt.ui.057')}</span>`
       : `<span class="tag" title="${t('txt.ui.058')} ${esc(names)}">${t('txt.ui.059')}</span>`) + stale;
   }
@@ -264,7 +259,7 @@
         <div class="layerbar">${Object.entries(LAYERS).map(([k, L]) => `<button data-layer="${k}" class="${k === layerKey ? 'on' : ''}">${esc(L.name)}</button>`).join('')}</div>
         <div id="map1" class="mapbox"></div><div class="legend">${LAYERS[layerKey].legend()}</div></section>
       <section class="card"><h2>${t('txt.overview.003')}</h2>
-        <div class="kpis">${[0, 1, 2, 3].map((l) => `<div class="kpi" style="background:${C.levels[l].color}"><b>${counts[l]}</b><span>${C.levels[l].name}</span></div>`).join('')}</div>
+        <div class="kpis">${[0, 1, 2, 3].map((l) => `<div class="kpi" style="background:${C.levels[l].color}"><b>${counts[l]}</b><span>${tx(C.levels[l].name)}</span></div>`).join('')}</div>
         <h3>${t('txt.overview.004')}${activeAlerts.length})</h3>
         ${activeAlerts.length ? `<table>${activeAlerts.slice(0, 10).map((a) => `<tr><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.overview.001')}</p>`}
         <p class="muted"><a href="#alerts">${t('txt.overview.005')}</a></p></section></div>
@@ -350,7 +345,7 @@
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>${t('txt.health.012')}</h2>
         ${rows.length ? `<table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.health.002')}</th><th>${t('txt.health.003')}</th><th>${t('txt.health.004')}</th><th>${t('txt.health.005')}</th><th>${t('txt.drought.002')}</th></tr>${rows.map(({ x, d }) => `<tr><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(d.name)}</td><td class="ltr">${esc(d.week)}${d.stale ? ` <span class="muted">${t('txt.health.001')}</span>` : ''}</td><td><b>${d.cases}</b></td><td>${fmt(d.baseline_mean)}</td><td>${pill(d.level)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.health.006')} <code>inputs/health_weekly.csv</code>.</p>`}
-        <h3>${t('txt.health.013')}</h3><table><tr><th>${t('txt.health.002')}</th><th>${t('txt.health.014')}</th><th>${t('txt.health.015')}</th></tr>${Object.values(dis).map((d) => `<tr><td>${esc(d.name)}</td><td>${d.immediate ? `${t('txt.health.007')} ${C.levels[d.immediate_level].name}` : `≥ ${d.min_cases} ${t('txt.health.008', { v1: C.hazards.health.sd_multipliers['1'] })}`}</td><td>${esc(d.link)}</td></tr>`).join('')}</table>
+        <h3>${t('txt.health.013')}</h3><table><tr><th>${t('txt.health.002')}</th><th>${t('txt.health.014')}</th><th>${t('txt.health.015')}</th></tr>${Object.values(dis).map((d) => `<tr><td>${esc(d.name)}</td><td>${d.immediate ? `${t('txt.health.007')} ${tx(C.levels[d.immediate_level].name)}` : `≥ ${d.min_cases} ${t('txt.health.008', { v1: C.hazards.health.sd_multipliers['1'] })}`}</td><td>${esc(d.link)}</td></tr>`).join('')}</table>
         <p class="muted">${t('txt.health.016')}</p></section>
       <section class="card"><h2>${esc(r.name)} ${pill(h.level)}</h2>
         ${(h.diseases || []).map((d) => bars(d.series, 'c', `${esc(d.name)} ${t('txt.health.009')}`, { zero: true, h: 140, color: (p) => (p.w === d.week && d.level ? C.levels[d.level].color : '#90a4ae'), thresholds: d.baseline_mean != null ? [{ v: d.baseline_mean, n: t('txt.health.010'), c: '#1f4e79' }] : [] })).join('') || `<p class="muted">${t('txt.health.011')}</p>`}
@@ -363,7 +358,7 @@
     const CS = D.connectors || [];
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>${esc(r.name)}${t('txt.environment.012')} ${pill(du.level)}</h2>
-        ${bars(du.series, 'max', t('txt.environment.001'), { zero: true, thresholds: C.hazards.dust.levels.map((b) => ({ v: b.any[0].value, n: C.levels[b.level].name, c: C.levels[b.level].color })) })}
+        ${bars(du.series, 'max', t('txt.environment.001'), { zero: true, thresholds: C.hazards.dust.levels.map((b) => ({ v: b.any[0].value, n: tx(C.levels[b.level].name), c: C.levels[b.level].color })) })}
         ${hazardCard(r, 'dust')}${hazardCard(r, 'salinity')}</section>
       <section class="card"><h2>${t('txt.environment.013')}</h2>
         ${CS.length ? `<table><tr><th>${t('txt.environment.008')}</th><th>${t('txt.environment.009')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.environment.010')}</th></tr>${CS.map((c) => {
@@ -396,7 +391,7 @@
         return '<li>' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + title + '</a>' : title) + ' <span class="muted">(' + meta + ')</span></li>';
       }).join('');
       const page = link(d.landing_page);
-      const pageLink = page ? '<a href="' + esc(page) + `${t('txt.sources.005')}</a>` : '—';
+      const pageLink = page ? '<a href="' + esc(page) + `" target="_blank" rel="noopener">${t('txt.sources.005')}</a>` : '—';
       const resourceBlock = resources ? `<details><summary>${t('txt.sources.006')}</summary><ul>` + resources + '</ul></details>' : `<div class="muted">${t('txt.sources.007')}</div>`;
       const errorBlock = d.resources_error ? '<div class="muted">' + esc(d.resources_error) + '</div>' : '';
       return '<tr>' +
@@ -431,8 +426,8 @@
         '<td><span class="pill" style="background:' + (styles[source.status] || 'var(--na)') + '">' + esc(source.status_ar) + '</span><div class="muted">' + esc(source.access_model_ar) + '</div></td>' +
         '<td>' + esc(source.verified_ar) + '</td>' +
         '<td>' + esc(source.next_step_ar) + '</td>' +
-        '<td>' + (href ? '<a href="' + esc(href) + `${t('txt.sources.010')}</a>` : '—') +
-          (api ? '<div><a href="' + esc(api) + `${t('txt.sources.011')}</a></div>` : `<div class="muted">${t('txt.sources.012')}</div>`) + '</td>' +
+        '<td>' + (href ? '<a href="' + esc(href) + `" target="_blank" rel="noopener">${t('txt.sources.010')}</a>` : '—') +
+          (api ? '<div><a href="' + esc(api) + `" target="_blank" rel="noopener">${t('txt.sources.011')}</a></div>` : `<div class="muted">${t('txt.sources.012')}</div>`) + '</td>' +
       '</tr>';
     }).join('');
     const AS = D.agri_sources || {};
@@ -452,14 +447,14 @@
           (s.http_status ? ' <span class="muted ltr">HTTP ' + esc(s.http_status) + '</span>' : '') + '</td>' +
         '<td>' + esc(qLabels[s.quality_status] || s.quality_status || '—') + (findings ? '<div class="muted">' + findings + '</div>' : '') + '</td>' +
         '<td class="ltr">' + esc(s.last_data_timestamp || '—') + '</td>' +
-        '<td>' + esc((s.hazards_supported || []).map((h) => (C.hazards[h] && C.hazards[h].name) || h).join('، ')) + '</td>' +
+        '<td>' + esc((s.hazards_supported || []).map((h) => tx((C.hazards[h] && C.hazards[h].name) || h)).join(SEP)) + '</td>' +
         '<td class="muted">' + esc(s.limitations || '') + '</td>' +
       '</tr>';
     }).join('');
     const orgRows = organizations.map((o) => {
       const href = link(o.datasets_url);
       return '<tr><td>' + esc(o.name_ar) + '</td><td>' + esc(o.name_en) + '</td><td>' + esc(o.dataset_count ?? 0) + '</td><td>' +
-        (href ? '<a href="' + esc(href) + `${t('txt.sources.014')}</a>` : '—') + '</td></tr>';
+        (href ? '<a href="' + esc(href) + `" target="_blank" rel="noopener">${t('txt.sources.014')}</a>` : '—') + '</td></tr>';
     }).join('');
     $('view').innerHTML =
       '<div class="grid top">' +
@@ -530,9 +525,9 @@
       <div class="haz-head"><b>${esc(a.hazard)} – <span class="gov" data-g="${esc(a.gov_id)}" style="cursor:pointer">${esc(a.gov)}</span></b><span>${pill(a.level)}</span></div>
       <p class="muted ltr" style="font-size:11px">${esc(a.id)}</p>
       <p><b>${t('alert.reason')}</b> ${esc(a.reason)}</p>
-      <p><b>${t('alert.confidence')}</b> <span style="color:${CONF_COLOR[a.confidence] || 'inherit'};font-weight:700">${esc(a.confidence)}</span> <span class="muted">(${a.confidence_reasons.map(esc).join('؛ ')})</span></p>
+      <p><b>${t('alert.confidence')}</b> <span style="color:${CONF_COLOR[a.confidence] || 'inherit'};font-weight:700">${esc(a.confidence)}</span> <span class="muted">(${a.confidence_reasons.map(esc).join(SEP2)})</span></p>
       <p><b>${t('alert.data_nature')}</b> ${esc(a.data_nature)} · <b>${t('alert.since')}</b> <span class="ltr">${esc(a.since.replace('T', ' '))}</span> · <b>${t('alert.valid_until')}</b> <span class="ltr">${esc(a.valid_until.replace('T', ' '))}</span></p>
-      <p><b>${t('alert.domains')}</b> ${a.domains.map(esc).join('، ')}</p>
+      <p><b>${t('alert.domains')}</b> ${a.domains.map(esc).join(SEP)}</p>
       <p><b>${t('alert.review')}</b> ${esc(a.review)} · <b>${t('alert.recommendation')}</b> <span class="muted">${esc(a.recommendation_status)}</span></p></div>`).join('');
   }
 
@@ -569,7 +564,7 @@
     const q = (s) => `"${safe(String(s ?? '')).replace(/"/g, '""')}"`;
     const head = [`# indicator=${id}`, `# name_ar=${m.name_ar || ''}`, `# unit=${m.unit || ''}`, `# source=${m.source || ''}`,
       `# validation_status=${m.validation_status || ''}`, `# generated=${D.generated}`].join('\n');
-    const rows = D.results.map((r) => { const c = indCell(r, id); return [r.id, r.name, c.value ?? '', c.state, t('state.' + c.state)].map(q).join(','); });
+    const rows = D.results.map((r) => { const c = indCell(r, id); return [r.id, tx(r.name), c.value ?? '', c.state, t('state.' + c.state)].map(q).join(','); });
     return '﻿' + head + '\ngov_id,gov,value,state,state_label\n' + rows.join('\n') + '\n';
   }
   V.indicators = () => {
@@ -589,7 +584,7 @@
     const counts = {}; D.results.forEach((r) => { const s = t('state.' + indCell(r, curInd).state); counts[s] = (counts[s] || 0) + 1; });
     const r0 = byId[gov];
     const hist = HIST_KEYS.includes(curInd) ? (hz(r0, 'drought').history || []) : [];
-    const histHtml = hist.length ? `<h3>${esc(t('ind.history_title', { n: hist.length, gov: r0.name }))}</h3><table><tr><th>${t('ind.col_month')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_drought_level')}</th></tr>${hist.slice().reverse().map((h) => `<tr><td class="ltr">${esc(h.m)}</td><td class="ltr">${fmt(h[curInd])}</td><td>${pill(h.level)}</td></tr>`).join('')}</table>` : '';
+    const histHtml = hist.length ? `<h3>${esc(t('ind.history_title', { n: hist.length, gov: tx(r0.name) }))}</h3><table><tr><th>${t('ind.col_month')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_drought_level')}</th></tr>${hist.slice().reverse().map((h) => `<tr><td class="ltr">${esc(h.m)}</td><td class="ltr">${fmt(h[curInd])}</td><td>${pill(h.level)}</td></tr>`).join('')}</table>` : '';
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>${t('ind.title')}</h2>
         <p><select id="indsel" style="max-width:100%">${opts}</select></p>
@@ -606,7 +601,7 @@
           <tr><th>${t('ind.threshold_method')}</th><td>${esc(m.threshold_method_ar || '—')}</td></tr>
           <tr><th>${t('ind.validation')}</th><td>${esc(ENUM('validation_status', m.validation_status))}</td></tr>
           <tr><th>${t('ind.suitability')}</th><td>${esc(ENUM('alert_suitability', m.alert_suitability))}</td></tr>
-          <tr><th>${t('ind.domains')}</th><td>${(m.agricultural_domain || []).map(esc).join('، ')}</td></tr>
+          <tr><th>${t('ind.domains')}</th><td>${(m.agricultural_domain || []).map(esc).join(SEP)}</td></tr>
           <tr><th>${t('ind.code')}</th><td class="ltr"><code>${esc(m.code_ref || '')}</code></td></tr>
         </table>
         <h3>${t('ind.rules_title')}</h3>${rules}</section>
@@ -632,7 +627,7 @@
         <h3>${t('txt.alerts.005')}</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : `<span class="muted">${t('txt.alerts.001')}</span>`}</p>
         <p class="muted">${t('txt.alerts.006')}</p></section>
       <section class="card"><h2>${t('txt.alerts.007')}</h2>
-        ${log.length ? `<table><tr><th>${t('txt.alerts.002')}</th><th>${t('txt.ui.090')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.alerts.003')}</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.alerts.004')}</p>`}</section></div>${tasksCard()}`;
+        ${log.length ? `<table><tr><th>${t('txt.alerts.002')}</th><th>${t('txt.ui.090')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.alerts.003')}</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ${TO} ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.alerts.004')}</p>`}</section></div>${tasksCard()}`;
     bindGov();
   };
 
@@ -705,7 +700,7 @@
       <section class="card"><h2>${t('txt.reports.015')}</h2>
         <p class="muted">${t('txt.reports.016')} <code>config/hazards.json</code>${t('txt.reports.017')}</p>
         ${ORDER.map((k) => { const H = C.hazards[k]; if (!H.levels) return `<details><summary>${esc(H.name)}</summary><p class="muted">${esc(H._note || '')}</p></details>`;
-          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? t('txt.reports.006') : t('txt.reports.007')}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>${c.validation === 'exploratory' ? ` <span class="tag">${t('txt.reports.008')}</span>` : ''}`).join('، ')}</li>`).join('');
+          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? t('txt.reports.006') : t('txt.reports.007')}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>${c.validation === 'exploratory' ? ` <span class="tag">${t('txt.reports.008')}</span>` : ''}`).join(SEP)}</li>`).join('');
           return `<details><summary>${esc(H.name)}</summary><ul>${lines}</ul>${H.persistence_months ? `<p class="muted">${t('txt.reports.009')} ${['1', '2', '3'].map((x) => H.persistence_months[x]).join('/')}</p>` : ''}</details>`; }).join('')}
         <h3>${t('txt.reports.018')}</h3><p class="muted">${t('txt.reports.016')} <code>config/protocols.json</code>. ${esc(P.status || '')}</p>
         ${ORDER.filter((k) => P.hazards[k]).map((k) => `<details><summary>${esc(C.hazards[k].name)}</summary>${['1', '2', '3'].map((l) => `<p>${pill(+l)}</p><ul>${protoActs(k, l).map(actLi).join('')}</ul>`).join('')}${(P.hazards[k].stand_down || []).length ? `<p><b>${t('txt.reports.010')}</b></p><ul>${P.hazards[k].stand_down.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</details>`).join('')}

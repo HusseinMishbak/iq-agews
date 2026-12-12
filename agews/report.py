@@ -1,11 +1,13 @@
 """بناء مخرجات المنظومة: لوحة HTML، ونشرة قابلة للطباعة، وتنبيهات CAP 1.2."""
 import json
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, unescape
 
 from . import alerts as AL
+from . import i18n
 from . import protocols
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -30,6 +32,26 @@ def reason_text(h, cfg):
                 if c.get("met"):
                     parts.append(f"{c['label']} = {c['value']} ({c['rule']})")
     return "؛ ".join(dict.fromkeys(parts))
+
+
+def add_english(xml):
+    """كتلة <info> ثانية بالإنجليزية (CAP 1.2 يسمح بتعددها): الحقول نفسها، والنصوص وحدها تُترجم."""
+    info = re.search(r"  <info>.*?</info>\n", xml, re.S)[0]
+
+    def text(m):
+        s = unescape(m[2])
+        if m[1] == "headline":                       # "المستوى: الخطر – المحافظة"
+            lvl, rest = s.split(": ", 1)
+            hz, gov = rest.rsplit(" – ", 1)
+            s = f"{i18n.tx(lvl)}: {i18n.tx(hz)} – {i18n.tx(gov)}"
+        elif m[1] == "instruction":
+            s = " | ".join(i18n.tx(x) for x in s.split(" | "))
+        else:
+            s = i18n.tx(s)
+        return f"<{m[1]}>{escape(s)}</{m[1]}>"
+    en = info.replace("<language>ar</language>", "<language>en</language>")
+    en = re.sub(r"<(event|headline|description|instruction|value|areaDesc)>(.*?)</\1>", text, en, flags=re.S)
+    return xml.replace(info, info + en)
 
 
 def build_cap(data, cfg, out):
@@ -67,7 +89,7 @@ def build_cap(data, cfg, out):
   <status>Test</status>
   <msgType>Alert</msgType>
   <scope>Restricted</scope>
-  <restriction>نموذج أولي للاختبار – ليس تنبيهاً رسمياً</restriction>
+  <restriction>نموذج أولي للاختبار – ليس تنبيهاً رسمياً / Prototype for testing – not an official alert</restriction>
   <info>
     <language>ar</language>
     <category>{CAP_CATEGORY[hz]}</category>
@@ -85,6 +107,8 @@ def build_cap(data, cfg, out):
   </info>
 </alert>
 """
+            if i18n.ready("en"):
+                xml = add_english(xml)
             fn = f"{ident}.xml"
             (cap_dir / fn).write_text(xml, "utf-8")
             files.append(fn)
@@ -152,10 +176,10 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
     stamp = data["generated"].replace(":", "").replace("-", "")
-    for name in ("index.html", "bulletin.html", "bulletin.js", "app.js", "style.css"):
+    for name in ("index.html", "bulletin.html", "bulletin.js", "i18n.js", "app.js", "style.css"):
         text = (ASSETS / name).read_text("utf-8")
         if name.endswith(".html"):
-            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js"):
+            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "i18n.js"):
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
     root = Path(__file__).resolve().parent.parent
