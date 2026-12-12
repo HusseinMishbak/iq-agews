@@ -1,0 +1,80 @@
+{
+ "_note": "سيناريوهات التمرين المكتبي لبروتوكول الجفاف التجريبي (المرحلة D). المحافظة والتواريخ افتراضية للتمرين، لا إنذار حقيقي. level: مستوى التشغيل الشهري. decide: قرار لجنة التفعيل في مهمة التأكيد (منفذ = موافقة، متعذر = رفض). report: تحديث جهة لحالة إجراء (action = رقمه في المستوى). by: معرّف المُبلِّغ؛ أعضاء اللجنة في approvers. tick: مرور الوقت دون حدث. expect: ما يجب أن يتحقق.",
+ "approvers": ["ex_committee_chair"],
+ "scenarios": [
+  {
+   "id": "full_cycle",
+   "name": "دورة كاملة: مراقبة ثم إنذار ثم تنبيه بموافقة اللجنة، ثم إيقاف",
+   "gov": {"id": "ninawa", "name": "نينوى"},
+   "hazard": "drought",
+   "events": [
+    {"at": "2027-02-01T08:00", "level": 1},
+    {"at": "2027-02-05T09:00", "report": {"level": 1, "action": 1, "status": "منفذ", "by": "ex_moa"}},
+    {"at": "2027-02-06T09:00", "report": {"level": 1, "action": 2, "status": "منفذ", "by": "ex_moa_ext"}},
+    {"at": "2027-03-01T08:00", "level": 2},
+    {"at": "2027-03-02T10:00", "decide": {"level": 2, "status": "منفذ", "by": "ex_committee_chair"}},
+    {"at": "2027-03-04T08:00", "report": {"level": 2, "action": 1, "status": "منفذ", "by": "ex_mowr"}},
+    {"at": "2027-03-04T09:00", "report": {"level": 2, "action": 3, "status": "منفذ", "by": "ex_moa"}},
+    {"at": "2027-03-08T08:00", "report": {"level": 2, "action": 2, "status": "منفذ", "by": "ex_moa"}},
+    {"at": "2027-04-01T08:00", "level": 3},
+    {"at": "2027-04-01T20:00", "decide": {"level": 3, "status": "منفذ", "by": "ex_committee_chair"}},
+    {"at": "2027-04-02T12:00", "report": {"level": 3, "action": 1, "status": "منفذ", "by": "ex_ncmc"}},
+    {"at": "2027-04-07T12:00", "report": {"level": 3, "action": 3, "status": "منفذ", "by": "ex_moa_vet"}},
+    {"at": "2027-04-12T12:00", "report": {"level": 3, "action": 2, "status": "منفذ", "by": "ex_molsa"}},
+    {"at": "2027-05-01T08:00", "level": 1}
+   ],
+   "expect": {"approved_levels": [2, 3], "rejected_levels": [], "stand_down": true, "all_on_time": true}
+  },
+  {
+   "id": "rejection",
+   "name": "رفض اللجنة: إنذار لا تراه اللجنة مبرراً",
+   "gov": {"id": "basra", "name": "البصرة"},
+   "hazard": "drought",
+   "events": [
+    {"at": "2027-03-01T08:00", "level": 2},
+    {"at": "2027-03-02T15:00", "decide": {"level": 2, "status": "متعذر", "by": "ex_committee_chair"}},
+    {"at": "2027-04-01T08:00", "level": 2},
+    {"at": "2027-05-01T08:00", "level": 0}
+   ],
+   "expect": {"approved_levels": [], "rejected_levels": [2], "stand_down": true, "all_on_time": true}
+  },
+  {
+   "id": "no_decision",
+   "name": "لا قرار من اللجنة خلال المهلة",
+   "gov": {"id": "diyala", "name": "ديالى"},
+   "hazard": "drought",
+   "events": [
+    {"at": "2027-03-01T08:00", "level": 2},
+    {"at": "2027-03-04T08:00", "tick": true}
+   ],
+   "expect": {"approved_levels": [], "rejected_levels": [], "stand_down": false, "all_on_time": false, "overdue_confirm": true}
+  },
+  {
+   "id": "unregistered_approver",
+   "name": "موافقة من شخص غير مسجَّل في اللجنة",
+   "gov": {"id": "wasit", "name": "واسط"},
+   "hazard": "drought",
+   "events": [
+    {"at": "2027-03-01T08:00", "level": 2},
+    {"at": "2027-03-01T12:00", "decide": {"level": 2, "status": "منفذ", "by": "ex_unknown"}}
+   ],
+   "expect": {"approved_levels": [], "rejected_levels": [], "stand_down": false, "all_on_time": true, "quality_issue": true}
+  },
+  {
+   "id": "late_action",
+   "name": "موافقة في الموعد وتنفيذ متأخر لإجراء ممول",
+   "gov": {"id": "anbar", "name": "الأنبار"},
+   "hazard": "drought",
+   "events": [
+    {"at": "2027-03-01T08:00", "level": 2},
+    {"at": "2027-03-01T18:00", "decide": {"level": 2, "status": "منفذ", "by": "ex_committee_chair"}},
+    {"at": "2027-03-02T08:00", "report": {"level": 1, "action": 1, "status": "منفذ", "by": "ex_moa"}},
+    {"at": "2027-03-02T09:00", "report": {"level": 1, "action": 2, "status": "منفذ", "by": "ex_moa_ext"}},
+    {"at": "2027-03-03T08:00", "report": {"level": 2, "action": 1, "status": "منفذ", "by": "ex_mowr"}},
+    {"at": "2027-03-06T08:00", "report": {"level": 2, "action": 3, "status": "منفذ", "by": "ex_moa"}},
+    {"at": "2027-03-12T08:00", "report": {"level": 2, "action": 2, "status": "منفذ", "by": "ex_moa"}}
+   ],
+   "expect": {"approved_levels": [2], "rejected_levels": [], "stand_down": false, "all_on_time": false, "late_actions": 2}
+  }
+ ]
+}
