@@ -7,6 +7,7 @@ from . import wapor as WP
 from . import verification as VF
 from . import cache as C
 from . import cds as CDS
+from . import cropmask as CM
 from . import exposure as EX
 from . import health as HL
 from . import indicators as I
@@ -209,7 +210,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         res["indicators"] = cur_ind
         # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً، يتأخر نحو شهرين ونصف، فلا يدخل قواعد المستوى
         ch = _safe(lambda g: CH.fetch(g, today), gov, kind="chirps", **kw)
-        if ch:
+        if ch and gov["id"] not in CM.outdated("chirps", S.CACHE):
             cm = I.monthly_precip(ch)
             spi_ch = I.standardized_index(cm, "p", 3, base, dh["min_clim_mm"])
             done = sorted(spi_ch)   # آخر شهر مكتمل، وقيمته None في الأشهر الجافة مناخياً
@@ -227,7 +228,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         # نسبة الأراضي الزراعية المجهدة: سياق فقط، من أرشيف VHI نفسه فلا تُعدّ دليلاً إضافياً
         ex = EX.context(asis_series, gov["id"], today, base)
         if ex:
-            res["exposure"] = {**ex, "boundary_issue": gov.get("boundary_issue_ar")}
+            res["exposure"] = ex
             res["indicators"]["vhi_stress_share"] = None if ex["stale"] else ex["pct"]
         if cur in crop_share:
             res["dry_cropland_share"] = {"month": cur, "pct": crop_share[cur], "points": SC.N_POINTS}

@@ -14,7 +14,7 @@
     {"id": "salahaddin",  "name": "صلاح الدين",   "zone": "central",       "lat": 34.61, "lon": 43.68, "river_point": [34.60, 43.69], "river": "دجلة",   "pilot": true},
     {"id": "diyala",      "name": "ديالى",        "zone": "central",       "lat": 33.75, "lon": 44.64, "river_point": [33.75, 44.62], "river": "ديالى", "pilot": false},
     {"id": "anbar",       "name": "الأنبار",      "zone": "central",       "lat": 33.42, "lon": 43.30, "river_point": [33.43, 43.28], "river": "الفرات", "pilot": true},
-    {"id": "baghdad",     "name": "بغداد",        "zone": "central",       "lat": 33.31, "lon": 44.37, "river_point": [33.34, 44.39], "river": "دجلة", "pilot": false, "boundary_issue_ar": "الحدود المستخدمة تغطي مدينة بغداد فقط؛ المحمودية والمدائن وأغلب الكاظمية خارجها"},
+    {"id": "baghdad",     "name": "بغداد",        "zone": "central",       "lat": 33.31, "lon": 44.37, "river_point": [33.34, 44.39], "river": "دجلة", "pilot": false},
     {"id": "babil",       "name": "بابل",         "zone": "central",       "lat": 32.48, "lon": 44.43, "river_point": [32.78, 44.29], "river": "الفرات", "pilot": false},
     {"id": "karbala",     "name": "كربلاء",       "zone": "central",       "lat": 32.62, "lon": 44.02, "river_point": [32.55, 44.22], "river": "الفرات", "pilot": false},
     {"id": "wasit",       "name": "واسط",         "zone": "central",       "lat": 32.51, "lon": 45.82, "river_point": [32.50, 45.82], "river": "دجلة", "pilot": false},

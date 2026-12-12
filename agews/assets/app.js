@@ -68,7 +68,7 @@
   function makeMap(el, colorOf, tipOf) {
     if (!window.L) { $(el).outerHTML = '<div class="mapfallback">الخريطة تحتاج اتصالاً بالإنترنت لتحميل مكتبة الخرائط.</div>'; return null; }
     const map = L.map(el).setView([33.2, 43.9], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap · geoBoundaries (CC0)، Iraq CSO/OCHA (CC BY 3.0 IGO)' }).addTo(map);
     const layer = L.layerGroup().addTo(map);
     const paint = () => {
       layer.clearLayers();
@@ -285,8 +285,8 @@
     if (!rows.length) return '';
     return `<section class="card" style="margin-top:18px"><h2>${t('exposure.title')}</h2>
       <table><tr><th>${t('exposure.gov')}</th><th>${t('exposure.share')}</th><th>${t('exposure.ci')}</th><th>${t('exposure.usual')}</th><th>${t('exposure.rank')}</th><th>${t('exposure.points')}</th></tr>
-      ${rows.map((x) => { const e = hz(x, 'drought').exposure; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}${e.boundary_issue ? ` <span class="tag" title="${esc(e.boundary_issue)}">${t('exposure.boundary')}</span>` : ''}</td><td><b class="ltr">${e.pct}%</b> <span class="muted ltr">${esc(e.month)}</span>${e.stale ? ` <span class="tag">${t('state.old_value')}</span>` : ''}</td><td class="ltr">${e.ci95[0]}–${e.ci95[1]}%</td><td class="ltr">${e.usual_pct == null ? '—' : e.usual_pct + '%'}</td><td class="ltr">${e.years_below_pct == null ? '—' : e.years_below_pct + '%'}</td><td class="ltr">${e.points}/${e.points_total}</td></tr>`; }).join('')}</table>
-      ${rows.filter((x) => hz(x, 'drought').exposure.boundary_issue).map((x) => `<p style="color:var(--l2)"><b>${esc(x.name)}:</b> ${esc(hz(x, 'drought').exposure.boundary_issue)}.</p>`).join('')}<p class="muted">${t('exposure.note')}</p></section>`;
+      ${rows.map((x) => { const e = hz(x, 'drought').exposure; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td><b class="ltr">${e.pct}%</b> <span class="muted ltr">${esc(e.month)}</span>${e.stale ? ` <span class="tag">${t('state.old_value')}</span>` : ''}</td><td class="ltr">${e.ci95[0]}–${e.ci95[1]}%</td><td class="ltr">${e.usual_pct == null ? '—' : e.usual_pct + '%'}</td><td class="ltr">${e.years_below_pct == null ? '—' : e.years_below_pct + '%'}</td><td class="ltr">${e.points}/${e.points_total}</td></tr>`; }).join('')}</table>
+      <p class="muted">${t('exposure.note')}</p></section>`;
   }
   V.drought = () => {
     const r = byId[gov], dr = hz(r, 'drought');

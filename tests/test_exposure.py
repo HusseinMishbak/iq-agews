@@ -3,7 +3,6 @@ import unittest
 from datetime import date
 
 from agews import asis, exposure as EX
-from tests.test_scenarios import GCFG
 from assess_exposure import auc
 
 TODAY, BASE = date(2026, 12, 12), [1991, 2020]
@@ -39,10 +38,6 @@ class ExposureTest(unittest.TestCase):
     def test_interval(self):
         self.assertEqual(EX.wilson(0.0, 50), [0, 7])
         self.assertEqual(EX.wilson(50.0, 100), [40, 60])
-
-    def test_known_boundary_problem_is_attached_to_the_governorate(self):
-        govs = {g["id"]: g for g in GCFG["governorates"]}
-        self.assertIn("boundary_issue_ar", govs["baghdad"])
 
     def test_archive_exposes_sample_size(self):
         self.assertIn("vhi_n", asis.monthly_series())

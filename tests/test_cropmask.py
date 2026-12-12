@@ -53,15 +53,73 @@ class BuildTest(unittest.TestCase):
             self.assertTrue(all(M.contains(bounds[gid], x, y) for x, y in p), gid)
 
 
+class RevisionTest(unittest.TestCase):
+    """تغيّرت حدود محافظة: بياناتها القديمة لا تُستخدم، ويُعاد جلبها وحدها."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.d = Path(t.name)
+        self.pts = self.d / "points.json"
+        self.write("2026-12-12")
+
+    def write(self, rev):
+        g = {"a": {"step": 1, "points": [[1, 1]]}, "b": {"step": 1, "points": [[2, 2]], "revised": rev}}
+        self.pts.write_text(json.dumps({"governorates": g}))
+
+    def test_old_data_is_outdated_until_stamped(self):
+        self.assertEqual(M.outdated("x", self.d, self.pts), {"b"})
+        M.stamp("x", ["a", "b"], self.d, self.pts)
+        self.assertEqual(M.outdated("x", self.d, self.pts), set())
+        self.assertEqual(M.outdated("y", self.d, self.pts), {"b"})     # لكل منتج ختمه
+        self.write("2027-01-01")
+        self.assertEqual(M.outdated("x", self.d, self.pts), {"b"})     # مراجعة لاحقة
+
+    def test_revise_stamps_only_changed_governorates(self):
+        new = {"a": {"step": 1, "grid": 9, "points": [[1, 1]]}, "b": {"step": 1, "grid": 9, "points": [[3, 3]]}}
+        with mock.patch.object(M, "build", lambda *a, **k: new):
+            self.assertEqual(M.revise(None, 0, "2027-02-02", self.pts), ["b"])
+        self.assertEqual(M.revisions(self.pts), {"b": "2027-02-02"})
+
+    def test_asis_reimports_only_the_changed_governorate(self):
+        (self.d / "asis_vhi_v2.json").write_text(json.dumps({"2020-01": {g: {"mean": 0.9, "stress_pct": 0, "n": 1} for g in "ab"}}))
+        (self.d / "asis_asi_v2.json").write_text(json.dumps({"2020-01": {"_seasons": ["GS1"], "a": {"GS1": 1.0}, "b": {"GS1": 1.0}}}))
+        asked = []
+
+        def sample(service, oid, pts, chunk=1000):
+            asked.append(pts)
+            return {i: 0.2 if service == "VHI_M" else 50.0 for i in range(len(pts))}
+
+        def catalog(service, where):
+            return [{"OBJECTID": 1, "Name": "VHI-M.2020-01" if service == "VHI_M" else "ASI-D.2020-01-D3.GS1.LC-C"}]
+        real = {k: getattr(M, k) for k in ("load", "outdated", "stamp")}
+        with mock.patch.object(A, "CACHE", self.d), mock.patch.object(A, "sample_many", sample), mock.patch.object(A, "catalog", catalog), \
+                mock.patch.object(M, "load", lambda: real["load"](self.pts)), \
+                mock.patch.object(M, "outdated", lambda p, c: real["outdated"](p, c, self.pts)), \
+                mock.patch.object(M, "stamp", lambda p, g, c: real["stamp"](p, g, c, self.pts)):
+            self.assertNotIn("b", A.monthly_series()["vhi"])            # قبل الجلب: غياب لا قيمة خاطئة
+            A.import_archive([{"id": "a"}, {"id": "b"}], log=lambda *_: None)
+            s = A.monthly_series()
+        self.assertEqual(asked, [[[2, 2]], [[2, 2]]])
+        self.assertEqual((s["vhi"]["a"]["2020-01"], s["vhi"]["b"]["2020-01"]), (0.9, 0.2))
+        self.assertEqual((s["asi"]["a"]["2020-01"], s["asi"]["b"]["2020-01"]), (1.0, 50.0))
+        self.assertFalse(list(self.d.glob("part_*")))
+
+    def test_baghdad_covers_its_agricultural_districts(self):
+        b = M.load_boundaries()
+        for name, xy in {"المحمودية": (44.36, 33.06), "المدائن": (44.58, 33.10), "أبو غريب": (44.18, 33.30)}.items():
+            self.assertEqual([g for g in b if M.contains(b[g], *xy)], ["baghdad"], name)
+
+
 class AsisVersionTest(unittest.TestCase):
     def test_v2_archive_preferred_and_not_mixed(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(A, "CACHE", Path(d)):
-            (Path(d) / "asis_vhi.json").write_text(json.dumps({"2020-01": {"anbar": {"mean": 0.1, "stress_pct": 90}}}))
+            (Path(d) / "asis_vhi.json").write_text(json.dumps({"2020-01": {"ninawa": {"mean": 0.1, "stress_pct": 90}}}))
             self.assertEqual(A.monthly_series()["method"], "centroid_grid_5x5")
-            (Path(d) / "asis_vhi_v2.json").write_text(json.dumps({"2020-01": {"anbar": {"mean": 0.5, "stress_pct": 10}}}))
+            (Path(d) / "asis_vhi_v2.json").write_text(json.dumps({"2020-01": {"ninawa": {"mean": 0.5, "stress_pct": 10}}}))
             s = A.monthly_series()
             self.assertEqual(s["method"], "cropland_mask_adm1")
-            self.assertEqual(s["vhi"]["anbar"]["2020-01"], 0.5)
+            self.assertEqual(s["vhi"]["ninawa"]["2020-01"], 0.5)
 
     def test_sample_many_chunks_and_reindexes(self):
         seen = []
