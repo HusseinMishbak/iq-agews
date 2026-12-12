@@ -62,12 +62,15 @@ def main():
     a = ap.parse_args()
     govs = json.loads((ROOT / "config/governorates.json").read_text("utf-8"))["governorates"]
     pts = cropmask.load()
+    old = cropmask.outdated("era5land_crop", CACHE)   # تغيّرت نقاطها: السلسلة المخزنة لنقطة أخرى
     target = {g["id"]: medoid(pts[g["id"]]) for g in govs}
+
+    done = []
 
     def one(g):
         p = CACHE / f"era5land_crop_{g['id']}.json"
         src = CACHE / f"archive_era5land_{g['id']}.json"
-        if a.offline or p.exists() or not src.exists():
+        if a.offline or (p.exists() and g["id"] not in old) or not src.exists():
             return
         end = json.loads(src.read_text("utf-8"))["time"][-1]
         lon, lat = target[g["id"]]
@@ -76,16 +79,19 @@ def main():
                 "variable": ["total_precipitation", "volumetric_soil_water_level_1"], "location": {"longitude": lon, "latitude": lat},
                 "date": [f"1991-01-01/{end}"], "data_format": "csv"}, log=lambda *_: None, max_wait=3600)
             p.write_text(json.dumps(EL.daily(EL.parse_csvs(cds.csv_texts(raw)), lat)), "utf-8")
+            done.append(g["id"])
             print("نقطة زراعية:", g["id"], flush=True)
         except Exception as e:  # noqa: BLE001 – تُعاد في التشغيل التالي
             print(g["id"], type(e).__name__, e, flush=True)
 
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(1) as ex:   # CDS يرفض الطلبات المتوازية لهذه المجموعة
         list(ex.map(one, govs))
+    cropmask.stamp("era5land_crop", done, CACHE)
+    old = cropmask.outdated("era5land_crop", CACHE)
     rows = {}
     for g in govs:
         p, src = CACHE / f"era5land_crop_{g['id']}.json", CACHE / f"archive_era5land_{g['id']}.json"
-        if p.exists() and src.exists():
+        if p.exists() and src.exists() and g["id"] not in old:
             pt = target[g["id"]]
             rows[g["id"]] = {"point": pt, "distance_km": round(km(pt, [g["lon"], g["lat"]])),
                              **compare(json.loads(src.read_text("utf-8")), json.loads(p.read_text("utf-8")))}

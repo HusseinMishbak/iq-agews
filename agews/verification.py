@@ -208,6 +208,30 @@ def summarize(per_gov):
     return {"leads": leads, "heat_level": {n: pool([x["heat_level"][n] for x in g]) for n in ("1", "2", "3")}}
 
 
+MIN_GOVS_EVENT = 3
+
+
+def spatial_hits(rows_by_gov, level, min_govs=MIN_GOVS_EVENT):
+    """الإصابة المكانية: في كل يوم إصدار تحقق بعده المستوى في min_govs محافظات فأكثر، كم منها حددها التوقع؟
+
+    pod: متوسط (محافظات أصابها التوقع / محافظات متأثرة). overlap: المشترك / اتحاد المتوقع والمتأثر، ويعاقب التوسع الزائد.
+    نوافذ الأيام المتتالية متداخلة، فعدد الأيام ليس عدد أحداث مستقلة."""
+    days = {}
+    for gid, rows in rows_by_gov.items():
+        for d, f, o in rows:
+            days.setdefault(d, []).append((gid, f >= level, o >= level))
+    pods, over, whole = [], [], 0
+    for rs in days.values():
+        obs, fc = {g for g, _, o in rs if o}, {g for g, f, _ in rs if f}
+        if len(rs) == len(rows_by_gov) and len(obs) >= min_govs:
+            pods.append(len(obs & fc) / len(obs))
+            over.append(len(obs & fc) / len(obs | fc))
+            whole += not obs & fc
+    n = len(pods)
+    return {"days": n, "min_govs": min_govs, "pod": round(sum(pods) / n, 2) if n else None,
+            "overlap": round(sum(over) / n, 2) if n else None, "days_fully_missed": whole}
+
+
 def winter_bias(gov_id, path=None):
     """انحياز الصغرى الشهري للمحافظة إن اجتاز الاختبار خارج العينة، وإلا None."""
     b = (load(path or BIAS) or {}).get("governorates", {}).get(gov_id)

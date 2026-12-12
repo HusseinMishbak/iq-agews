@@ -68,7 +68,7 @@
   function makeMap(el, colorOf, tipOf) {
     if (!window.L) { $(el).outerHTML = '<div class="mapfallback">الخريطة تحتاج اتصالاً بالإنترنت لتحميل مكتبة الخرائط.</div>'; return null; }
     const map = L.map(el).setView([33.2, 43.9], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 10, attribution: '© OpenStreetMap · geoBoundaries (CC0)، Iraq CSO/OCHA (CC BY 3.0 IGO)' }).addTo(map);
     const layer = L.layerGroup().addTo(map);
     const paint = () => {
       layer.clearLayers();
@@ -280,6 +280,14 @@
       ${rows.map((x) => { const w = hz(x, 'drought').wapor; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td>${cell(w.aeti, 'mm')}${cell(w.npp, 'gC/m²')}${cell(w.rsm, '%', 100)}</tr>`; }).join('')}</table>
       <p class="muted">${t('wapor.note')}</p></section>`;
   }
+  function exposureCard() {
+    const rows = active.filter((x) => hz(x, 'drought').exposure).sort((a, b) => hz(b, 'drought').exposure.pct - hz(a, 'drought').exposure.pct);
+    if (!rows.length) return '';
+    return `<section class="card" style="margin-top:18px"><h2>${t('exposure.title')}</h2>
+      <table><tr><th>${t('exposure.gov')}</th><th>${t('exposure.share')}</th><th>${t('exposure.ci')}</th><th>${t('exposure.usual')}</th><th>${t('exposure.rank')}</th><th>${t('exposure.points')}</th></tr>
+      ${rows.map((x) => { const e = hz(x, 'drought').exposure; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td><b class="ltr">${e.pct}%</b> <span class="muted ltr">${esc(e.month)}</span>${e.stale ? ` <span class="tag">${t('state.old_value')}</span>` : ''}</td><td class="ltr">${e.ci95[0]}–${e.ci95[1]}%</td><td class="ltr">${e.usual_pct == null ? '—' : e.usual_pct + '%'}</td><td class="ltr">${e.years_below_pct == null ? '—' : e.years_below_pct + '%'}</td><td class="ltr">${e.points}/${e.points_total}</td></tr>`; }).join('')}</table>
+      <p class="muted">${t('exposure.note')}</p></section>`;
+  }
   V.drought = () => {
     const r = byId[gov], dr = hz(r, 'drought');
     const months = ((active.find((x) => hz(x, 'drought').history) || {}).hazards?.drought?.history || []).map((h) => h.m);
@@ -299,7 +307,7 @@
       <section class="card" style="margin-top:18px"><h2>جدول المؤشرات لكل المحافظات</h2>
         <table><tr><th>المحافظة</th><th>المستوى</th><th>SPI-1</th><th>SPI-3</th><th>SPI-6</th><th>SPEI-3</th><th>SPEI-6</th><th>رطوبة التربة (مئين)</th><th>تصريف النهر (مئين)</th><th>VHI</th><th>ASI %</th><th>التوقع الموسمي %</th></tr>
         ${active.map((x) => { const d = hz(x, 'drought'), i = d.indicators || {}; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${pill(d.level, d.recovery)}</td>${['spi1', 'spi3', 'spi6', 'spei3', 'spei6'].map((k) => `<td style="background:${i[k] == null ? 'transparent' : bin(i[k], SPI_BINS) + '33'}">${fmt(i[k])}</td>`).join('')}<td>${fmt(i.sm_pct)}</td><td>${fmt(i.q30_pct)}</td><td style="background:${i.vhi == null ? 'transparent' : bin(i.vhi, VHI_BINS) + '55'}">${fmt(i.vhi)}</td><td style="background:${i.asi == null ? 'transparent' : bin(i.asi, ASI_BINS) + '55'}">${fmt(i.asi)}</td><td>${fmt(d.seasonal?.pct_normal)}</td></tr>`; }).join('')}</table>
-        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، ${r.asis_method === 'cropland_mask_adm1' ? 'على نقاط الأراضي الزراعية داخل حدود المحافظة' : 'تقريب بشبكة نقاط حول مركز المحافظة'}). ASI فارغ خارج الموسم الزراعي.</p></section>${waporCard()}`;
+        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، ${r.asis_method === 'cropland_mask_adm1' ? 'على نقاط الأراضي الزراعية داخل حدود المحافظة' : 'تقريب بشبكة نقاط حول مركز المحافظة'}). ASI فارغ خارج الموسم الزراعي.</p></section>${exposureCard()}${waporCard()}`;
     let idx = months.length - 1;
     const m = makeMap('map2', (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? lvlColor(h.level) : 'var(--na)'; }, (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? `${lvlName(h.level)} · SPI-3 ${fmt(h.spi3)}` : 'لا بيانات'; });
     $('tslider').addEventListener('input', (e) => { idx = +e.target.value; $('tlabel').textContent = months[idx]; m && m.paint(); });

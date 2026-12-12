@@ -87,7 +87,7 @@ def fetch(gid, points, today=None, client=None, root=None, log=print):
                     rec["monthly"][m] = round(sum(v) / len(v), 5)
             log(f"  رطوبة زراعية {gid} {xy}: حتى {max(rec['monthly'], default='—')}")
         out.append(rec)
-        rest = [p for k, p in known.items() if k not in {tuple(r["point"]) for r in out}]
+        rest = [{**p, "weight": 0} for k, p in known.items() if k not in {tuple(r["point"]) for r in out}]
         p = _path(gid, root)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps({"points": out + rest}, ensure_ascii=False), "utf-8")
@@ -96,7 +96,7 @@ def fetch(gid, points, today=None, client=None, root=None, log=print):
 
 def percentiles(d, base):
     """(مئين المتوسط المرجَّح شهرياً، نسبة الوزن الزراعي الذي مئينه ≤ 20)."""
-    pts = [p for p in (d or {}).get("points", []) if p["monthly"]]
+    pts = [p for p in (d or {}).get("points", []) if p["monthly"] and p.get("weight", 1)]
     if len(pts) < MIN_POINTS:
         return {}, {}
     months = sorted({m for p in pts for m in p["monthly"]})

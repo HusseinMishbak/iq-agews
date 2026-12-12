@@ -119,6 +119,33 @@ def _files(version):
 
 
 def import_archive(govs, start_year=1991, log=print, points=None):
+    """يجلب ما ينقص للجميع، ثم يعيد جلب المحافظات التي تغيّرت نقاطها كاملةً في ملف تجهيز ويدمجها دفعة واحدة."""
+    from . import cropmask
+    fresh = not _load(_files(2)[0])
+    stats = _import(govs, start_year, log, points)
+    if points is not None or not cropmask.load():
+        return stats
+    redo = set() if fresh else cropmask.outdated("asis", CACHE) & {g["id"] for g in govs}
+    if redo:
+        log(f"  إعادة جلب لتغيّر النقاط: {'، '.join(sorted(redo))}")
+        pts = cropmask.load()
+        part = tuple(f"part_{f}" for f in _files(2))
+        _import([g for g in govs if g["id"] in redo], start_year, log, {gid: pts[gid] for gid in redo}, part)
+        for name, pname in zip(_files(2), part):
+            main, new = _load(name), _load(pname)
+            for month, rec in main.items():   # أشهر الملف الرئيس فقط: شهر جديد يُجلب لاحقاً لكل المحافظات
+                for gid in redo:
+                    rec.pop(gid, None)
+                    if gid in new.get(month, {}):
+                        rec[gid] = new[month][gid]
+            _save(name, main)
+    cropmask.stamp("asis", [g["id"] for g in govs], CACHE)
+    for f in _files(2):
+        (CACHE / f"part_{f}").unlink(missing_ok=True)
+    return stats
+
+
+def _import(govs, start_year, log, points, files=None):
     """يسحب ما ينقص من الأرشيف ويعيد عدد الأشهر الجديدة لكل منتج.
 
     points: {gov_id: [[lon, lat], ...]} نقاط الأراضي الزراعية (v2). None → يُقرأ من config،
@@ -127,7 +154,7 @@ def import_archive(govs, start_year=1991, log=print, points=None):
     points = points if points is not None else cropmask.load()
     version = 2 if points else 1
     pts, owner = cropland_grid(govs, points) if points else grid(govs)
-    vhi_file, asi_file = _files(version)
+    vhi_file, asi_file = files or _files(version)
     log(f"  ASIS v{version}: {len(pts)} نقطة")
     gids = [g["id"] for g in govs]
     stats = {}
@@ -183,15 +210,20 @@ def monthly_series():
     v2 (الأراضي الزراعية) إن وُجد أرشيفها، وإلا v1. لا خلط بين الطريقتين."""
     version = 2 if (CACHE / _files(2)[0]).exists() else 1
     vhi, asi = _load(_files(version)[0]), _load(_files(version)[1])
-    out = {"vhi": {}, "vhi_stress": {}, "asi": {},
+    out = {"vhi": {}, "vhi_stress": {}, "vhi_n": {}, "asi": {},
            "method": "cropland_mask_adm1" if version == 2 else "centroid_grid_5x5"}
+    from . import cropmask
+    old = cropmask.outdated("asis", CACHE) if version == 2 else set()
     for month, rec in vhi.items():
         for gid, v in rec.items():
+            if gid in old:
+                continue
             out["vhi"].setdefault(gid, {})[month] = v["mean"]
             out["vhi_stress"].setdefault(gid, {})[month] = v["stress_pct"]
+            out["vhi_n"].setdefault(gid, {})[month] = v.get("n", 0)
     for month, rec in asi.items():
         for gid, v in rec.items():
-            if gid.startswith("_") or not v:
+            if gid.startswith("_") or not v or gid in old:
                 continue
             out["asi"].setdefault(gid, {})[month] = max(v.values())
     return out

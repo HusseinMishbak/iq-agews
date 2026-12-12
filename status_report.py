@@ -93,6 +93,12 @@ def main():
         o += table(["الوحدة", "إصابات", "فائتة", "كاذبة", "POD", "FAR", "CSI"],
                    [[n, m["tp"], m["fn"], m["fp"], pct(m["pod"]), pct(m["far"]), m["csi"]] for n, m in
                     (("محافظة × موسم", ic["by_gov"]), ("وطني: نصف المحافظات فأكثر", ic["national"]))])
+    ex = [(r["name"], e) for r in (site["data"]["results"] if site else []) if (e := r.get("hazards", {}).get("drought", {}).get("exposure"))]
+    if ex:
+        o += ["### نسبة الأراضي الزراعية تحت إجهاد نباتي (سياق فقط)", "", "نسبة النقاط الزراعية التي يقل فيها VHI عن 0.35. ليست ضرراً ولا مساحة مزروعة.", ""]
+        o += table(["المحافظة", "الشهر", "النسبة", "فاصل 95%", "المعتاد لهذا الشهر", "النقاط"],
+                   [[n, e["month"], f"{e['pct']}%", f"{e['ci95'][0]}–{e['ci95'][1]}%", "—" if e["usual_pct"] is None else f"{e['usual_pct']}%", f"{e['points']}/{e['points_total']}"]
+                    for n, e in sorted(ex, key=lambda t: -t[1]["pct"])])
     ch = [(r["name"], c["agreement"]) for r in (site["data"]["results"] if site else [])
           if (c := r.get("hazards", {}).get("drought", {}).get("chirps")) and c.get("agreement")]
     if ch:
@@ -115,6 +121,10 @@ def main():
                    [[k, L["tmax"]["bias"], L["tmax"]["mae"], L["tmin"]["bias"], L["tmin"]["mae"]] for k, L in P["leads"].items()])
         o += table(["مستوى الحر (نافذة 7 أيام)", "إصابات", "فائتة", "كاذبة", "POD", "FAR", "CSI"],
                    [[cfg["levels"][k]["name"], m["hits"], m["misses"], m["false_alarms"], pct(m["pod"]), pct(m["far"]), m["csi"]] for k, m in P["heat_level"].items()])
+        if P.get("heat_spatial"):
+            o += table(["الإصابة المكانية للحر", "أيام إصدار", "محافظات متأثرة حددها التوقع", "تطابق الخريطة", "أيام فاتت كلياً"],
+                       [[cfg["levels"][k]["name"], s["days"], pct(s["pod"]), pct(s["overlap"]), s["days_fully_missed"]] for k, s in P["heat_spatial"].items()])
+            o += [f"أيام تأثرت فيها {P['heat_spatial']['1']['min_govs']} محافظات فأكثر. نوافذ الأيام المتتالية متداخلة، فهي ليست أحداثاً مستقلة. Brier وReliability لا تُحسبان: التوقع المستخدم حتمي بلا احتمالات.", ""]
         bt = fs.get("bias_trial")
         if bt:
             o += [f"#### تصحيح انحياز الحرارة: اختبار على ما بعد {bt['split']} فقط", "",
@@ -124,6 +134,13 @@ def main():
                         for hz, n in (("heat", "الحر"), ("winter_cold", "برد الشتاء النادر")) for k in "12"
                         for r, lab in (("raw", "خام"), ("corrected", "مصحَّح في كل المحافظات"), ("operational", "كما يعمل فعلاً"))
                         if hz in bt[r] for m in [bt[r][hz][k]]])
+    ra = load("config/river_assessment.json")
+    if ra:
+        o += ["### اتساق نقاط GloFAS على الأنهار", "", "النموذج مقابل نفسه، لا مقابل محطات. نسبة المتوسط: المصب ÷ المنبع. ثباتها على الفرات يعني أن النموذج لا يُظهر أثر السحب للري، فتصريفه ليس المياه المتاحة فعلاً. "
+              "والنقاط المتجاورة شبه متطابقة، فليست أدلة مستقلة عن بعضها.", ""]
+        nm = {g["id"]: g["name"] for g in govs}
+        o += table(["النهر", "من", "إلى", "الارتباط", "التأخر (يوم)", "نسبة المتوسط"],
+                   [[k["river"], nm[k["up"]], nm[k["down"]], k["r"], k["lag_days"], k["mean_ratio"]] for k in ra["links"]])
     h = pf.get("hindcast") or {}
     if h:
         o += ["### تكرار تجاوز العتبات على إعادة التحليل (لا يقيس مهارة التوقع)", ""]

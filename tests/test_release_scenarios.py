@@ -218,6 +218,21 @@ class ForecastSkillTest(unittest.TestCase):
         self.assertEqual((c["pod"], c["far"], c["csi"], c["frequency_bias"]), (0.75, 0.4, 0.5, 1.25))
         self.assertIsNone(VF.contingency([(False, False)])["pod"])
 
+    def test_river_points_lie_on_the_main_stem(self):
+        """نقطة على قناة جانبية: متوسط أقل من 70% من جارتها أعلى المجرى، أو ارتباط ضعيف."""
+        a = json.loads((ROOT / "config/river_assessment.json").read_text("utf-8"))
+        pts = {g["id"]: g["river_point"] for g in GCFG["governorates"] if g.get("river_point")}
+        self.assertEqual({g: p["point"] for g, p in a["points"].items()}, pts)      # التقييم للنقاط المستخدمة فعلاً
+        for k in a["links"]:
+            self.assertGreaterEqual(k["mean_ratio"], 0.7, k)
+            self.assertGreaterEqual(k["r"], 0.8, k)
+
+    def test_spatial_hits_count_places_not_days(self):
+        r = {"a": [("d1", 2, 2), ("d2", 2, 2)], "b": [("d1", 0, 2), ("d2", 2, 2)], "c": [("d1", 2, 0), ("d2", 2, 0)]}
+        s = VF.spatial_hits(r, 2, min_govs=2)
+        self.assertEqual((s["days"], s["pod"], s["overlap"], s["days_fully_missed"]), (2, 0.75, 0.5, 0))
+        self.assertIsNone(VF.spatial_hits(r, 3, min_govs=2)["pod"])
+
     def test_lead_time_is_aligned_to_issue_day(self):
         """previous_day k عند يوم التحقق d صدر في d−k: نافذة الإصدار t تجمع t+1..t+7 من آفاق 1..7."""
         t0 = date(2025, 7, 1)

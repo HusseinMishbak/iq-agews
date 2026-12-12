@@ -39,12 +39,14 @@ def main():
 
     with ThreadPoolExecutor(3) as ex:  # الخادم بطيء؛ ثلاث محافظات معاً، وحد الدقيقة يُنتظر
         list(ex.map(one, govs))
-    per, trials, bias = {}, {}, {}
+    per, trials, bias, rows = {}, {}, {}, {}
     for g in govs:
         p = CACHE / f"fcprev_{g['id']}.json"
         if p.exists():
             fc = {int(k): v for k, v in json.loads(p.read_text("utf-8")).items()}
             per[g["id"]] = V.verify_governorate(fc, daily[g["id"]], cfg)
+            obs = dict(zip(daily[g["id"]]["time"], daily[g["id"]]["temperature_2m_max"]))
+            rows[g["id"]] = V.heat_windows(fc, obs, V.I.tmax_climatology(daily[g["id"]], cfg["base_period"]), cfg["hazards"]["heat"], cfg["indicators"])
             t = V.bias_trial(fc, daily[g["id"]], cfg, g["zone"], V.SPLIT)
             trials[g["id"]] = t
             raw, cor = t["raw"]["tmin"]["mae"], t["corrected"]["tmin"]["mae"]
@@ -54,7 +56,7 @@ def main():
         raise SystemExit("لا توقعات مخزنة للتحقق منها.")
     out = {"_note": "مهارة توقعات صادرة فعلاً، بأفق 1–7 أيام، مقابل ERA5-Land (إعادة تحليل لا محطات). تُولَّد بـ verify_forecasts.py.",
            "generated": date.today().isoformat(), "source": "Open-Meteo Previous Runs API (best_match)", "reference": "ERA5-Land (CDS)",
-           "governorates_n": len(per), "pooled": V.summarize(per), "governorates": per}
+           "governorates_n": len(per), "pooled": {**V.summarize(per), "heat_spatial": {k: V.spatial_hits(rows, int(k)) for k in "123"}}, "governorates": per}
     out["bias_trial"] = {"split": V.SPLIT, "note": "مُقدَّر حتى split ومُختبَر بعده. تصحيح العظمى يخفض كشف الحر، فلا يُطبَّق.",
                          **{n: {h: {k: V.pool([t[n][h][k] for t in trials.values()]) for k in "123"} for h in ("heat", "winter_cold")}
                             for n in ("raw", "corrected")},

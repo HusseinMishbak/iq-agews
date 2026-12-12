@@ -1,0 +1,244 @@
+{
+ "_note": "اتساق نقاط GloFAS على كل نهر. نموذج مقابل نفسه، لا مقابل محطات. تُولَّد بـ assess_rivers.py.",
+ "generated": "2026-12-12",
+ "points": {
+  "ninawa": {
+   "point": [
+    36.34,
+    43.14
+   ],
+   "days": 10937,
+   "mean_m3s": 342,
+   "median_m3s": 158,
+   "zero_days": 0
+  },
+  "salahaddin": {
+   "point": [
+    34.6,
+    43.69
+   ],
+   "days": 10937,
+   "mean_m3s": 643,
+   "median_m3s": 246,
+   "zero_days": 0
+  },
+  "diyala": {
+   "point": [
+    33.75,
+    44.62
+   ],
+   "days": 10937,
+   "mean_m3s": 224,
+   "median_m3s": 48,
+   "zero_days": 0
+  },
+  "anbar": {
+   "point": [
+    33.43,
+    43.28
+   ],
+   "days": 10937,
+   "mean_m3s": 777,
+   "median_m3s": 436,
+   "zero_days": 0
+  },
+  "baghdad": {
+   "point": [
+    33.34,
+    44.39
+   ],
+   "days": 10937,
+   "mean_m3s": 935,
+   "median_m3s": 341,
+   "zero_days": 0
+  },
+  "babil": {
+   "point": [
+    32.78,
+    44.29
+   ],
+   "days": 10937,
+   "mean_m3s": 774,
+   "median_m3s": 438,
+   "zero_days": 0
+  },
+  "karbala": {
+   "point": [
+    32.55,
+    44.22
+   ],
+   "days": 10937,
+   "mean_m3s": 786,
+   "median_m3s": 439,
+   "zero_days": 0
+  },
+  "wasit": {
+   "point": [
+    32.5,
+    45.82
+   ],
+   "days": 10937,
+   "mean_m3s": 925,
+   "median_m3s": 336,
+   "zero_days": 0
+  },
+  "najaf": {
+   "point": [
+    32.03,
+    44.4
+   ],
+   "days": 10937,
+   "mean_m3s": 780,
+   "median_m3s": 435,
+   "zero_days": 0
+  },
+  "qadisiyah": {
+   "point": [
+    31.6,
+    44.6
+   ],
+   "days": 10937,
+   "mean_m3s": 775,
+   "median_m3s": 436,
+   "zero_days": 0
+  },
+  "muthanna": {
+   "point": [
+    31.31,
+    45.29
+   ],
+   "days": 10937,
+   "mean_m3s": 772,
+   "median_m3s": 433,
+   "zero_days": 0
+  },
+  "dhiqar": {
+   "point": [
+    31.05,
+    46.26
+   ],
+   "days": 10937,
+   "mean_m3s": 778,
+   "median_m3s": 433,
+   "zero_days": 0
+  },
+  "maysan": {
+   "point": [
+    31.74,
+    46.95
+   ],
+   "days": 10937,
+   "mean_m3s": 949,
+   "median_m3s": 348,
+   "zero_days": 0
+  },
+  "basra": {
+   "point": [
+    30.51,
+    47.84
+   ],
+   "days": 10937,
+   "mean_m3s": 2092,
+   "median_m3s": 1058,
+   "zero_days": 0
+  }
+ },
+ "links": [
+  {
+   "river": "دجلة",
+   "up": "ninawa",
+   "down": "salahaddin",
+   "r": 0.96,
+   "lag_days": -1,
+   "mean_ratio": 1.88
+  },
+  {
+   "river": "دجلة",
+   "up": "salahaddin",
+   "down": "baghdad",
+   "r": 0.87,
+   "lag_days": -1,
+   "mean_ratio": 1.45
+  },
+  {
+   "river": "دجلة",
+   "up": "baghdad",
+   "down": "wasit",
+   "r": 0.98,
+   "lag_days": 0,
+   "mean_ratio": 0.99
+  },
+  {
+   "river": "دجلة",
+   "up": "wasit",
+   "down": "maysan",
+   "r": 0.99,
+   "lag_days": 0,
+   "mean_ratio": 1.03
+  },
+  {
+   "river": "دجلة",
+   "up": "maysan",
+   "down": "basra",
+   "r": 0.94,
+   "lag_days": 0,
+   "mean_ratio": 2.2
+  },
+  {
+   "river": "الفرات",
+   "up": "anbar",
+   "down": "babil",
+   "r": 0.99,
+   "lag_days": 0,
+   "mean_ratio": 1.0
+  },
+  {
+   "river": "الفرات",
+   "up": "babil",
+   "down": "karbala",
+   "r": 1.0,
+   "lag_days": 0,
+   "mean_ratio": 1.02
+  },
+  {
+   "river": "الفرات",
+   "up": "karbala",
+   "down": "najaf",
+   "r": 1.0,
+   "lag_days": 0,
+   "mean_ratio": 0.99
+  },
+  {
+   "river": "الفرات",
+   "up": "najaf",
+   "down": "qadisiyah",
+   "r": 1.0,
+   "lag_days": 0,
+   "mean_ratio": 0.99
+  },
+  {
+   "river": "الفرات",
+   "up": "qadisiyah",
+   "down": "muthanna",
+   "r": 1.0,
+   "lag_days": 0,
+   "mean_ratio": 1.0
+  },
+  {
+   "river": "الفرات",
+   "up": "muthanna",
+   "down": "dhiqar",
+   "r": 0.99,
+   "lag_days": 0,
+   "mean_ratio": 1.01
+  },
+  {
+   "river": "الفرات",
+   "up": "dhiqar",
+   "down": "basra",
+   "r": 0.85,
+   "lag_days": 0,
+   "mean_ratio": 2.69
+  }
+ ]
+}

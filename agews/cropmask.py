@@ -1,6 +1,6 @@
 """نقاط الأراضي الزراعية داخل حدود كل محافظة، لأخذ عينات ASIS منها بدل شبكة حول المركز.
 
-الحدود: geoBoundaries IRQ ADM1 (CC0)، ملف config/boundaries/irq_adm1.geojson.
+الحدود: geoBoundaries IRQ ADM1 (CC0)، وبغداد من أقضيتها ADM2 (build_boundaries.py)، ملف config/boundaries/irq_adm1.geojson.
 القناع: طبقة الفينولوجيا في FAO ASIS للأراضي الزراعية (ASIS.PHE.GS1.SOS.LC-C).
 - قيمة موجودة ≠ 254: بكسل ضمن قناع الأراضي الزراعية (LC-C) في ASIS.
   يشمل 251 (أرض زراعية لم يُرصد فيها موسم) لأنها أرض زراعية معرضة للجفاف أيضاً.
@@ -81,9 +81,43 @@ def build(sampler, mask_oid, boundaries=None, log=print, chunk=1000):
     return out
 
 
+def revise(sampler, mask_oid, today, path=POINTS, log=print):
+    """يعيد بناء المحافظات التي تغيّرت نقاطها بعد تغيّر حدودها، ويختمها بتاريخ المراجعة ("revised")."""
+    old = json.loads(Path(path).read_text("utf-8"))["governorates"]
+    new = build(sampler, mask_oid, log=log)
+    key = lambda g: (g["step"], sorted(map(tuple, g["points"])))  # noqa: E731
+    changed = [gid for gid in new if gid not in old or key(new[gid]) != key(old[gid])]
+    save({gid: {**new[gid], "revised": today} if gid in changed else old[gid] for gid in new}, path)
+    return changed
+
+
+# ---------- تطابق البيانات المخزنة مع مراجعة النقاط ----------
+def revisions(path=POINTS):
+    """{gov_id: تاريخ المراجعة} للمحافظات التي تغيّرت نقاطها فقط."""
+    p = Path(path)
+    return {gid: g["revised"] for gid, g in json.loads(p.read_text("utf-8"))["governorates"].items() if g.get("revised")} if p.exists() else {}
+
+
+def _stamps(product, cache):
+    p = Path(cache) / f"points_revision_{product}.json"   # ملف لكل منتج: المستوردات قد تعمل بالتوازي
+    return p, json.loads(p.read_text("utf-8")) if p.exists() else {}
+
+
+def outdated(product, cache, path=POINTS):
+    """محافظات خُزّنت بيانات هذا المنتج لها بنقاط قديمة: لا تُستخدم حتى يُعاد جلبها."""
+    have = _stamps(product, cache)[1]
+    return {gid for gid, rev in revisions(path).items() if have.get(gid) != rev}
+
+
+def stamp(product, gids, cache, path=POINTS):
+    (p, d), rev = _stamps(product, cache), revisions(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({**d, **{gid: rev[gid] for gid in gids if gid in rev}}), "utf-8")
+
+
 def save(points, path=POINTS):
     meta = {"_method": f"شبكة منتظمة داخل حدود geoBoundaries ADM1، مُرشّحة بقناع {MASK_LAYER} (قيمة ≠ {NOT_CROPLAND})",
-            "_boundaries": "geoBoundaries gbOpen IRQ ADM1 2022 (CC0)"}
+            "_boundaries": "geoBoundaries gbOpen IRQ ADM1 2022 (CC0)؛ بغداد من ADM2 2021 (CC BY 3.0 IGO)"}
     Path(path).write_text(json.dumps({**meta, "governorates": points}, ensure_ascii=False, indent=1), "utf-8")
 
 

@@ -52,6 +52,8 @@ read -rs "K?Paste CDS API key: " && printf 'url: https://cds.climate.copernicus.
 | `python3 assess_spatial.py` | ERA5-Land عند نقطة زراعية | نحو ساعة |
 | `python3 import_soil.py` | رطوبة التربة عند 5 نقاط زراعية لكل محافظة (اختياري) | نحو ساعة |
 
+**بعد تغيّر حدود محافظة:** `build_points.py` ثم `import_asis.py` و`import_wapor.py` و`run.py --all`. البيانات المخزنة بنقاط قديمة لا تُستخدم حتى يُعاد جلبها، فتظهر ناقصة مؤقتاً.
+
 ## الخطوات التالية
 
 1. **مراجعة الطلب الموحد ودمجه**، ثم إغلاق #7–#11.

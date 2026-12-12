@@ -14,6 +14,8 @@ import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
+from . import cropmask
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://climateserv.servirglobal.net/api/"
 DATATYPE_CHIRPS = 0
@@ -69,7 +71,7 @@ def fetch(gov, today=None, http=_http, sleep=time.sleep, log=print):
     from . import sources as S
     today = today or date.today()
     name = f"chirps_{gov['id']}"
-    cached = S._load(name)
+    cached = None if gov["id"] in cropmask.outdated("chirps", S.CACHE) else S._load(name)   # نقاط قديمة: تُجلب من البداية
     geom = cropland_geometry(gov["id"])
     if geom is None:
         raise RuntimeError(f"لا نقاط أراضٍ زراعية للمحافظة {gov['id']}")
@@ -90,4 +92,5 @@ def fetch(gov, today=None, http=_http, sleep=time.sleep, log=print):
     new["precipitation_sum"] = [series[t] for t in new["time"]]
     merged = S._merge_daily(cached, new)
     S._save(name, merged, url=BASE + "submitDataRequest/")
+    cropmask.stamp("chirps", [gov["id"]], S.CACHE)
     return merged

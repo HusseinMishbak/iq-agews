@@ -88,38 +88,57 @@ def import_archive(products=PRODUCTS, workers=4, log=print, get=_json, reader=re
     points = cropmask.load()
     if not points:
         raise RuntimeError("لا نقاط أراضٍ زراعية (config/asis_cropland_points.json)")
-    pts = [p for ps in points.values() for p in ps]
-    owner = [gid for gid, ps in points.items() for _ in ps]
     CACHE.mkdir(parents=True, exist_ok=True)
     stats = {}
     for key, code in products.items():
-        data, avail = _load(key), rasters(code, get)
-        latest = set(sorted(avail)[-2:])
-        todo = [p for p in sorted(avail) if p not in data or p in latest]
-        log(f"  WaPOR {code}: {len(avail)} صورة، ينقص {len(todo)}")
-        failed = []
-        with pool(workers) as ex:
-            jobs = [(p, ex.submit(reader, avail[p], pts, owner)) for p in todo]
-            for n, (p, job) in enumerate(jobs, 1):
-                try:
-                    data[p] = job.result()
-                except Exception as e:  # noqa: BLE001 – الصورة تُعاد في التشغيل التالي
-                    failed.append(p)
-                    log(f"    {p}: {e}")
-                if n % 10 == 0 or n == len(jobs):
-                    _path(key).write_text(json.dumps(data), "utf-8")
-                    log(f"    {key} {n}/{len(jobs)} ({p})")
-        stats[key] = {"periods": len(data), "failed": failed}
+        redo = cropmask.outdated(f"wapor_{key}", CACHE) if _load(key) else set()
+        stats[key] = _import(key, code, points, workers, log, get, reader, pool)
+        if redo:   # تغيّرت النقاط: تجهيز كامل للمحافظات المتأثرة ثم دمج دفعة واحدة
+            log(f"  إعادة جلب لتغيّر النقاط: {'، '.join(sorted(redo))}")
+            st = _import(f"part_{key}", code, {gid: points[gid] for gid in redo}, workers, log, get, reader, pool)
+            if st["failed"]:   # يُستأنف في التشغيل التالي، وتبقى القيم القديمة مستبعدة
+                stats[key]["failed"] += st["failed"]
+                continue
+            main, new = _load(key), _load(f"part_{key}")
+            for p in main:
+                main[p] = {**{g: v for g, v in main[p].items() if g not in redo}, **{g: v for g, v in new.get(p, {}).items()}}
+            _path(key).write_text(json.dumps(main), "utf-8")
+        cropmask.stamp(f"wapor_{key}", points, CACHE)
+        _path(f"part_{key}").unlink(missing_ok=True)
     return stats
+
+
+def _import(key, code, points, workers, log, get, reader, pool):
+    pts = [p for ps in points.values() for p in ps]
+    owner = [gid for gid, ps in points.items() for _ in ps]
+    data, avail = _load(key), rasters(code, get)
+    latest = set(sorted(avail)[-2:])
+    todo = [p for p in sorted(avail) if p not in data or p in latest]
+    log(f"  WaPOR {code}: {len(avail)} صورة، ينقص {len(todo)}")
+    failed = []
+    with pool(workers) as ex:
+        jobs = [(p, ex.submit(reader, avail[p], pts, owner)) for p in todo]
+        for n, (p, job) in enumerate(jobs, 1):
+            try:
+                data[p] = job.result()
+            except Exception as e:  # noqa: BLE001 – الصورة تُعاد في التشغيل التالي
+                failed.append(p)
+                log(f"    {p}: {e}")
+            if n % 10 == 0 or n == len(jobs):
+                _path(key).write_text(json.dumps(data), "utf-8")
+                log(f"    {key} {n}/{len(jobs)} ({p})")
+    return {"periods": len(data), "failed": failed}
 
 
 def monthly_series():
     """{key: {gov: {YYYY-MM: value}}}. شهر RSM يُحسب من ثلاث عشريات كاملة فقط."""
     out = {}
     for key in PRODUCTS:
-        acc = {}
+        acc, old = {}, cropmask.outdated(f"wapor_{key}", CACHE)
         for period, rec in _load(key).items():
             for gid, v in rec.items():
+                if gid in old:
+                    continue
                 acc.setdefault(gid, {}).setdefault(period[:7], []).append(v["mean"])
         need = 3 if key == "rsm" else 1
         out[key] = {gid: {m: round(sum(v) / len(v), 4) for m, v in ms.items() if len(v) == need}
