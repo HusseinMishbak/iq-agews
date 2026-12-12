@@ -38,9 +38,18 @@ class AccessTest(unittest.TestCase):
             for bg in ("#fff", VAR["bg"]):
                 self.assertGreaterEqual(contrast(VAR[name], bg), 4.5, (name, bg))
 
-    def test_tiles_are_readable(self):
-        for cls, bg, ink in re.findall(r"\.tile\.(lv\w) \{ background: (#\w+);(?: color: (#\w+);)? \}", CSS):
-            self.assertGreaterEqual(contrast(bg, ink or "#1b1200"), 4.5, cls)
+    def test_alert_badges_are_readable_and_marked(self):
+        found = re.findall(r"\.badge\.lv(\d) \{ background: var\(--(l\d)\);(?: color: (#\w+);)? \}", CSS)
+        self.assertEqual([k for k, *_ in found], ["1", "2", "3"])
+        for k, var, ink in found:
+            self.assertEqual(var, f"l{k}")
+            self.assertGreaterEqual(contrast(VAR[var], ink or "#1b1200"), 4.5, k)
+            self.assertIn(f'.badge.lv{k}::before {{ content: "{"!" * int(k)} "', CSS)
+
+    def test_hero_text_and_map_names_are_readable(self):
+        self.assertGreaterEqual(contrast(VAR["hero"], "#fff"), 4.5)
+        self.assertGreaterEqual(contrast(VAR["foot"], "#fff"), 4.5)
+        self.assertIn("MARK = { 1: '!', 2: '!!', 3: '!!!' }", APP)   # الخريطة لا تعتمد على اللون وحده
 
     def test_levels_do_not_rely_on_colour_alone(self):
         marks = re.findall(r'\.pill\.lv(\w)::before \{ content: "([^"]+)"', CSS)
