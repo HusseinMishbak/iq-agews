@@ -218,6 +218,12 @@ class ForecastSkillTest(unittest.TestCase):
         self.assertEqual((c["pod"], c["far"], c["csi"], c["frequency_bias"]), (0.75, 0.4, 0.5, 1.25))
         self.assertIsNone(VF.contingency([(False, False)])["pod"])
 
+    def test_spatial_hits_count_places_not_days(self):
+        r = {"a": [("d1", 2, 2), ("d2", 2, 2)], "b": [("d1", 0, 2), ("d2", 2, 2)], "c": [("d1", 2, 0), ("d2", 2, 0)]}
+        s = VF.spatial_hits(r, 2, min_govs=2)
+        self.assertEqual((s["days"], s["pod"], s["overlap"], s["days_fully_missed"]), (2, 0.75, 0.5, 0))
+        self.assertIsNone(VF.spatial_hits(r, 3, min_govs=2)["pod"])
+
     def test_lead_time_is_aligned_to_issue_day(self):
         """previous_day k عند يوم التحقق d صدر في d−k: نافذة الإصدار t تجمع t+1..t+7 من آفاق 1..7."""
         t0 = date(2025, 7, 1)

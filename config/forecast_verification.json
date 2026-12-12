@@ -282,6 +282,29 @@
     "csi": 0.386,
     "frequency_bias": 0.955
    }
+  },
+  "heat_spatial": {
+   "1": {
+    "days": 60,
+    "min_govs": 3,
+    "pod": 0.68,
+    "overlap": 0.55,
+    "days_fully_missed": 5
+   },
+   "2": {
+    "days": 30,
+    "min_govs": 3,
+    "pod": 0.67,
+    "overlap": 0.5,
+    "days_fully_missed": 2
+   },
+   "3": {
+    "days": 17,
+    "min_govs": 3,
+    "pod": 0.48,
+    "overlap": 0.43,
+    "days_fully_missed": 2
+   }
   }
  },
  "governorates": {

@@ -121,6 +121,10 @@ def main():
                    [[k, L["tmax"]["bias"], L["tmax"]["mae"], L["tmin"]["bias"], L["tmin"]["mae"]] for k, L in P["leads"].items()])
         o += table(["مستوى الحر (نافذة 7 أيام)", "إصابات", "فائتة", "كاذبة", "POD", "FAR", "CSI"],
                    [[cfg["levels"][k]["name"], m["hits"], m["misses"], m["false_alarms"], pct(m["pod"]), pct(m["far"]), m["csi"]] for k, m in P["heat_level"].items()])
+        if P.get("heat_spatial"):
+            o += table(["الإصابة المكانية للحر", "أيام إصدار", "محافظات متأثرة حددها التوقع", "تطابق الخريطة", "أيام فاتت كلياً"],
+                       [[cfg["levels"][k]["name"], s["days"], pct(s["pod"]), pct(s["overlap"]), s["days_fully_missed"]] for k, s in P["heat_spatial"].items()])
+            o += [f"أيام تأثرت فيها {P['heat_spatial']['1']['min_govs']} محافظات فأكثر. نوافذ الأيام المتتالية متداخلة، فهي ليست أحداثاً مستقلة. Brier وReliability لا تُحسبان: التوقع المستخدم حتمي بلا احتمالات.", ""]
         bt = fs.get("bias_trial")
         if bt:
             o += [f"#### تصحيح انحياز الحرارة: اختبار على ما بعد {bt['split']} فقط", "",
