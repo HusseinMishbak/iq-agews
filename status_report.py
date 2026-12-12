@@ -93,6 +93,12 @@ def main():
         o += table(["الوحدة", "إصابات", "فائتة", "كاذبة", "POD", "FAR", "CSI"],
                    [[n, m["tp"], m["fn"], m["fp"], pct(m["pod"]), pct(m["far"]), m["csi"]] for n, m in
                     (("محافظة × موسم", ic["by_gov"]), ("وطني: نصف المحافظات فأكثر", ic["national"]))])
+    ch = [(r["name"], c["agreement"]) for r in (site["data"]["results"] if site else [])
+          if (c := r.get("hazards", {}).get("drought", {}).get("chirps")) and c.get("agreement")]
+    if ch:
+        o += ["### اتفاق مصدري الهطول: ERA5-Land وCHIRPS (SPI-3)", "",
+              "اتفاق الجفاف: نسبة الأشهر التي يتفق فيها المصدران على SPI-3 ≤ −1 من أشهر الجفاف في أيٍّ منهما. انخفاضه عدم يقين حقيقي في الهطول.", ""]
+        o += table(["المحافظة", "أشهر المقارنة", "الارتباط", "اتفاق الجفاف"], [[n, a["n_months"], a["r"], pct(a["drought_agreement"])] for n, a in ch])
     dv = load("config/drought_validation.json")
     if dv:
         o += [f"### تحقق مستقل زمنياً للجفاف (اختيار حتى 2009-10، واختبار بعدها، {dv['governorates_n']} محافظة)", ""]
