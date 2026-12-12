@@ -845,9 +845,7 @@
     $('view').innerHTML = `<section class="hero-banner" aria-label="${t('film.title')}">
       <div class="hero-banner-frame">
         <video id="agews-hero-video" autoplay muted loop playsinline preload="metadata" poster="media/hero-film.jpg" src="media/hero-film.mp4" aria-label="${t('film.label')}"></video>
-        <button id="hero-audio-toggle" class="hero-audio-toggle" type="button" aria-pressed="false" aria-label="${t('film.sound_on')}">🔇 ${t('film.sound_on')}</button>
       </div>
-      <div class="hero-banner-credit">${t('film.music')} <a href="https://pixabay.com/users/aurosonmusic-56192371/" target="_blank" rel="noopener noreferrer">AurosonMusic · Pixabay</a></div>
     </section><section class="hero"><div class="hero-in"><div class="hero-text">
         <h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
         <p>${t('today.since', { up, down: log.length - up })}</p>${none.length ? `<p><b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b></p>` : ''}
@@ -861,16 +859,7 @@
       ${watch.length ? `<h2 class="sect">${t('today.watch_title')}</h2><div class="alert-grid">${watch.map((a) => alertCard(a)).join('')}</div>` : ''}
       <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>
       `;
-    const heroVideo = $('agews-hero-video'), heroSound = $('hero-audio-toggle');
-    heroSound.addEventListener('click', () => {
-      heroVideo.muted = !heroVideo.muted;
-      const enabled = !heroVideo.muted;
-      const label = t(enabled ? 'film.sound_off' : 'film.sound_on');
-      heroSound.textContent = `${enabled ? '🔊' : '🔇'} ${label}`;
-      heroSound.setAttribute('aria-label', label);
-      heroSound.setAttribute('aria-pressed', String(enabled));
-      if (enabled) heroVideo.play().catch(() => {});
-    });
+    const heroVideo = $('agews-hero-video');
     heroVideo.play().catch(() => {});
     $('sector').addEventListener('change', (e) => { sector = e.target.value; render(); $('sector').focus(); });
     $('tlayer').addEventListener('change', (e) => { todayLayer = e.target.value; render(); $('tlayer').focus(); });
