@@ -26,6 +26,9 @@
   };
   const lvlClass = (l, rec) => `lv${rec ? 'r' : l ?? 'n'}`;
   const pill = (l, rec) => `<span class="pill ${lvlClass(l, rec)}" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
+  // خطر سياقي (الفيضان، والصقيع في أشهر الإزهار): قيمه تُعرض بلا مستوى، ولا يُقرأ غيابه على أنه "عادي"
+  const zName = (z) => (z.context_only ? t('state.context') : lvlName(z.level, z.recovery));
+  const zPill = (z) => (z.context_only ? `<span class="pill lvn" style="background:var(--na)">${t('state.context')}</span>` : pill(z.level, z.recovery));
   const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
   const active = D.results.filter((r) => !r.skipped);
@@ -123,7 +126,7 @@
 
   const LAYERS = {
     overall: { name: t('txt.ui.024'), color: (r) => (unsure(r) ? C_PARTIAL : lvlColor(r.overall)), tip: (r) => (unsure(r) ? t('state.partial_no_alert') : lvlName(r.overall) + (r.coverage?.status === 'partial' ? ` ${t('txt.ui.025')}` : '')), legend: () => lvlLegend() + `<span><i style="background:${C_PARTIAL}"></i>${t('state.partial_legend')}</span>` },
-    ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => lvlName(hz(r, k).level, hz(r, k).recovery), legend: lvlLegend }])),
+    ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => zName(hz(r, k)), legend: lvlLegend }])),
     spi3: { name: 'SPI-3', color: (r) => bin(hz(r, 'drought').indicators?.spi3, SPI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.spi3), legend: () => binLegend(SPI_BINS) },
     sm: { name: t('txt.ui.026'), color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
     vhi: { name: 'VHI (FAO ASIS)', color: (r) => bin(hz(r, 'drought').indicators?.vhi, VHI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.vhi), legend: () => binLegend(VHI_BINS) },
@@ -263,16 +266,24 @@
       <p class="muted">${t('txt.ui.082')}</p>`;
   }
 
+  // بوابة الموافقة: نص الحالة حين لا تشمل موافقة لجنة التفعيل المستوى القائم، وإلا ''
+  const alertOf = (r, k) => (D.alerts || []).find((a) => a.gov_id === r.id && a.hazard_id === k) || {};
+  const gate = (r, k, l) => {
+    const a = alertOf(r, k);
+    return l < 2 || !('approved_level' in a) || a.approved_level >= l ? '' : t(a.rejected ? 'gate.rejected' : 'gate.pending');
+  };
   const REPORT = { suspected: t('report.suspected'), reported: t('report.reported'), confirmed: t('report.confirmed') };
   function hazardCard(r, k) {
     const z = hz(r, k); if (!Object.keys(z).length) return '';
-    const acts = z.level ? protoActs(k, z.level) : [];
-    let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</span></div>`;
+    const acts = z.level ? protoActs(k, z.level) : [], g = gate(r, k, z.level);
+    let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${zPill(z)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</span></div>`;
     if (z.no_data) return h + `<p class="muted">${t('txt.ui.085')}${(z.reasons || []).length ? ` ${t('txt.ui.084')} ` + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
+    if (z.context_only) h += `<p>${esc(z.context_reason)}</p>`;
     if (z.reason) h += `<p><b>${t('txt.ui.084')}</b> ${esc(z.reason)}</p>`;
     if (z.level && 'report_status' in z) h += `<p><b>${t('report.status')}:</b> ${esc(REPORT[z.report_status] || t('report.unspecified'))}${z.capped_by_status ? ` (${t('report.capped')})` : ''}</p>`;
+    if (z.pending_approval) h += `<p style="color:var(--warn-ink)">${t('report.pending')}</p>`;
     if (z.held_back) h += `<p style="color:var(--warn-ink)">${t('txt.ui.086', { v1: lvlName(z.raw_level) })}</p>`;
-    if (acts.length) h += `<div class="actions"><b>${t('txt.ui.088')}${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">${t('txt.ui.087', { v1: esc(agency(P.activation.lead)) })} ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
+    if (acts.length) h += `<div class="actions">${g ? `<p class="gate">${g}</p>` : ''}<b>${t('txt.ui.088')}${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">${t('txt.ui.087', { v1: esc(agency(P.activation.lead)) })} ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
     if (z.evidence?.length) h += `<details><summary>${t('txt.ui.089')}</summary>${evidenceHtml(z)}</details>`;
     return h + '</div>';
   }
@@ -281,7 +292,7 @@
     const head = `<tr><th>${t('txt.ui.090')}</th>${ORDER.map((k) => `<th>${esc(C.hazards[k].name)}</th>`).join('')}<th>${t('txt.ui.091')}</th></tr>`;
     const rows = active.map((r) => `<tr class="row ${r.id === gov ? 'sel' : ''}"><td class="gov" data-g="${r.id}">${esc(r.name)}</td>${ORDER.map((k) => {
       const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell lvn" style="background:var(--na)">—</td>';
-      return `<td class="cell ${lvlClass(z.level, z.recovery)}" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</td>`;
+      return `<td class="cell ${lvlClass(z.level, z.recovery)}" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${zName(z)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</td>`;
     }).join('')}<td>${overallPill(r)}${covTag(r)}</td></tr>`).join('');
     const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} ${t('txt.ui.092')} <code>python3 run.py --all</code></td></tr>` : '';
     return `<table class="matrix">${head}${rows}${sk}</table>`;
@@ -303,13 +314,14 @@
   const V = {};
 
   V.overview = () => {
-    const counts = [0, 1, 2, 3].map((l) => active.filter((r) => r.overall === l).length);
+    const counts = [0, 1, 2, 3].map((l) => active.filter((r) => r.overall === l && !unsure(r)).length), gaps = active.filter((r) => unsure(r) || r.overall == null).length;
     $('view').innerHTML = `<div class="grid top">
       <section class="card"><h2>${t('txt.overview.002')}</h2>
         <div class="layerbar">${Object.entries(LAYERS).map(([k, L]) => `<button data-layer="${k}" class="${k === layerKey ? 'on' : ''}">${esc(L.name)}</button>`).join('')}</div>
         <div id="map1" class="mapbox"></div><div class="legend">${LAYERS[layerKey].legend()}</div></section>
       <section class="card"><h2>${t('txt.overview.003')}</h2>
         <div class="kpis">${[0, 1, 2, 3].map((l) => `<div class="kpi ${lvlClass(l)}" style="background:${C.levels[l].color}"><b>${counts[l]}</b><span>${tx(C.levels[l].name)}</span></div>`).join('')}</div>
+        ${gaps ? `<p class="muted">${t('today.incomplete')}: <b>${gaps}</b></p>` : ''}
         <h3>${t('txt.overview.004')}${activeAlerts.length})</h3>
         ${activeAlerts.length ? `<table>${activeAlerts.slice(0, 10).map((a) => `<tr><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.overview.001')}</p>`}
         <p class="muted"><a href="#alerts">${t('txt.overview.005')}</a></p></section></div>
@@ -380,7 +392,7 @@
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>${t('txt.water.002')}</h2>
         <table><tr><th>${t('txt.ui.090')}</th><th>${t('txt.water.003')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.water.004')}</th><th>${t('txt.water.005')}</th></tr>
-        ${rivers.map((x) => `<tr class="${r && x.id === r.id ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(x.water.river)}</td><td><span class="status-dot" style="background:${HYDRO[x.water.status?.code] || '#ccc'}"></span>${esc(x.water.status?.label || '—')}</td><td>${fmt(x.water.status?.pct)}</td><td>${pill(hz(x, 'flood').level)}</td></tr>`).join('')}</table>
+        ${rivers.map((x) => `<tr class="${r && x.id === r.id ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${esc(x.water.river)}</td><td><span class="status-dot" style="background:${HYDRO[x.water.status?.code] || '#ccc'}"></span>${esc(x.water.status?.label || '—')}</td><td>${fmt(x.water.status?.pct)}</td><td>${zPill(hz(x, 'flood'))}</td></tr>`).join('')}</table>
         <p class="muted">${D.results.length - rivers.length} ${t('txt.water.006')}</p>
         <div id="map3" class="mapbox" style="height:300px"></div><div class="legend">${LAYERS.hydro.legend()}</div></section>
       <section class="card"><h2>${r ? esc(r.name) + ' – ' + esc(r.water.river) : ''}${t('txt.water.007')}</h2>${r ? hydrograph(r.water) + hazardCard(r, 'flood') : `<p class="muted">${t('txt.water.001')}</p>`}</section></div>`;
@@ -799,11 +811,15 @@
 
   // أول إجراء مستحق من المهام المفتوحة، وإلا من البروتوكول
   function nextAction(r, k, l) {
+    const g = gate(r, k, l);
+    if (g) {
+      const c = (D.action_tasks || []).find((x) => !x.closed && x.gov_id === r.id && x.hazard_id === k && x.level === l && x.kind === 'confirm');
+      return { text: g, lead: P.activation?.lead, due: c?.due, overdue: c?.overdue, more: 0 };
+    }
     const open = (D.action_tasks || []).filter((x) => !x.closed && x.gov_id === r.id && x.hazard_id === k && x.level === l && x.kind === 'action' && (x.status === 'مفتوح' || x.status === 'جارٍ')).sort((a, b) => a.due.localeCompare(b.due));
     if (open.length) return { text: open[0].action, lead: open[0].lead, due: open[0].due, overdue: open[0].overdue, more: open.length - 1 };
     const p = protoActs(k, l); return p.length ? { text: p[0].do, lead: p[0].lead, hours: p[0].within_hours, more: p.length - 1 } : null;
   }
-  const alertOf = (r, k) => (D.alerts || []).find((a) => a.gov_id === r.id && a.hazard_id === k) || {};
   const badge = (l) => `<span class="badge ${lvlClass(l)}">${lvlName(l)} · ${t('lvl.of', { n: l })}</span>`;
 
   function alertCard({ r, k, z }, inGov) {
@@ -826,12 +842,12 @@
     const up = log.filter((e) => e.to > e.from).length, n = (f) => active.filter(f).length;
     const keys = [[3, n((r) => r.overall === 3)], [2, n((r) => r.overall === 2)], [1, n((r) => r.overall === 1)], [0, n((r) => r.overall === 0 && !unsure(r))]];
     const key = (bg, c, name) => `<li><i style="background:${bg}"></i><b>${c}</b><span>${name}</span></li>`;
-    $('view').innerHTML = `<section class="hero-banner" aria-label="${LANG === 'en' ? 'IQ-AgEWS early-warning film' : 'فيلم المنظومة العراقية للإنذار المبكر'}">
+    $('view').innerHTML = `<section class="hero-banner" aria-label="${t('film.title')}">
       <div class="hero-banner-frame">
-        <video id="agews-hero-video" autoplay muted loop playsinline preload="metadata" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_3KsiPI4MfA1tyuzvQ5LaWPsK87a/ff3217dc-ef98-4e8e-8215-1c6c78cbaf69.jpg" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KsiPI4MfA1tyuzvQ5LaWPsK87a/704cafe6-9ab3-4c94-97ed-2901768c2e2f.mp4" aria-label="${LANG === 'en' ? 'IQ-AgEWS early-warning overview' : 'فيديو تعريفي بمنظومة IQ-AgEWS'}"></video>
-        <button id="hero-audio-toggle" class="hero-audio-toggle" type="button" aria-pressed="false" aria-label="${LANG === 'en' ? 'Enable sound' : 'تشغيل الصوت'}">${LANG === 'en' ? '🔇 Enable sound' : '🔇 تشغيل الصوت'}</button>
+        <video id="agews-hero-video" autoplay muted loop playsinline preload="metadata" poster="media/hero-film.jpg" src="media/hero-film.mp4" aria-label="${t('film.label')}"></video>
+        <button id="hero-audio-toggle" class="hero-audio-toggle" type="button" aria-pressed="false" aria-label="${t('film.sound_on')}">🔇 ${t('film.sound_on')}</button>
       </div>
-      <div class="hero-banner-credit">${LANG === 'en' ? 'Music by' : 'الموسيقى'} <a href="https://pixabay.com/users/aurosonmusic-56192371/" target="_blank" rel="noopener noreferrer">AurosonMusic · Pixabay</a></div>
+      <div class="hero-banner-credit">${t('film.music')} <a href="https://pixabay.com/users/aurosonmusic-56192371/" target="_blank" rel="noopener noreferrer">AurosonMusic · Pixabay</a></div>
     </section><section class="hero"><div class="hero-in"><div class="hero-text">
         <h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
         <p>${t('today.since', { up, down: log.length - up })}</p>${none.length ? `<p><b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b></p>` : ''}
@@ -849,13 +865,9 @@
     heroSound.addEventListener('click', () => {
       heroVideo.muted = !heroVideo.muted;
       const enabled = !heroVideo.muted;
-      const label = enabled
-        ? (LANG === 'en' ? '🔊 Mute audio' : '🔊 كتم الصوت')
-        : (LANG === 'en' ? '🔇 Enable sound' : '🔇 تشغيل الصوت');
-      heroSound.textContent = label;
-      heroSound.setAttribute('aria-label', enabled
-        ? (LANG === 'en' ? 'Mute audio' : 'كتم الصوت')
-        : (LANG === 'en' ? 'Enable sound' : 'تشغيل الصوت'));
+      const label = t(enabled ? 'film.sound_off' : 'film.sound_on');
+      heroSound.textContent = `${enabled ? '🔊' : '🔇'} ${label}`;
+      heroSound.setAttribute('aria-label', label);
       heroSound.setAttribute('aria-pressed', String(enabled));
       if (enabled) heroVideo.play().catch(() => {});
     });
@@ -873,7 +885,7 @@
     $('view').innerHTML = `<section class="hero small"><div class="hero-in"><div class="hero-text"><h2>${esc(r.name)}</h2><p>${overallPill(r)}${covTag(r)}</p><p>${esc(A.zones[r.zone])}</p></div>${iraqMap('overall', gov)}</div></section>
       ${mine.length ? `<h2 class="sect">${t('gov.alerts')}</h2><div class="alert-grid">${mine.map((a) => `<div>${alertCard(a, true)}<details class="card"><summary>${t('txt.ui.089')}</summary>${hazardCard(r, a.k)}</details></div>`).join('')}</div>` : `<p>${t('gov.none')}</p>`}
       <div class="grid two">
-        <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)}</span>${pill(hz(r, k).level, hz(r, k).recovery)}</summary>${hazardCard(r, k)}</details>`).join('')}</section>
+        <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)}</span>${zPill(hz(r, k))}</summary>${hazardCard(r, k)}</details>`).join('')}</section>
         <section class="card"><h2>${t('gov.tasks')} (${open.length})</h2>${open.length ? taskList(open) : `<p class="muted">${t('txt.ui.105')}</p>`}</section>
         <section class="card"><h2>${t('gov.drought')}</h2>${dr.history ? lineChart(dr.history) : `<p class="muted">${t('txt.ui.032')}</p>`}${e ? `<p>${t('gov.veg', { p: e.pct, m: `<span class="ltr">${esc(e.month)}</span>` })}. ${e.usual_pct == null ? '' : t('gov.veg_usual', { u: e.usual_pct })}</p>` : ''}</section>
         <section class="card"><h2>${t('gov.rain')}</h2>${rainChart(r.rain_season)}</section>

@@ -192,7 +192,7 @@ def content(payload, lang="ar", governorates=None, now=None):
         blank = {}
         for r in rs.values():
             for k, z in r["hazards"].items():
-                if z.get("level") is None and k in payload["order"]:
+                if z.get("level") is None and not z.get("context_only") and k in payload["order"]:
                     blank[k] = blank.get(k, 0) + 1
         if blank:
             blocks += [("h", t("mail.blank")), ("ul", [f"{tx(cfg['hazards'][k]['name'])}: {n} / {len(rs)}" for k, n in blank.items()])]

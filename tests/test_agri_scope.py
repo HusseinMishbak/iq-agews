@@ -48,7 +48,7 @@ class TestAgriculturalScope(unittest.TestCase):
         """محافظة بلا ERA5 (مثل فشل الطلبات) يجب ألا تُعرض "عادي" بلا تحفظ."""
         gov = {"id": "basra", "name": "البصرة", "zone": "south", "pilot": True, "lat": 30.5, "lon": 47.8,
                "river_point": [30.46, 47.89]}
-        dust = {"time": ["2026-12-11T00:00"], "dust": [50]}
+        dust = {"time": [f"2026-12-{d}T{h:02d}:00" for d in (11, 12, 13) for h in range(24)], "dust": [50] * 72}
         # تاريخ ثابت ومجلد Cache فارغ: الاختبار لا يعتمد على يوم التشغيل ولا على ملفات القرص
         with tempfile.TemporaryDirectory() as d, mock.patch.object(pipeline.C, "CACHE", Path(d)), \
              mock.patch.object(pipeline.S, "cached_only", side_effect=lambda kind, g: dust if kind == "dust" else None):
@@ -56,7 +56,7 @@ class TestAgriculturalScope(unittest.TestCase):
         self.assertEqual(out["overall"], 0)
         self.assertEqual(out["coverage"]["status"], "partial")
         auto_missing = {"drought", "heat", "frost", "livestock_heat", "flood"}
-        self.assertEqual(set(out["coverage"]["missing"]), auto_missing)
+        self.assertEqual(set(out["coverage"]["missing"]), auto_missing - {"flood"})      # الفيضان سياق: غيابه لا ينقص التغطية
         for hz in auto_missing:
             self.assertTrue(out["hazards"][hz]["no_data"], hz)
             self.assertIsNone(out["hazards"][hz]["level"], hz)
@@ -73,7 +73,7 @@ class TestAgriculturalScope(unittest.TestCase):
         data = {"today": "2026-12-11", "results": [{"id": "basra", "name": "البصرة", "lat": 30.5, "lon": 47.8,
                                                      "hazards": {"health": {"level": 3, "evidence": []}}}]}
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(report.build_cap(data, CFG, Path(d)), [])
+            self.assertEqual(report.build_cap(data, CFG, Path(d), store_dir=d), [])
 
 
 class TestExploratoryThreshold(unittest.TestCase):
@@ -95,7 +95,7 @@ class TestExploratoryThreshold(unittest.TestCase):
         # كانت استكشافية (المئين 80 للقمم السنوية)؛ صارت فيضان 5 سنوات بملاءمة GEV مع فاصل ثقة
         lvl3 = next(b for b in CFG["hazards"]["flood"]["levels"] if b["level"] == 3)
         self.assertTrue(all(c.get("validation") != "exploratory" and "GEV" in c.get("note", "") for c in lvl3["any"]))
-        self.assertEqual(REG["indicators"]["flood_ratio_rp5"]["alert_suitability"], "eligible_provisional")
+        self.assertEqual(REG["indicators"]["flood_ratio_rp5"]["alert_suitability"], "context_only")
         r = evaluate(CFG["hazards"]["flood"], {"flood_ratio_p95": 3, "flood_ratio_p99": 2, "flood_ratio_rp5": 2}, {})
         self.assertEqual(r["level"], 3)
 

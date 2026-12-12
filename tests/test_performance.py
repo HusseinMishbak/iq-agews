@@ -63,7 +63,9 @@ class FrostThiTest(unittest.TestCase):
         fc = {"time": ["2027-03-30", "2027-03-31", "2027-04-01"], "temperature_2m_min": [2.0, -1.5, -0.5]}
         central = I.frost_indicators(fc, act, None, I.frost_sensitive_months(H, "central"))
         self.assertEqual((central["tmin_fc_min"], central["frost_days_fc"], central["tmin_fc_min_spring"]), (-1.5, 2, -1.5))
-        self.assertEqual(evaluate(H, central, LABELS)["level"], 2)          # صقيع خفيف عند الإزهار = إنذار
+        ev = evaluate(H, central, LABELS)
+        self.assertEqual(ev["level"], 0)                                    # شرط الإزهار استكشافي: يُعرض ولا يرفع المستوى
+        self.assertTrue(any(c.get("exploratory_met") for e in ev["evidence"] for c in e["conditions"]))
         north = I.frost_indicators(fc, act, None, I.frost_sensitive_months(H, "north_rainfed"))
         self.assertEqual(north["tmin_fc_min_spring"], -0.5)                 # آذار ليس حساساً في الشمال
         self.assertIsNone(I.frost_indicators({"time": ["2027-07-01"], "temperature_2m_min": [25.0]}, act))

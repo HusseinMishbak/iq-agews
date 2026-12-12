@@ -36,7 +36,8 @@ GCFG = json.loads((ROOT / "config/governorates.json").read_text("utf-8"))
 GOVS = {g["id"]: {**g, "pilot": True} for g in GCFG["governorates"]}
 SIM = {"winter": date(2027, 1, 15), "summer": date(2027, 7, 15)}     # تواريخ ثابتة: النتيجة نفسها في أي يوم
 SRC = "اصطناعي – للاختبار"
-NONE = "بلا بيانات"
+NONE, CONTEXT = "بلا بيانات", "سياق فقط"
+PEOPLE = {("SIM-ENTER", "enter"), ("SIM-APPROVE", "approve")}
 
 # الحالات: (محافظة، خطر، المستوى المتوقع، ما تختبره). ما لم يُذكر متوقع "عادي"، والمخاطر اليدوية "بلا بيانات".
 CASES = {
@@ -46,7 +47,7 @@ CASES = {
         ("kirkuk", "drought", 0, "عجز هطول بلا استمرار كافٍ: لا إنذار بعد"),
         ("duhok", "frost", 3, "برد نادر محلياً"),
         ("wasit", "dust", 2, "غبار أعلى من مئين المحافظة 98"),
-        ("maysan", "flood", 3, "تصريف متوقع فوق فيضان 5 سنوات"),
+        ("maysan", "flood", CONTEXT, "تصريف فوق فيضان 5 سنوات: سياق فقط، لا إنذار"),
         ("basra", "salinity", 3, "ملوحة ري 6.5 dS/m"),
         ("salahaddin", "pests", 2, "إصابة مؤكدة في قضاء، و\"لا إصابة\" في قضاء آخر: الإصابة لا تُمحى"),
         ("diyala", "pests", 1, "اشتباه بدرجة 3 غير مؤكد: يُخفض إلى مراقبة"),
@@ -204,19 +205,20 @@ def write_inputs(scene, today):
 
 
 def reports_csv(path, today):
-    rows = ["date,governorate_id,indicator,value,source,reporter,note,report_status,subject,district,area_ha"]
-    rows += [f"{today - timedelta(days=n)},{g},{i},{v},{SRC},مثال,,{st},{subj},{dist}," for n, g, i, v, st, subj, dist in REPORTS]
+    rows = ["date,governorate_id,indicator,value,source,reporter,note,report_status,subject,district,area_ha,approved_by"]
+    rows += [f"{today - timedelta(days=n)},{g},{i},{v},{SRC},SIM-ENTER,,{st},{subj},{dist},,SIM-APPROVE" for n, g, i, v, st, subj, dist in REPORTS]
     path.write_text("\n".join(rows) + "\n", "utf-8")
 
 
 def run(scene, when, asis, reports, state, out, status=()):
     today = when.date()
-    man, issues, _ = manual.load(reports, set(GOVS), set(CFG["indicators"]), CFG["manual_validity_days"], today=today)
+    man, issues, _ = manual.load(reports, set(GOVS), set(CFG["indicators"]), CFG["manual_validity_days"], today=today,
+                                 reporters=PEOPLE | manual.load_reporters(ROOT / "inputs/reporters.csv", today))
     res = [pipeline.run_governorate(g, CFG, man, offline=True, today=today, asis_series=asis) for g in GOVS.values()]
     data = {"generated": when.isoformat(timespec="minutes"), "today": today.isoformat(), "results": res, "quality_issues": issues,
             "demo": False, "sandbox": scene, "connectors": [], "national_catalog": {}, "performance": None,
             "source_registry": json.loads((ROOT / "config/data_sources.json").read_text("utf-8")), "agri_sources": load_agri_sources(ROOT)}
-    report.build(data, CFG, GCFG, out, status_paths=status, store_dir=state)
+    report.build(data, CFG, GCFG, out, status_paths=status, store_dir=state, approvers={"SIM-COMMITTEE"})
     return data
 
 
@@ -226,39 +228,39 @@ def check_levels(scene, data):
     out, extra = [], []
     for r in data["results"]:
         for h, z in r["hazards"].items():
-            got = NONE if z.get("level") is None else z["level"]
+            got = CONTEXT if z.get("context_only") else NONE if z.get("level") is None else z["level"]
             if (r["id"], h) in want:
                 lvl, why = want[r["id"], h]
                 out.append((got == lvl, f"{r['name']} – {CFG['hazards'][h]['name']}: {why}" + ("" if got == lvl else f" [المتوقع {lvl}، والناتج {got}]")))
-            elif got not in (0, NONE) or (got == NONE and CFG["hazards"][h]["type"] != "manual"):
+            elif got not in (0, NONE) + ((CONTEXT,) if h == "flood" else ()) or (got == NONE and CFG["hazards"][h]["type"] != "manual"):
                 extra.append(f"{r['name']}/{h}={got}")
     out.append((not extra, "لا إنذار ولا نقص غير مقصود في بقية المخاطر" + (f": {extra}" if extra else "")))
     out.append((all(a["confidence"] != "عالية" for a in data["alerts"]), "لا ثقة \"عالية\" قبل اعتماد العتبات"))
-    out.append((all("<status>Test</status>" in (Path(data["_out"]) / "cap" / f).read_text("utf-8") for f in data["cap_files"]) and bool(data["cap_files"]),
-                f"ملفات CAP كلها بحالة Test ({len(data['cap_files'])})"))
+    out.append((not data["cap_files"] and not [t for t in data["action_tasks"] if t["kind"] == "action" and t["level"] >= 2],
+                "لا ملف CAP ولا إجراء \"إنذار\" قبل موافقة لجنة التفعيل"))
     return out
 
 
 def check_lifecycle(asis, reports, first, when, state, out, tmp):
-    """اليوم التالي: الجهة تؤكد، وخطر ينتهي، ومصدر ينقطع."""
+    """اليوم التالي: الجهة توافق على خطر واحد، وخطر آخر ينتهي."""
     tid = next(t["id"] for t in first["action_tasks"] if t["gov_id"] == "duhok" and t["kind"] == "confirm" and t["level"] == 3)
     status = tmp / "status.csv"
-    status.write_text(f"task_id,status,date,reporter,note\n{tid},منفذ,{when + timedelta(hours=3)},لجنة التفعيل,\n", "utf-8")
+    status.write_text(f"task_id,status,date,reporter,note\n{tid},منفذ,{when + timedelta(hours=3)},SIM-COMMITTEE,\n", "utf-8")
     fc = C.CACHE / "dust_wasit.json"
     h = json.loads((C.CACHE / "dust_hist_wasit.json").read_text("utf-8"))
     S._save("dust_wasit", dust_forecast(h, when.date()))                       # الغبار انتهى
-    saved = {p: p.read_bytes() for p in (C.CACHE / "river_maysan.json", C.CACHE / "river_maysan.meta.json")}
-    for p in saved:
-        p.unlink()                                                             # مصدر الفيضان انقطع
     d = run("winter", when + timedelta(days=1), asis, reports, state, out, [status])
-    for p, b in saved.items():
-        p.write_bytes(b)
     al = {(a["gov_id"], a["hazard_id"]): a for a in d["alerts"]}
     tasks = lambda g, hz: [t for t in d["action_tasks"] if t["gov_id"] == g and t["hazard_id"] == hz]  # noqa: E731
     assert fc.exists()
     return [("مؤكد" in al["duhok", "frost"]["review"], "تأكيد اللجنة يظهر في الإنذار"),
             (("wasit", "dust") not in al and all(t["closed"] for t in tasks("wasit", "dust")), "انتهاء الغبار يغلق إنذاره ومهامه"),
-            (("maysan", "flood") not in al and all(t["closed"] is None for t in tasks("maysan", "flood")), "انقطاع مصدر الفيضان لا يُغلق مهامه"),
+            (("maysan", "flood") not in al and not tasks("maysan", "flood"), "الفيضان سياق: لا إنذار ولا مهام"),
+            (any(t["kind"] == "action" and t["level"] == 3 and t["closed"] is None for t in tasks("duhok", "frost"))
+             and not [t for t in tasks("ninawa", "drought") if t["kind"] == "action" and t["level"] >= 2],
+             "الموافقة تفتح إجراءات خطرها وحده"),
+            (len(d["cap_files"]) == 1 and d["cap_files"][0].startswith("IQAG-duhok-frost-")
+             and "<status>Test</status>" in (Path(out) / "cap" / d["cap_files"][0]).read_text("utf-8"), "CAP واحد بحالة Test للخطر الموافق عليه"),
             (al["ninawa", "drought"]["id"] == next(a["id"] for a in first["alerts"] if (a["gov_id"], a["hazard_id"]) == ("ninawa", "drought")),
              "معرّف الإنذار ثابت بين التشغيلات")]
 

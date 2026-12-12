@@ -15,6 +15,8 @@ import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from .protocols import approved_level
+
 ROOT = Path(__file__).resolve().parent.parent
 IMERG_DRY, IMERG_NORMAL = 70, 100      # % من المعدل، مبدئية
 CONF = ("منخفضة", "متوسطة", "عالية")
@@ -77,8 +79,13 @@ def satellite_rain(h):
     return max(-1, min(1, sum(votes))), reasons
 
 
-def confidence(h, registry):
-    """(الدرجة، الأسباب). تبدأ متوسطة: لا عتبة في المنظومة معتمدة رسمياً بعد."""
+def thresholds_approved(record):
+    """اعتماد رسمي موثق للعتبات: جهة وتاريخ ومرجع معاً (hazards.<id>.thresholds_approval)."""
+    return all(str((record or {}).get(k) or "").strip() for k in ("authority", "date", "reference"))
+
+
+def confidence(h, registry, approval=None):
+    """(الدرجة، الأسباب). تبدأ متوسطة. "عالية" تحتاج منهجية معيارية واعتماداً رسمياً موثقاً للعتبات معاً."""
     reasons = []
     score = 1
     conds = _met_conditions(h)
@@ -102,6 +109,9 @@ def confidence(h, registry):
         score -= 1
         reasons.append({"suspected": "اشتباه غير مؤكد", "reported": "بلاغ ميداني لم يُؤكَّد مختبرياً أو فنياً"}.get(
             h["report_status"], "حالة البلاغ (اشتباه أو مؤكد) غير محددة"))
+    if h.get("pending_approval"):
+        score -= 1
+        reasons.append("بلاغ لم يعتمده شخص ثانٍ مخوّل بعد")
     if h.get("stale_data"):
         score -= 1
         reasons.append("بيانات متأخرة عن موعدها")
@@ -112,7 +122,7 @@ def confidence(h, registry):
         score = 0
         reasons.append("لا شرط متحقق صريح في الأدلة")
     # لا "عالية" قبل اعتماد العتبات رسمياً
-    if score >= 2 and not (inds and all(s in VALIDATED for s in statuses.values())):
+    if score >= 2 and not (thresholds_approved(approval) and inds and all(s in VALIDATED for s in statuses.values())):
         score = 1
         reasons.append("الحد الأعلى متوسطة قبل اعتماد العتبات")
     return CONF[max(0, min(score, 2))], reasons
@@ -123,13 +133,13 @@ def valid_until(hz, hcfg, now, manual_validity, h=None):
     t, h = hcfg.get("type"), h or {}
     if t == "monthly":   # يُراجَع مع بيانات الشهر التالي
         first_next = (now.replace(day=1) + timedelta(days=32)).replace(day=1)
-        return (first_next + timedelta(days=14)).isoformat(timespec="minutes")
+        return (first_next + timedelta(days=14)).date().isoformat() + "T23:59"
     if t == "manual":
         if h.get("report_until"):
             return h["report_until"] + "T23:59"
         days = max((manual_validity or {}).values() or [30])
-        return (now + timedelta(days=days)).isoformat(timespec="minutes")
-    end = (now + timedelta(days=HORIZON_DAYS.get(hz, 7))).isoformat(timespec="minutes")
+        return (now + timedelta(days=days)).date().isoformat() + "T23:59"
+    end = (now + timedelta(days=HORIZON_DAYS.get(hz, 7))).date().isoformat() + "T23:59"
     return min(end, str(h["forecast_until"])[:10] + "T23:59") if h.get("forecast_until") else end
 
 
@@ -162,7 +172,7 @@ def build(data, cfg, registry, tasks, store_dir=None):
     for r in data["results"]:
         for hz, h in (r.get("hazards") or {}).items():
             prev = since.get(f"{r['id']}|{hz}")
-            if prev and h.get("level") is None and (cfg["hazards"].get(hz) or {}).get("type") != "manual":  # البلاغ اليدوي ينتهي بصلاحيته
+            if prev and h.get("level") is None and not h.get("context_only") and (cfg["hazards"].get(hz) or {}).get("type") != "manual":  # البلاغ اليدوي ينتهي بصلاحيته
                 seen = prev.get("seen", data["generated"])
                 if now - datetime.fromisoformat(seen) <= timedelta(days=SINCE_KEEP_DAYS):
                     cur[f"{r['id']}|{hz}"] = {**prev, "seen": seen}
@@ -176,7 +186,7 @@ def build(data, cfg, registry, tasks, store_dir=None):
             start = prev["since"] if prev and prev["level"] == lvl else data["generated"]
             cur[key] = {"level": lvl, "since": start, "seen": data["generated"]}
             hcfg = cfg["hazards"][hz]
-            conf, why = confidence(h, registry)
+            conf, why = confidence(h, registry, hcfg.get("thresholds_approval"))
             nature = "seasonal" if h.get("forecast_raised") else hcfg.get("type")
             alerts.append({
                 "id": f"IQAG-{r['id']}-{hz}-L{lvl}-{start[:10].replace('-', '')}",
@@ -187,6 +197,8 @@ def build(data, cfg, registry, tasks, store_dir=None):
                 "recommendation_status": ("توصية آلية أولية – غير معتمدة" if "غير معتمد" in proto_status or not proto_status
                                           else f"توصية من بروتوكول: {proto_status}"),
                 "review": review_status(tasks, r["id"], hz, lvl),
+                "approved_level": approved_level(tasks, r["id"], hz, lvl),      # ما فوقه إشارة آلية بانتظار اللجنة
+                "rejected": review_status(tasks, r["id"], hz, lvl).startswith("رفضته"),
                 "reason": h.get("reason", ""),
             })
     p.write_text(json.dumps(cur, ensure_ascii=False), "utf-8")

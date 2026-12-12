@@ -563,7 +563,7 @@
       "validity_limits_ar": "تجاوز المئين 95 تصريف مرتفع لا يعني غمراً للحقول؛ الأنهار العراقية منظمة بالسدود.",
       "threshold_method_ar": "≥ 1.4 من المئين 95 للمراقبة؛ معايَر على تكرار التجاوز، مبدئي.",
       "validation_status": "needs_scientific_validation",
-      "alert_suitability": "eligible_provisional"
+      "alert_suitability": "context_only"
     },
     "flood_ratio_p99": {
       "name_ar": "ذروة التصريف المتوقع ÷ المئين 99",
@@ -588,7 +588,7 @@
       "validity_limits_ar": "كما في p95.",
       "threshold_method_ar": "≥ 1.0 من المئين 99 للإنذار؛ معايَر على تكرار التجاوز، مبدئي.",
       "validation_status": "needs_scientific_validation",
-      "alert_suitability": "eligible_provisional"
+      "alert_suitability": "context_only"
     },
     "flood_ratio_rp5": {
       "name_ar": "ذروة التصريف ÷ فيضان مرة كل 5 سنوات (GEV)",
@@ -613,7 +613,7 @@
       "validity_limits_ar": "24 قمة سنوية فقط: عرض فاصل الثقة 32–42% من التقدير في الأنهار المحسوبة. اجتياز فحص الملاءمة لا يعني اعتماد العتبة من جهة مائية. GloFAS لا يمثّل تشغيل السدود ولا الإطلاقات ولا السحب للري. لا يقيس الغمر الفعلي ولا مساحة الأراضي المعرضة.",
       "threshold_method_ar": "≥ 1.2 من فيضان 5 سنوات للتنبيه؛ معايَر على تكرار التجاوز (calibrate_hazards.py). مؤقت حتى عتبات محطات وزارة الموارد المائية.",
       "validation_status": "needs_scientific_validation",
-      "alert_suitability": "eligible_provisional"
+      "alert_suitability": "context_only"
     },
     "ec_dsm": {
       "name_ar": "ملوحة مياه الري (الموصلية الكهربائية ECw)",
@@ -753,7 +753,7 @@
       "validity_limits_ar": "الأشهر الحساسة تقديرية حسب المنطقة، لا من تقويم المحصول الفعلي ولا من تاريخ الزراعة.",
       "threshold_method_ar": "≤ 1 مراقبة، ≤ −1 إنذار، ≤ −3 تنبيه؛ من أدبيات صقيع القمح عند الإزهار (−2 إلى −4°م)، مبدئي.",
       "validation_status": "needs_scientific_validation",
-      "alert_suitability": "eligible_provisional"
+      "alert_suitability": "context_only"
     },
     "winter_cold_rp": {
       "name_ar": "فترة عودة البرد الشتوي المتوقع محلياً",

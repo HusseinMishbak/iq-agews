@@ -514,7 +514,8 @@
             {
               "ind": "tmin_fc_min_spring",
               "op": "<=",
-              "value": 1
+              "value": 1,
+              "validation": "exploratory"
             }
           ]
         },
@@ -529,7 +530,8 @@
             {
               "ind": "tmin_fc_min_spring",
               "op": "<=",
-              "value": -1
+              "value": -1,
+              "validation": "exploratory"
             }
           ]
         },
@@ -544,11 +546,13 @@
             {
               "ind": "tmin_fc_min_spring",
               "op": "<=",
-              "value": -3
+              "value": -3,
+              "validation": "exploratory"
             }
           ]
         }
-      ]
+      ],
+      "context_reason": "سياق فقط في أشهر الإزهار: التوقع التقط 18% من حالات الصقيع في الاختبار، فلا يُصدر إنذاراً، وغيابه لا يعني السلامة. تُعتمد تحذيرات هيئة الأنواء الجوية."
     },
     "livestock_heat": {
       "name": "الإجهاد الحراري للماشية",
@@ -742,7 +746,9 @@
         "inside_targets": "15/39",
         "previous_inside_targets": "13/39",
         "caveat": "أهداف مقترحة؛ المعايرة على تكرار الظاهرة لا على أثرها"
-      }
+      },
+      "context_only": true,
+      "context_reason": "سياق فقط: تصريف GloFAS لا يمثّل السدود والإطلاقات في العراق، وعتبة بغداد منه أعلى من فيضان 1988 المقاس. لا يُصدر إنذاراً حتى تتوفر عتبات محطات وزارة الموارد المائية."
     },
     "salinity": {
       "name": "ملوحة مياه الري",

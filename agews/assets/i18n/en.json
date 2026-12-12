@@ -353,11 +353,11 @@
  "txt.ui.105": "No open tasks.",
  "txt.ui.106": "Latest closed tasks (",
  "txt.ui.107": "Follow-up of protocol actions",
- "txt.ui.108": "Tasks open automatically when the level rises and close when it falls. Agencies update the status in",
+ "txt.ui.108": "\"Watch\" tasks open automatically. The \"Warning\" level and above opens only a confirmation task, and its actions open after the activation committee approves. Tasks close when the level falls. Agencies update the status in",
  "txt.ui.109": "template",
  "txt.ui.110": ") with the statuses (in Arabic): جارٍ = in progress, منفذ = done, متعذر = not possible.",
  "txt.ui.111": "Reason",
- "txt.alerts.001": "None (issued at the \"Warning\" level and above).",
+ "txt.alerts.001": "None. Issued after the activation committee approves the \"Warning\" level or above.",
  "txt.alerts.002": "Time",
  "txt.alerts.003": "Change",
  "txt.alerts.004": "No changes logged yet. The log is updated with each run.",
@@ -524,14 +524,17 @@
  "nav.tasks": "Tasks",
  "nav.reference": "Reference",
  "lvl.of": "{n} of 3",
- "today.film_title": "Video: early warning and anticipatory action",
- "today.film_note": "An illustrative video of under a minute, with music and no narration. On-screen text is in Arabic. Its values and map are not real data, the footage is not documented as filmed in Iraq, and ground sensors are an idea the system does not yet use.",
- "today.need": "Governorates that need action today: {n}",
- "today.none": "No governorate needs urgent action today",
+ "film.title": "IQ-AgEWS early-warning film",
+ "film.label": "IQ-AgEWS early-warning overview",
+ "film.sound_on": "Enable sound",
+ "film.sound_off": "Mute audio",
+ "film.music": "Music by",
+ "today.need": "Governorates that need a decision or action today: {n}",
+ "today.none": "No governorate needs a decision or action today",
  "today.watching": "Under watch: {n}",
  "today.since": "Last 24 hours: {up} new or rising, {down} ended or falling.",
  "today.nodata": "Not enough data to judge: {list}.",
- "today.action_title": "Alerts that need action",
+ "today.action_title": "Alerts that need a decision or action",
  "today.watch_title": "Under watch",
  "today.map": "Map",
  "today.layer": "Hazard shown",
@@ -1359,9 +1362,57 @@
   "معامل تصحيح Late من سنة واحدة ويتفاوت بين المحافظات، فلا يؤثر المؤشر إلا إن بقي الحكم نفسه بالتصحيح وبدونه. يُهمل حين يخرج المعامل عن 0.5–2 (البصرة حالياً)، وفي الموسم الجاف. مناخ CHIRPS v3 مبني جزئياً على IMERG، فيُحسبان دليلاً واحداً.": "The Late correction comes from a single year and varies between governorates, so the indicator counts only if the verdict is the same with and without it. Ignored when the factor falls outside 0.5–2 (Basra at present) and in the dry season. The CHIRPS v3 climatology is partly built on IMERG, so the two count as one piece of evidence.",
   "يحتاج رمز Earthdata يحفظه صاحب المشروع. الشهري النهائي V07 يتوقف في أيلول 2025، فتُؤخذ الأشهر الأحدث من Late بعد تصحيح الفرق. يميل للخطأ في الهطول الخفيف بالمناطق الجافة. يقلّل هطول الجبال.": "Needs an Earthdata token saved by the project owner. The final monthly V07 product stops in September 2025, so later months come from Late after correcting the difference. Prone to error for light rain in dry regions. Underestimates mountain precipitation.",
   "معطّل حتى يُراجع المختصون العتبات ويُضاف بروتوكول. العتبات لكل محافظة وشهر في config/fire_climatology.json، معايرة على أرشيف VIIRS 2012–2026 لا على الضرر.": "Disabled until specialists review the thresholds and a protocol is added. Thresholds per governorate and month are in config/fire_climatology.json, calibrated on the 2012–2026 VIIRS archive and not on damage.",
-  "لا رصد كافياً من أقمار VIIRS في آخر ثلاثة أيام، فلا يُحكم على الحرائق": "Not enough VIIRS observations in the last three days, so fires cannot be assessed"
+  "لا رصد كافياً من أقمار VIIRS في آخر ثلاثة أيام، فلا يُحكم على الحرائق": "Not enough VIIRS observations in the last three days, so fires cannot be assessed",
+  "سياق فقط: تصريف GloFAS لا يمثّل السدود والإطلاقات في العراق، وعتبة بغداد منه أعلى من فيضان 1988 المقاس. لا يُصدر إنذاراً حتى تتوفر عتبات محطات وزارة الموارد المائية.": "Context only: GloFAS discharge does not represent dams and releases in Iraq, and its threshold for Baghdad is higher than the measured 1988 flood. It issues no alert until station thresholds from the Ministry of Water Resources are available.",
+  "سياق فقط في أشهر الإزهار: التوقع التقط 18% من حالات الصقيع في الاختبار، فلا يُصدر إنذاراً، وغيابه لا يعني السلامة. تُعتمد تحذيرات هيئة الأنواء الجوية.": "Context only in the flowering months: the forecast caught 18% of frost cases in the test, so it issues no alert, and no signal does not mean safety. Use the warnings of the Meteorological Organization.",
+  "أُلغي: لا موافقة من لجنة التفعيل": "Cancelled: no approval from the activation committee",
+  "بلاغ لم يعتمده شخص ثانٍ مخوّل بعد": "Report not yet approved by a second authorised person"
  },
  "_patterns": [
+  [
+   "توقع ناقص: (\\d+) من أول (\\d+) أيام بلا قيمة، فلا يُحكم بأن الوضع عادي",
+   "Incomplete forecast: $1 of the first $2 days have no value, so the situation cannot be called normal"
+  ],
+  [
+   "لا مؤشر هطول لشهر (\\S+) \\(سجل ناقص أو شهر جاف مناخياً\\)، فلا يُحكم بأن الوضع عادي",
+   "No rainfall index for $1 (incomplete record or a climatologically dry month), so the situation cannot be called normal"
+  ],
+  [
+   "(\\S+): أسطر منتهية الصلاحية لم تدخل القرار: (\\d+)",
+   "$1: expired rows left out of the decision: $2"
+  ],
+  [
+   "(\\S+) سطر (\\d+): (\\S+) يُحسب آلياً ولا يُدخل يدوياً، فلم يُستخدم",
+   "$1 line $2: $3 is computed automatically and is not entered by hand, so it was not used"
+  ],
+  [
+   "(\\S+) سطر (\\d+): (\\S+) درجة صحيحة من 0 إلى 3، لا (\\S+)",
+   "$1 line $2: $3 is a whole grade from 0 to 3, not $4"
+  ],
+  [
+   "(\\S+) سطر (\\d+): المُدخِل 'فارغ' غير مسجَّل أو غير سارٍ في inputs/reporters\\.csv، فرُفض السطر",
+   "$1 line $2: the reporter field is empty, so the row was rejected"
+  ],
+  [
+   "(\\S+) سطر (\\d+): المُدخِل '(.*)' غير مسجَّل أو غير سارٍ في inputs/reporters\\.csv، فرُفض السطر",
+   "$1 line $2: reporter '$3' is not registered or not active in inputs/reporters.csv, so the row was rejected"
+  ],
+  [
+   "(\\S+) سطر (\\d+): بانتظار اعتماد شخص ثانٍ مخوّل \\(approved_by\\): لا يدخل الجفاف",
+   "$1 line $2: awaiting approval by a second authorised person (approved_by): not used for drought"
+  ],
+  [
+   "(\\S+) سطر (\\d+): بانتظار اعتماد شخص ثانٍ مخوّل \\(approved_by\\): مراقبة داخلية كحد أقصى",
+   "$1 line $2: awaiting approval by a second authorised person (approved_by): internal watch level at most"
+  ],
+  [
+   "(\\S+) سطر (\\d+): تعارض بين (\\S+) و(\\S+) لليوم والموقع نفسيهما، واعتُمدت الأشد",
+   "$1 line $2: conflict between $3 and $4 for the same day and site; the more severe value was used"
+  ],
+  [
+   "(\\S+) سطر (\\d+): '(.*)' غير مسجَّل بدور activate في inputs/reporters\\.csv، فلا يُعدّ قراره موافقة ولا رفضاً",
+   "$1 line $2: '$3' is not registered with the activate role in inputs/reporters.csv, so the decision counts as neither approval nor rejection"
+  ],
   [
    "، أولي",
    ", preliminary"
@@ -1558,5 +1609,9 @@
    "سجل الكشوف الحديث ناقص \\((\\d+) من (\\d+) يوماً\\)، فلا تُميَّز الشعلات الجديدة من الحرائق",
    "The recent detection history is incomplete ($1 of $2 days), so new flares cannot be told from fires"
   ]
- ]
+ ],
+ "state.context": "Context only",
+ "gate.pending": "Automatic signal awaiting approval by the activation committee. Do not carry out the actions before it.",
+ "gate.rejected": "The activation committee rejected this level. Do not carry out its actions.",
+ "report.pending": "The report awaits approval by a second authorised person, so it stays at internal watch level at most."
 }

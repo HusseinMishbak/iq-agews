@@ -2,18 +2,20 @@
 import json
 import re
 import shutil
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape, unescape
 
 from . import alerts as AL
-from . import i18n
+from . import cropmask, i18n
 from . import protocols
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 HAZ_ORDER = ["drought", "heat", "frost", "livestock_heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
 CAP_CATEGORY = {"drought": "Env", "heat": "Met", "frost": "Met", "livestock_heat": "Met", "dust": "Met", "flood": "Met",
                 "salinity": "Env", "pests": "Env", "animal_disease": "Health", "health": "Health"}
+
+CAP_SENDER = "iq-agews-prototype"
 
 
 def hazard_order(cfg):
@@ -54,64 +56,125 @@ def add_english(xml):
     return xml.replace(info, info + en)
 
 
-def build_cap(data, cfg, out):
+BAGHDAD = timezone(timedelta(hours=3))
+
+
+def _stamp(s):
+    """وقت محلي للجهاز إلى توقيت بغداد. نهاية اليوم (T23:59) تاريخ عراقي أصلاً، فلا تُحوَّل."""
+    if s.endswith("T23:59"):
+        return f"{s}:00+03:00"
+    return datetime.fromisoformat(s).astimezone(BAGHDAD).isoformat(timespec="seconds")
+
+
+def cap_area(gov):
+    """حدود المحافظة (خط العرض أولاً كما في CAP)، أو نقطة المركز بلا نصف قطر إن غابت الحدود."""
+    rings = [p[0] for p in cropmask.load_boundaries().get(gov["id"], [])]
+    if not rings:
+        return f"\n      <circle>{gov['lat']},{gov['lon']} 0</circle>"
+    return "".join(f"\n      <polygon>{' '.join(f'{y:.4f},{x:.4f}' for x, y in r)}</polygon>" for r in rings)
+
+
+def cap_info(cfg, r, hz, h, lvl, a, tasks):
+    """كتلة <info> للمستوى الموافق عليه."""
+    hname, lv = cfg["hazards"][hz]["name"], cfg["levels"][str(lvl)]
+    params = "".join(f"\n    <parameter><valueName>{n}</valueName><value>{escape(str(v))}</value></parameter>"
+                     for n, v in (("confidence", a.get("confidence")), ("confidence_reasons", "؛ ".join(a.get("confidence_reasons", []))),
+                                  ("data_nature", a.get("data_nature")), ("review_status", AL.review_status(tasks, r["id"], hz, lvl)),
+                                  ("recommendation_status", a.get("recommendation_status")),
+                                  ("agricultural_domains", "، ".join(a.get("domains", [])))) if v)
+    # مهل الإجراءات كلها بالساعات والأيام: Future في CAP ("إجراء في المستقبل القريب")، لا Immediate ولا Expected (خلال ساعة)
+    return f"""  <info>
+    <language>ar</language>
+    <category>{CAP_CATEGORY[hz]}</category>
+    <event>{escape(hname)}</event>
+    <urgency>Future</urgency>
+    <severity>{lv['cap_severity']}</severity>
+    <certainty>{AL.CAP_CERTAINTY.get(a.get("confidence"), "Possible")}</certainty>
+    <effective>{_stamp(a.get("since") or a["valid_until"])}</effective>
+    <expires>{_stamp(a["valid_until"])}</expires>
+    <headline>{escape(f"{lv['name']}: {hname} – {r['name']}")}</headline>
+    <description>{escape(reason_text({**h, "level": lvl}, cfg))}</description>
+    <instruction>{escape(protocols.instruction_text(cfg, hz, lvl))}</instruction>{params}
+    <area>
+      <areaDesc>{escape(r['name'])}</areaDesc>{cap_area(r)}
+    </area>
+  </info>
+"""
+
+
+def cap_message(ident, sent, kind, refs, info, note=""):
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>{ident}</identifier>
+  <sender>{CAP_SENDER}</sender>
+  <sent>{sent}</sent>
+  <status>Test</status>
+  <msgType>{kind}</msgType>
+  <scope>Restricted</scope>
+  <restriction>نموذج أولي للاختبار – ليس تنبيهاً رسمياً / Prototype for testing – not an official alert</restriction>
+{f"  <note>{escape(note)}</note>{chr(10)}" if note else ""}{f"  <references>{' '.join(refs)}</references>{chr(10)}" if refs else ""}{info}</alert>
+"""
+    return add_english(xml) if i18n.ready("en") else xml
+
+
+def build_cap(data, cfg, out, tasks=(), store_dir=None):
+    """رسائل CAP لما وافقت عليه لجنة التفعيل وحده. الإشارة الآلية لا تُنتج ملفاً.
+
+    دورة الرسالة محفوظة في data/cap_state.json: Alert أول مرة، ثم Update عند تغيّر المحتوى، ثم Cancel عند الرفض
+    أو زوال الخطر. لكل رسالة معرّف لا يتكرر، وتشير إلى ما سبقها. ما لم يتغير يُعاد نصه كما أُرسل.
+    انقطاع البيانات لا يلغي الرسالة: تبقى حتى تنتهي صلاحيتها."""
     cap_dir = out / "cap"
     if cap_dir.exists():
         shutil.rmtree(cap_dir)
     cap_dir.mkdir(parents=True)
-    sent = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-    tz = datetime.now(timezone.utc).astimezone().strftime("%z")
-    tz = tz[:3] + ":" + tz[3:]
+    store = Path(store_dir) if store_dir else Path(__file__).resolve().parent.parent / "data"
+    state_p = store / f"cap_state{'_demo' if data.get('demo') else ''}.json"
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {"n": 0, "active": {}}
+    sent = _stamp(data.get("generated") or datetime.now().isoformat())
     rec = {(a["gov_id"], a["hazard_id"]): a for a in data.get("alerts", [])}
-    files = []
+    active = state["active"]
+
+    def send(key, kind, info, expires, note=""):
+        state["n"] += 1
+        old = active.get(key) or {"refs": []}
+        ident = f"IQAG-{key.replace('|', '-')}-{re.sub('[^0-9]', '', sent[:16])}-{state['n']}"
+        active[key] = {"id": ident, "kind": kind, "info": info, "expires": expires, "refs": old["refs"] + [f"{CAP_SENDER},{ident},{sent}"],
+                       "xml": cap_message(ident, sent, kind, old["refs"], info, note)}
+
+    current, standing = {}, set()
     for r in data["results"]:
         for hz, h in r.get("hazards", {}).items():
-            lvl = h.get("level")
-            if lvl is None or lvl < 2 or hz not in hazard_order(cfg):
+            current[f"{r['id']}|{hz}"] = h
+            a = rec.get((r["id"], hz))
+            lvl = protocols.approved_level(tasks, r["id"], hz, h.get("level") or 0)
+            if lvl < 2 or not a or hz not in hazard_order(cfg):
                 continue
-            hname = cfg["hazards"][hz]["name"]
-            lname = cfg["levels"][str(lvl)]["name"]
-            a = rec.get((r["id"], hz), {})
-            ident = a.get("id") or f"IQ-AgEWS-{r['id']}-{hz}-{data['today']}"
-            certainty = AL.CAP_CERTAINTY.get(a.get("confidence"), "Possible")
-            expires = f"\n    <expires>{a['valid_until']}:00{tz}</expires>" if a.get("valid_until") else ""
-            params = "".join(f"\n    <parameter><valueName>{n}</valueName><value>{escape(str(v))}</value></parameter>"
-                             for n, v in (("confidence", a.get("confidence")), ("confidence_reasons", "؛ ".join(a.get("confidence_reasons", []))),
-                                          ("data_nature", a.get("data_nature")), ("review_status", a.get("review")),
-                                          ("recommendation_status", a.get("recommendation_status")),
-                                          ("agricultural_domains", "، ".join(a.get("domains", [])))) if v)
-            actions = protocols.instruction_text(cfg, hz, lvl)
-            xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
-  <identifier>{ident}</identifier>
-  <sender>iq-agews-prototype</sender>
-  <sent>{sent}</sent>
-  <status>Test</status>
-  <msgType>Alert</msgType>
-  <scope>Restricted</scope>
-  <restriction>نموذج أولي للاختبار – ليس تنبيهاً رسمياً / Prototype for testing – not an official alert</restriction>
-  <info>
-    <language>ar</language>
-    <category>{CAP_CATEGORY[hz]}</category>
-    <event>{escape(hname)}</event>
-    <urgency>{'Immediate' if cfg['hazards'][hz]['type'] == 'forecast' else 'Expected'}</urgency>
-    <severity>{cfg['levels'][str(lvl)]['cap_severity']}</severity>
-    <certainty>{certainty}</certainty>{expires}
-    <headline>{escape(f"{lname}: {hname} – {r['name']}")}</headline>
-    <description>{escape(reason_text(h, cfg))}</description>
-    <instruction>{escape(actions)}</instruction>{params}
-    <area>
-      <areaDesc>{escape(r['name'])}</areaDesc>
-      <circle>{r['lat']},{r['lon']} 40</circle>
-    </area>
-  </info>
-</alert>
-"""
-            if i18n.ready("en"):
-                xml = add_english(xml)
-            fn = f"{ident}.xml"
-            (cap_dir / fn).write_text(xml, "utf-8")
-            files.append(fn)
+            key, prev = f"{r['id']}|{hz}", active.get(f"{r['id']}|{hz}")
+            if prev and prev["kind"] == "Cancel":          # دورة جديدة بعد إلغاء
+                del active[key]
+                prev = None
+            info = cap_info(cfg, r, hz, h, lvl, a, tasks)
+            if not prev or prev["info"] != info:
+                send(key, "Update" if prev else "Alert", info, _stamp(a["valid_until"]))
+            standing.add(key)
+    for key, m in list(active.items()):
+        h = current.get(key)
+        if datetime.fromisoformat(m["expires"]) <= datetime.fromisoformat(sent):
+            del active[key]                                # انتهت صلاحيته: لا حاجة إلى إلغاء
+        elif h is not None and key not in standing and m["kind"] != "Cancel":      # محافظة خارج التشغيل: تبقى رسالتها
+            gid, hz = key.split("|", 1)
+            outage = h.get("level") is None and not h.get("context_only") and (cfg["hazards"].get(hz) or {}).get("type") != "manual"
+            rejected = (h.get("level") or 0) >= 2 or (outage and protocols.approved_level(tasks, gid, hz, 3) < 2)
+            if rejected or not outage:
+                bare = re.sub(r"\n    <(instruction|parameter)>.*?</\1>", "", m["info"], flags=re.S)    # الإلغاء لا يحمل تعليمات تنفيذ
+                send(key, "Cancel", bare, m["expires"], "سُحبت موافقة لجنة التفعيل / Committee approval withdrawn" if rejected else
+                     "لم يعد المستوى قائماً. الإلغاء لا يعني السلامة / The level no longer holds. Cancellation does not mean safety")
+    store.mkdir(parents=True, exist_ok=True)
+    state_p.write_text(json.dumps(state, ensure_ascii=False), "utf-8")
+    files = []
+    for m in active.values():
+        (cap_dir / f"{m['id']}.xml").write_text(m["xml"], "utf-8")
+        files.append(f"{m['id']}.xml")
     return files
 
 
@@ -131,7 +194,7 @@ def update_alert_log(data, cfg, keep=500, store_dir=None):
             if h.get("level"):
                 cur[f"{r['id']}|{hz}"] = {"level": h["level"], "gov": r["name"], "hazard": cfg["hazards"][hz]["name"],
                                           "reason": h.get("reason", "")}
-            elif h.get("level") is None and cfg["hazards"].get(hz, {}).get("type") != "manual" and f"{r['id']}|{hz}" in prev:
+            elif h.get("level") is None and not h.get("context_only") and cfg["hazards"].get(hz, {}).get("type") != "manual" and f"{r['id']}|{hz}" in prev:
                 cur[f"{r['id']}|{hz}"] = prev[f"{r['id']}|{hz}"]   # انقطاع بيانات، لا انتهاء خطر
     for key in sorted(set(prev) | set(cur)):
         a, b = prev.get(key), cur.get(key)
@@ -150,7 +213,7 @@ def update_alert_log(data, cfg, keep=500, store_dir=None):
     return log[::-1]
 
 
-def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
+def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=frozenset()):
     """store_dir: مجلد حالة التشغيل (سجل الإنذارات والمهام). الافتراضي data/؛ الاختبارات تمرر مجلداً مؤقتاً."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -161,7 +224,7 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
     data["alerts_log"] = update_alert_log(data, cfg, store_dir=store_dir)
     tasks = []
     if "protocols" in cfg:
-        tasks, k, issues = protocols.update(data, cfg, status_paths, store_dir=store_dir)
+        tasks, k, issues = protocols.update(data, cfg, status_paths, store_dir=store_dir, approvers=approvers)
         # اللوحة تعرض المهام القائمة وآخر 200 مهمة مغلقة فقط
         data["action_tasks"] = [t for t in tasks if t["closed"] is None] + [t for t in tasks if t["closed"]][-200:]
         data["action_kpis"], data["action_issues"] = k, issues
@@ -169,7 +232,7 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
     reg_full = json.loads(reg_p.read_text("utf-8")) if reg_p.exists() else {}
     registry = reg_full.get("indicators", {})
     data["alerts"] = AL.build(data, cfg, registry, tasks, store_dir)
-    data["cap_files"] = build_cap(data, cfg, out)
+    data["cap_files"] = build_cap(data, cfg, out, tasks, store_dir)
     payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": hazard_order(cfg),
                "source_registry": data.get("source_registry", {}), "indicator_registry": reg_full,
                # ملفات الترجمة المركزية؛ لغة ناقصة (_complete=false) تبقى غير مفعّلة في الواجهة
@@ -196,6 +259,7 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
     inputs_dir = Path(__file__).resolve().parent.parent / "inputs"
     for template_name in (
         "observations_template.csv",
+        "reporters_template.csv",
         "station_registry_template.csv",
         "station_observations_template.csv",
         "action_status_template.csv",

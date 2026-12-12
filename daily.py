@@ -64,7 +64,7 @@ def fallbacks(site=ROOT / "site"):
 
 
 BACKUP = Path.home() / "IQ-AgEWS-backup"
-PRECIOUS = ("forecast_log.json", "seasonal_forecasts.json", "alerts_log.json", "action_tasks.json")     # لا يمكن إعادة توليدها
+PRECIOUS = ("forecast_log.json", "seasonal_forecasts.json", "alerts_log.json", "action_tasks.json", "cap_state.json")     # لا يمكن إعادة توليدها
 
 
 def backup(data, now, dest=None):

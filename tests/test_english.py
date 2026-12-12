@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import sandbox
-from agews import i18n
+from agews import i18n, protocols, report
 
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "agews/assets"
@@ -108,7 +108,10 @@ class SandboxInEnglish(unittest.TestCase):
         self.assertEqual(sorted({s for s in self.computed() if numbers(s) != numbers(i18n.tx(s))}), [])
 
     def test_cap_has_an_equivalent_english_block(self):
-        files = [f for s in sandbox.SIM for f in (self.out / s / "cap").glob("*.xml")]
+        files = []
+        for s, d in zip(sandbox.SIM, self.data):                        # كأن لجنة التفعيل وافقت على كل الإشارات
+            tasks = [{**t, "status": protocols.DONE} if t["kind"] == "confirm" else t for t in d["action_tasks"]]
+            files += [self.out / s / "cap" / f for f in report.build_cap(d, sandbox.CFG, self.out / s, tasks, self.out / f"store-{s}")]
         self.assertGreater(len(files), 5)
         for f in files:
             root = ET.parse(f).getroot()

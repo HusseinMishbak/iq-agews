@@ -51,13 +51,14 @@ class MatchTest(unittest.TestCase):
 
 
 class ReportLoadTest(unittest.TestCase):
-    HEAD = "date,governorate_id,indicator,value,source,reporter,note,report_status,subject,district\n"
+    HEAD = "date,governorate_id,indicator,value,source,reporter,note,report_status,subject,district,approved_by\n"
 
     def load(self, rows):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "obs.csv"
-            p.write_text(self.HEAD + "".join(rows), "utf-8")
-            return manual.load([p], GOVS, {"ec_dsm", "pest_level"}, {"ec_dsm": 30, "pest_level": 30}, today=date(2027, 1, 15))
+            p.write_text(self.HEAD + "".join(r.rstrip("\n") + ",ok\n" for r in rows), "utf-8")
+            return manual.load([p], GOVS, {"ec_dsm", "pest_level"}, {"ec_dsm": 30, "pest_level": 30}, today=date(2027, 1, 15),
+                               reporters={("x", "enter"), ("ok", "approve")})
 
     def test_matched_district_keeps_typed_text_and_adds_english(self):
         recs, issues, _ = self.load(["2027-01-14,basra,ec_dsm,6.5,MoWR,x,,,,أبو الخصيب\n"])

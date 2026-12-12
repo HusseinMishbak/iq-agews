@@ -184,13 +184,15 @@ class PipelineFreshnessTest(unittest.TestCase):
     def test_fresh_forecast_used_and_past_hours_dropped(self):
         today = date.today()
         y = today - timedelta(days=1)
-        self._write("dust_basra", {"time": [f"{y}T23:00", f"{today}T00:00"], "dust": [99999 - 1, 10]}, hours_ago=1)
+        self._write("dust_basra", {"time": [f"{y}T23:00"] + [f"{today + timedelta(days=d)}T{h:02d}:00" for d in range(3) for h in range(24)],
+                                     "dust": [99999 - 1] + [10] * 72}, hours_ago=1)
         out = pipeline.run_governorate(GOV, CFG, {}, offline=True, today=today)
         self.assertEqual(out["data_status"]["dust"]["status"], "fresh")
         self.assertEqual(out["data_status"]["dust"]["mode"], "offline")
         self.assertIn("dust", out["coverage"]["evaluated"])
         # قيمة أمس الضخمة حُذفت: الماضي لا يُعامل على أنه توقع
-        self.assertEqual(out["hazards"]["dust"]["series"], [{"t": today.isoformat(), "max": 10}])
+        self.assertEqual(out["hazards"]["dust"]["series"],
+                         [{"t": (today + timedelta(days=d)).isoformat(), "max": 10} for d in range(3)])
 
     def test_missing_files_reported(self):
         out = pipeline.run_governorate(GOV, CFG, {}, offline=True, today=date.today())

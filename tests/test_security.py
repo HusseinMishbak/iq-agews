@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from agews import report  # noqa: E402
+from agews import protocols, report  # noqa: E402
 
 PY = [*ROOT.glob("*.py"), *(ROOT / "agews").glob("*.py")]
 EVIL = '<img src=x onerror="alert(1)"> & "\''
@@ -62,7 +62,11 @@ class CapEscapingTest(unittest.TestCase):
         data = {"today": "2026-12-12", "results": [{"id": "x", "name": EVIL, "lat": 33, "lon": 44,
                                                        "hazards": {"drought": {"level": 2, "evidence": ev}}}]}
         with tempfile.TemporaryDirectory() as d:
-            files = report.build_cap(data, cfg, Path(d))
+            tasks = protocols.track({**data, "generated": "2026-12-12T08:00"}, cfg, [], {})
+            for t in tasks:
+                t["status"] = protocols.DONE
+            data["alerts"] = [{"gov_id": "x", "hazard_id": "drought", "level": 2, "valid_until": "2027-01-15T23:59"}]
+            files = report.build_cap(data, cfg, Path(d), tasks, Path(d))
             self.assertEqual(len(files), 1)
             root = ET.parse(Path(d) / "cap" / files[0]).getroot()
         ns = {"c": "urn:oasis:names:tc:emergency:cap:1.2"}

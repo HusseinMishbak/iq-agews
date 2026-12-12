@@ -48,7 +48,7 @@ class SandboxTest(unittest.TestCase):
             self.assertIn("D.sandbox", (ROOT / "agews/assets" / f).read_text("utf-8"))
 
     def test_all_hazards_are_exercised(self):
-        fired = {h for rows in sandbox.CASES.values() for _, h, lvl, _ in rows if lvl in (1, 2, 3)}
+        fired = {h for rows in sandbox.CASES.values() for _, h, lvl, _ in rows if lvl in (1, 2, 3, sandbox.CONTEXT)}
         self.assertEqual(fired, {k for k, h in sandbox.CFG["hazards"].items() if h.get("operational", True)})
 
 
