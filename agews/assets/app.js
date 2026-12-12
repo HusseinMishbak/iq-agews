@@ -837,7 +837,10 @@
       ${sector !== 'all' && activeAlerts.length > list.length ? `<p class="muted">${t('today.filtered', { n: activeAlerts.length - list.length })}</p>` : ''}
       ${act.length ? `<div class="alert-grid">${act.map((a) => alertCard(a)).join('')}</div>` : `<p>${t('today.none')}</p>`}
       ${watch.length ? `<h2 class="sect">${t('today.watch_title')}</h2><div class="alert-grid">${watch.map((a) => alertCard(a)).join('')}</div>` : ''}
-      <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>`;
+      <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>
+      <section class="film"><h2 class="sect">${t('today.film_title')}</h2>
+        <video controls playsinline preload="none" width="1280" height="720" poster="media/early-warning.jpg" src="media/early-warning.mp4" aria-label="${t('today.film_title')}" aria-describedby="film-note"></video>
+        <p class="muted" id="film-note">${t('today.film_note')}</p></section>`;
     $('sector').addEventListener('change', (e) => { sector = e.target.value; render(); $('sector').focus(); });
     $('tlayer').addEventListener('change', (e) => { todayLayer = e.target.value; render(); $('tlayer').focus(); });
     bindOpen();

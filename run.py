@@ -22,6 +22,40 @@ from agews import connectors, firms, health, manual, nogp, performance, pipeline
 from agews.source_probe import load_agri_sources  # noqa: E402
 
 
+def range_handler():
+    """خادم الملفات المحلي مع طلبات Range: متصفح Safari لا يشغّل الفيديو دونها، والتقديم والتأخير يحتاجانها."""
+    import http.server
+    import io
+    import re
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def send_head(self):
+            m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+            path = Path(self.translate_path(self.path))
+            if not m or not path.is_file():
+                return super().send_head()
+            size = path.stat().st_size
+            start, end = int(m[1]), min(int(m[2] or size - 1), size - 1)
+            if start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
+            with path.open("rb") as f:
+                f.seek(start)
+                body = f.read(end - start + 1)
+            self.send_response(206)
+            self.send_header("Content-Type", self.guess_type(str(path)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return io.BytesIO(body)
+
+    return Handler
+
+
 def main():
     ap = argparse.ArgumentParser(description="IQ-AgEWS prototype")
     ap.add_argument("--all", action="store_true", help="كل المحافظات")
@@ -112,7 +146,7 @@ def main():
     if a.serve:
         import functools
         import http.server
-        h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "site"))
+        h = functools.partial(range_handler(), directory=str(ROOT / "site"))
         print(f"اللوحة على http://localhost:{a.port}  (Ctrl+C للإيقاف)")
         http.server.ThreadingHTTPServer(("127.0.0.1", a.port), h).serve_forever()
 
