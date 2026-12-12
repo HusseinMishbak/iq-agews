@@ -9,7 +9,7 @@ ASSETS = ROOT / "agews" / "assets"
 APP = (ASSETS / "app.js").read_text("utf-8") + (ASSETS / "bulletin.js").read_text("utf-8")
 INDEX = (ASSETS / "index.html").read_text("utf-8")
 LANGS = {f.stem: json.loads(f.read_text("utf-8")) for f in (ASSETS / "i18n").glob("*.json")}
-VIEWS = ["overview", "drought", "climate", "water", "health", "environment", "sources", "indicators", "alerts",
+VIEWS = ["today", "governorate", "tasks", "reference", "overview", "drought", "climate", "water", "health", "environment", "sources", "indicators", "alerts",
          "performance", "reports"]
 STATES = ["ok", "stale", "missing", "out_of_season", "no_report", "no_value", "not_computed", "skipped"]
 
@@ -17,6 +17,7 @@ STATES = ["ok", "stale", "missing", "out_of_season", "no_report", "no_value", "n
 def used_keys():
     keys = set(re.findall(r"\btr?\('([a-z_]+\.[a-z0-9_.]+)'", APP))
     keys |= {f"nav.{v}" for v in VIEWS}          # t('nav.' + id)
+    keys |= {f"ref.{v}" for v in VIEWS[4:]}      # t('ref.' + id)
     keys |= {f"state.{s}" for s in STATES}       # t('state.' + c.state)
     return keys | set(re.findall(r'data-i18n="([a-z.]+)"', INDEX))
 

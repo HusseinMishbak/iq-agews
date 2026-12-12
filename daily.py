@@ -9,10 +9,12 @@
 - ASIS وWaPOR يُحدَّثان كل 7 أيام. فشلهما لا يوقف اللوحة.
 - اللوحة تُكتب في آخر خطوة، فيبقى البناء السابق إن فشل ما قبلها.
 - نجاح التشغيل لا يعني بيانات جديدة: يُذكر عدد المدخلات التي استُخدمت من المخزن بعد فشل جلبها.
+- سجل التوقعات والإنذارات والمهام يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً).
 - السجلات في data/logs/ (آخر 30 يوماً)، والنتيجة في data/last_run.json.
 """
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -49,6 +51,30 @@ def fallbacks(site=ROOT / "site"):
     return [st.count("cache_fallback"), len(st)]
 
 
+BACKUP = Path.home() / "IQ-AgEWS-backup"
+PRECIOUS = ("forecast_log.json", "seasonal_forecasts.json", "alerts_log.json", "action_tasks.json")     # لا يمكن إعادة توليدها
+
+
+def backup(data, now, dest=None):
+    """نسخة يومية خارج مجلد المشروع، تُحفظ آخر 30. فشلها يُذكر ولا يُفشل التشغيل."""
+    dest = Path(dest or BACKUP)
+    try:
+        day = dest / f"{now:%Y-%m-%d}"
+        files = [Path(data) / f for f in PRECIOUS if (Path(data) / f).exists()]
+        if not files:
+            return None
+        day.mkdir(parents=True, exist_ok=True)
+        for f in files:
+            shutil.copy2(f, day / f.name)
+        for old in sorted(dest.glob("????-??-??"))[:-KEEP_LOGS]:
+            for f in old.glob("*.json"):
+                f.unlink()
+            old.rmdir()
+        return str(day)
+    except OSError as e:
+        return f"فشل: {e}"
+
+
 def daily(now=None, data=DATA, runner=step, site=ROOT / "site"):
     """يعيد {started, finished, ok, steps, imports}، أو None إن كان تشغيل آخر قائماً."""
     import fcntl      # macOS وLinux فقط؛ --status يعمل على أي نظام
@@ -74,6 +100,7 @@ def daily(now=None, data=DATA, runner=step, site=ROOT / "site"):
         res["fallbacks"] = fallbacks(site) if ok else None
         res.update(finished=datetime.now().isoformat(timespec="seconds"), ok=ok, imports=imports,
                    last_ok=res["started"] if ok else prev.get("last_ok"), failures=0 if ok else prev.get("failures", 0) + 1)
+        res["backup"] = backup(data, now)
         tmp = data / "last_run.tmp"
         tmp.write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
         tmp.replace(data / "last_run.json")
@@ -91,6 +118,7 @@ def describe(r, now=None):
     return (f"آخر تشغيل {r['started']}: {'نجح' if r['ok'] else 'فشل'} ({names}). "
             + (f"آخر نجاح قبل {age:.0f} ساعة." if age is not None else "لم ينجح أي تشغيل بعد.")
             + (f" إخفاقات متتالية: {r['failures']}." if r.get("failures") else "")
+            + (f" النسخ الاحتياطي {r['backup']}." if str(r.get("backup") or "").startswith("فشل") else "")
             + (f" تحذير: {n} من {total} مدخلاً من المخزن لأن جلبها فشل." if n else ""))
 
 
