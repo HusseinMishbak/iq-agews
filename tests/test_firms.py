@@ -207,6 +207,22 @@ class ArchiveTest(unittest.TestCase):
         self.assertIn(firms._cell(47.8, 30.5), static)                           # الشعلة (كشف في كل دفعة)
         self.assertNotIn(firms._cell(47.0, 30.9), static)                        # حريق الحقل
 
+    def test_old_months_keep_only_vegetation_fires(self):
+        import json
+
+        def op(req):
+            if "data_availability" in req.full_url:
+                return Resp(b"data_id,min_date,max_date\nVIIRS_SNPP_SP,2012-01-20,2026-08-31\n")
+            day = req.full_url.rsplit("/", 1)[1]
+            h = HEAD.strip() + ",type\n"
+            return Resp((h + f"30.5,47.8,330,0.4,0.4,{day},0100,N,VIIRS,n,2,290,20.0,N,2\n"
+                         f"30.9,47.0,330,0.4,0.4,{day},1030,N,VIIRS,h,2,290,9.0,D,0\n").encode())
+        for start, end in ((date(2015, 6, 1), date(2015, 6, 30)), (date(2026, 6, 1), date(2026, 6, 30))):
+            firms.import_archive(start, end, sources=("VIIRS_SNPP_SP",), key=KEY, opener=op, cache=self.cache, log=lambda m: None)
+        rows = json.loads((self.cache / "firms_archive.json").read_text())["rows"]
+        self.assertEqual({c[5] for c in rows if c[0] < "2016"}, {"0"})
+        self.assertEqual({c[5] for c in rows if c[0] > "2026"}, {"0", "2"})          # سنة القناع كاملة
+
     def test_months_beyond_the_archive_are_not_marked_complete(self):
         import json
         calls = []

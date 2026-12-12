@@ -231,6 +231,7 @@ def by_governorate(now=None, cache=None, area=None):
 # ------------------------------------------------------------------ الأرشيف (VIIRS SP)
 # data/cache/firms_archive.json: {"months": {"YYYY-MM": [مصادر مكتملة]}, "rows": [[date, lat, lon, frp, conf, type, source]]}
 # يُستأنف: الشهر المكتمل لا يُطلب ثانية. صيغة مضغوطة، فسنوات VIIRS كلها للعراق تبقى بحجم معقول.
+MASK_KEEP_DAYS = 400      # الشعلات 78% من الكشوف: تُحفظ لسنة القناع فقط، وإلا بلغ الأرشيف ملايين الصفوف
 ARCHIVE_FIELDS = ("acq_date", "latitude", "longitude", "frp", "confidence", "type", "source")
 
 
@@ -261,6 +262,8 @@ def import_archive(start, end, sources=SP_SOURCES, key=None, opener=None, cache=
         for src in todo:
             a, b = max(d, avail[src][0]), min(last, avail[src][1])      # شهر خارج مدى المصدر لا يُطلب ولا يُسجَّل مكتملاً
             rows = [c for c in (_compact(r, src) for r in fetch_range(src, a, b, key=key, opener=opener)) if c]
+            if last < avail[src][1] - timedelta(days=MASK_KEEP_DAYS):      # أقدم من سنة القناع: للمناخ المرجعي فقط
+                rows = [c for c in rows if c[5] in ("", "0") and c[4] in KEEP_CONFIDENCE]
             doc["rows"] = [c for c in doc["rows"] if not (c[0][:7] == month and c[6] == src)] + rows
             if complete and b == last:
                 doc["months"].setdefault(month, []).append(src)
