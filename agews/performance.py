@@ -14,6 +14,7 @@ import json
 from datetime import date, datetime
 from pathlib import Path
 
+from . import forecast_log as FL
 from . import indicators as I
 from . import verification as VF
 from .triggers import evaluate
@@ -365,33 +366,41 @@ def era5_path(cache, gid):
     return p if p.exists() else Path(cache) / f"archive_era5_{gid}.json"
 
 
-def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}):
+def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, levels=None, _cache={}):
     """فترات العودة للحر (كل المحافظات المشمولة) والفيضان (حيث يتوفر تصريف)."""
     cache = Path(cache_dir or ROOT / "data" / "cache")
     base, labels, H = cfg["base_period"], cfg["indicators"], cfg["hazards"]
     out = {"heat": [], "frost": [], "livestock_heat": [], "dust": [], "flood": []}
+
+    def keep(hz, gid, lv, st):     # المستوى المتحقق لكل يوم بدء، للتحقق من التوقعات الصادرة
+        if levels is not None:
+            levels.setdefault(hz, {})[gid] = dict(zip(st, lv))
     for g in govs:
         ap = era5_path(cache, g["id"])
         if ap.exists() and "heat" in H and only in (None, "heat"):
             daily = _cache.get(ap) or _cache.setdefault(ap, json.loads(ap.read_text("utf-8")))
             lv, st = heat_hindcast(daily, H["heat"], labels, base, today)
+            keep("heat", g["id"], lv, st)
             s = _years_summary(lv, st, _complete_years(st))
             out["heat"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
         if ap.exists() and "frost" in H and H["frost"].get("operational", True) and only in (None, "frost"):
             daily = _cache.get(ap) or _cache.setdefault(ap, json.loads(ap.read_text("utf-8")))
             lv, st = frost_hindcast(daily, H["frost"], labels, base, today, g.get("zone"))
+            keep("frost", g["id"], lv, st)
             if lv:
                 s = _years_summary(lv, st, _complete_years(st))
                 out["frost"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
         if ap.exists() and "livestock_heat" in H and H["livestock_heat"].get("operational", True) and only in (None, "livestock_heat"):
             daily = _cache.get(ap) or _cache.setdefault(ap, json.loads(ap.read_text("utf-8")))
             lv, st = thi_hindcast(daily, H["livestock_heat"], labels, today, base)
+            keep("livestock_heat", g["id"], lv, st)
             if lv:
                 s = _years_summary(lv, st, _complete_years(st))
                 out["livestock_heat"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
         dp = cache / f"dust_hist_{g['id']}.json"
         if dp.exists() and "dust" in H and only in (None, "dust"):
             lv, st = dust_hindcast(json.loads(dp.read_text("utf-8")), H["dust"], labels, today)
+            keep("dust", g["id"], lv, st)
             if lv:
                 s = _years_summary(lv, st, _complete_years(st))
                 out["dust"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
@@ -399,6 +408,7 @@ def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}
         if rp.exists() and "flood" in H and only in (None, "flood"):
             river = _cache.get(rp) or _cache.setdefault(rp, json.loads(rp.read_text("utf-8")))
             lv, st = flood_hindcast(river, H["flood"], labels, base, today)
+            keep("flood", g["id"], lv, st)
             if lv:
                 s = _years_summary(lv, st, _complete_years(st))
                 out["flood"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
@@ -421,13 +431,16 @@ def build(data, cfg, govs, cache_dir=None, store_dir=None, today=None):
         ap = era5_path(cache, g["id"])
         if ap.exists():
             monthly[g["id"]] = I.monthly_aggregate(json.loads(ap.read_text("utf-8")))
+    observed = {}
+    hind = hazard_hindcasts(cfg, active, cache_dir, today, levels=observed)
     return {
         "generated": datetime.now().isoformat(timespec="minutes"),
         "forecast_skill": VF.load(),
+        "issued": FL.verify(FL.record(data, store_dir), observed),
         "drought": drought_skill(data["results"]),
         "drought_independent": (independent_check(data["results"], st) if (st := (cfg["hazards"].get("drought", {}).get("reference_droughts")
                                                                                       or {}).get("station_study")) else None),
-        "hindcast": hazard_hindcasts(cfg, active, cache_dir, today),
+        "hindcast": hind,
         "feeds": data_feeds(data, cache_dir, today),
         "seasonal": seasonal_verify(arch, monthly, cfg["base_period"]),
         "targets": {hz: H.get("calibration", {}).get("targets_return_period_years")

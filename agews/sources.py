@@ -206,6 +206,19 @@ def snap_to_river(gov):
     return best
 
 
+RIVER_PAST_DAYS = 30
+
+
+def _river_gap(name, today):
+    """تاريخ بدء إعادة الجلب إن مضى على آخر جلب ما لا يغطيه past_days، وإلا None."""
+    from . import cache as C
+    meta = C.read_meta(name, CACHE)
+    if not meta:
+        return None
+    fetched = date.fromisoformat(meta["fetched_at"][:10])
+    return (fetched - timedelta(days=2)).isoformat() if (today - fetched).days >= RIVER_PAST_DAYS - 2 else None
+
+
 def river_daily(gov, start, today=None):
     """تصريف GloFAS اليومي التاريخي + توقع 30 يوماً."""
     if not gov.get("river_point"):
@@ -221,9 +234,16 @@ def river_daily(gov, start, today=None):
             "start_date": start, "end_date": (today - timedelta(days=1)).isoformat(),
         })["daily"]
         cached, _ = _clean(hist)
+    elif (gap_from := _river_gap(name, today)):
+        # انقطاع تشغيل طويل: الأيام بعد آخر جلب محفوظة كتوقع لا كمحاكاة، وبعدها فجوة. تُستبدل كلها
+        cached = {k: [v for t, v in zip(cached["time"], cached[k]) if t < gap_from] for k in cached}
+        hist = _get("https://flood-api.open-meteo.com/v1/flood", {
+            "latitude": lat, "longitude": lon, "daily": "river_discharge",
+            "start_date": gap_from, "end_date": (today - timedelta(days=1)).isoformat()})["daily"]
+        cached = _merge_daily(cached, _clean(hist)[0])
     fc = _get("https://flood-api.open-meteo.com/v1/flood", {
         "latitude": lat, "longitude": lon, "daily": "river_discharge",
-        "past_days": 30, "forecast_days": 30,
+        "past_days": RIVER_PAST_DAYS, "forecast_days": 30,
     })["daily"]
     fc, qc = _clean(fc)
     merged = _merge_daily(cached, fc)
