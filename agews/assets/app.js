@@ -646,6 +646,7 @@
     const skill = !FS ? '<p class="muted">لم تُحسب بعد: <code>python3 verify_forecasts.py</code>.</p>' : `
         <table><tr><th>الأفق (أيام)</th><th>انحياز العظمى (°م)</th><th>خطأ مطلق (°م)</th><th>انحياز الصغرى (°م)</th><th>خطأ مطلق (°م)</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
         <h3>مستوى الحر بالقواعد التشغيلية (نافذة 7 أيام)</h3>${contTable('المستوى فأعلى', ['1', '2', '3'].map((k) => [lvlName(+k), FS.pooled.heat_level[k]]))}
+        ${FS.bias_trial ? `<h3>برد الشتاء النادر (نافذة 7 أيام، بعد ${esc(FS.bias_trial.split)})</h3>${contTable('التوقع', [['خام', FS.bias_trial.raw.winter_cold['1']], ['مصحَّح الانحياز (المستخدم)', FS.bias_trial.corrected.winter_cold['1']]])}<p class="muted">حالات قليلة من شتاء واحد. مهارة إنذار الصقيع الشتوي منخفضة حالياً.</p>` : ''}
         <h3>يوم صقيع (الصغرى ≤ 0°م)</h3>${contTable('الأفق (أيام)', ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
         <p class="muted">${FS.governorates_n} محافظة، توقعات صادرة منذ شباط 2024. المرجع ERA5-Land، وهو إعادة تحليل لا محطات. الأفق المختبر 7 أيام، والمنظومة تستخدم 16. مهارة الغبار والفيضان والموسمي غير مقيسة.</p>`;
     $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>كيف تُقرأ هذه الصفحة</h2>

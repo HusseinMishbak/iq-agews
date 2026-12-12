@@ -109,6 +109,14 @@ def main():
                    [[k, L["tmax"]["bias"], L["tmax"]["mae"], L["tmin"]["bias"], L["tmin"]["mae"]] for k, L in P["leads"].items()])
         o += table(["مستوى الحر (نافذة 7 أيام)", "إصابات", "فائتة", "كاذبة", "POD", "FAR", "CSI"],
                    [[cfg["levels"][k]["name"], m["hits"], m["misses"], m["false_alarms"], pct(m["pod"]), pct(m["far"]), m["csi"]] for k, m in P["heat_level"].items()])
+        bt = fs.get("bias_trial")
+        if bt:
+            o += [f"#### تصحيح انحياز الحرارة: اختبار على ما بعد {bt['split']} فقط", "",
+                  "التصحيح مُطبَّق على برد الشتاء وحده (`winter_cold_rp`)، وفي المحافظات التي تحسّن فيها الخطأ. لا يُطبَّق على الحر لأنه يخفض الكشف.", ""]
+            o += table(["المؤشر", "المستوى فأعلى", "التوقع", "إصابات", "فائتة", "كاذبة", "POD", "FAR"],
+                       [[n, cfg["levels"][k]["name"], lab, m["hits"], m["misses"], m["false_alarms"], pct(m["pod"]), pct(m["far"])]
+                        for hz, n in (("heat", "الحر"), ("winter_cold", "برد الشتاء النادر")) for k in "12"
+                        for r, lab in (("raw", "خام"), ("corrected", "مصحَّح")) for m in [bt[r][hz][k]]])
     h = pf.get("hindcast") or {}
     if h:
         o += ["### تكرار تجاوز العتبات على إعادة التحليل (لا يقيس مهارة التوقع)", ""]

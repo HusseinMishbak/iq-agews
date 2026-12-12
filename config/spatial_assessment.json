@@ -1,0 +1,222 @@
+{
+ "_note": "حساسية مؤشرات الجفاف لموضع النقطة: مركز المحافظة مقابل نقطة زراعية واحدة (medoid). تُولَّد بـ assess_spatial.py.",
+ "generated": "2026-12-12",
+ "governorates": {
+  "ninawa": {
+   "point": [
+    42.9,
+    36.4
+   ],
+   "distance_km": 22,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.88,
+   "sm_pct_r": 0.96,
+   "sm_dry_agreement": 0.87,
+   "n_months": 430
+  },
+  "duhok": {
+   "point": [
+    42.925,
+    36.825
+   ],
+   "distance_km": 8,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.9,
+   "sm_pct_r": 0.95,
+   "sm_dry_agreement": 0.77,
+   "n_months": 430
+  },
+  "erbil": {
+   "point": [
+    43.9,
+    36.0
+   ],
+   "distance_km": 23,
+   "spi3_r": 0.98,
+   "spi3_drought_agreement": 0.85,
+   "sm_pct_r": 0.89,
+   "sm_dry_agreement": 0.71,
+   "n_months": 430
+  },
+  "sulaymaniyah": {
+   "point": [
+    45.1,
+    35.6
+   ],
+   "distance_km": 31,
+   "spi3_r": 0.98,
+   "spi3_drought_agreement": 0.85,
+   "sm_pct_r": 0.79,
+   "sm_dry_agreement": 0.53,
+   "n_months": 430
+  },
+  "kirkuk": {
+   "point": [
+    44.0,
+    35.3
+   ],
+   "distance_km": 40,
+   "spi3_r": 0.96,
+   "spi3_drought_agreement": 0.8,
+   "sm_pct_r": 0.92,
+   "sm_dry_agreement": 0.7,
+   "n_months": 430
+  },
+  "salahaddin": {
+   "point": [
+    44.0,
+    34.4
+   ],
+   "distance_km": 38,
+   "spi3_r": 0.96,
+   "spi3_drought_agreement": 0.86,
+   "sm_pct_r": 0.95,
+   "sm_dry_agreement": 0.69,
+   "n_months": 430
+  },
+  "diyala": {
+   "point": [
+    45.0,
+    34.0
+   ],
+   "distance_km": 43,
+   "spi3_r": 0.94,
+   "spi3_drought_agreement": 0.69,
+   "sm_pct_r": 0.9,
+   "sm_dry_agreement": 0.66,
+   "n_months": 430
+  },
+  "anbar": {
+   "point": [
+    43.3,
+    33.5
+   ],
+   "distance_km": 9,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.88,
+   "sm_pct_r": 0.88,
+   "sm_dry_agreement": 0.56,
+   "n_months": 430
+  },
+  "baghdad": {
+   "point": [
+    44.375,
+    33.4
+   ],
+   "distance_km": 10,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.95,
+   "sm_pct_r": 0.97,
+   "sm_dry_agreement": 0.81,
+   "n_months": 430
+  },
+  "babil": {
+   "point": [
+    44.5,
+    32.7
+   ],
+   "distance_km": 25,
+   "spi3_r": 0.97,
+   "spi3_drought_agreement": 0.76,
+   "sm_pct_r": 0.94,
+   "sm_dry_agreement": 0.7,
+   "n_months": 430
+  },
+  "karbala": {
+   "point": [
+    44.075,
+    32.6
+   ],
+   "distance_km": 6,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.96,
+   "sm_pct_r": 0.85,
+   "sm_dry_agreement": 0.62,
+   "n_months": 430
+  },
+  "wasit": {
+   "point": [
+    45.5,
+    32.6
+   ],
+   "distance_km": 32,
+   "spi3_r": 0.97,
+   "spi3_drought_agreement": 0.83,
+   "sm_pct_r": 0.93,
+   "sm_dry_agreement": 0.61,
+   "n_months": 430
+  },
+  "najaf": {
+   "point": [
+    44.4,
+    32.0
+   ],
+   "distance_km": 7,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.84,
+   "sm_pct_r": 0.85,
+   "sm_dry_agreement": 0.52,
+   "n_months": 430
+  },
+  "qadisiyah": {
+   "point": [
+    45.0,
+    31.9
+   ],
+   "distance_km": 13,
+   "spi3_r": 0.98,
+   "spi3_drought_agreement": 0.94,
+   "sm_pct_r": 0.98,
+   "sm_dry_agreement": 0.84,
+   "n_months": 430
+  },
+  "muthanna": {
+   "point": [
+    45.35,
+    31.4
+   ],
+   "distance_km": 12,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.94,
+   "sm_pct_r": 0.96,
+   "sm_dry_agreement": 0.88,
+   "n_months": 430
+  },
+  "dhiqar": {
+   "point": [
+    46.2,
+    31.4
+   ],
+   "distance_km": 39,
+   "spi3_r": 0.93,
+   "spi3_drought_agreement": 0.62,
+   "sm_pct_r": 0.9,
+   "sm_dry_agreement": 0.7,
+   "n_months": 430
+  },
+  "maysan": {
+   "point": [
+    47.0,
+    31.9
+   ],
+   "distance_km": 15,
+   "spi3_r": 0.99,
+   "spi3_drought_agreement": 0.88,
+   "sm_pct_r": 0.96,
+   "sm_dry_agreement": 0.83,
+   "n_months": 430
+  },
+  "basra": {
+   "point": [
+    47.65,
+    30.7
+   ],
+   "distance_km": 26,
+   "spi3_r": 0.97,
+   "spi3_drought_agreement": 0.75,
+   "sm_pct_r": 0.94,
+   "sm_dry_agreement": 0.71,
+   "n_months": 430
+  }
+ }
+}

@@ -212,6 +212,29 @@ class ForecastSkillTest(unittest.TestCase):
         self.assertEqual([d for d, f, _ in rows if f == 3], ["2025-07-05"])
         self.assertTrue(all(o == 0 for *_, o in rows))
 
+    def test_winter_bias_changes_only_the_climate_relative_indicator(self):
+        fc = {"time": ["2027-01-10", "2027-03-10"], "temperature_2m_min": [1.0, 2.0]}
+        clim = {"gev_neg_min": (2.0, 1.5, 0.1), "n_seasons": 29}
+        raw = I.frost_indicators(fc, [1, 2, 3], clim, (3,))
+        adj = I.frost_indicators(fc, [1, 2, 3], clim, (3,), winter_bias={"01": 4.0, "03": 4.0})
+        self.assertEqual(raw["winter_cold_rp"], 0.0)                 # +1°م: لا صقيع في التوقع الخام
+        self.assertGreater(adj["winter_cold_rp"], 1)
+        self.assertEqual(adj["tmin_winter_adjusted"], -3.0)
+        self.assertEqual(adj["tmin_fc_min_spring"], raw["tmin_fc_min_spring"])
+        self.assertEqual(adj["tmin_fc_min"], 1.0)
+
+    def test_bias_is_fitted_before_the_split_and_applied_only_if_it_helped(self):
+        days = [(date(2024, 1, 1) + timedelta(days=i)).isoformat() for i in range(900)]
+        daily = {"time": days, "temperature_2m_max": [20.0] * 900, "temperature_2m_min": [0.0] * 900}
+        fc = {k: {d: (20.0, 4.0 if d <= "2025-06-30" else 9.0) for d in days} for k in VF.LEADS}
+        self.assertEqual(VF.fit_bias(fc, daily, "2025-06-30")["tmin"]["01"], 4.0)
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "b.json"
+            p.write_text(json.dumps({"governorates": {"a": {"apply": True, "tmin": {"01": 4}}, "b": {"apply": False, "tmin": {}}}}))
+            self.assertEqual(VF.winter_bias("a", p), {"01": 4})
+            self.assertIsNone(VF.winter_bias("b", p))
+            self.assertIsNone(VF.winter_bias("c", p))
+
     def test_partial_day_is_dropped(self):
         h = {"time": [f"2025-01-01T{i:02d}:00" for i in range(24)] + ["2025-01-02T00:00"]}
         h.update({f"temperature_2m_previous_day{k}": list(range(25)) for k in VF.LEADS})

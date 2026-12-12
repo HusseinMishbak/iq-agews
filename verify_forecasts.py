@@ -39,19 +39,31 @@ def main():
 
     with ThreadPoolExecutor(3) as ex:  # الخادم بطيء؛ ثلاث محافظات معاً، وحد الدقيقة يُنتظر
         list(ex.map(one, govs))
-    per = {}
+    per, trials, bias = {}, {}, {}
     for g in govs:
         p = CACHE / f"fcprev_{g['id']}.json"
         if p.exists():
             fc = {int(k): v for k, v in json.loads(p.read_text("utf-8")).items()}
             per[g["id"]] = V.verify_governorate(fc, daily[g["id"]], cfg)
+            t = V.bias_trial(fc, daily[g["id"]], cfg, g["zone"], V.SPLIT)
+            trials[g["id"]] = t
+            raw, cor = t["raw"]["tmin"]["mae"], t["corrected"]["tmin"]["mae"]
+            bias[g["id"]] = {"apply": cor <= (1 - V.MIN_GAIN) * raw, "test_mae_raw": raw, "test_mae_corrected": cor,
+                             "tmin": V.fit_bias(fc, daily[g["id"]])["tmin"]}
     if not per:
         raise SystemExit("لا توقعات مخزنة للتحقق منها.")
     out = {"_note": "مهارة توقعات صادرة فعلاً، بأفق 1–7 أيام، مقابل ERA5-Land (إعادة تحليل لا محطات). تُولَّد بـ verify_forecasts.py.",
            "generated": date.today().isoformat(), "source": "Open-Meteo Previous Runs API (best_match)", "reference": "ERA5-Land (CDS)",
            "governorates_n": len(per), "pooled": V.summarize(per), "governorates": per}
+    out["bias_trial"] = {"split": V.SPLIT, "note": "مُقدَّر حتى split ومُختبَر بعده. تصحيح العظمى يخفض كشف الحر، فلا يُطبَّق.",
+                         **{n: {h: {k: V.pool([t[n][h][k] for t in trials.values()]) for k in "123"} for h in ("heat", "winter_cold")}
+                            for n in ("raw", "corrected")}}
+    V.BIAS.write_text(json.dumps({
+        "_note": "انحياز الحرارة الصغرى المتوقعة (Open-Meteo) عن ERA5-Land بالدرجات، لكل شهر. يُطرح قبل حساب winter_cold_rp وحده. "
+                 "apply: خفّض الخطأ المطلق 10% على الأقل خارج العينة. تُولَّد بـ verify_forecasts.py. المرجع إعادة تحليل لا محطات.",
+        "generated": date.today().isoformat(), "split": V.SPLIT, "governorates": bias}, ensure_ascii=False, indent=1), "utf-8")
     V.OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), "utf-8")
-    print(json.dumps(out["pooled"], ensure_ascii=False, indent=1))
+    print(json.dumps({k: out[k] for k in ("governorates_n", "pooled", "bias_trial")}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

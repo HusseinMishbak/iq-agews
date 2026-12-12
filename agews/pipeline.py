@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 from . import asis as AS
 from . import chirps as CH
 from . import wapor as WP
+from . import verification as VF
 from . import cache as C
 from . import cds as CDS
 from . import health as HL
@@ -243,7 +244,8 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
     # ---------- الصقيع (المحاصيل والأشجار) ----------
     if fc16 and fc16["time"] and is_operational(H.get("frost")):
         fi = I.frost_indicators(fc16, H["frost"]["active_months"], I.tmin_climatology(arch, base),
-                                I.frost_sensitive_months(H["frost"], gov.get("zone")))
+                                I.frost_sensitive_months(H["frost"], gov.get("zone")),
+                                winter_bias=VF.winter_bias(gov["id"]) if arch_kind == "archive_era5land" else None)
         if fi is None:  # خارج موسم الصقيع: مستوى عادي صريح، لا "بلا بيانات"
             out["hazards"]["frost"] = {"level": 0, "evidence": [], "out_of_season": True, "missing": [],
                                        "reason": "خارج موسم الصقيع"}

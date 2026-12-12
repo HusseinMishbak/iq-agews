@@ -267,11 +267,13 @@ def cold_return_period(clim, tmin):
     return round(min(1 / (1 - f), 1000.0), 1) if f < 1 else 1000.0
 
 
-def frost_indicators(fc16, active_months, clim=None, spring_months=FROST_SPRING_MONTHS):
+def frost_indicators(fc16, active_months, clim=None, spring_months=FROST_SPRING_MONTHS, winter_bias=None):
     """مؤشرات الصقيع في أيام التوقع الواقعة ضمن موسمه.
     - tmin_fc_min_spring: أدنى صغرى في أشهر طرد السنابل والإزهار للمنطقة (عتبات مطلقة).
     - winter_cold_rp: فترة عودة أبرد صغرى متوقعة في الشتاء حسب GEV المحلي، بشرط الصقيع (≤ 0°م).
       المحاصيل الشتوية متأقلمة مع البرد المعتاد محلياً، فالضرر من البرد النادر لا المعتاد.
+    - winter_bias: {"MM": °م} انحياز التوقع عن ERA5-Land، يُطرح قبل حساب winter_cold_rp وحده، لأن مناخه
+      المرجعي من ERA5-Land. العتبات المطلقة (tmin_fc_min_spring) تبقى على التوقع الخام.
     ترجع None إذا لم يقع أي يوم في الأشهر النشطة (خارج الموسم، لا غياب بيانات)."""
     tmin = fc16.get("temperature_2m_min")
     if not tmin:
@@ -283,14 +285,16 @@ def frost_indicators(fc16, active_months, clim=None, spring_months=FROST_SPRING_
     if not vals:
         return {}
     spring = [v for t, v in days if v is not None and int(t[5:7]) in spring_months]
-    winter = [v for t, v in days if v is not None and int(t[5:7]) in WINTER_MONTHS and int(t[5:7]) not in spring_months]
+    wb = winter_bias or {}
+    winter = [v - wb.get(t[5:7], 0.0) for t, v in days if v is not None and int(t[5:7]) in WINTER_MONTHS and int(t[5:7]) not in spring_months]
     rp = None
     if winter and clim:
         w = min(winter)
         rp = cold_return_period(clim, w) if w <= 0 else 0.0
     return {"tmin_fc_min": round(min(vals), 1), "frost_days_fc": sum(1 for v in vals if v <= 0),
             "tmin_fc_min_spring": round(min(spring), 1) if spring else None,
-            "winter_cold_rp": rp}
+            "winter_cold_rp": rp,
+            **({"tmin_winter_adjusted": round(min(winter), 1)} if winter and winter_bias else {})}
 
 
 def thi(t, rh):
