@@ -83,5 +83,30 @@ class ImergTest(unittest.TestCase):
         self.assertIsNone(IM.pct_normal(50, [100] * 10))                                      # مناخ قصير
 
 
+class StoreTest(unittest.TestCase):
+    def test_import_is_resumable_and_indicator_uses_same_months(self):
+        (x0, _), (y0, _) = IM.bbox_slices()
+        lon0, lat0 = IM.LON0 + x0 * IM.RES, IM.LAT0 + y0 * IM.RES
+        calls = []
+
+        def op(req):
+            calls.append(req.full_url)
+            rate = 0.01 if "/2026/" in req.full_url else 0.02            # 2026 نصف المعتاد
+            return Resp(ascii_for([[rate, rate]]).encode())
+        with tempfile.TemporaryDirectory() as d:
+            pts = {"g": [[lon0, lat0]]}
+            n = IM.import_months(date(2001, 1, 1), date(2026, 11, 30), pts, tok=TOK, opener=op, cache=d, log=lambda m: None)
+            self.assertEqual(n, 26 * 12 - 1)
+            k = len(calls)
+            IM.import_months(date(2001, 1, 1), date(2026, 11, 30), pts, tok=TOK, opener=op, cache=d, log=lambda m: None)
+            self.assertEqual(len(calls), k)                                # لا طلب لشهر مخزن
+            self.assertNotIn(TOK, (Path(d) / "imerg.json").read_text())
+            self.assertEqual(IM.pct_normal_90d("g", date(2026, 12, 12), cache=d), 50)   # أيلول–تشرين الثاني 2026
+            self.assertIsNone(IM.pct_normal_90d("other", date(2026, 12, 12), cache=d))
+            days = [date(2026, 12, 1), date(2026, 12, 2)]
+            self.assertEqual(IM.import_days(days, pts, tok=TOK, opener=op, cache=d, log=lambda m: None), 2)
+            self.assertEqual(IM.import_days(days, pts, tok=TOK, opener=op, cache=d, log=lambda m: None), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -116,3 +116,86 @@ def pct_normal(recent_total, clim_totals):
     m = sum(clim) / len(clim)
     return round(100 * recent_total / m) if m > 1 else None
 
+
+
+# ------------------------------------------------------------------ التخزين والمؤشر
+# data/cache/imerg.json: {"monthly": {gov: {YYYY-MM: mm}}, "daily": {gov: {YYYY-MM-DD: mm}}, "done_months": [...], "done_days": [...]}
+CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
+CLIM = (2001, 2020)
+
+
+def _load_store(cache):
+    import json
+    p = Path(cache) / "imerg.json"
+    return json.loads(p.read_text("utf-8")) if p.exists() else {"monthly": {}, "daily": {}, "done_months": [], "done_days": []}
+
+
+def _save_store(store, cache):
+    import json
+    cache = Path(cache)
+    cache.mkdir(parents=True, exist_ok=True)
+    tmp = cache / "imerg.tmp"
+    tmp.write_text(json.dumps(store), "utf-8")
+    tmp.replace(cache / "imerg.json")
+
+
+def import_months(start, end, points, tok=None, opener=None, cache=None, log=print):
+    """الشهري V07 لكل محافظة (متوسط الأراضي الزراعية)، يُستأنف ويُحفظ بعد كل شهر. points: {gov: [[x, y], ...]}."""
+    from datetime import date as _d
+    cache = cache or CACHE
+    store, n = _load_store(cache), 0
+    d = _d(start.year, start.month, 1)
+    while d <= end:
+        key = d.strftime("%Y-%m")
+        if key not in store["done_months"]:
+            grid = fetch(monthly_url(d), tok=tok, opener=opener)
+            for g, pts in points.items():
+                store["monthly"].setdefault(g, {})[key] = monthly_total_mm(cropland_mean(grid, pts), d)
+            store["done_months"].append(key)
+            _save_store(store, cache)
+            n += 1
+            log(f"  IMERG {key}")
+        d = _d(d.year + (d.month == 12), d.month % 12 + 1, 1)
+    return n
+
+
+def import_days(days, points, tok=None, opener=None, cache=None, log=print):
+    """اليومي Late (ملم/يوم) للأيام المطلوبة، لكل محافظة. يتخطى ما جُلب سابقاً."""
+    cache = cache or CACHE
+    store, n = _load_store(cache), 0
+    for d in days:
+        key = d.isoformat()
+        if key in store["done_days"]:
+            continue
+        grid = fetch(daily_late_url(d), tok=tok, opener=opener)
+        for g, pts in points.items():
+            store["daily"].setdefault(g, {})[key] = cropland_mean(grid, pts)
+        store["done_days"].append(key)
+        n += 1
+    if n:
+        store["done_days"] = sorted(store["done_days"])[-120:]       # الأيام الأقدم يغطيها الشهري
+        _save_store(store, cache)
+        log(f"  IMERG Late: {n} يوماً")
+    return n
+
+
+def pct_normal_90d(gov, today, cache=None):
+    """هطول آخر ثلاثة أشهر كاملة إلى معدلها 2001–2020، مع الشهر الجاري من اليومي إن اكتمل. None عند النقص."""
+    store = _load_store(cache or CACHE)
+    m = store["monthly"].get(gov, {})
+    months = []
+    y, mo = today.year, today.month
+    for _ in range(3):
+        mo -= 1
+        if mo == 0:
+            y, mo = y - 1, 12
+        months.append((y, mo))
+    recent = [m.get(f"{y:04d}-{mo:02d}") for y, mo in months]
+    if any(v is None for v in recent):
+        return None
+    clim = []
+    for yy in range(CLIM[0], CLIM[1] + 1):                      # الأشهر الثلاثة نفسها في كل سنة مرجعية
+        shift = yy - months[0][0]
+        vals = [m.get(f"{y + shift:04d}-{mo:02d}") for y, mo in months]
+        clim.append(sum(vals) if all(v is not None for v in vals) else None)
+    return pct_normal(sum(recent), clim)
