@@ -2,7 +2,7 @@
 
 **Branch:** `feature/knowledge-publications-toolkit`  
 **Pull request:** [#29 – Draft](https://github.com/HusseinMishbak/iq-agews/pull/29)  
-**Baseline:** `main` at commit `6ff4540549ca44f65a657a00adf7912c4a1f8e50`  
+**Baseline:** `main` at commit `3733e80e12f6298b986c1a184d76308fdabbdc16`  
 **Draft release:** 0.3 · 12 December 2026  
 **Status:** Content and site integration implemented on a review branch; not merged or publicly deployed.
 
@@ -77,7 +77,7 @@ The test module `tests/test_knowledge_publication.py` validates:
 - recursive site-copy configuration;
 - presence of all catalogue filter controls and latest-updates controls.
 
-The current GitHub Actions run for branch head `782e61cfa41841315a1348ca5a6950e30c2708dd` is [workflow run #49019351782](https://github.com/HusseinMishbak/iq-agews/actions/runs/49019351782). The frontend JavaScript syntax job has passed; Python unit tests for 3.10, 3.11 and 3.12 were still running at the time this report was updated. Do not mark CI fully green until all three complete successfully.
+The GitHub Actions run for the code/content head `ea1affffa285d0ab9238fda37a6bd8e6c6805565` completed successfully: JavaScript syntax and all Python unit tests on 3.10, 3.11 and 3.12 passed. See [workflow run #49020078054](https://github.com/HusseinMishbak/iq-agews/actions/runs/49020078054). The subsequent changes to this report and the in-site change log are documentation-only; rerun CI after any source-code or content-index change.
 
 ## Limitations and items still outstanding
 
@@ -93,7 +93,7 @@ The current GitHub Actions run for branch head `782e61cfa41841315a1348ca5a6950e3
 ## Required review before release
 
 1. Build the site from this branch and verify the Knowledge navigation and all 37 catalogue records in the generated `site/knowledge/` folder.
-2. Confirm the current CI run passes on Python 3.10, 3.11 and 3.12, as well as frontend syntax.
+2. CI passed on the code/content head documented above. Repeat it after any further source-code or catalogue change; keep all Python versions and frontend syntax green.
 3. Test the portal in Arabic and English on desktop and mobile; confirm horizontal navigation, filters, cards and internal links.
 4. Open all 27 CSV templates in Excel/LibreOffice and confirm Arabic encoding, usable column widths and field instructions.
 5. Capture real screenshots from the actual Knowledge Centre and incorporate them into the final user/operator guides.
