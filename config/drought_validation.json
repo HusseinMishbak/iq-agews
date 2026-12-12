@@ -1,0 +1,117 @@
+{
+ "_note": "اختيار العتبات من المواسم قبل 2010-11 (المحافظات التجريبية)، واختبارها على ما بعدها. تُولَّد بـ validate_drought.py.",
+ "generated": "2026-12-12",
+ "split": "2010-11",
+ "governorates_n": 18,
+ "asis_method": "cropland_mask_adm1",
+ "asi_months": [
+  "1991-01",
+  "2026-11"
+ ],
+ "combos": 576,
+ "combos_within_targets": 60,
+ "selected_on_training": {
+  "thresholds": {
+   "spi3": -1.0,
+   "sm_pct": 15,
+   "q30_warn": 5,
+   "vhi": 0.3,
+   "asi": 35,
+   "p1": 2,
+   "p2": 1,
+   "p3": 1
+  },
+  "training": {
+   "tp": 59,
+   "fp": 16,
+   "fn": 13,
+   "tn": 254,
+   "pod": 0.82,
+   "far": 0.21,
+   "precision": 0.79,
+   "csi": 0.67,
+   "return_period": {
+    "1": 3.3,
+    "2": 5.0,
+    "3": 11.5
+   }
+  },
+  "independent_test": {
+   "tp": 31,
+   "fp": 64,
+   "fn": 5,
+   "tn": 188,
+   "pod": 0.86,
+   "far": 0.67,
+   "precision": 0.33,
+   "csi": 0.31,
+   "return_period": {
+    "1": 2.7,
+    "2": 3.3,
+    "3": 10.6
+   }
+  },
+  "all": {
+   "tp": 90,
+   "fp": 80,
+   "fn": 18,
+   "tn": 442,
+   "pod": 0.83,
+   "far": 0.47,
+   "precision": 0.53,
+   "csi": 0.48,
+   "return_period": {
+    "1": 2.9,
+    "2": 4.0,
+    "3": 12.9
+   }
+  }
+ },
+ "current_configuration": {
+  "to_split": {
+   "tp": 67,
+   "fp": 24,
+   "fn": 5,
+   "tn": 246,
+   "pod": 0.93,
+   "far": 0.26,
+   "precision": 0.74,
+   "csi": 0.7,
+   "return_period": {
+    "1": 3.3,
+    "2": 3.9,
+    "3": 9.0
+   }
+  },
+  "from_split": {
+   "tp": 31,
+   "fp": 68,
+   "fn": 5,
+   "tn": 184,
+   "pod": 0.86,
+   "far": 0.69,
+   "precision": 0.31,
+   "csi": 0.3,
+   "return_period": {
+    "1": 2.7,
+    "2": 3.2,
+    "3": 6.9
+   }
+  },
+  "all": {
+   "tp": 98,
+   "fp": 92,
+   "fn": 10,
+   "tn": 430,
+   "pod": 0.91,
+   "far": 0.48,
+   "precision": 0.52,
+   "csi": 0.49,
+   "return_period": {
+    "1": 2.9,
+    "2": 3.5,
+    "3": 7.7
+   }
+  }
+ }
+}
