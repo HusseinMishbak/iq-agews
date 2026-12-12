@@ -223,7 +223,7 @@
     }).sort((p, q) => q[0] - p[0])[0];
     const names = only ? '' : F.map((f) => {
       const [, lon, lat] = centre(f.geometry), r = byId[f.properties.gov_id], lv = key === 'overall' ? r.overall : hz(r, key).level;
-      return `<text x="${X(lon)}" y="${Y(lat)}">${esc(r.name)}${MARK[lv] ? `<tspan x="${X(lon)}" dy="13" class="mk">${MARK[lv]}</tspan>` : ''}</text>`;
+      return `<text x="${X(lon)}" y="${Y(lat)}">${esc(r.name)}</text>${MARK[lv] ? `<text x="${X(lon)}" y="${(+Y(lat) + 13).toFixed(1)}" class="mk">${MARK[lv]}</text>` : ''}`;   // عنصران لا tspan: محرك Safari يقطّع الاسم العربي عند tspan
     }).join('');
     return `<svg class="iraq" viewBox="0 0 ${Math.ceil((48.7 - 38.7) * kx)} ${Math.ceil((37.45 - 28.95) * K)}" role="group" aria-label="${t('today.map')}">${body}<g class="names" aria-hidden="true">${names}</g></svg>`;
   }

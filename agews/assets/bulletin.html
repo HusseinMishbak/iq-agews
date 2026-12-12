@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>تقرير الإنذار المبكر – IQ-AgEWS</title>
 <link rel="stylesheet" href="style.css">
@@ -10,9 +11,10 @@
   .page { max-width: 820px; margin: 0 auto; padding: 30px 36px; }
   h1 { font-size: 30px; font-weight: 300; line-height: 1.35; margin: 0; }
   h2 { font-size: 18px; font-weight: 400; border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 32px; }
-  div.gov { border-top: 1px solid var(--line); padding: 10px 0; margin: 10px 0; page-break-inside: avoid; }
+  div.gov { border-top: 1px solid var(--line); padding: 10px 0; margin: 10px 0; }
   .print { margin: 12px 0; }
-  @media print { .print { display: none; } .page { padding: 0; } }
+  @media screen and (max-width: 640px) { .page { padding: 16px; } h1 { font-size: 24px; } table { display: block; overflow-x: auto; } .print select { margin-bottom: 6px; } }
+  @media print { .print { display: none; } .page { padding: 0; max-width: none; } tr, li { break-inside: avoid; } tr:first-child, p:has(+ ul) { break-after: avoid; } h2 { break-after: avoid; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 </style>
 </head>
 <body>
