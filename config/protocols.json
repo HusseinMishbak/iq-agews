@@ -14,7 +14,8 @@
   "molsa": "وزارة العمل والشؤون الاجتماعية – شبكة الحماية الاجتماعية",
   "ncmc": "المركز الوطني لإدارة الأزمات والكوارث",
   "gov_cell": "خلية الأزمة في المحافظة",
-  "fao": "FAO – الدعم الفني والتمويل الاستباقي"
+  "fao": "FAO – الدعم الفني والتمويل الاستباقي",
+  "agews_ops": "مشغل منظومة IQ-AgEWS (مؤقت حتى تُسمّى جهة وطنية)"
  },
  "activation": {
   "_note": "مستوى 'إنذار' فأعلى لا يصبح رسمياً إلا بتأكيد اللجنة خلال المهلة. تُفتح مهمة التأكيد تلقائياً.",
@@ -37,7 +38,24 @@
       "support": [
        "mowr"
       ],
-      "within_hours": 168
+      "within_hours": 168,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "moa"
+      },
+      "beneficiaries": {
+       "target": "الجهات الزراعية والمائية في المحافظة المنذرة",
+       "count": null,
+       "owner": "moa"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "moa"
+      },
+      "stop": "تأكيد استلام كل جهة للتأهب"
      },
      {
       "do": "نشر إرشاد حول مواعيد الزراعة والأصناف المتحملة",
@@ -45,7 +63,24 @@
       "support": [
        "moa_agromet"
       ],
-      "within_hours": 168
+      "within_hours": 168,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "moa_ext"
+      },
+      "beneficiaries": {
+       "target": "مزارعو الحنطة والشعير في المحافظة المنذرة",
+       "count": null,
+       "owner": "moa_ext"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "moa_ext"
+      },
+      "stop": "عودة المستوى إلى عادي أو بدء الحصاد"
      }
     ],
     "2": [
@@ -56,7 +91,24 @@
        "moa",
        "gov_cell"
       ],
-      "within_hours": 72
+      "within_hours": 72,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "mowr"
+      },
+      "beneficiaries": {
+       "target": "المزارعون على مشاريع الري في المحافظة المنذرة",
+       "count": null,
+       "owner": "mowr"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "mowr"
+      },
+      "stop": "انخفاض المستوى دون 'إنذار' أو قرار وزارة الموارد المائية"
      },
      {
       "do": "تجهيز الأعلاف المسبقة للثروة الحيوانية",
@@ -65,7 +117,24 @@
        "moa_vet"
       ],
       "within_hours": 168,
-      "finance": true
+      "finance": true,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "moa"
+      },
+      "beneficiaries": {
+       "target": "مربو الماشية الصغار في المحافظة المنذرة",
+       "count": null,
+       "owner": "moa"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "moa"
+      },
+      "stop": "اكتمال التجهيز أو انخفاض المستوى قبل التوزيع"
      },
      {
       "do": "تحريك التمويل المتفق عليه مسبقاً",
@@ -74,7 +143,24 @@
        "fao"
       ],
       "within_hours": 72,
-      "finance": true
+      "finance": true,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "moa"
+      },
+      "beneficiaries": {
+       "target": "الإجراءات الممولة في هذا البروتوكول",
+       "count": null,
+       "owner": "moa"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "moa"
+      },
+      "stop": "استنفاد المبلغ المتفق عليه أو انخفاض المستوى"
      }
     ],
     "3": [
@@ -85,7 +171,24 @@
        "moa",
        "gov_cell"
       ],
-      "within_hours": 24
+      "within_hours": 24,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "ncmc"
+      },
+      "beneficiaries": {
+       "target": "كل الجهات في البروتوكول",
+       "count": null,
+       "owner": "ncmc"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "ncmc"
+      },
+      "stop": "قرار اللجنة بالإيقاف"
      },
      {
       "do": "تحويلات نقدية مبكرة للأسر الأكثر هشاشة عبر السجلات القائمة",
@@ -95,7 +198,24 @@
        "gov_cell"
       ],
       "within_hours": 336,
-      "finance": true
+      "finance": true,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "molsa"
+      },
+      "beneficiaries": {
+       "target": "الأسر الزراعية الأكثر هشاشة في سجلات الحماية الاجتماعية",
+       "count": null,
+       "owner": "molsa"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "moa"
+      },
+      "stop": "اكتمال الدفعات المقررة أو قرار اللجنة"
      },
      {
       "do": "توزيع الأعلاف والتحصين البيطري",
@@ -104,14 +224,195 @@
        "moa"
       ],
       "within_hours": 168,
-      "finance": true
+      "finance": true,
+      "cost": {
+       "amount": null,
+       "currency": "IQD",
+       "basis": null,
+       "owner": "moa_vet"
+      },
+      "beneficiaries": {
+       "target": "مربو الماشية الصغار في المحافظة المنذرة",
+       "count": null,
+       "owner": "moa_vet"
+      },
+      "funding": {
+       "source": null,
+       "agreement": null,
+       "owner": "moa"
+      },
+      "stop": "اكتمال الكميات المقررة أو قرار اللجنة"
      }
     ]
    },
    "stand_down": [
     "تقييم ما بعد التفعيل: ما نُفّذ، ومتى، والأثر الملاحظ",
     "مراجعة العتبات إذا كان الإنذار كاذباً أو متأخراً"
-   ]
+   ],
+   "governance": {
+    "_note": "بروتوكول تجريبي للجفاف (المرحلة D). مسودة للعرض على الجهات، لا يصبح نافذاً إلا بتوقيعها. القيم null تنتظر الجهة المسماة في owner، ولا تُملأ تقديراً.",
+    "pilot": true,
+    "status": "مسودة للتوقيع – غير معتمدة",
+    "raci": {
+     "detect": {
+      "R": [
+       "agews_ops"
+      ],
+      "A": "moa_agromet",
+      "C": [
+       "meteo"
+      ],
+      "I": [
+       "committee"
+      ]
+     },
+     "verify": {
+      "R": [
+       "moa_agromet",
+       "moa_ext"
+      ],
+      "A": "moa",
+      "C": [
+       "mowr",
+       "meteo",
+       "fao"
+      ],
+      "I": [
+       "committee"
+      ]
+     },
+     "confirm": {
+      "R": [
+       "committee"
+      ],
+      "A": "committee",
+      "C": [
+       "moa",
+       "mowr",
+       "ncmc"
+      ],
+      "I": [
+       "gov_cell"
+      ]
+     },
+     "activate": {
+      "R": [
+       "moa",
+       "mowr"
+      ],
+      "A": "committee",
+      "C": [
+       "ncmc"
+      ],
+      "I": [
+       "gov_cell",
+       "fao"
+      ]
+     },
+     "finance": {
+      "R": [
+       "moa"
+      ],
+      "A": "moa",
+      "C": [
+       "fao"
+      ],
+      "I": [
+       "committee"
+      ]
+     },
+     "communicate": {
+      "R": [
+       "moa_ext"
+      ],
+      "A": "moa",
+      "C": [
+       "moa_agromet"
+      ],
+      "I": [
+       "gov_cell"
+      ]
+     },
+     "monitor": {
+      "R": [
+       "agews_ops"
+      ],
+      "A": "ncmc",
+      "C": [
+       "moa"
+      ],
+      "I": [
+       "committee"
+      ]
+     },
+     "stand_down": {
+      "R": [
+       "committee"
+      ],
+      "A": "committee",
+      "C": [
+       "moa",
+       "mowr"
+      ],
+      "I": [
+       "gov_cell",
+       "ncmc",
+       "fao"
+      ]
+     },
+     "review": {
+      "R": [
+       "moa",
+       "agews_ops"
+      ],
+      "A": "committee",
+      "C": [
+       "mowr",
+       "fao",
+       "moa_ext"
+      ],
+      "I": [
+       "ncmc"
+      ]
+     }
+    },
+    "stop_condition": {
+     "text": "يتوقف تفعيل مستوى 'إنذار' فأعلى عند أول تشغيل شهري ينخفض فيه المستوى عنه، أو عند رفض لجنة التفعيل. تُغلق المهام المفتوحة ويُسجَّل سبب الإغلاق، ثم يُجرى تقييم ما بعد التفعيل.",
+     "below_level": 2,
+     "consecutive_runs": 1,
+     "committee_can_stop": true,
+     "pending_decision": "هل يُشترط انخفاض لشهرين متتاليين قبل الإيقاف؟ قرار لجنة التفعيل؛ السلوك الحالي يوقف عند أول انخفاض."
+    },
+    "funding_agreement": {
+     "status": "ينتظر الجهة",
+     "owner": "moa",
+     "partner": "fao",
+     "amount": null,
+     "trigger": null
+    },
+    "signatories": [
+     {
+      "agency": "moa",
+      "signed": null
+     },
+     {
+      "agency": "mowr",
+      "signed": null
+     },
+     {
+      "agency": "ncmc",
+      "signed": null
+     },
+     {
+      "agency": "molsa",
+      "signed": null
+     },
+     {
+      "agency": "committee",
+      "signed": null
+     }
+    ]
+   }
   },
   "heat": {
    "levels": {
@@ -428,5 +729,17 @@
     "حصر النفوق وانخفاض إنتاج الحليب خلال الموجة"
    ]
   }
+ },
+ "raci_stages": {
+  "_note": "مراحل دورة الإنذار بالترتيب. لكل خطر تجريبي مصفوفة RACI تغطيها كلها: R ينفذ، وA جهة واحدة تُحاسَب، وC تُستشار، وI تُبلَّغ.",
+  "detect": "رصد التجاوز وإصدار المستوى",
+  "verify": "التحقق من البيانات والسياق الميداني",
+  "confirm": "تأكيد المستوى رسمياً أو رفضه",
+  "activate": "تفعيل الإجراءات وتكليف الجهات",
+  "finance": "تحريك التمويل المتفق عليه مسبقاً",
+  "communicate": "إبلاغ المزارعين ومربي الماشية",
+  "monitor": "متابعة التنفيذ والمهل",
+  "stand_down": "إيقاف التفعيل",
+  "review": "تقييم ما بعد التفعيل"
  }
 }
