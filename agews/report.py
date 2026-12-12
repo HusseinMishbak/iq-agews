@@ -184,6 +184,7 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
             for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "i18n.js"):
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
+    shutil.copytree(ASSETS / "media", out / "media", dirs_exist_ok=True)
     root = Path(__file__).resolve().parent.parent
     bnd = root / "data" / "external" / "boundaries.geojson"  # حدود رسمية محلية إن وُجدت
     if not bnd.exists():

@@ -524,6 +524,8 @@
  "nav.tasks": "Tasks",
  "nav.reference": "Reference",
  "lvl.of": "{n} of 3",
+ "today.film_title": "Video: early warning and anticipatory action",
+ "today.film_note": "An illustrative video of under a minute, with music and no narration. On-screen text is in Arabic. Its values and map are not real data, the footage is not documented as filmed in Iraq, and ground sensors are an idea the system does not yet use.",
  "today.need": "Governorates that need action today: {n}",
  "today.none": "No governorate needs urgent action today",
  "today.watching": "Under watch: {n}",
