@@ -90,11 +90,13 @@ class TestExploratoryThreshold(unittest.TestCase):
         self.assertTrue(cond["exploratory_met"])
         self.assertFalse(cond["met"])
 
-    def test_flood_rp5_is_exploratory_in_config(self):
+    def test_flood_rp5_uses_gev_and_is_provisional(self):
+        # كانت استكشافية (المئين 80 للقمم السنوية)؛ صارت فيضان 5 سنوات بملاءمة GEV مع فاصل ثقة
         lvl3 = next(b for b in CFG["hazards"]["flood"]["levels"] if b["level"] == 3)
-        self.assertTrue(all(c.get("validation") == "exploratory" for c in lvl3["any"]))
+        self.assertTrue(all(c.get("validation") != "exploratory" and "GEV" in c.get("note", "") for c in lvl3["any"]))
+        self.assertEqual(REG["indicators"]["flood_ratio_rp5"]["alert_suitability"], "eligible_provisional")
         r = evaluate(CFG["hazards"]["flood"], {"flood_ratio_p95": 3, "flood_ratio_p99": 2, "flood_ratio_rp5": 2}, {})
-        self.assertEqual(r["level"], 2)
+        self.assertEqual(r["level"], 3)
 
     def test_missing_value_stays_missing(self):
         r = evaluate(self.HAZ, {"r95": 2, "r99": 2}, {})

@@ -44,7 +44,7 @@
 
   const VIEWS = [
     ['overview', 'نظرة عامة'], ['drought', 'الجفاف'], ['climate', 'المناخ'], ['water', 'المياه والفيضانات'],
-    ...(ORDER.includes('health') ? [['health', 'الصحة والأوبئة']] : []), ['environment', 'البيئة ووزارة البيئة'], ['sources', 'مصادر البيانات'], ['alerts', 'الإنذارات'], ['reports', 'التقارير والإعدادات'],
+    ...(ORDER.includes('health') ? [['health', 'الصحة والأوبئة']] : []), ['environment', 'البيئة ووزارة البيئة'], ['sources', 'مصادر البيانات'], ['alerts', 'الإنذارات'], ['performance', 'أداء المنظومة'], ['reports', 'التقارير والإعدادات'],
   ];
   function tabs(cur) {
     $('tabs').innerHTML = VIEWS.map(([id, name]) => {
@@ -141,12 +141,12 @@
     let s = svgOpen(W, H);
     const fc0 = S.findIndex((d) => d.fc);
     if (fc0 >= 0) s += `<rect x="${x(n - 1)}" y="${P.t}" width="${x(fc0) - x(n - 1)}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">توقع 30 يوماً</text>`;
-    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'المئين 80 للقمم السنوية (استكشافي)', '#9e9e9e']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
+    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'فيضان 5 سنوات (GEV)', '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
     [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
     let d = ''; S.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.q).toFixed(1)} `; });
     s += `<path d="${d}" fill="none" stroke="#1f4e79" stroke-width="2"/>`;
     S.forEach((p, i) => { if (i % 15 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${p.t.slice(5)}</text>`; });
-    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 >= mx ? ` العتبة الاستكشافية للقمم السنوية (${T.rp5}) خارج المدى المعروض.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
+    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 ? ` فيضان 5 سنوات (GEV): ${T.rp5} م³/ث، فاصل ثقة 90%: ${T.rp5_lo}–${T.rp5_hi}${T.rp5 >= mx ? '، خارج المدى المعروض' : ''}.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
   }
 
   function rainChart(rs) {
@@ -484,6 +484,38 @@
       <section class="card"><h2>سجل تغيّر الإنذارات</h2>
         ${log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة بعد. يُحدَّث السجل مع كل تشغيل.</p>'}</section></div>${tasksCard()}`;
     bindGov();
+  };
+
+  V.performance = () => {
+    const PF = D.performance;
+    if (!PF) { $('view').innerHTML = '<section class="card"><p class="muted">لم تُحسب مؤشرات الأداء في هذا التشغيل.</p></section>'; return; }
+    const rp = (v) => (v == null ? '<span class="muted">لم يقع</span>' : `${v}`);
+    const tgt = (hz, k) => { const t = (C.hazards[hz].calibration || {}).targets_return_period_years; return t ? `<span class="muted ltr">(${t[k][0]}–${t[k][1]})</span>` : ''; };
+    const inT = (hz, k, v) => { const t = (C.hazards[hz].calibration || {}).targets_return_period_years; if (!t) return ''; const ok = v != null && v >= t[k][0] && v <= t[k][1]; return ok ? '' : ' style="background:#fff4e5"'; };
+    const hindTable = (hz) => {
+      const H = PF.hindcast[hz]; if (!H || !H.rows.length) return '<p class="muted">لا بيانات كافية.</p>';
+      const head = `<tr><th>المحافظة</th>${['1', '2', '3'].map((k) => `<th>فترة عودة ${lvlName(+k)} ${tgt(hz, k)}</th>`).join('')}<th>أيام في السنة (م/إ/ت)</th></tr>`;
+      return `<table>${head}${H.rows.map((r) => `<tr><td>${esc(r.gov)}</td>${['1', '2', '3'].map((k) => `<td${inT(hz, k, r.return_period[k])}>${rp(r.return_period[k])}</td>`).join('')}<td class="ltr">${['1', '2', '3'].map((k) => r.days_per_year[k]).join(' / ')}</td></tr>`).join('')}</table>
+        <p class="muted">متوسط فترات العودة: ${['1', '2', '3'].map((k) => H.avg_return_period[k]).join(' / ')} سنة. الخلايا المظللة خارج الأهداف.${C.hazards[hz].calibration ? ` معايَر في ${esc(C.hazards[hz].calibration.date)} (ضمن الأهداف ${esc(C.hazards[hz].calibration.inside_targets)}).` : ''}</p>`;
+    };
+    const dr = PF.drought;
+    const S = PF.seasonal;
+    const feeds = PF.feeds.rows;
+    const lagCls = (d) => (d == null ? '' : d > 45 ? ' style="background:#fdecea"' : d > 10 ? ' style="background:#fff4e5"' : '');
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>الجفاف: التقاط المواسم المرجعية</h2>
+        <p>نسبة الالتقاط (POD) بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total}).</p>
+        <table><tr><th>المحافظة</th><th>فترات العودة م/إ/ت</th><th>الالتقاط</th><th>مواسم غير مرجعية بلغت "إنذار"</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
+        <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فالمواسم غير المرجعية ليست إنذاراً كاذباً بالضرورة.</p>
+        <h2>التوقع الموسمي: التحقق</h2>
+        ${S.n ? `<p>نسبة الإصابة في الفئة (أدنى/ضمن/أعلى من المعتاد): <b>${S.hit_rate}%</b> من ${S.n} توقعاً (الصدفة ${S.chance_pct}%).</p>` : '<p class="muted">لا توقعات مكتملة التحقق بعد.</p>'}
+        <p class="muted">يُحفظ كل توقع يصدر، ويُقارن بهطول ERA5 حين تكتمل أشهره الثلاثة. بانتظار التحقق: ${S.pending}. لا تتوفر أرشيفات hindcast لـ SEAS5 في المصادر المفتوحة المستخدمة، لذلك تتراكم المهارة من الآن.</p></section>
+      <section class="card"><h2>الحر: الاختبار الرجعي على ERA5</h2>${hindTable('heat')}
+        <h2>الفيضان: الاختبار الرجعي على GloFAS</h2>${hindTable('flood')}
+        <p class="muted">"توقع كامل": لكل يوم تُستخدم الأيام التالية المرصودة بدل التوقع وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق، لا خطأ التوقع. الغبار بلا أرشيف بعد.</p></section></div>
+      <section class="card" style="margin-top:18px"><h2>انتظام تغذية البيانات</h2>
+        <p>أسوأ تأخر لكل مصدر: ${Object.entries(PF.feeds.worst_lag_days).map(([s, d]) => `${esc(s)} <b>${d}</b> يوماً`).join(' · ') || '—'}</p>
+        <details><summary>التفاصيل (${feeds.length})</summary><table><tr><th>المحافظة</th><th>المصدر</th><th>آخر تاريخ</th><th>التأخر (أيام)</th><th>الحالة</th></tr>${feeds.map((f) => `<tr><td>${esc(f.gov)}</td><td>${esc(f.source)}</td><td class="ltr">${esc(f.last || '—')}</td><td${lagCls(f.lag_days)}>${f.lag_days ?? '—'}</td><td>${esc(f.state || '')}</td></tr>`).join('')}</table></details></section>`;
   };
 
   V.reports = () => {

@@ -6,6 +6,8 @@ SPI/SPEI هنا بصيغة لا-معلمية (Non-parametric): يُحوَّل ا
 وتعطي قيماً قريبة من SPI القائم على توزيع غاما في معظم الحالات.
 """
 import calendar
+import math
+import random
 from datetime import date
 from statistics import NormalDist, mean
 
@@ -161,7 +163,7 @@ def tmax_climatology(daily, base):
         v = daily["temperature_2m_max"][i]
         if v is not None and base[0] <= int(t[:4]) <= base[1]:
             by_m.setdefault(t[5:7], []).append(v)
-    return {m: {"p90": quantile(v, 0.90), "p95": quantile(v, 0.95)} for m, v in by_m.items()}
+    return {m: {"p90": quantile(v, 0.90), "p95": quantile(v, 0.95), "p99": quantile(v, 0.99)} for m, v in by_m.items()}
 
 
 def _max_run(flags):
@@ -177,10 +179,12 @@ def heat_indicators(fc16, clim):
     times = fc16["time"]
     p90 = [v is not None and v >= clim[t[5:7]]["p90"] for t, v in zip(times, tmax)]
     p95 = [v is not None and v >= clim[t[5:7]]["p95"] for t, v in zip(times, tmax)]
+    p99 = [v is not None and clim[t[5:7]].get("p99") is not None and v >= clim[t[5:7]]["p99"] for t, v in zip(times, tmax)]
     vals = [v for v in tmax if v is not None]
     return {
         "heat_run_p90": _max_run(p90),
         "heat_run_p95": _max_run(p95),
+        "heat_run_p99": _max_run(p99),
         "tmax_fc_max": round(max(vals), 1) if vals else None,
         "_series": [{"t": t, "tmax": v} for t, v in zip(times, tmax)],
     }
@@ -191,26 +195,90 @@ def dust_indicators(dust):
     return {"dust_fc_max": round(max(vals), 0) if vals else None}
 
 
-def flood_indicators(river, base):
-    if not river:
-        return {}
-    today = date.today().isoformat()
+# ---------------------------------------------------------------- فترات العودة (GEV)
+def lmoments(sample):
+    """أول ثلاثة عزوم-L (Hosking 1990) من عينة: l1, l2, t3."""
+    x = sorted(sample)
+    n = len(x)
+    b0 = sum(x) / n
+    b1 = sum(i * x[i] for i in range(n)) / (n * (n - 1))
+    b2 = sum(i * (i - 1) * x[i] for i in range(n)) / (n * (n - 1) * (n - 2))
+    l1, l2, l3 = b0, 2 * b1 - b0, 6 * b2 - 6 * b1 + b0
+    return l1, l2, (l3 / l2 if l2 else 0.0)
+
+
+def gev_fit(sample):
+    """ملاءمة GEV بعزوم-L (Hosking وآخرون 1985). ترجع (xi, alpha, k) بصيغة Hosking."""
+    l1, l2, t3 = lmoments(sample)
+    c = 2 / (3 + t3) - math.log(2) / math.log(3)
+    k = 7.8590 * c + 2.9554 * c * c
+    if abs(k) < 1e-6:  # Gumbel
+        alpha = l2 / math.log(2)
+        return l1 - 0.5772156649 * alpha, alpha, 0.0
+    g = math.gamma(1 + k)
+    alpha = l2 * k / ((1 - 2 ** (-k)) * g)
+    return l1 - alpha * (1 - g) / k, alpha, k
+
+
+def gev_quantile(params, T):
+    """قيمة فترة العودة T سنة."""
+    xi, alpha, k = params
+    y = -math.log(1 - 1 / T)
+    return xi - alpha * math.log(y) if k == 0 else xi + alpha / k * (1 - y ** k)
+
+
+def return_level(annual_max, T=5, n_boot=500, seed=1991):
+    """قيمة فترة العودة مع فاصل ثقة 90% بإعادة المعاينة (bootstrap)."""
+    if len(annual_max) < 20:
+        return None
+    est = gev_quantile(gev_fit(annual_max), T)
+    rng = random.Random(seed)
+    boots = []
+    for _ in range(n_boot):
+        s = [rng.choice(annual_max) for _ in annual_max]
+        if len(set(s)) > 3:
+            boots.append(gev_quantile(gev_fit(s), T))
+    boots.sort()
+    if len(boots) < 50:  # عينة شبه ثابتة: لا يمكن تقدير الفاصل
+        lo = hi = est
+    else:
+        lo, hi = boots[int(0.05 * len(boots))], boots[int(0.95 * len(boots)) - 1]
+    return {"value": est, "lo": lo, "hi": hi, "n_years": len(annual_max), "T": T, "method": "GEV (L-moments) + bootstrap 90%"}
+
+
+def flood_thresholds(river, base):
+    """عتبات الفيضان من فترة الأساس: المئينان 95 و99 للتصريف اليومي، وفيضان 5 سنوات بملاءمة GEV
+    على القمم السنوية مع فاصل ثقة. ترجع None إذا كان السجل أقصر من 10 سنوات."""
     hist = [v for t, v in zip(river["time"], river["river_discharge"]) if v is not None and base[0] <= int(t[:4]) <= base[1]]
-    fc = [v for t, v in zip(river["time"], river["river_discharge"]) if v is not None and t >= today]
-    if len(hist) < 3650 or not fc:
-        return {}
+    if len(hist) < 3650:
+        return None
     ann = {}
     for t, v in zip(river["time"], river["river_discharge"]):
         if v is not None and base[0] <= int(t[:4]) <= base[1]:
             ann[t[:4]] = max(ann.get(t[:4], 0), v)
-    p95, p99 = quantile(hist, 0.95), quantile(hist, 0.99)
-    rp5 = quantile(list(ann.values()), 0.8)  # تقريب تجريبي لفيضان مرة كل 5 سنوات
+    rl = return_level(list(ann.values()), 5)
+    if not rl:
+        return None
+    return {"p95": quantile(hist, 0.95), "p99": quantile(hist, 0.99), "rp5": rl["value"],
+            "rp5_lo": rl["lo"], "rp5_hi": rl["hi"], "n_years": rl["n_years"], "rp5_method": rl["method"]}
+
+
+def flood_indicators(river, base):
+    if not river:
+        return {}
+    today = date.today().isoformat()
+    fc = [v for t, v in zip(river["time"], river["river_discharge"]) if v is not None and t >= today]
+    th = flood_thresholds(river, base)
+    if not th or not fc:
+        return {}
     peak = max(fc)
     return {
-        "flood_ratio_p95": round(peak / p95, 2),
-        "flood_ratio_p99": round(peak / p99, 2),
-        "flood_ratio_rp5": round(peak / rp5, 2),
-        "_q": {"peak_fc": round(peak, 0), "p95": round(p95, 0), "p99": round(p99, 0), "rp5": round(rp5, 0)},
+        "flood_ratio_p95": round(peak / th["p95"], 2),
+        "flood_ratio_p99": round(peak / th["p99"], 2),
+        "flood_ratio_rp5": round(peak / th["rp5"], 2),
+        "_q": {"peak_fc": round(peak, 0), "p95": round(th["p95"], 0), "p99": round(th["p99"], 0), "rp5": round(th["rp5"], 0),
+               "rp5_lo": round(th["rp5_lo"], 0), "rp5_hi": round(th["rp5_hi"], 0), "rp5_years": th["n_years"],
+               "rp5_method": th["rp5_method"]},
     }
 
 

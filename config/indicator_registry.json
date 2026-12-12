@@ -344,7 +344,31 @@
       "temporal_resolution": "يومي",
       "latency": "يومي",
       "validity_limits_ar": "كما في p90.",
-      "threshold_method_ar": "≥ 3 أيام مع Tmax ≥ 42°م للإنذار؛ مبدئي.",
+      "threshold_method_ar": "≥ 4 أيام مع Tmax ≥ 42°م للإنذار؛ معايَر على فترات العودة (calibrate_hazards.py)، غير معتمد رسمياً.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "heat_run_p99": {
+      "name_ar": "أيام حارة متتالية فوق المئين 99",
+      "name_en": "Consecutive forecast days above Tmax p99",
+      "definition_ar": "أطول سلسلة أيام متتالية في التوقع تتجاوز فيها الحرارة العظمى المئين 99 الشهري المحلي للمحافظة. يجعل مستوى 'تنبيه' نسبياً لكل محافظة بدل حد مطلق واحد.",
+      "hazards": [
+        "heat"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast + مناخ ERA5/ERA5-Land",
+      "method_ar": "مئين 99 الشهري من سجل 1991–2020؛ أطول سلسلة متتالية في التوقع.",
+      "code_ref": "agews/indicators.py: heat_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "المئين 99 من ~30 سنة يقدَّر بعدد قليل من الأيام لكل شهر، فعدم اليقين فيه أعلى من p90 وp95. لا يأخذ مرحلة المحصول ولا نوع الحيوان بالحسبان.",
+      "threshold_method_ar": "≥ 3 أيام مع Tmax ≥ 44°م للتنبيه؛ معايَر على فترات العودة 5–10 سنوات (calibrate_hazards.py)، غير معتمد رسمياً.",
       "validation_status": "needs_scientific_validation",
       "alert_suitability": "eligible_provisional"
     },
@@ -447,9 +471,9 @@
       "alert_suitability": "eligible_provisional"
     },
     "flood_ratio_rp5": {
-      "name_ar": "ذروة التصريف ÷ المئين 80 للقيم السنوية القصوى",
-      "name_en": "Forecast peak / 80th percentile of annual maxima (exploratory 5-yr proxy)",
-      "definition_ar": "تقريب تجريبي لفيضان مرة كل 5 سنوات، يُحسب بالمئين 80 لقمم التصريف السنوية.",
+      "name_ar": "ذروة التصريف ÷ فيضان مرة كل 5 سنوات (GEV)",
+      "name_en": "Forecast peak / 5-year return level (GEV, L-moments)",
+      "definition_ar": "نسبة ذروة التصريف المتوقع إلى تصريف فترة عودة 5 سنوات، المقدَّر بملاءمة توزيع القيم المتطرفة المعمم (GEV) على القمم السنوية.",
       "hazards": [
         "flood"
       ],
@@ -461,15 +485,15 @@
       "unit": "نسبة",
       "data_nature": "forecast",
       "source": "GloFAS عبر Open-Meteo flood-api",
-      "method_ar": "المئين 80 لـ30 قيمة قصوى سنوية فقط، دون ملاءمة توزيع (Gumbel/GEV) ودون فواصل ثقة.",
+      "method_ar": "ملاءمة GEV بعزوم-L (Hosking 1985) على 30 قمة سنوية (1991–2020)، وفاصل ثقة 90% بإعادة المعاينة (500 عينة). الشرط يستخدم التقدير المركزي، والفاصل يُعرض مع القيمة.",
       "code_ref": "agews/indicators.py: flood_indicators",
       "spatial_resolution": "خلية GloFAS ‏0.05°",
       "temporal_resolution": "يومي",
       "latency": "يومي",
-      "validity_limits_ar": "ليس فترة عودة موثقة. عدم اليقين كبير مع 30 قيمة فقط وتأثير السدود على السلسلة.",
-      "threshold_method_ar": "يُعرض كعتبة استكشافية (validation=exploratory) ولا يرفع المستوى. المطلوب: ملاءمة GEV مع فواصل ثقة أو استخدام عتبات GloFAS الرسمية لفترات العودة.",
-      "validation_status": "exploratory",
-      "alert_suitability": "not_eligible"
+      "validity_limits_ar": "30 قمة سنوية فقط، فالفاصل نحو ±20%. سلسلة GloFAS لا تمثّل تشغيل السدود والخزانات. لا يقيس الغمر الفعلي ولا مساحة الأراضي الزراعية المعرضة.",
+      "threshold_method_ar": "≥ 1.1 من فيضان 5 سنوات للتنبيه (معايَر بـ calibrate_hazards.py على فترات عودة 5–10 سنوات)؛ مؤقت حتى عتبات محطات وزارة الموارد المائية.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
     },
     "ec_dsm": {
       "name_ar": "ملوحة مياه الري (الموصلية الكهربائية ECw)",
