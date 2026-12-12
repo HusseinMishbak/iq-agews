@@ -94,9 +94,16 @@ class FrostThiTest(unittest.TestCase):
         self.assertAlmostEqual(I.thi(30, 50), 78.3, places=1)              # جداول THI: 30°م و50% ≈ 78
         fc = {"time": [f"2027-07-0{i}" for i in range(1, 5)], "temperature_2m_max": [44, 45, 46, 46],
               "relative_humidity_2m_min": [30, 30, 30, 30]}
-        ti = I.thi_indicators(fc)
-        self.assertGreaterEqual(ti["thi_run_84"], 3)
+        ti = I.thi_indicators(fc)                                          # بلا مناخ: الحدود الفسيولوجية وحدها
+        self.assertGreaterEqual(ti["thi_run_l2"], 3)
+        self.assertFalse(ti["thi_relative"])
         self.assertGreaterEqual(evaluate(CFG["hazards"]["livestock_heat"], ti, LABELS)["level"], 2)
+        # منطقة يكون فيها هذا الإجهاد معتاداً (مئيناتها أعلى): لا إنذار
+        hot = {"07": {1: 93.0, 2: 95.0, 3: 98.0}}
+        th = I.thi_indicators(fc, hot)
+        self.assertTrue(th["thi_relative"])
+        self.assertEqual((th["thi_run_l1"], th["thi_run_l2"], th["thi_days_l3"]), (0, 0, 0))
+        self.assertEqual(evaluate(CFG["hazards"]["livestock_heat"], th, LABELS)["level"], 0)
         self.assertEqual(I.thi_indicators({"time": ["2027-07-01"], "temperature_2m_max": [40]}), {})
 
     def test_frost_hindcast_counts_spring_frost(self):

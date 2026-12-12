@@ -227,7 +227,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
 
     # ---------- الإجهاد الحراري للماشية (THI) ----------
     if fc16 and fc16["time"] and is_operational(H.get("livestock_heat")):
-        ti = I.thi_indicators(fc16)
+        ti = I.thi_indicators(fc16, I.thi_climatology(arch, base))
         if ti:
             r = evaluate(H["livestock_heat"], ti, labels)
             r["indicators"] = {k: v for k, v in ti.items() if not k.startswith("_")}

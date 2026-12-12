@@ -111,7 +111,7 @@ def frost_hindcast(daily, hazard, labels, base=(1991, 2020), today=None, zone=No
 
 # ------------------------------------------------------------------ الإجهاد الحراري للماشية
 
-def thi_hindcast(daily, hazard, labels, today=None):
+def thi_hindcast(daily, hazard, labels, today=None, base=(1991, 2020)):
     """مستوى THI لكل يوم لو كانت العظمى والرطوبة الصغرى في الأيام الستة عشر التالية معروفة
     (ERA5-Land بعد إضافة الرطوبة)."""
     if not daily.get("relative_humidity_2m_min"):
@@ -119,10 +119,11 @@ def thi_hindcast(daily, hazard, labels, today=None):
     today = (today or date.today()).isoformat()
     n = sum(1 for t in daily["time"] if t < today)
     times, tmax, rh = daily["time"][:n], daily["temperature_2m_max"][:n], daily["relative_humidity_2m_min"][:n]
+    clim = I.thi_climatology(daily, base)
     levels, starts = [], []
     for i in range(0, n - HEAT_WINDOW + 1):
         ti = I.thi_indicators({"time": times[i:i + HEAT_WINDOW], "temperature_2m_max": tmax[i:i + HEAT_WINDOW],
-                               "relative_humidity_2m_min": rh[i:i + HEAT_WINDOW]})
+                               "relative_humidity_2m_min": rh[i:i + HEAT_WINDOW]}, clim)
         if not ti:
             continue
         levels.append(evaluate(hazard, {k: v for k, v in ti.items() if not k.startswith("_")}, labels)["level"])
@@ -316,7 +317,7 @@ def hazard_hindcasts(cfg, govs, cache_dir=None, today=None, only=None, _cache={}
                 out["frost"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})
         if ap.exists() and "livestock_heat" in H and H["livestock_heat"].get("operational", True) and only in (None, "livestock_heat"):
             daily = _cache.get(ap) or _cache.setdefault(ap, json.loads(ap.read_text("utf-8")))
-            lv, st = thi_hindcast(daily, H["livestock_heat"], labels, today)
+            lv, st = thi_hindcast(daily, H["livestock_heat"], labels, today, base)
             if lv:
                 s = _years_summary(lv, st, _complete_years(st))
                 out["livestock_heat"].append({"gov_id": g["id"], "gov": g["name"], **{k: s[k] for k in ("years", "return_period", "days_per_year")}})

@@ -19,7 +19,7 @@
     {"id": "karbala",     "name": "كربلاء",       "zone": "central",       "lat": 32.62, "lon": 44.02, "river_point": [32.55, 44.22], "river": "الفرات", "pilot": false},
     {"id": "wasit",       "name": "واسط",         "zone": "central",       "lat": 32.51, "lon": 45.82, "river_point": [32.50, 45.82], "river": "دجلة", "pilot": false},
     {"id": "najaf",       "name": "النجف",        "zone": "south",         "lat": 32.00, "lon": 44.33, "river_point": [32.03, 44.40], "river": "الفرات", "pilot": false},
-    {"id": "qadisiyah",   "name": "القادسية",     "zone": "south",         "lat": 31.99, "lon": 44.92, "river_point": null, "river": null, "pilot": false},
+    {"id": "qadisiyah",   "name": "القادسية",     "zone": "south",         "lat": 31.99, "lon": 44.92, "river_point": [31.60, 44.60], "river": "الفرات", "pilot": false},
     {"id": "muthanna",    "name": "المثنى",       "zone": "south",         "lat": 31.31, "lon": 45.28, "river_point": [31.31, 45.29], "river": "الفرات", "pilot": false},
     {"id": "dhiqar",      "name": "ذي قار",       "zone": "south",         "lat": 31.05, "lon": 46.26, "river_point": [31.05, 46.26], "river": "الفرات", "pilot": true},
     {"id": "maysan",      "name": "ميسان",        "zone": "south",         "lat": 31.84, "lon": 47.14, "river_point": [31.74, 46.95], "river": "دجلة", "pilot": false},

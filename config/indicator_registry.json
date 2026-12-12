@@ -677,14 +677,11 @@
       "temporal_resolution": "يومي",
       "latency": "يومي",
       "validity_limits_ar": "فئات العتبات للأبقار الحلوب؛ الأغنام والجاموس والدواجن تختلف. لا يحسب الإشعاع ولا الرياح ولا الظل.",
-      "threshold_method_ar": "≥ 89 تنبيه (إجهاد شديد، Armstrong 1994)؛ مبدئي.",
+      "threshold_method_ar": "لا يرفع المستوى وحده؛ يُعرض للسياق. الإنذار من أيام الإجهاد غير المعتاد محلياً.",
       "validation_status": "needs_scientific_validation",
       "alert_suitability": "eligible_provisional"
     },
-    "thi_run_79": {
-      "name_ar": "أيام متتالية بمؤشر THI ≥ 79",
-      "name_en": "Consecutive days THI ≥ 79",
-      "definition_ar": "أطول سلسلة أيام متتالية بإجهاد حراري متوسط.",
+    "thi_run_l1": {
       "hazards": [
         "livestock_heat"
       ],
@@ -693,21 +690,21 @@
       ],
       "unit": "يوم",
       "data_nature": "forecast",
-      "source": "Open-Meteo forecast (ECMWF/GFS)",
-      "method_ar": "من السلسلة اليومية لـ THI.",
-      "code_ref": "agews/indicators.py",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "code_ref": "agews/indicators.py: thi_indicators",
       "spatial_resolution": "نقطة مركز المحافظة",
       "temporal_resolution": "يومي",
       "latency": "يومي",
-      "validity_limits_ar": "كما في thi_fc_max.",
-      "threshold_method_ar": "≥ 3 أيام مراقبة؛ مبدئي.",
       "validation_status": "needs_scientific_validation",
-      "alert_suitability": "eligible_provisional"
+      "alert_suitability": "eligible_provisional",
+      "name_ar": "أيام متتالية بإجهاد حراري غير معتاد للماشية",
+      "name_en": "Consecutive days THI ≥ max(local monthly p90, 79)",
+      "definition_ar": "أطول سلسلة أيام في التوقع يتجاوز فيها THI المئين 90 الشهري للمحافظة والحد 79 معاً.",
+      "method_ar": "مئينات THI الشهرية من ERA5-Land (الحرارة العظمى والرطوبة الصغرى)، 1991–2020.",
+      "validity_limits_ar": "يفترض تأقلم القطعان مع الإجهاد المعتاد، وهو افتراض جزئي: الإجهاد المزمن يخفض الإنتاج ويحتاج إرشاداً موسمياً.",
+      "threshold_method_ar": "≥ 3 أيام مراقبة؛ مبدئي."
     },
-    "thi_run_84": {
-      "name_ar": "أيام متتالية بمؤشر THI ≥ 84",
-      "name_en": "Consecutive days THI ≥ 84",
-      "definition_ar": "أطول سلسلة أيام متتالية بإجهاد حراري شديد.",
+    "thi_run_l2": {
       "hazards": [
         "livestock_heat"
       ],
@@ -716,16 +713,42 @@
       ],
       "unit": "يوم",
       "data_nature": "forecast",
-      "source": "Open-Meteo forecast (ECMWF/GFS)",
-      "method_ar": "من السلسلة اليومية لـ THI.",
-      "code_ref": "agews/indicators.py",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "code_ref": "agews/indicators.py: thi_indicators",
       "spatial_resolution": "نقطة مركز المحافظة",
       "temporal_resolution": "يومي",
       "latency": "يومي",
-      "validity_limits_ar": "كما في thi_fc_max.",
-      "threshold_method_ar": "≥ 3 أيام إنذار؛ مبدئي.",
       "validation_status": "needs_scientific_validation",
-      "alert_suitability": "eligible_provisional"
+      "alert_suitability": "eligible_provisional",
+      "name_ar": "أيام متتالية بإجهاد حراري شديد غير معتاد",
+      "name_en": "Consecutive days THI ≥ max(local monthly p95, 84)",
+      "definition_ar": "أطول سلسلة أيام يتجاوز فيها THI المئين 95 الشهري والحد 84 معاً.",
+      "method_ar": "كما في thi_run_l1 بالمئين 95.",
+      "validity_limits_ar": "كما في thi_run_l1.",
+      "threshold_method_ar": "≥ 3 أيام إنذار؛ مبدئي."
+    },
+    "thi_days_l3": {
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "code_ref": "agews/indicators.py: thi_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional",
+      "name_ar": "أيام بإجهاد حراري استثنائي للماشية",
+      "name_en": "Days with THI ≥ max(local monthly p99, 89)",
+      "definition_ar": "عدد أيام التوقع التي يتجاوز فيها THI المئين 99 الشهري والحد 89 (شديد جداً عند Armstrong) معاً.",
+      "method_ar": "كما في thi_run_l1 بالمئين 99.",
+      "validity_limits_ar": "المئين 99 من نحو 30 سنة غير مستقر نسبياً.",
+      "threshold_method_ar": "≥ 1 يوم تنبيه؛ مبدئي."
     }
   }
 }

@@ -269,8 +269,27 @@ def thi(t, rh):
     return (1.8 * t + 32) - (0.55 - 0.0055 * rh) * (1.8 * t - 26)
 
 
-def thi_indicators(fc16):
-    """THI اليومي من الحرارة العظمى والرطوبة الصغرى المتوقعتين (ذروة الإجهاد بعد الظهر)."""
+THI_FLOORS = {1: 79, 2: 84, 3: 89}         # Armstrong 1994: متوسط، شديد (ضمن المتوسط الأعلى)، شديد جداً
+THI_PCTL = {1: 0.90, 2: 0.95, 3: 0.99}
+
+
+def thi_climatology(daily, base):
+    """المئينات 90 و95 و99 الشهرية لمؤشر THI اليومي في فترة الأساس (يحتاج الرطوبة)."""
+    if not daily or not daily.get("relative_humidity_2m_min"):
+        return None
+    by_m = {}
+    for t, x, h in zip(daily["time"], daily["temperature_2m_max"], daily["relative_humidity_2m_min"]):
+        if x is not None and h is not None and base[0] <= int(t[:4]) <= base[1]:
+            by_m.setdefault(t[5:7], []).append(thi(x, h))
+    if not by_m:
+        return None
+    return {m: {k: quantile(v, q) for k, q in THI_PCTL.items()} for m, v in by_m.items()}
+
+
+def thi_indicators(fc16, clim=None):
+    """THI اليومي من الحرارة العظمى والرطوبة الصغرى المتوقعتين (ذروة الإجهاد بعد الظهر).
+    الإجهاد الصيفي المزمن معتاد في العراق، فالإنذار للإجهاد غير المعتاد محلياً: يوم المستوى k
+    يتجاوز المئين الشهري المحلي وحدّ Armstrong الفسيولوجي معاً. بلا مناخ مرجعي تُستخدم الحدود وحدها."""
     tmax, rh = fc16.get("temperature_2m_max"), fc16.get("relative_humidity_2m_min")
     if not tmax or not rh:
         return {}
@@ -278,9 +297,14 @@ def thi_indicators(fc16):
     vals = [v for v in daily if v is not None]
     if not vals:
         return {}
+
+    def lim(t, k):
+        c = (clim or {}).get(t[5:7])
+        return max(THI_FLOORS[k], c[k]) if c else THI_FLOORS[k]
+    flags = {k: [v is not None and v >= lim(t, k) for t, v in zip(fc16["time"], daily)] for k in (1, 2, 3)}
     return {"thi_fc_max": max(vals),
-            "thi_run_79": _max_run([v is not None and v >= 79 for v in daily]),
-            "thi_run_84": _max_run([v is not None and v >= 84 for v in daily]),
+            "thi_run_l1": _max_run(flags[1]), "thi_run_l2": _max_run(flags[2]), "thi_days_l3": sum(flags[3]),
+            "thi_relative": bool(clim),
             "_series": [{"t": t, "thi": v} for t, v in zip(fc16["time"], daily)]}
 
 
