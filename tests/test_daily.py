@@ -72,6 +72,15 @@ class DailyTest(Tmp):
         self.assertEqual((len(days), days[-1]), (30, "2027-02-02"))
         self.assertEqual((self.d / "backup" / days[-1] / "forecast_log.json").read_text(), '{"x": 1}')
 
+    def test_shadow_trial_log_is_backed_up_and_rotated(self):
+        (self.d / "pilot").mkdir()
+        (self.d / "pilot" / "drought-2026-27.jsonl").write_text('{"level": 0}\n')
+        for i in range(32):
+            self.run_daily(self.NOW + timedelta(days=i))
+        days = sorted(p.name for p in (self.d / "backup").iterdir())
+        self.assertEqual(len(days), 30)
+        self.assertEqual((self.d / "backup" / days[-1] / "pilot" / "drought-2026-27.jsonl").read_text(), '{"level": 0}\n')
+
     def test_backup_failure_is_reported_but_does_not_fail_the_run(self):
         (self.d / "forecast_log.json").write_text("{}")
         (self.d / "backup").write_text("ملف لا مجلد")

@@ -1,0 +1,2 @@
+﻿date,governorate_id,site_id,system,crop,stage,damage,water_short,observer,saw_warning,note
+# مثال (احذف #): 2027-01-12,ninawa,NIN-01,rainfed,حنطة,تفريع,1,0,ext_ninawa_01,0,ذبول في الأطراف
