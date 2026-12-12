@@ -44,10 +44,11 @@ def real_data():
         good = sum(s in ("fresh", "stale") for s in st)
         rows.append((OK if good == len(need) else WARN, f"بيانات: {name}", f"{good} من {len(need)} محافظة صالحة" + (f"، {st.count('expired')} منتهية الصلاحية" if "expired" in st else "")))
     for product, parts, name in (("asis", {"asis": "asis_vhi_v2.json"}, "FAO ASIS"),
-                                 ("wapor", {f"wapor_{k}": f"wapor_{k}.json" for k in ("aeti", "npp", "rsm")}, "FAO WaPOR")):
+                                 ("wapor", {f"wapor_{k}": f"wapor_{k}.json" for k in ("aeti", "npp", "rsm")}, "FAO WaPOR"),
+                                 ("chirps", {"chirps3": "chirps3.json"}, "CHIRPS v3")):
         old = set().union(*(cropmask.outdated(k, C.CACHE) for k in parts))
         if not all((C.CACHE / f).exists() for f in parts.values()):
-            rows.append((WARN, f"بيانات: {name}", f"غير مستوردة: python3 import_{'asis' if product == 'asis' else 'wapor'}.py"))
+            rows.append((WARN, f"بيانات: {name}", f"غير مستوردة: python3 import_{product}.py"))
         else:
             rows.append((WARN if old else OK, f"بيانات: {name}", f"{len(old)} محافظات تنتظر إعادة الجلب" if old else "مستوردة لكل المحافظات"))
     return rows

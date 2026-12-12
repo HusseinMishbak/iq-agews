@@ -7,7 +7,6 @@ from . import wapor as WP
 from . import verification as VF
 from . import cache as C
 from . import cds as CDS
-from . import cropmask as CM
 from . import exposure as EX
 from . import health as HL
 from . import indicators as I
@@ -124,7 +123,7 @@ def no_data(res):
     return bool(conds) and all(c["value"] is None for c in conds)
 
 
-def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=None, asis_series=None, wapor_series=None):
+def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=None, asis_series=None, wapor_series=None, chirps_series=None):
     today = today or date.today()
     base = cfg["base_period"]
     labels = cfg["indicators"]
@@ -208,17 +207,15 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         res["recovery"] = len(eff) > 1 and eff[-2] >= 2 and level < eff[-2]
         res["data_month"] = cur
         res["indicators"] = cur_ind
-        # CHIRPS على الأراضي الزراعية: دليل مستقل مكانياً، يتأخر نحو شهرين ونصف، فلا يدخل قواعد المستوى
-        ch = _safe(lambda g: CH.fetch(g, today), gov, kind="chirps", **kw)
-        if ch and gov["id"] not in CM.outdated("chirps", S.CACHE):
-            cm = I.monthly_precip(ch)
+        # CHIRPS v3 على الأراضي الزراعية: دليل مستقل مكانياً يدخل الثقة، ولا يدخل قواعد المستوى
+        cm = (chirps_series or {}).get(gov["id"])
+        if cm:
             spi_ch = I.standardized_index(cm, "p", 3, base, dh["min_clim_mm"])
-            done = sorted(spi_ch)   # آخر شهر مكتمل، وقيمته None في الأشهر الجافة مناخياً
-            if done:
-                last = done[-1]
-                res["chirps"] = {"month": last, "spi3": spi_ch[last], "spi3_era5": series["spi3"].get(last),
-                                 "agreement": I.series_agreement(series["spi3"], spi_ch)}
-                res["indicators"]["spi3_chirps"] = spi_ch[last]
+            last = max(spi_ch, default=None)   # قيمته None في الأشهر الجافة مناخياً
+            if last:
+                res["chirps"] = {"month": last, "spi3": spi_ch[last], "spi3_era5": series["spi3"].get(last), "prelim": cm[last]["prelim"],
+                                 "usable": CH.usable(last, cur), "agreement": I.series_agreement(series["spi3"], spi_ch)}
+                res["indicators"]["spi3_chirps"] = spi_ch[last] if res["chirps"]["usable"] else None
         # WaPOR على الأراضي الزراعية: سياق فقط. القيمة القديمة تبقى في res["wapor"] موسومة ولا تُعرض كحالة راهنة
         wp = WP.context(wapor_series, gov["id"], today)
         if wp:
@@ -375,6 +372,7 @@ def coverage(hazards, cfg):
 def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_rows=None):
     asis_series = AS.monthly_series()
     wapor_series = WP.monthly_series()
+    chirps_series = CH.monthly_series()
     results = []
     for g in govs:
         if only_pilots and not g["pilot"]:
@@ -383,5 +381,5 @@ def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_r
             continue
         print(f"• {g['name']}")
         results.append(run_governorate(g, cfg, manual, offline=offline, today=today, health_rows=health_rows, asis_series=asis_series,
-                                     wapor_series=wapor_series))
+                                     wapor_series=wapor_series, chirps_series=chirps_series))
     return {"generated": datetime.now().isoformat(timespec="minutes"), "results": results}

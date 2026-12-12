@@ -220,16 +220,16 @@ def data_feeds(data, cache_dir=None, today=None):
         gid = r["id"]
         for kind, label, observed in (("archive_era5land", "ERA5-Land (رصد، CDS)", True), ("archive_era5", "ERA5 (رصد)", True), ("river", "GloFAS (تصريف)", True),
                                       ("fc16", "توقع 16 يوماً", False), ("dust", "CAMS (غبار)", False),
-                                      ("dust_hist", "CAMS (أرشيف الغبار)", True), ("chirps", "CHIRPS (هطول)", True),
+                                      ("dust_hist", "CAMS (أرشيف الغبار)", True),
                                       ("seas", "SEAS5 (موسمي)", False)):
             last = last_time(f"{kind}_{gid}", observed)
-            if last is None and kind in ("river", "archive_era5land", "archive_era5", "chirps"):
+            if last is None and kind in ("river", "archive_era5land", "archive_era5"):
                 continue
             rows.append({"gov": r["name"], "source": label, "last": last,
                          "lag_days": _lag_days(last, today) if observed else None,
                          "state": "ok" if last else "missing"})
     for name, label in (("asis_vhi", "FAO ASIS (VHI)"), ("asis_asi", "FAO ASIS (ASI)"), ("wapor_aeti", "FAO WaPOR (AETI)"),
-                        ("wapor_npp", "FAO WaPOR (NPP)"), ("wapor_rsm", "FAO WaPOR (RSM)")):
+                        ("wapor_npp", "FAO WaPOR (NPP)"), ("wapor_rsm", "FAO WaPOR (RSM)"), ("chirps3", "CHIRPS v3")):
         p = cache / f"{name}_v2.json"  # ASIS على الأراضي الزراعية إن وُجد، كما في خط المعالجة
         p = p if p.exists() else cache / f"{name}.json"
         months = sorted(json.loads(p.read_text("utf-8"))) if p.exists() else []

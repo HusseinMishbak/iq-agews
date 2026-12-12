@@ -64,7 +64,8 @@
       "catalog_only": "فهرس فقط",
       "needs_verification": "يحتاج إلى تحقق",
       "pending_agreement": "بانتظار اتفاق",
-      "unavailable": "غير متاح"
+      "unavailable": "غير متاح",
+      "superseded": "مستبدل بمصدر أحدث"
     }
   },
   "excluded_out_of_scope": [
@@ -841,7 +842,7 @@
     },
     {
       "source_id": "chirps_v3",
-      "source_name": "CHIRPS v3 – الهطول اليومي",
+      "source_name": "CHIRPS v3 – الهطول الشهري",
       "provider": "Climate Hazards Center, UCSB",
       "source_category": "global_remote_sensing",
       "agricultural_domain": [
@@ -855,39 +856,39 @@
         "precipitation"
       ],
       "data_format": "GeoTIFF / COG / NetCDF (HTTPS)",
-      "api_endpoint": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/",
+      "api_endpoint": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/cogs/",
       "documentation_url": "https://www.chc.ucsb.edu/data/chirps3",
       "authentication_required": false,
       "authentication_method": "none",
       "license": "ملكية عامة (CC0) حسب CHC – يحتاج تأكيداً للإصدار 3",
       "attribution": "Climate Hazards Center CHIRPS",
       "spatial_resolution": "0.05° (~5 كم)",
-      "temporal_resolution": "يومي",
+      "temporal_resolution": "شهري",
       "coverage": "عالمي ±60°، 1981–الآن",
       "units": {
-        "precipitation": "mm/day"
+        "precipitation": "mm/month"
       },
       "scaling_factor": null,
       "nodata_values": [
         -9999
       ],
       "update_frequency": "شهري (final)",
-      "expected_latency": "~1–2 شهر للنسخة النهائية",
+      "expected_latency": "أولي: أيام بعد نهاية الشهر. نهائي: نحو 3 أسابيع",
       "last_successful_fetch": null,
       "last_data_timestamp": null,
       "quality_status": null,
       "availability_status": null,
-      "operational_status": "candidate",
+      "operational_status": "operational_prototype",
       "alert_eligible": false,
-      "limitations": "يحتاج قراءة GeoTIFF (مكتبة raster أو قراءة COG جزئية). أداء محطات العراق في المعايرة يحتاج تقييماً.",
+      "limitations": "دليل مستقل للتقاطع: يدخل ثقة إنذار الجفاف ولا يرفع المستوى. النسخة الأولية بمحطات أقل. الخادم يحدّ الطلبات (429)، فيُستورد السجل بوتيرة هادئة. أداء الإصدار 3 على محطات العراق لم يُقيَّم.",
       "contact_or_owner": "UCSB CHC",
       "catalog_status": "available_tested",
-      "used_in_pipeline": false,
+      "used_in_pipeline": true,
       "agricultural_relevance_ar": "SPI بدقة 5 كم ومتوسطات على الأراضي الزراعية بدل نقطة ERA5.",
       "probe": {
         "kind": "html",
-        "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/{year}/",
-        "pattern": "chirps-v3\\.0\\.rnl\\.(\\d{4}\\.\\d{2}\\.\\d{2})\\.tif"
+        "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/cogs/",
+        "pattern": "chirps-v3\\.0\\.(\\d{4}\\.\\d{2})\\.cog"
       }
     },
     {
@@ -928,12 +929,12 @@
       "last_data_timestamp": null,
       "quality_status": null,
       "availability_status": null,
-      "operational_status": "operational_prototype",
+      "operational_status": "superseded",
       "alert_eligible": false,
-      "limitations": "دليل مستقل للتقاطع فقط: تأخره نحو شهرين ونصف يمنع استخدامه في الرصد الجاري. طلب واحد لـ 36 سنة يفشل، فيُجلب على دفعات عشر سنوات. نسخة CHIRPS في ClimateSERV (الإصدار 2) غير مؤكدة في التوثيق.",
+      "limitations": "استُبدل بـCHIRPS v3 في 2026-12-12: أعلن المنتج انتهاء إنتاج الإصدار 2 بعد كانون الأول 2026، وتأخره هنا نحو شهرين ونصف.",
       "contact_or_owner": "SERVIR / UCSB CHC",
       "catalog_status": "available_tested",
-      "used_in_pipeline": true,
+      "used_in_pipeline": false,
       "agricultural_relevance_ar": "هطول بمتوسط مساحي على الأراضي الزراعية، يؤكد إشارة الجفاف من ERA5-Land عند نقطة المركز أو يخالفها.",
       "probe": null
     },

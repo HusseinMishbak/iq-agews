@@ -1,6 +1,6 @@
 """قراءة قيم نقاط من Cloud-Optimized GeoTIFF عبر HTTP Range، بلا GDAL ولا مكتبات خارجية.
 
-يكفي لملفات WaPOR v3: GeoTIFF أو BigTIFF، مبلّط، EPSG:4326، نطاق واحد، Int16/UInt16/Int32/Float32،
+يكفي لملفات WaPOR v3 وCHIRPS v3: GeoTIFF أو BigTIFF، مبلّط أو بشرائط، EPSG:4326، نطاق واحد، Int16/UInt16/Int32/Float32،
 ضغط LZW (5) أو Deflate (8) أو بلا ضغط (1)، مع Predictor 1 أو 2.
 يقرأ الترويسة والبلاطات اللازمة فقط، ويستطيع القراءة من مستوى Overview أخشن (متوسطات) لتقليل التنزيل.
 """
@@ -10,8 +10,9 @@ import urllib.request
 import zlib
 
 UA = "IQ-AgEWS-cog/0.1"
+BLOCK, MAX_GROUP = 65536, 64_000_000
 TAGS = {256: "width", 257: "height", 258: "bits", 259: "compression", 317: "predictor", 322: "tile_w",
-        323: "tile_h", 324: "tile_offsets", 325: "tile_counts", 339: "sample_format", 33550: "pixel_scale",
+        323: "tile_h", 324: "tile_offsets", 325: "tile_counts", 273: "strip_offsets", 278: "rows_per_strip", 279: "strip_counts", 339: "sample_format", 33550: "pixel_scale",
         33922: "tiepoint", 42113: "nodata"}
 # نوع TIFF → (حجم العنصر، صيغة struct)
 TYPES = {1: (1, "B"), 2: (1, "c"), 3: (2, "H"), 4: (4, "I"), 5: (8, "II"), 6: (1, "b"), 7: (1, "B"), 8: (2, "h"),
@@ -86,7 +87,9 @@ class COG:
     def __init__(self, url, opener=None, header_bytes=65536):
         self.url, self._opener = url, opener
         self._head = http_range(url, 0, header_bytes, opener)
+        self._blocks, self._grouping = [(0, self._head)], True
         self.ifds = self._parse()
+        self._grouping = False
         if not self.ifds:
             raise COGError("لا IFD في الملف")
         full = self.ifds[0]
@@ -99,9 +102,23 @@ class COG:
         self._tiles = {}
 
     def _bytes(self, start, length):
-        if start + length <= len(self._head):
-            return self._head[start:start + length]
+        for at, buf in self._blocks:
+            if at <= start and start + length <= at + len(buf):
+                return buf[start - at:start - at + length]
+        if length < BLOCK and self._grouping:      # ترويسة في آخر الملف: كتلة واحدة بدل طلب لكل حقل
+            self._blocks.append((start, http_range(self.url, start, BLOCK, self._opener)))
+            if len(self._blocks[-1][1]) >= length:
+                return self._blocks[-1][1][:length]
+            raise COGError("نهاية الملف قبل اكتمال القراءة")
         return http_range(self.url, start, length, self._opener)
+
+    def _prefetch_strips(self, ifd, rows):
+        """شرائط الصفوف المطلوبة متتالية في الملف: طلب واحد لها كلها (ملف CHIRPS الأولي: شريط لكل صف)."""
+        off, cnt = self._array(ifd, "tile_offsets"), self._array(ifd, "tile_counts")
+        a, b = min(rows), max(rows)
+        start, end = min(off[a:b + 1]), max(o + c for o, c in zip(off[a:b + 1], cnt[a:b + 1]))
+        if end - start <= MAX_GROUP:
+            self._blocks.append((start, http_range(self.url, start, end - start, self._opener)))
 
     def _parse(self):
         h = self._head
@@ -136,7 +153,7 @@ class COG:
                     raw = val_field[:total]
                 else:
                     ptr = struct.unpack(bo + ("Q" if big else "I"), val_field)[0]
-                    if tag in (324, 325):  # مصفوفات البلاطات: تُقرأ عند الحاجة فقط
+                    if tag in (324, 325, 273, 279):  # مصفوفات البلاطات: تُقرأ عند الحاجة فقط
                         ifd[TAGS[tag]] = ("lazy", ptr, count, fmt)
                         continue
                     raw = self._bytes(ptr, total)
@@ -148,6 +165,9 @@ class COG:
                 else:
                     vals = list(struct.unpack(f"{bo}{count}{fmt}", raw))
                 ifd[TAGS[tag]] = vals[0] if isinstance(vals, list) and len(vals) == 1 and tag not in (33550, 33922) else vals
+            if "tile_w" not in ifd and "strip_offsets" in ifd:      # ملف بشرائط: الشريط بلاطة بعرض الصورة
+                ifd.update(tile_w=ifd["width"], tile_h=min(ifd.get("rows_per_strip", ifd["height"]), ifd["height"]),
+                           tile_offsets=ifd["strip_offsets"], tile_counts=ifd["strip_counts"], strips=True)
             ifds.append(ifd)
             off = struct.unpack(bo + next_fmt, block[n * ent_size:n * ent_size + (8 if big else 4)])[0]
         return ifds
@@ -157,7 +177,9 @@ class COG:
         if isinstance(v, tuple) and v[0] == "lazy":
             _, ptr, count, fmt = v
             size = struct.calcsize(fmt)
+            self._grouping, keep = True, self._grouping
             v = list(struct.unpack(f"{self.bo}{count}{fmt}", self._bytes(ptr, size * count)))
+            self._grouping = keep
             ifd[key] = v
         return v if isinstance(v, list) else [v]
 
@@ -198,6 +220,8 @@ class COG:
         sf = ifd.get("sample_format", 1)
         sf = sf[0] if isinstance(sf, list) else sf
         fmt = {(16, 1): "H", (16, 2): "h", (32, 1): "I", (32, 2): "i", (32, 3): "f", (8, 1): "B"}[(bits, sf)]
+        if ifd.get("strips"):
+            th = min(th, ifd["height"] - ty * th)      # الشريط الأخير أقصر
         n = tw * th
         if len(raw) != n * (bits // 8):  # بلاطة تالفة أو فك ضغط ناقص: لا تُملأ بأصفار
             raise COGError(f"حجم بلاطة غير متوقع: {len(raw)} بدل {n * (bits // 8)}")
@@ -214,6 +238,10 @@ class COG:
         scale = self.ifds[0]["width"] / ifd["width"]
         rx, ry = self.res[0] * scale, self.res[1] * scale
         tw, th = ifd["tile_w"], ifd["tile_h"]
+        if ifd.get("strips"):
+            rows = {r // th for _, lat in points if 0 <= (r := int((self.origin[1] - lat) / ry)) < ifd["height"]}
+            if len(rows) > 1:
+                self._prefetch_strips(ifd, rows)
         out = []
         for lon, lat in points:
             col = int((lon - self.origin[0]) / rx)

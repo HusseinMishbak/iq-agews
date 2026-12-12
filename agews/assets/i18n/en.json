@@ -173,7 +173,6 @@
  "txt.ui.058": "No data:",
  "txt.ui.059": "Partial coverage",
  "txt.ui.060": "ERA5-Land (reanalysis, CDS)",
- "txt.ui.061": "CHIRPS (rainfall)",
  "txt.ui.062": "CAMS (dust archive)",
  "txt.ui.063": "ERA5 (reanalysis)",
  "txt.ui.064": "GloFAS (discharge)",
@@ -379,9 +378,9 @@
  "txt.performance.012": "The list is from SPI-12 at 27 stations. The list itself was not used in calibration, but 4 of its seven years (2000, 2008, 2009 and 2022) are shared with the calibration seasons. Of the other three, 2012 and 2018 were detected and 2010 was missed. It describes national rainfall drought, so a full match with agricultural drought in each governorate is not expected.",
  "txt.performance.013": "SPI-3 correlation",
  "txt.performance.014": "Agreement on drought months",
- "txt.performance.015": "Latest CHIRPS month: SPI-3 CHIRPS / ERA5-Land",
- "txt.performance.016": "Drought agreement: the share of months in which both sources give SPI-3 ≤ −1, out of the months in which either does. CHIRPS is about two and a half months late, so it affects alert confidence and does not raise the level.",
- "txt.performance.017": "No CHIRPS series stored yet.",
+ "txt.performance.015": "Latest CHIRPS v3 month: SPI-3 CHIRPS / ERA5-Land",
+ "txt.performance.016": "Drought agreement: the share of months in which both sources give SPI-3 ≤ −1, out of the months in which either does. CHIRPS v3 affects alert confidence and does not raise the level.",
+ "txt.performance.017": "CHIRPS v3 has not been imported yet.",
  "txt.performance.018": "Hit rate by category (below/within/above normal):",
  "txt.performance.019": "of {v1} forecasts (chance",
  "txt.performance.020": "No fully verified forecasts yet.",
@@ -1277,9 +1276,24 @@
   "لا نتائج": "No results",
   "يُسمح بـ https فقط": "Only https is allowed",
   "≥ 3 أيام مراقبة؛ مبدئي. الحد 79 هو حد \"خطر\" في Livestock Weather Hazard Guide (Missouri G2099)، للأبقار.": "≥ 3 days Watch; preliminary. The limit of 79 is the \"danger\" class of the Livestock Weather Hazard Guide (Missouri G2099), for cattle.",
-  "≥ 3 أيام إنذار؛ مبدئي. الحد 84 هو حد \"طوارئ\" في Livestock Weather Hazard Guide (Missouri G2099)، للأبقار.": "≥ 3 days Warning; preliminary. The limit of 84 is the \"emergency\" class of the Livestock Weather Hazard Guide (Missouri G2099), for cattle."
+  "≥ 3 أيام إنذار؛ مبدئي. الحد 84 هو حد \"طوارئ\" في Livestock Weather Hazard Guide (Missouri G2099)، للأبقار.": "≥ 3 days Warning; preliminary. The limit of 84 is the \"emergency\" class of the Livestock Weather Hazard Guide (Missouri G2099), for cattle.",
+  "SPI-3 من CHIRPS v3 على الأراضي الزراعية (تقاطع، لا يرفع المستوى)": "SPI-3 from CHIRPS v3 over cropland (cross-check, does not raise the level)",
+  "مؤشر الهطول المعياري لثلاثة أشهر من هطول CHIRPS v3 الشهري، بمتوسط على النقاط الزراعية للمحافظة.": "Three-month Standardized Precipitation Index from monthly CHIRPS v3 rainfall, averaged over the governorate's cropland points.",
+  "الطريقة نفسها في SPI-3 (لا-معلمي، فترة الأساس 1991–2020)، على المجاميع الشهرية عند النقاط الزراعية. يُقبل الشهر إن كانت 80% من النقاط صالحة.": "Same method as SPI-3 (non-parametric, base period 1991–2020), on monthly totals at cropland points. A month is accepted if 80% of the points are valid.",
+  "أولي: أيام بعد نهاية الشهر. نهائي: نحو 3 أسابيع": "Preliminary: days after the end of the month. Final: about 3 weeks",
+  "النسخة الأولية بمحطات أقل، وتُستبدل بالنهائية. لا تُخلط بالإصدار 2: الإصدار 3 أرطب عموماً. يُعرض مع شهره صراحة، ويُهمل إن بعد أكثر من 3 أشهر.": "The preliminary version uses fewer stations and is replaced by the final one. Not to be mixed with version 2: version 3 is generally wetter. It is shown with its month stated, and ignored if more than 3 months away.",
+  "0.05°، عند النقاط الزراعية (قناع ASIS)": "0.05°, at cropland points (ASIS mask)",
+  "CHIRPS v3 – الهطول الشهري": "CHIRPS v3 – monthly rainfall",
+  "دليل مستقل للتقاطع: يدخل ثقة إنذار الجفاف ولا يرفع المستوى. النسخة الأولية بمحطات أقل. الخادم يحدّ الطلبات (429)، فيُستورد السجل بوتيرة هادئة. أداء الإصدار 3 على محطات العراق لم يُقيَّم.": "Independent evidence for cross-checking: it affects drought alert confidence and does not raise the level. The preliminary version uses fewer stations. The server limits requests (429), so the record is imported at a gentle pace. Version 3 has not been evaluated against Iraqi stations.",
+  "استُبدل بـCHIRPS v3 في 2026-12-12: أعلن المنتج انتهاء إنتاج الإصدار 2 بعد كانون الأول 2026، وتأخره هنا نحو شهرين ونصف.": "Replaced by CHIRPS v3 on 2026-12-12: the producer announced that production of version 2 ends after December 2026, and here it runs about two and a half months late.",
+  "أولي": "preliminary",
+  "مستبدل بمصدر أحدث": "Superseded by a newer source"
  },
  "_patterns": [
+  [
+   "، أولي",
+   ", preliminary"
+  ],
   [
    "(.+) \\(الجهة القائدة: (.+)، خلال (\\d+) ساعة\\)",
    "$1 (lead agency: $2, within $3 hours)"
@@ -1345,12 +1359,12 @@
    "Agreement of evidence from different sources: $1"
   ],
   [
-   "CHIRPS على الأراضي الزراعية يؤكد العجز \\(SPI-3 = (\\S+) في (\\S+)\\)",
-   "CHIRPS over cropland confirms the deficit (SPI-3 = $1 in $2)"
+   "CHIRPS على الأراضي الزراعية يؤكد العجز \\(SPI-3 = (\\S+) في (\\S+?)(، أولي)?\\)",
+   "CHIRPS over cropland confirms the deficit (SPI-3 = $1 in $2$3)"
   ],
   [
-   "CHIRPS على الأراضي الزراعية لا يؤكد العجز \\(SPI-3 = (\\S+) في (\\S+)\\)",
-   "CHIRPS over cropland does not confirm the deficit (SPI-3 = $1 in $2)"
+   "CHIRPS على الأراضي الزراعية لا يؤكد العجز \\(SPI-3 = (\\S+) في (\\S+?)(، أولي)?\\)",
+   "CHIRPS over cropland does not confirm the deficit (SPI-3 = $1 in $2$3)"
   ],
   [
    "توصية من بروتوكول: (.+)",

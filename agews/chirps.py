@@ -1,96 +1,129 @@
-"""هطول CHIRPS اليومي بمتوسط مساحي على الأراضي الزراعية لكل محافظة، عبر واجهة ClimateSERV (SERVIR/NASA).
+"""هطول CHIRPS v3 الشهري على الأراضي الزراعية لكل محافظة، من ملفات Climate Hazards Center مباشرة.
 
-لماذا: مؤشرات ERA5-Land تُحسب عند نقطة مركز المحافظة. CHIRPS (0.05°، دمج أقمار صناعية ومحطات)
-يُؤخذ هنا متوسطاً على خلايا الأراضي الزراعية نفسها التي يستخدمها ASIS (config/asis_cropland_points.json)،
-فيصير دليلاً مستقلاً مكانياً يؤكد إشارة الجفاف أو يخالفها.
+لماذا: مؤشرات ERA5-Land تُحسب عند نقطة مركز المحافظة. CHIRPS (0.05°، دمج أقمار صناعية ومحطات) يُؤخذ هنا متوسطاً
+على النقاط الزراعية نفسها التي يستخدمها ASIS، فيصير دليلاً مستقلاً مكانياً يؤكد إشارة الجفاف أو يخالفها.
 
-حدود: النسخة المتاحة في ClimateSERV تتأخر نحو شهرين ونصف، فـ CHIRPS لا يحل محل ERA5-Land
-في الرصد الجاري، بل يُستخدم للتقاطع وللتحقق من اتفاق المصدرين على السجل.
+- النهائي (cogs): يكتمل في الأسبوع الثالث من الشهر التالي. ملف عالمي لكل شهر، يُقرأ منه جزء العراق فقط.
+- الأولي (prelim): بعد أيام من نهاية الشهر، بمحطات أقل وضبط جودة أخف. يُستخدم حتى يصدر النهائي فيحل محله.
+
+حل محل الإصدار 2 عبر ClimateSERV، الذي أعلن منتجه انتهاء إنتاجه بعد كانون الأول 2026. لا يُخلط الإصداران:
+v3 أرطب عموماً لأنه يصحح نقص التقاط المقاييس بسبب الرياح.
+لا يرفع مستوى إنذار؛ يدخل الثقة فقط.
 """
 import json
+import re
+import ssl
 import time
-import urllib.parse
 import urllib.request
-from datetime import date, timedelta
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from . import cropmask
+from . import cog, cropmask
 
-ROOT = Path(__file__).resolve().parent.parent
-BASE = "https://climateserv.servirglobal.net/api/"
-DATATYPE_CHIRPS = 0
-OP_AVERAGE = 5
-CHUNK_YEARS = 10  # طلب واحد لـ 36 سنة يفشل؛ عشر سنوات تكتمل في نحو دقيقة
-START = "1991-01-01"
-
-
-def cropland_geometry(gov_id, path=None):
-    """MultiPolygon من مربعات الشبكة حول نقاط الأراضي الزراعية للمحافظة."""
-    p = Path(path or ROOT / "config" / "asis_cropland_points.json")
-    g = json.loads(p.read_text("utf-8"))["governorates"].get(gov_id)
-    if not g or not g.get("points"):
-        return None
-    h = g["step"] / 2
-    return {"type": "MultiPolygon", "coordinates": [
-        [[[x - h, y - h], [x + h, y - h], [x + h, y + h], [x - h, y + h], [x - h, y - h]]] for x, y in g["points"]]}
+BASE = "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/"
+FINAL, PRELIM = BASE + "monthly/global/cogs/", BASE + "prelim/monthly/global/tifs/"
+CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
+FILE = "chirps3.json"
+START = "1991-01"
+MIN_VALID = 0.8      # أقل نسبة نقاط صالحة لقبول الشهر
+MAX_LAG_MONTHS = 3   # أقدم من ذلك: لا يؤكد إشارة الشهر الجاري ولا يخالفها
 
 
-def _http(url, data=None, timeout=120):
-    req = urllib.request.Request(url, data=data, headers={"User-Agent": "iq-agews"})
-    return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8")
+def _pause(e, attempt):
+    """ثواني الانتظار قبل الإعادة. الخادم يحدّ الطلبات (429)، فتُحترم المهلة التي يطلبها."""
+    if getattr(e, "code", None) in (429, 503):
+        ra = (getattr(e, "headers", None) or {}).get("Retry-After", "")
+        return min(int(ra), 600) if str(ra).isdigit() else 60 * (attempt + 1)
+    return 5 * (attempt + 1)
 
 
-def area_average(geometry, begin, end, poll=4, max_wait=900, http=_http, sleep=time.sleep):
-    """{yyyy-mm-dd: mm} لمتوسط CHIRPS اليومي داخل الهندسة بين تاريخين (شاملين)."""
-    q = {"datatype": DATATYPE_CHIRPS, "begintime": begin.strftime("%m/%d/%Y"), "endtime": end.strftime("%m/%d/%Y"),
-         "intervaltype": 0, "operationtype": OP_AVERAGE, "dateType_Category": "default",
-         "isZip_CurrentDataType": False, "geometry": json.dumps(geometry)}
-    jid = json.loads(http(BASE + "submitDataRequest/", urllib.parse.urlencode(q).encode()))[0]
-    waited = 0
-    while True:
-        p = float(http(BASE + f"getDataRequestProgress/?id={jid}").strip("[]"))
-        if p >= 100:
-            break
-        if p < 0 or waited > max_wait:
-            raise RuntimeError(f"ClimateSERV: الطلب {jid} لم يكتمل (التقدم {p})")
-        sleep(poll)
-        waited += poll
-    data = json.loads(http(BASE + f"getDataFromRequest/?id={jid}")).get("data")
-    if data is None:
-        raise RuntimeError(f"ClimateSERV: لا بيانات في نتيجة الطلب {jid}")
-    out = {}
-    for x in data:
-        v = x.get("value", {}).get("avg")
-        # القيم السالبة أو المفقودة علامة nodata في ClimateSERV
-        out[f"{x['year']:04d}-{x['month']:02d}-{x['day']:02d}"] = round(v, 2) if v is not None and v >= 0 else None
+def patient(fn, tries=5, sleep=time.sleep):
+    for k in range(tries):
+        try:
+            return fn()
+        except Exception as e:
+            if k == tries - 1:
+                raise
+            sleep(_pause(e, k))
+
+
+def _list(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "IQ-AgEWS-chirps/0.3"})
+    with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def months(url, get=_list):
+    """{YYYY-MM: رابط} من فهرس المجلد."""
+    return {f"{y}-{m}": f"{url}{f}" for f, y, m in re.findall(r'href="(chirps-v3\.0\.(\d{4})\.(\d{2})\.(?:cog|tif))"', get(url)) if f"{y}-{m}" >= START}
+
+
+def read_month(url, pts, owner, retries=5, sleep=time.sleep, opener=cog.COG):
+    """{gov: {"mean": mm, "n": نقاط صالحة}}. القيم السالبة nodata. محافظة بنقاط قليلة لا متوسط لها."""
+    vals = patient(lambda: opener(url).sample(pts, 0), retries, sleep)
+    acc = {}
+    for v, gid in zip(vals, owner):
+        a = acc.setdefault(gid, [0, []])
+        a[0] += 1
+        if v is not None and 0 <= v < 5000:      # 5000 مم في شهر: قيمة تالفة لا مطر. NaN يسقط في المقارنة
+            a[1].append(v)
+    return {gid: {"mean": round(sum(v) / len(v), 2), "n": len(v)} for gid, (n, v) in acc.items() if len(v) >= MIN_VALID * n}
+
+
+def load():
+    p = CACHE / FILE
+    return json.loads(p.read_text("utf-8")) if p.exists() else {}
+
+
+def _save(d):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE / (FILE + ".tmp")
+    tmp.write_text(json.dumps(dict(sorted(d.items()))), "utf-8")
+    tmp.replace(CACHE / FILE)
+
+
+def import_archive(workers=2, log=print, get=_list, reader=read_month, pool=ProcessPoolExecutor):
+    """يسحب الأشهر الناقصة ويُستأنف. {YYYY-MM: {"prelim": bool, "gov": {...}}}."""
+    points = cropmask.load()
+    pts = [p for ps in points.values() for p in ps]
+    owner = [gid for gid, ps in points.items() for _ in ps]
+    data = load()
+    if data and cropmask.outdated("chirps3", CACHE):      # تغيّرت النقاط: السجل كله بنقاط أخرى
+        log("  CHIRPS: تغيّرت النقاط الزراعية، يُعاد السجل كاملاً")
+        data = {}
+    final = patient(lambda: months(FINAL, get))
+    prelim = {m: u for m, u in patient(lambda: months(PRELIM, get)).items() if m > max(final, default="")}
+    todo = [(m, u, False) for m, u in sorted(final.items()) if m not in data or data[m]["prelim"]]
+    todo += [(m, u, True) for m, u in sorted(prelim.items())]
+    log(f"  CHIRPS v3: {len(final)} شهراً نهائياً و{len(prelim)} أولياً، يُجلب {len(todo)}")
+    failed = []
+    with pool(workers) as ex:
+        jobs = [(m, p, ex.submit(reader, u, pts, owner)) for m, u, p in todo]
+        for n, (m, p, job) in enumerate(jobs, 1):
+            try:
+                data[m] = {"prelim": p, "gov": job.result()}
+            except Exception as e:  # noqa: BLE001 – الشهر يُعاد في التشغيل التالي
+                failed.append(m)
+                log(f"    {m}: {type(e).__name__}: {e}")
+            if n % 20 == 0 or n == len(jobs):
+                _save(data)
+                if n == 20 or n == len(jobs):      # النقاط الحالية موسومة من أول حفظ، فيُستأنف السجل لا يُعاد
+                    cropmask.stamp("chirps3", points, CACHE)
+                log(f"    CHIRPS {n}/{len(jobs)} ({m})")
+    return {"months": len(data), "last": max(data, default=None), "prelim": [m for m in data if data[m]["prelim"]], "failed": failed}
+
+
+def monthly_series():
+    """{gov: {YYYY-MM: {"p", "complete", "prelim"}}}: مدخل standardized_index مباشرة."""
+    old, out = cropmask.outdated("chirps3", CACHE), {}
+    for m, rec in load().items():
+        for gid, v in rec["gov"].items():
+            if gid not in old:
+                out.setdefault(gid, {})[m] = {"p": v["mean"], "complete": True, "prelim": rec["prelim"]}
     return out
 
 
-def fetch(gov, today=None, http=_http, sleep=time.sleep, log=print):
-    """سلسلة {time, precipitation_sum} من 1991، بتحديث تزايدي يعيد آخر 60 يوماً (التمهيدي يُستبدل بالنهائي)."""
-    from . import sources as S
-    today = today or date.today()
-    name = f"chirps_{gov['id']}"
-    cached = None if gov["id"] in cropmask.outdated("chirps", S.CACHE) else S._load(name)   # نقاط قديمة: تُجلب من البداية
-    geom = cropland_geometry(gov["id"])
-    if geom is None:
-        raise RuntimeError(f"لا نقاط أراضٍ زراعية للمحافظة {gov['id']}")
-    start = date.fromisoformat(START)
-    if cached and cached.get("time"):
-        last = date.fromisoformat(cached["time"][-1])
-        if (today - last).days < 90:   # التأخر المعتاد نحو 75 يوماً: لا جديد قبل ذلك
-            return cached
-        start = last - timedelta(days=60)
-    series = {}
-    a = start
-    while a <= today:
-        b = min(date(a.year + CHUNK_YEARS, 1, 1) - timedelta(days=1), today)
-        log(f"  CHIRPS {gov['name']}: {a} → {b}")
-        series.update(area_average(geom, a, b, http=http, sleep=sleep))
-        a = b + timedelta(days=1)
-    new = {"time": sorted(series)}
-    new["precipitation_sum"] = [series[t] for t in new["time"]]
-    merged = S._merge_daily(cached, new)
-    S._save(name, merged, url=BASE + "submitDataRequest/")
-    cropmask.stamp("chirps", [gov["id"]], S.CACHE)
-    return merged
+def usable(month, reference):
+    """شهر CHIRPS قريب من شهر إشارة الجفاف بما يكفي ليؤكدها أو يخالفها."""
+    d = lambda s: int(s[:4]) * 12 + int(s[5:7])  # noqa: E731
+    return abs(d(reference) - d(month)) <= MAX_LAG_MONTHS
