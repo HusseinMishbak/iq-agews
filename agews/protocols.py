@@ -65,7 +65,89 @@ def validate(proto, hazards=None):
         for hz in hazards:
             if hz not in hz_map:
                 errs.append(f"لا بروتوكول للخطر: {hz}")
+    for hz, block in hz_map.items():
+        if block.get("governance"):
+            errs += _validate_governance(proto, hz, block, agency)
     return errs
+
+
+GOV_FIELDS = ("cost", "beneficiaries", "funding", "stop")
+
+
+def stages(proto):
+    """مراحل دورة الإنذار بالترتيب: {معرّف: اسم}."""
+    return {k: v for k, v in (proto.get("raci_stages") or {}).items() if not k.startswith("_")}
+
+
+def _validate_governance(proto, hz, block, agency):
+    """بروتوكول تجريبي: RACI يغطي كل المراحل بجهة محاسَبة واحدة، وكل إجراء يحمل حقول الحوكمة.
+    القيم null مقبولة (تنتظر الجهة)، لكن المفتاح وصاحب القيمة (owner) إلزاميان."""
+    errs, gov = [], block["governance"]
+    st = stages(proto)
+    if not st:
+        errs.append("raci_stages غير معرّفة")
+    raci = gov.get("raci") or {}
+    for s in st:
+        w = f"{hz}/raci/{s}"
+        row = raci.get(s)
+        if not row:
+            errs.append(f"{w}: مرحلة بلا مسؤوليات")
+            continue
+        if not isinstance(row.get("A"), str) or not row["A"]:
+            errs.append(f"{w}: يجب أن تكون الجهة المحاسَبة (A) جهة واحدة")
+        else:
+            agency(row["A"], w)
+        if not row.get("R"):
+            errs.append(f"{w}: لا جهة منفذة (R)")
+        for k in ("R", "C", "I"):
+            for a in row.get(k, []):
+                agency(a, f"{w}/{k}")
+    for s in raci:
+        if s not in st:
+            errs.append(f"{hz}/raci: مرحلة غير معروفة '{s}'")
+    for lv, actions in (block.get("levels") or {}).items():
+        for i, a in enumerate(actions or [], 1):
+            w = f"{hz}/{lv}/{i}"
+            for f in GOV_FIELDS:
+                if f not in a:
+                    errs.append(f"{w}: حقل الحوكمة '{f}' مفقود")
+            for f in ("cost", "beneficiaries", "funding"):
+                if isinstance(a.get(f), dict):
+                    agency(a[f].get("owner"), f"{w}/{f}")
+            if not str(a.get("stop") or "").strip():
+                errs.append(f"{w}: شرط الإيقاف فارغ")
+    sc = gov.get("stop_condition") or {}
+    if sc.get("below_level") not in (1, 2, 3):
+        errs.append(f"{hz}/stop_condition: below_level يجب أن يكون 1 أو 2 أو 3")
+    if not isinstance(sc.get("consecutive_runs"), int) or sc["consecutive_runs"] < 1:
+        errs.append(f"{hz}/stop_condition: consecutive_runs يجب أن يكون عدداً صحيحاً موجباً")
+    for s in gov.get("signatories", []):
+        agency(s.get("agency"), f"{hz}/signatories")
+    return errs
+
+
+def pending(proto, hz):
+    """ما ينتظر الجهات في بروتوكول تجريبي: [(البند، الجهة المسؤولة)]. لا شيء يُملأ تقديراً."""
+    block = proto["hazards"][hz]
+    gov = block.get("governance") or {}
+    out = []
+    for lv, actions in block.get("levels", {}).items():
+        for i, a in enumerate(actions, 1):
+            for f, keys in (("cost", ("amount", "basis")), ("beneficiaries", ("count",)), ("funding", ("source", "agreement"))):
+                v = a.get(f) or {}
+                if f == "funding" and not a.get("finance"):
+                    continue
+                for k in keys:
+                    if v.get(k) is None:
+                        out.append((f"{lv}/{i} {a['do']}: {f}.{k}", v.get("owner") or a["lead"]))
+    fa = gov.get("funding_agreement") or {}
+    for k in ("amount", "trigger"):
+        if fa and fa.get(k) is None:
+            out.append((f"اتفاق التمويل: {k}", fa.get("owner")))
+    for s in gov.get("signatories", []):
+        if not s.get("signed"):
+            out.append(("التوقيع على البروتوكول", s["agency"]))
+    return out
 
 
 def load(path=None, hazards=None):
