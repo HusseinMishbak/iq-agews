@@ -44,14 +44,15 @@ read -rs "K?Paste CDS API key: " && printf 'url: https://cds.climate.copernicus.
 
 | الأمر | ما يجلبه | المدة التقريبية لكل المحافظات |
 |---|---|---|
-| `python3 run.py --all` | ERA5-Land وGloFAS وCAMS والتوقعات وCHIRPS | ساعات، بسبب طابور CDS وClimateSERV |
+| `python3 run.py --all` | ERA5-Land وGloFAS وCAMS والتوقعات | ساعات، بسبب طابور CDS |
 | `python3 import_asis.py` | VHI وASI منذ 1991 | ساعة إلى ساعتين |
 | `python3 import_wapor.py` | AETI وNPP وRSM منذ 2018 | نحو نصف ساعة |
+| `python3 import_chirps.py` | CHIRPS v3 الشهري منذ 1991 | نحو ساعة، لأن الخادم يحدّ الطلبات |
 | `python3 verify_forecasts.py` | التوقعات السابقة منذ 2024 | ساعة إلى ساعتين |
 | `python3 assess_spatial.py` | ERA5-Land عند نقطة زراعية | نحو ساعة |
 | `python3 import_soil.py` | رطوبة التربة عند 5 نقاط زراعية لكل محافظة (اختياري) | نحو ساعة |
 
-**بعد تغيّر حدود محافظة:** `build_points.py` ثم `import_asis.py` و`import_wapor.py` و`run.py --all`. البيانات المخزنة بنقاط قديمة لا تُستخدم حتى يُعاد جلبها، فتظهر ناقصة مؤقتاً.
+**بعد تغيّر حدود محافظة:** `build_points.py` ثم `import_asis.py` و`import_wapor.py` و`import_chirps.py` و`run.py --all`. البيانات المخزنة بنقاط قديمة لا تُستخدم حتى يُعاد جلبها، فتظهر ناقصة مؤقتاً.
 
 ## التشغيل اليومي وسجل التوقعات
 

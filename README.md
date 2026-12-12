@@ -43,7 +43,7 @@ python3 run.py --serve
 | `python3 validate_drought.py` | تحقق مستقل زمنياً من معايرة الجفاف |
 | `python3 verify_forecasts.py` | مهارة توقع الحرارة بتوقعات صدرت فعلاً |
 | `python3 assess_spatial.py` | حساسية مؤشرات الجفاف لموضع النقطة |
-| `python3 import_asis.py` و`python3 import_wapor.py` | استيراد أرشيفي ASIS وWaPOR على الأراضي الزراعية (يُستأنفان) |
+| `python3 import_asis.py` و`python3 import_wapor.py` و`python3 import_chirps.py` | استيراد أرشيفات ASIS وWaPOR وCHIRPS v3 على الأراضي الزراعية (تُستأنف) |
 | `python3 daily.py` | التشغيل اليومي: تحديث وبناء وتسجيل. `--status` لآخر نتيجة، و`--print-schedule` لإعداد الجدولة |
 | `python3 assess_rivers.py` | اتساق نقاط GloFAS على الأنهار |
 | `python3 probe_sources.py` | فحص الاتصال بكل المصادر |
@@ -51,7 +51,7 @@ python3 run.py --serve
 | `python3 -m unittest discover -s tests` | اختبارات المحرك |
 
 **مدة التشغيل:**
-- **أول تشغيل:** يسحب السجل اليومي منذ 1991 لكل محافظة، وقد يستغرق ساعات لكل المحافظات بسبب طابور CDS وCHIRPS وحدود الطلبات المجانية.
+- **أول تشغيل:** يسحب السجل اليومي منذ 1991 لكل محافظة، وقد يستغرق ساعات لكل المحافظات بسبب طابور CDS وحدود الطلبات المجانية.
 - **التشغيلات التالية:** تزايدية، وتنتهي في ثوانٍ.
 
 ## المخاطر والمصادر
@@ -76,7 +76,7 @@ python3 run.py --serve
 | CAMS Global | Open-Meteo | الغبار |
 | SEAS5 | Open-Meteo | يرفع الجفاف إلى "مراقبة" كحد أقصى |
 | FAO ASIS (VHI وASI) | خدمات FAO | مستوى "تنبيه" في الجفاف |
-| CHIRPS | SERVIR ClimateSERV | سياق وثقة فقط، لأنه متأخر نحو 75 يوماً. ليس CHIRPS v3 |
+| CHIRPS v3 (شهري) | Climate Hazards Center, UCSB | ثقة إنذار الجفاف فقط، ولا يرفع المستوى. الأولي بعد أيام من نهاية الشهر، والنهائي بعد نحو 3 أسابيع |
 | FAO WaPOR v3 | خدمات FAO | سياق فقط، لأن سجله يبدأ في 2018 |
 
 Open-Meteo مجانية للاستخدام غير التجاري وبحدود طلبات (HTTP 429). التشغيل الرسمي يحتاج اشتراكاً، أو استضافة ذاتية، أو سحباً مباشراً من Copernicus.
