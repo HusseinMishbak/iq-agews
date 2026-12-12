@@ -3,6 +3,7 @@ from datetime import date, datetime
 
 from . import asis as AS
 from . import chirps as CH
+from . import wapor as WP
 from . import cache as C
 from . import cds as CDS
 from . import health as HL
@@ -111,7 +112,7 @@ def no_data(res):
     return bool(conds) and all(c["value"] is None for c in conds)
 
 
-def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=None, asis_series=None):
+def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=None, asis_series=None, wapor_series=None):
     today = today or date.today()
     base = cfg["base_period"]
     labels = cfg["indicators"]
@@ -196,6 +197,12 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
                 res["chirps"] = {"month": last, "spi3": spi_ch[last], "spi3_era5": series["spi3"].get(last),
                                  "agreement": I.series_agreement(series["spi3"], spi_ch)}
                 res["indicators"]["spi3_chirps"] = spi_ch[last]
+        # WaPOR على الأراضي الزراعية: سياق فقط. القيمة القديمة تبقى في res["wapor"] موسومة ولا تُعرض كحالة راهنة
+        wp = WP.context(wapor_series, gov["id"], today)
+        if wp:
+            res["wapor"] = wp
+            for key, a in wp.items():
+                res["indicators"][f"{key}_pct_mean"] = None if a["stale"] else a["pct_of_mean"]
         res["seasonal"] = {"pct_normal": seas_pct, "months": seas_detail}
         res["stale_data"] = arch_stale
 
@@ -316,6 +323,7 @@ def coverage(hazards, cfg):
 
 def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_rows=None):
     asis_series = AS.monthly_series()
+    wapor_series = WP.monthly_series()
     results = []
     for g in govs:
         if only_pilots and not g["pilot"]:
@@ -323,5 +331,6 @@ def run(cfg, govs, manual, offline=False, only_pilots=True, today=None, health_r
                             "lat": g["lat"], "lon": g["lon"], "hazards": {}, "overall": None, "skipped": True, "errors": []})
             continue
         print(f"• {g['name']}")
-        results.append(run_governorate(g, cfg, manual, offline=offline, today=today, health_rows=health_rows, asis_series=asis_series))
+        results.append(run_governorate(g, cfg, manual, offline=offline, today=today, health_rows=health_rows, asis_series=asis_series,
+                                     wapor_series=wapor_series))
     return {"generated": datetime.now().isoformat(timespec="minutes"), "results": results}

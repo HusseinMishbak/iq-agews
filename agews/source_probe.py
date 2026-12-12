@@ -201,7 +201,7 @@ def check_wapor(f, spec, fetcher=fetch):
     # آخر صورة لكل منتج: الصفحات غير مرتبة، فنجمع كل الصفحات
     for code in spec.get("latest_for", []):
         seen, units = [], None
-        for page in range(1, 15):
+        for page in range(0, 15):  # الصفحات تبدأ من 0
             r = fetcher(f"{spec['url']}/{code}/rasters", {"paged": "true", "size": 100, "page": page})
             if r.error:
                 out["findings"].append(f"{code}: {r.error}")

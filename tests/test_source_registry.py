@@ -151,8 +151,8 @@ class ProbeTest(unittest.TestCase):
     def test_wapor_latest_across_pages(self):
         base = "https://w.test/mapsets"
         spec = {"kind": "wapor", "url": base, "expected": ["L2-RSM-D"], "latest_for": ["L2-RSM-D"]}
-        pages = {1: [{"code": "WAPOR-3.L2-RSM-D.2025-04-D3", "measureUnit": "%", "scale": "0.001", "noDataValue": "-9999"}],
-                 2: [{"code": "WAPOR-3.L2-RSM-D.2026-11-D1"}], 3: []}
+        pages = {0: [{"code": "WAPOR-3.L2-RSM-D.2025-04-D3", "measureUnit": "%", "scale": "0.001", "noDataValue": "-9999"}],
+                 1: [{"code": "WAPOR-3.L2-RSM-D.2026-11-D1"}], 2: []}
 
         def f(url, params=None):
             if url == base:

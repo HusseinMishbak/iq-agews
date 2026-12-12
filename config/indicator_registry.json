@@ -845,6 +845,78 @@
       "method_ar": "كما في thi_run_l1 بالمئين 99.",
       "validity_limits_ar": "المئين 99 من نحو 30 سنة غير مستقر نسبياً.",
       "threshold_method_ar": "≥ 1 يوم تنبيه؛ مبدئي."
+    },
+    "aeti_pct_mean": {
+      "name_ar": "التبخر-نتح الفعلي على الأراضي الزراعية (% من المتوسط)",
+      "name_en": "Actual evapotranspiration over cropland (% of same-month mean)",
+      "definition_ar": "التبخر من التربة والنتح واعتراض النبات للمطر، لآخر شهر متاح، نسبة إلى متوسط الشهر نفسه في السنوات السابقة.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "irrigation_water"
+      ],
+      "unit": "% من متوسط الشهر نفسه",
+      "data_nature": "remote_sensing",
+      "source": "FAO WaPOR v3 (L2-AETI-M)",
+      "method_ar": "متوسط النقاط الزراعية الصالحة (50% منها على الأقل) من مستوى Overview بدقة ~870 م، مقسوماً على متوسط الشهر نفسه في السنوات السابقة (5 سنوات على الأقل).",
+      "code_ref": "agews/wapor.py، agews/cog.py",
+      "spatial_resolution": "100 م مجمّعة إلى ~870 م، على نقاط قناع ASIS الزراعي",
+      "temporal_resolution": "شهري",
+      "latency": "~1 شهر",
+      "validity_limits_ar": "يتأثر بالري وبالمساحة المزروعة معاً، فانخفاضه لا يثبت وحده نقص المياه. السجل منذ 2018 فقط.",
+      "threshold_method_ar": "لا عتبة ولا يرفع المستوى: السجل أقصر من أن يُعاير عليه.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    },
+    "npp_pct_mean": {
+      "name_ar": "الإنتاجية الأولية الصافية على الأراضي الزراعية (% من المتوسط)",
+      "name_en": "Net primary production over cropland (% of same-month mean)",
+      "definition_ar": "الكربون الذي يثبته النبات بالتمثيل الضوئي، لآخر شهر متاح، نسبة إلى متوسط الشهر نفسه في السنوات السابقة.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "% من متوسط الشهر نفسه",
+      "data_nature": "remote_sensing",
+      "source": "FAO WaPOR v3 (L2-NPP-M)",
+      "method_ar": "متوسط النقاط الزراعية الصالحة (50% منها على الأقل) من مستوى Overview بدقة ~870 م، مقسوماً على متوسط الشهر نفسه في السنوات السابقة (5 سنوات على الأقل).",
+      "code_ref": "agews/wapor.py، agews/cog.py",
+      "spatial_resolution": "100 م مجمّعة إلى ~870 م، على نقاط قناع ASIS الزراعي",
+      "temporal_resolution": "شهري",
+      "latency": "~1 شهر",
+      "validity_limits_ar": "ليست غلة محصول. ضعيفة الدلالة خارج موسم النمو حين تكون القيم قريبة من الصفر. السجل منذ 2018 فقط.",
+      "threshold_method_ar": "لا عتبة ولا يرفع المستوى: السجل أقصر من أن يُعاير عليه.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    },
+    "rsm_pct_mean": {
+      "name_ar": "رطوبة التربة النسبية (WaPOR) على الأراضي الزراعية (% من المتوسط)",
+      "name_en": "Relative soil moisture (WaPOR) over cropland (% of same-month mean)",
+      "definition_ar": "رطوبة نسبية يستنتجها WaPOR من الأقمار الصناعية، بمتوسط العشريات الثلاث لآخر شهر مكتمل، نسبة إلى متوسط الشهر نفسه في السنوات السابقة.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "soil_land"
+      ],
+      "unit": "% من متوسط الشهر نفسه",
+      "data_nature": "remote_sensing",
+      "source": "FAO WaPOR v3 (L2-RSM-D)",
+      "method_ar": "متوسط النقاط الزراعية الصالحة (50% منها على الأقل) من مستوى Overview بدقة ~870 م، مقسوماً على متوسط الشهر نفسه في السنوات السابقة (5 سنوات على الأقل).",
+      "code_ref": "agews/wapor.py، agews/cog.py",
+      "spatial_resolution": "100 م مجمّعة إلى ~870 م، على نقاط قناع ASIS الزراعي",
+      "temporal_resolution": "عشري ← شهري",
+      "latency": "~1 شهر",
+      "validity_limits_ar": "مقياس نسبي مختلف عن رطوبة التربة الحجمية في ERA5-Land، فلا تُقارن القيمتان. السجل منذ 2018 فقط.",
+      "threshold_method_ar": "لا عتبة ولا يرفع المستوى: السجل أقصر من أن يُعاير عليه.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
     }
   }
 }

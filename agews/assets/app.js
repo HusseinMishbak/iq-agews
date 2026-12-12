@@ -255,6 +255,16 @@
     bindGov();
   };
 
+  function waporCard() {
+    const rows = active.filter((x) => hz(x, 'drought').wapor);
+    if (!rows.length) return '';
+    const cell = (a, unit, k = 1, d = 0) => !a ? '<td>—</td><td>—</td>' :
+      `<td class="ltr">${(a.value * k).toFixed(d)} ${unit}</td><td>${a.stale ? '<span class="tag">قديمة</span>' : a.pct_of_mean == null ? '—' : `<b class="ltr">${a.pct_of_mean}%</b>`} <span class="muted ltr">${esc(a.month)}</span></td>`;
+    return `<section class="card" style="margin-top:18px"><h2>المياه والإنتاجية على الأراضي الزراعية (FAO WaPOR)</h2>
+      <table><tr><th>المحافظة</th><th>التبخر-نتح الفعلي</th><th>من متوسط الشهر</th><th>الإنتاجية الأولية</th><th>من متوسط الشهر</th><th>رطوبة التربة النسبية</th><th>من متوسط الشهر</th></tr>
+      ${rows.map((x) => { const w = hz(x, 'drought').wapor; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td>${cell(w.aeti, 'mm')}${cell(w.npp, 'gC/m²')}${cell(w.rsm, '%', 100)}</tr>`; }).join('')}</table>
+      <p class="muted">النسبة مقارنة بمتوسط الشهر نفسه في السنوات السابقة منذ 2018. السجل قصير، فهذه المؤشرات سياق فقط ولا ترفع مستوى الإنذار. رطوبة WaPOR النسبية مقياس مختلف عن رطوبة ERA5-Land، فلا تُقارنان.</p></section>`;
+  }
   V.drought = () => {
     const r = byId[gov], dr = hz(r, 'drought');
     const months = ((active.find((x) => hz(x, 'drought').history) || {}).hazards?.drought?.history || []).map((h) => h.m);
@@ -274,7 +284,7 @@
       <section class="card" style="margin-top:18px"><h2>جدول المؤشرات لكل المحافظات</h2>
         <table><tr><th>المحافظة</th><th>المستوى</th><th>SPI-1</th><th>SPI-3</th><th>SPI-6</th><th>SPEI-3</th><th>SPEI-6</th><th>رطوبة التربة (مئين)</th><th>تصريف النهر (مئين)</th><th>VHI</th><th>ASI %</th><th>التوقع الموسمي %</th></tr>
         ${active.map((x) => { const d = hz(x, 'drought'), i = d.indicators || {}; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${pill(d.level, d.recovery)}</td>${['spi1', 'spi3', 'spi6', 'spei3', 'spei6'].map((k) => `<td style="background:${i[k] == null ? 'transparent' : bin(i[k], SPI_BINS) + '33'}">${fmt(i[k])}</td>`).join('')}<td>${fmt(i.sm_pct)}</td><td>${fmt(i.q30_pct)}</td><td style="background:${i.vhi == null ? 'transparent' : bin(i.vhi, VHI_BINS) + '55'}">${fmt(i.vhi)}</td><td style="background:${i.asi == null ? 'transparent' : bin(i.asi, ASI_BINS) + '55'}">${fmt(i.asi)}</td><td>${fmt(d.seasonal?.pct_normal)}</td></tr>`; }).join('')}</table>
-        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، تقريب بشبكة نقاط حول مركز المحافظة). ASI فارغ خارج الموسم الزراعي.</p></section>`;
+        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، ${r.asis_method === 'cropland_mask_adm1' ? 'على نقاط الأراضي الزراعية داخل حدود المحافظة' : 'تقريب بشبكة نقاط حول مركز المحافظة'}). ASI فارغ خارج الموسم الزراعي.</p></section>${waporCard()}`;
     let idx = months.length - 1;
     const m = makeMap('map2', (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? lvlColor(h.level) : 'var(--na)'; }, (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? `${lvlName(h.level)} · SPI-3 ${fmt(h.spi3)}` : 'لا بيانات'; });
     $('tslider').addEventListener('input', (e) => { idx = +e.target.value; $('tlabel').textContent = months[idx]; m && m.paint(); });
