@@ -842,12 +842,12 @@
     const up = log.filter((e) => e.to > e.from).length, n = (f) => active.filter(f).length;
     const keys = [[3, n((r) => r.overall === 3)], [2, n((r) => r.overall === 2)], [1, n((r) => r.overall === 1)], [0, n((r) => r.overall === 0 && !unsure(r))]];
     const key = (bg, c, name) => `<li><i style="background:${bg}"></i><b>${c}</b><span>${name}</span></li>`;
-    $('view').innerHTML = `<section class="hero-banner" aria-label="${LANG === 'en' ? 'IQ-AgEWS early-warning film' : 'فيلم المنظومة العراقية للإنذار المبكر'}">
+    $('view').innerHTML = `<section class="hero-banner" aria-label="${t('film.title')}">
       <div class="hero-banner-frame">
-        <video id="agews-hero-video" autoplay muted loop playsinline preload="metadata" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_3KsiPI4MfA1tyuzvQ5LaWPsK87a/ff3217dc-ef98-4e8e-8215-1c6c78cbaf69.jpg" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KsiPI4MfA1tyuzvQ5LaWPsK87a/704cafe6-9ab3-4c94-97ed-2901768c2e2f.mp4" aria-label="${LANG === 'en' ? 'IQ-AgEWS early-warning overview' : 'فيديو تعريفي بمنظومة IQ-AgEWS'}"></video>
-        <button id="hero-audio-toggle" class="hero-audio-toggle" type="button" aria-pressed="false" aria-label="${LANG === 'en' ? 'Enable sound' : 'تشغيل الصوت'}">${LANG === 'en' ? '🔇 Enable sound' : '🔇 تشغيل الصوت'}</button>
+        <video id="agews-hero-video" autoplay muted loop playsinline preload="metadata" poster="media/hero-film.jpg" src="media/hero-film.mp4" aria-label="${t('film.label')}"></video>
+        <button id="hero-audio-toggle" class="hero-audio-toggle" type="button" aria-pressed="false" aria-label="${t('film.sound_on')}">🔇 ${t('film.sound_on')}</button>
       </div>
-      <div class="hero-banner-credit">${LANG === 'en' ? 'Music by' : 'الموسيقى'} <a href="https://pixabay.com/users/aurosonmusic-56192371/" target="_blank" rel="noopener noreferrer">AurosonMusic · Pixabay</a></div>
+      <div class="hero-banner-credit">${t('film.music')} <a href="https://pixabay.com/users/aurosonmusic-56192371/" target="_blank" rel="noopener noreferrer">AurosonMusic · Pixabay</a></div>
     </section><section class="hero"><div class="hero-in"><div class="hero-text">
         <h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
         <p>${t('today.since', { up, down: log.length - up })}</p>${none.length ? `<p><b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b></p>` : ''}
@@ -865,13 +865,9 @@
     heroSound.addEventListener('click', () => {
       heroVideo.muted = !heroVideo.muted;
       const enabled = !heroVideo.muted;
-      const label = enabled
-        ? (LANG === 'en' ? '🔊 Mute audio' : '🔊 كتم الصوت')
-        : (LANG === 'en' ? '🔇 Enable sound' : '🔇 تشغيل الصوت');
-      heroSound.textContent = label;
-      heroSound.setAttribute('aria-label', enabled
-        ? (LANG === 'en' ? 'Mute audio' : 'كتم الصوت')
-        : (LANG === 'en' ? 'Enable sound' : 'تشغيل الصوت'));
+      const label = t(enabled ? 'film.sound_off' : 'film.sound_on');
+      heroSound.textContent = `${enabled ? '🔊' : '🔇'} ${label}`;
+      heroSound.setAttribute('aria-label', label);
       heroSound.setAttribute('aria-pressed', String(enabled));
       if (enabled) heroVideo.play().catch(() => {});
     });
