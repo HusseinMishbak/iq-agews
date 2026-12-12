@@ -1,0 +1,738 @@
+{
+ "_note": "القواعد المرشحة مقابل العاملة. القائمة المرجعية جفاف مطري وطني غير شاملة، فـFAR حد أعلى، ومسار الري لا تقيسه هذه القائمة. فترة ما بعد 2010 اطُّلع عليها في تقييمات سابقة، فليست عمياء تماماً. تُولَّد بـ evaluate_candidates.py.",
+ "generated": "2026-12-12",
+ "split": "2010-11",
+ "governorates_n": 18,
+ "applied": false,
+ "drought": {
+  "current": {
+   "to_split": {
+    "tp": 70,
+    "fp": 24,
+    "fn": 2,
+    "tn": 246,
+    "pod": 0.97,
+    "far": 0.26,
+    "precision": 0.74,
+    "csi": 0.73,
+    "return_period": {
+     "1": 3.3,
+     "2": 3.8,
+     "3": 6.9
+    }
+   },
+   "from_split": {
+    "tp": 33,
+    "fp": 72,
+    "fn": 3,
+    "tn": 180,
+    "pod": 0.92,
+    "far": 0.69,
+    "precision": 0.31,
+    "csi": 0.31,
+    "return_period": {
+     "1": 2.6,
+     "2": 3.0,
+     "3": 6.8
+    }
+   },
+   "stations_from_split": {
+    "tp": 45,
+    "fp": 31,
+    "fn": 9,
+    "tn": 131,
+    "pod": 0.83,
+    "far": 0.41,
+    "precision": 0.59,
+    "csi": 0.53,
+    "return_period": {
+     "1": 2.6,
+     "2": 3.1,
+     "3": 5.8
+    }
+   }
+  },
+  "two_sources": {
+   "to_split": {
+    "tp": 69,
+    "fp": 30,
+    "fn": 3,
+    "tn": 240,
+    "pod": 0.96,
+    "far": 0.3,
+    "precision": 0.7,
+    "csi": 0.68,
+    "return_period": {
+     "1": 3.3,
+     "2": 3.6,
+     "3": 6.2
+    }
+   },
+   "from_split": {
+    "tp": 33,
+    "fp": 76,
+    "fn": 3,
+    "tn": 176,
+    "pod": 0.92,
+    "far": 0.7,
+    "precision": 0.3,
+    "csi": 0.29,
+    "return_period": {
+     "1": 2.6,
+     "2": 2.9,
+     "3": 6.0
+    }
+   },
+   "stations_from_split": {
+    "tp": 45,
+    "fp": 35,
+    "fn": 9,
+    "tn": 127,
+    "pod": 0.83,
+    "far": 0.44,
+    "precision": 0.56,
+    "csi": 0.51,
+    "return_period": {
+     "1": 2.6,
+     "2": 3.0,
+     "3": 5.2
+    }
+   },
+   "vs_current_from_split": {
+    "diff": -0.01,
+    "ci": [
+     -0.04,
+     0.0
+    ],
+    "seasons": 16,
+    "dry_seasons": 2,
+    "decision": "lower_unproven"
+   },
+   "vs_current_stations": {
+    "diff": -0.02,
+    "ci": [
+     -0.07,
+     0.0
+    ],
+    "seasons": 12,
+    "dry_seasons": 3,
+    "decision": "lower_unproven"
+   }
+  },
+  "two_sources_irrigated": {
+   "to_split": {
+    "tp": 70,
+    "fp": 37,
+    "fn": 2,
+    "tn": 233,
+    "pod": 0.97,
+    "far": 0.35,
+    "precision": 0.65,
+    "csi": 0.64,
+    "return_period": {
+     "1": 3.0,
+     "2": 3.4,
+     "3": 5.3
+    }
+   },
+   "from_split": {
+    "tp": 33,
+    "fp": 82,
+    "fn": 3,
+    "tn": 170,
+    "pod": 0.92,
+    "far": 0.71,
+    "precision": 0.29,
+    "csi": 0.28,
+    "return_period": {
+     "1": 2.3,
+     "2": 2.8,
+     "3": 4.7
+    }
+   },
+   "stations_from_split": {
+    "tp": 45,
+    "fp": 38,
+    "fn": 9,
+    "tn": 124,
+    "pod": 0.83,
+    "far": 0.46,
+    "precision": 0.54,
+    "csi": 0.49,
+    "return_period": {
+     "1": 2.4,
+     "2": 2.9,
+     "3": 4.6
+    }
+   },
+   "vs_current_from_split": {
+    "diff": -0.03,
+    "ci": [
+     -0.07,
+     -0.01
+    ],
+    "seasons": 16,
+    "dry_seasons": 2,
+    "decision": "worse"
+   },
+   "vs_current_stations": {
+    "diff": -0.04,
+    "ci": [
+     -0.1,
+     -0.01
+    ],
+    "seasons": 12,
+    "dry_seasons": 3,
+    "decision": "worse"
+   }
+  },
+  "current_soil_cropland": {
+   "to_split": {
+    "tp": 70,
+    "fp": 22,
+    "fn": 2,
+    "tn": 248,
+    "pod": 0.97,
+    "far": 0.24,
+    "precision": 0.76,
+    "csi": 0.74,
+    "return_period": {
+     "1": 3.3,
+     "2": 3.9,
+     "3": 6.9
+    }
+   },
+   "from_split": {
+    "tp": 34,
+    "fp": 74,
+    "fn": 2,
+    "tn": 178,
+    "pod": 0.94,
+    "far": 0.69,
+    "precision": 0.31,
+    "csi": 0.31,
+    "return_period": {
+     "1": 2.6,
+     "2": 2.9,
+     "3": 6.5
+    }
+   },
+   "stations_from_split": {
+    "tp": 45,
+    "fp": 33,
+    "fn": 9,
+    "tn": 129,
+    "pod": 0.83,
+    "far": 0.42,
+    "precision": 0.58,
+    "csi": 0.52,
+    "return_period": {
+     "1": 2.6,
+     "2": 3.0,
+     "3": 5.7
+    }
+   },
+   "vs_current_from_split": {
+    "diff": 0.0,
+    "ci": [
+     -0.01,
+     0.02
+    ],
+    "seasons": 16,
+    "dry_seasons": 2,
+    "decision": "not_worse_unproven"
+   },
+   "vs_current_stations": {
+    "diff": -0.01,
+    "ci": [
+     -0.03,
+     0.0
+    ],
+    "seasons": 12,
+    "dry_seasons": 3,
+    "decision": "lower_unproven"
+   }
+  },
+  "current_all_cropland_point": {
+   "to_split": {
+    "tp": 69,
+    "fp": 16,
+    "fn": 3,
+    "tn": 254,
+    "pod": 0.96,
+    "far": 0.19,
+    "precision": 0.81,
+    "csi": 0.78,
+    "return_period": {
+     "1": 3.5,
+     "2": 4.1,
+     "3": 7.2
+    }
+   },
+   "from_split": {
+    "tp": 34,
+    "fp": 65,
+    "fn": 2,
+    "tn": 187,
+    "pod": 0.94,
+    "far": 0.66,
+    "precision": 0.34,
+    "csi": 0.34,
+    "return_period": {
+     "1": 2.7,
+     "2": 3.3,
+     "3": 6.8
+    }
+   },
+   "stations_from_split": {
+    "tp": 41,
+    "fp": 30,
+    "fn": 13,
+    "tn": 132,
+    "pod": 0.76,
+    "far": 0.42,
+    "precision": 0.58,
+    "csi": 0.49,
+    "return_period": {
+     "1": 2.9,
+     "2": 3.6,
+     "3": 6.2
+    }
+   },
+   "vs_current_from_split": {
+    "diff": 0.03,
+    "ci": [
+     0.01,
+     0.06
+    ],
+    "seasons": 16,
+    "dry_seasons": 2,
+    "decision": "better"
+   },
+   "vs_current_stations": {
+    "diff": -0.04,
+    "ci": [
+     -0.1,
+     0.03
+    ],
+    "seasons": 12,
+    "dry_seasons": 3,
+    "decision": "lower_unproven"
+   }
+  }
+ },
+ "sensitivity": {
+  "two_sources|spi3=-0.8": {
+   "pod": 0.97,
+   "far": 0.7,
+   "csi": 0.29
+  },
+  "two_sources|spi3=-1.2": {
+   "pod": 0.83,
+   "far": 0.66,
+   "csi": 0.32
+  },
+  "two_sources|sm_pct=15": {
+   "pod": 0.92,
+   "far": 0.69,
+   "csi": 0.3
+  },
+  "two_sources|sm_pct=25": {
+   "pod": 0.92,
+   "far": 0.7,
+   "csi": 0.29
+  },
+  "two_sources|q30_pct=3": {
+   "pod": 0.92,
+   "far": 0.7,
+   "csi": 0.29
+  },
+  "two_sources|q30_pct=8": {
+   "pod": 0.92,
+   "far": 0.7,
+   "csi": 0.29
+  },
+  "two_sources|asi=15": {
+   "pod": 0.94,
+   "far": 0.69,
+   "csi": 0.3
+  },
+  "two_sources|asi=35": {
+   "pod": 0.92,
+   "far": 0.7,
+   "csi": 0.29
+  },
+  "two_sources|vhi=0.3": {
+   "pod": 0.92,
+   "far": 0.7,
+   "csi": 0.29
+  },
+  "two_sources|vhi=0.4": {
+   "pod": 0.92,
+   "far": 0.7,
+   "csi": 0.29
+  },
+  "two_sources_irrigated|spi3=-0.8": {
+   "pod": 0.97,
+   "far": 0.72,
+   "csi": 0.27
+  },
+  "two_sources_irrigated|spi3=-1.2": {
+   "pod": 0.83,
+   "far": 0.68,
+   "csi": 0.3
+  },
+  "two_sources_irrigated|sm_pct=15": {
+   "pod": 0.92,
+   "far": 0.71,
+   "csi": 0.28
+  },
+  "two_sources_irrigated|sm_pct=25": {
+   "pod": 0.92,
+   "far": 0.72,
+   "csi": 0.28
+  },
+  "two_sources_irrigated|q30_pct=3": {
+   "pod": 0.92,
+   "far": 0.71,
+   "csi": 0.28
+  },
+  "two_sources_irrigated|q30_pct=8": {
+   "pod": 0.92,
+   "far": 0.72,
+   "csi": 0.28
+  },
+  "two_sources_irrigated|asi=15": {
+   "pod": 0.94,
+   "far": 0.71,
+   "csi": 0.29
+  },
+  "two_sources_irrigated|asi=35": {
+   "pod": 0.92,
+   "far": 0.71,
+   "csi": 0.28
+  },
+  "two_sources_irrigated|vhi=0.3": {
+   "pod": 0.92,
+   "far": 0.71,
+   "csi": 0.28
+  },
+  "two_sources_irrigated|vhi=0.4": {
+   "pod": 0.92,
+   "far": 0.72,
+   "csi": 0.28
+  }
+ },
+ "production": {
+  "current": {
+   "wheat": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.42,
+    "ci": [
+     -0.68,
+     -0.05
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -30.7,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 9.9,
+     "below_trend": 9
+    }
+   },
+   "barley": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.44,
+    "ci": [
+     -0.68,
+     -0.04
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -33.6,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 44.7,
+     "below_trend": 9
+    }
+   }
+  },
+  "two_sources": {
+   "wheat": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.4,
+    "ci": [
+     -0.68,
+     -0.06
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -30.7,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 9.9,
+     "below_trend": 9
+    }
+   },
+   "barley": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.43,
+    "ci": [
+     -0.67,
+     -0.04
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -33.6,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 44.7,
+     "below_trend": 9
+    }
+   }
+  },
+  "two_sources_irrigated": {
+   "wheat": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.39,
+    "ci": [
+     -0.66,
+     -0.03
+    ],
+    "widespread_drought": {
+     "years": 9,
+     "mean_anomaly_pct": -27.0,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 24,
+     "mean_anomaly_pct": 10.3,
+     "below_trend": 9
+    }
+   },
+   "barley": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.42,
+    "ci": [
+     -0.66,
+     -0.03
+    ],
+    "widespread_drought": {
+     "years": 9,
+     "mean_anomaly_pct": -29.9,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 24,
+     "mean_anomaly_pct": 46.5,
+     "below_trend": 9
+    }
+   }
+  },
+  "current_soil_cropland": {
+   "wheat": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.44,
+    "ci": [
+     -0.69,
+     -0.09
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -30.7,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 9.9,
+     "below_trend": 9
+    }
+   },
+   "barley": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.45,
+    "ci": [
+     -0.68,
+     -0.06
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -33.6,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 44.7,
+     "below_trend": 9
+    }
+   }
+  },
+  "current_all_cropland_point": {
+   "wheat": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.45,
+    "ci": [
+     -0.69,
+     -0.14
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -30.7,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 9.9,
+     "below_trend": 9
+    }
+   },
+   "barley": {
+    "n": 33,
+    "years": [
+     1992,
+     2024
+    ],
+    "rho": -0.46,
+    "ci": [
+     -0.68,
+     -0.09
+    ],
+    "widespread_drought": {
+     "years": 8,
+     "mean_anomaly_pct": -33.6,
+     "below_trend": 6
+    },
+    "other": {
+     "years": 25,
+     "mean_anomaly_pct": 44.7,
+     "below_trend": 9
+    }
+   }
+  }
+ },
+ "irrigated_path_vs_npp": {
+  "added_seasons": 5,
+  "added_mean_npp_anomaly_pct": -4.4,
+  "other_seasons": 99,
+  "other_mean_npp_anomaly_pct": 0.2
+ },
+ "wheat_heat": {
+  "anthesis": {
+   "limit": 31,
+   "source": "Porter & Gawith 1999، كما ينقله PMC7540836: فوق 31°م يقل نجاح التلقيح",
+   "days_per_year_by_zone": {
+    "north_rainfed": 15.6,
+    "central": 16.8,
+    "south": 4.3
+   },
+   "vs_national_yield": {
+    "all": {
+     "n": 33,
+     "years": [
+      1992,
+      2024
+     ],
+     "rho": -0.34,
+     "ci": [
+      -0.72,
+      -0.06
+     ]
+    }
+   }
+  },
+  "grain_fill": {
+   "limit": 35,
+   "source": "Hawker & Jenner 1993، كما ينقله PMC4463804: فوق 35°م يتأثر وزن الحبة",
+   "days_per_year_by_zone": {
+    "north_rainfed": 20.6,
+    "central": 22.0,
+    "south": 10.1
+   },
+   "vs_national_yield": {
+    "all": {
+     "n": 33,
+     "years": [
+      1992,
+      2024
+     ],
+     "rho": -0.03,
+     "ci": [
+      -0.49,
+      0.37
+     ]
+    }
+   }
+  }
+ },
+ "animals": [
+  {
+   "species": "cattle",
+   "thi": 79,
+   "source": "Livestock Weather Hazard Guide (Missouri G2099): خطر. مستخدم حالياً",
+   "days_per_year": 133.5
+  },
+  {
+   "species": "cattle",
+   "thi": 84,
+   "source": "Livestock Weather Hazard Guide (Missouri G2099): طوارئ. مستخدم حالياً",
+   "days_per_year": 55.6
+  },
+  {
+   "species": "buffalo",
+   "thi": 74,
+   "source": "Somparn et al. 2004، كما ينقله PMC8464237: حتى 74 ملائم للجاموس",
+   "days_per_year": 186.7
+  },
+  {
+   "species": "buffalo",
+   "thi": 80.3,
+   "source": "Ismail et al. 2026, doi 10.1007/s11259-025-11009-y: المنطقة الحرجة؛ 12 جاموسة حلوباً في مصر",
+   "days_per_year": 116.3
+  }
+ ]
+}

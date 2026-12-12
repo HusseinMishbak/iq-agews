@@ -37,24 +37,34 @@ def eval_block(block, ind, labels):
         results.append(met)
         evid.append(ev)
     known = [r for r in results if r is not None]
-    if mode == "any":
+    if block.get("min_groups"):     # أدلة من مجموعات مختلفة (هطول، تربة، ماء، نبات)، لا مؤشران من المجموعة نفسها
+        ok = len({c["group"] for c, r in zip(conds, results) if r}) >= block["min_groups"]
+    elif mode == "any":
         ok = any(known)
     else:
         ok = bool(known) and len(known) == len(results) and all(known)
     return ok, evid
 
 
-def evaluate(hazard, ind, labels, month=None):
-    """إرجاع {level, evidence, forecast_raised, missing}."""
-    level = 0
-    evidence = []
-    for block in sorted(hazard["levels"], key=lambda b: b["level"]):
+def _climb(levels, ind, labels, extra=None):
+    level, evidence = 0, []
+    for block in sorted(levels, key=lambda b: b["level"]):
         ok, ev = eval_block(block, ind, labels)
-        evidence.append({"level": block["level"], "met": ok, "conditions": ev})
+        evidence.append({"level": block["level"], "met": ok, "conditions": ev, **(extra or {})})
         if ok and block["level"] == level + 1:
             level = block["level"]
         else:
             break
+    return level, evidence
+
+
+def evaluate(hazard, ind, labels, month=None, zone=None):
+    """إرجاع {level, evidence, forecast_raised, missing}."""
+    level, evidence = _climb(hazard["levels"], ind, labels)
+    for p in hazard.get("paths", []):       # مسارات بديلة (مرشحة): المستوى هو الأعلى بينها
+        if zone in p.get("zones", [zone]):
+            lv, ev = _climb(p["levels"], ind, labels, {"path": p["name"]})
+            level, evidence = max(level, lv), evidence + ev
     forecast_raised = False
     fr = hazard.get("forecast_rule")
     if fr and (month is None or month in fr.get("issue_months", range(1, 13))):

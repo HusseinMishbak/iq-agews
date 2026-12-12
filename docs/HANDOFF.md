@@ -64,6 +64,8 @@ read -rs "K?Paste FIRMS MAP_KEY: " && (umask 077; printf '%s' "$K" > ~/.firms_ma
 | `python3 import_imerg.py` | IMERG الشهري منذ 2001، واليومي للأشهر الحديثة | نحو 25 دقيقة (نحو 750 طلباً) |
 | `python3 import_firms.py` | كشوف VIIRS لآخر 13 شهراً | غير مقيسة |
 | `python3 verify_forecasts.py` | التوقعات السابقة منذ 2024 | ساعة إلى ساعتين |
+| `python3 verify_horizon.py` | توقعات ECMWF كما صدرت منذ آذار 2024، ومحطات NOAA | نحو 3 ساعات، لأن الخادم يحدّ الطلبات. يُستأنف |
+| `python3 verify_impact.py` | غلة القمح والشعير وإنتاجهما من FAO | دقيقة |
 | `python3 assess_spatial.py` | ERA5-Land عند نقطة زراعية | نحو ساعة |
 | `python3 import_soil.py` | رطوبة التربة عند 5 نقاط زراعية لكل محافظة (اختياري) | نحو ساعة |
 

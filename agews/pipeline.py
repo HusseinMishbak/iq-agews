@@ -218,13 +218,13 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         pers = {int(k): int(v) for k, v in dh.get("persistence_months", {}).items()}
 
         # المستوى الخام لكل شهر (رصد فقط)، ثم المستوى الفعلي بعد شرط الاستمرار
-        raw = [evaluate(obs_rules, ind_at(key, False), labels)["level"] for key in months]
+        raw = [evaluate(obs_rules, ind_at(key, False), labels, zone=gov["zone"])["level"] for key in months]
         cur_ind = ind_at(cur, True)
-        cur_obs = evaluate(obs_rules, cur_ind, labels)  # يشمل الإدخال اليدوي للشهر الحالي
+        cur_obs = evaluate(obs_rules, cur_ind, labels, zone=gov["zone"])  # يشمل الإدخال اليدوي للشهر الحالي
         raw[-1] = cur_obs["level"]
         eff = [persist(raw[: i + 1], pers) for i in range(len(raw))]
 
-        res = evaluate(dh, cur_ind, labels, month=today.month)  # للأدلة والمحفز الاستشرافي
+        res = evaluate(dh, cur_ind, labels, month=today.month, zone=gov["zone"])  # للأدلة والمحفز الاستشرافي
         level = eff[-1]
         fr = dh.get("forecast_rule")
         fc_ev = next((e for e in res["evidence"] if e["level"] == "forecast"), None)
