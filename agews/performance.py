@@ -236,6 +236,13 @@ def data_feeds(data, cache_dir=None, today=None):
         if months:
             rows.append({"gov": "كل المحافظات", "source": label, "last": months[-1],
                          "lag_days": _lag_days(months[-1][:7] + "-28", today), "state": "ok"})
+    p = cache / "imerg.json"
+    store = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    for label, key in (("GPM IMERG (Final)", "done_months"), ("GPM IMERG (Late)", "done_days")):
+        if store.get(key):
+            last = max(store[key])
+            rows.append({"gov": "كل المحافظات", "source": label, "last": last,
+                         "lag_days": _lag_days(last if len(last) == 10 else last + "-28", today), "state": "ok"})
     for c in data.get("connectors") or []:
         if c.get("enabled"):
             rows.append({"gov": "—", "source": f"موصل {c.get('id')}", "last": c.get("last_success") or c.get("time"),
