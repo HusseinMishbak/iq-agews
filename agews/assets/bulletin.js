@@ -2,17 +2,10 @@
   // تقرير دوري وقطاعي: ?period=daily|weekly|monthly&sector=all|crops|livestock|irrigation_water|soil_land|rangeland&gov=all|<id>
   // القيم نفسها في كل التقارير؛ الاختيار يحدد ما يُعرض فقط ولا يغيّر أي حساب.
   const A = window.AGEWS, D = A.data, C = A.cfg, ORDER = A.order || Object.keys(C.hazards);
-  const I18N = A.i18n || {};
-  const LANG = (() => { const l = localStorage.getItem('agews_lang'); return l && I18N[l] && I18N[l]._complete ? l : 'ar'; })();
-  const t = (key, vars) => {
-    const s = (I18N[LANG] || {})[key] ?? (I18N.ar || {})[key] ?? key;
-    return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s;
-  };
-  document.documentElement.lang = LANG;
-  document.documentElement.dir = (I18N[LANG] || {})._dir || 'rtl';
+  const { t, tx, SEP, SEP2, TO } = window.AGEWS_I18N(A);
   document.title = t('txt.bulletin.001');
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const pill = (l, rec) => `<span class="pill" style="background:${rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color)}">${rec ? C.recovery.name : (l == null ? t('txt.bulletin.002') : C.levels[l].name)}</span>`;
+  const esc = (s) => String(tx(s ?? '')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pill = (l, rec) => `<span class="pill" style="background:${rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color)}">${rec ? tx(C.recovery.name) : (l == null ? t('txt.bulletin.002') : tx(C.levels[l].name))}</span>`;
   const PERIODS = { daily: [t('txt.bulletin.003'), 1, t('txt.bulletin.004')], weekly: [t('txt.bulletin.005'), 7, t('txt.bulletin.006')], monthly: [t('txt.bulletin.007'), 30, t('txt.bulletin.008')] };
   const SECTORS = { all: t('txt.bulletin.009'), crops: t('txt.bulletin.010'), livestock: t('txt.bulletin.011'), irrigation_water: t('txt.bulletin.012'),
     soil_land: t('txt.bulletin.013'), rangeland: t('txt.bulletin.014') };
@@ -36,7 +29,7 @@
     <h1>${t('txt.bulletin.020', { v1: esc(PERIODS[period][2]) })} ${esc(SECTORS[sector])}</h1>
     <p class="muted">IQ-AgEWS · ${govSel === 'all' ? `${P.length} ${t('txt.bulletin.016')}` : esc(P[0].name)} ${t('txt.bulletin.021')} <span class="ltr">${esc(D.generated.replace('T', ' '))}</span>
       ${t('txt.bulletin.022')} <span class="ltr">${esc(since.toISOString().slice(0, 10))}</span> ${t('txt.bulletin.023')} <span class="ltr">${esc(dm || '—')}</span></p>
-    <p style="background:#fff4e5;padding:6px 10px;border-radius:6px;font-size:13px">${t('txt.bulletin.024')}${D.sandbox ? ` <b>${t('page.sandbox')}</b>` : ''}${D.demo ? ` <b>${t('txt.bulletin.017')}</b>` : ''}</p>`;
+    <p style="background:#fff4e5;padding:6px 10px;border-radius:6px;font-size:13px">${t('txt.bulletin.024')}${t('page.unofficial') ? ` ${t('page.unofficial')}` : ''}${D.sandbox ? ` <b>${t('page.sandbox')}</b>` : ''}${D.demo ? ` <b>${t('txt.bulletin.017')}</b>` : ''}</p>`;
 
   // 1. الإنذارات النشطة (سجلات كاملة)
   const recs = (D.alerts || []).filter((a) => HZ.includes(a.hazard_id) && P.some((r) => r.id === a.gov_id));
@@ -47,7 +40,7 @@
   // 2. التغيرات خلال الفترة
   const log = (D.alerts_log || []).filter((e) => new Date(e.time) >= since && HZ.includes(nameToId[e.hazard]) && P.some((r) => r.name === e.gov));
   h += `<h2>${t('txt.bulletin.033')}${log.length})</h2>`;
-  h += log.length ? `<table><tr><th>${t('txt.bulletin.034')}</th><th>${t('txt.bulletin.029')}</th><th>${t('txt.bulletin.028')}</th><th>${t('txt.bulletin.035')}</th></tr>${log.map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.bulletin.036')}</p>`;
+  h += log.length ? `<table><tr><th>${t('txt.bulletin.034')}</th><th>${t('txt.bulletin.029')}</th><th>${t('txt.bulletin.028')}</th><th>${t('txt.bulletin.035')}</th></tr>${log.map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ${TO} ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : `<p class="muted">${t('txt.bulletin.036')}</p>`;
 
   // 3. التفاصيل حسب المحافظة
   h += `<h2>${t('txt.bulletin.037')}</h2>`;
@@ -58,7 +51,7 @@
     const lv = rows.map(([, z]) => z.level).filter((x) => x != null);
     h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(lv.length ? Math.max(...lv) : null)}`;
     h += `<table style="margin-top:6px"><tr><th>${t('txt.bulletin.028')}</th><th>${t('txt.bulletin.027')}</th><th>${t('txt.bulletin.041')}</th></tr>${rows.map(([k, z]) => `<tr><td>${esc(C.hazards[k].name)}</td><td>${pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : (z.no_data ? `<span class="muted">${t('txt.bulletin.039')}</span>` : (z.out_of_season ? `<span class="muted">${t('txt.bulletin.040')}</span>` : '—'))}</td></tr>`).join('')}</table>`;
-    const acts = rows.filter(([, z]) => z.level >= 1).map(([k, z]) => `<li><b>${esc(C.hazards[k].name)}:</b> ${actTxt(k, z.level).join('؛ ')}</li>`);
+    const acts = rows.filter(([, z]) => z.level >= 1).map(([k, z]) => `<li><b>${esc(C.hazards[k].name)}:</b> ${actTxt(k, z.level).join(SEP2)}</li>`);
     if (acts.length) h += `<p><b>${t('txt.bulletin.042')}</b></p><ul>${acts.join('')}</ul>`;
     const s = HZ.includes('drought') && r.hazards.drought && r.hazards.drought.seasonal;
     if (s && s.pct_normal != null) h += `<p class="muted">${t('txt.bulletin.043', { v1: s.pct_normal })}</p>`;
@@ -68,7 +61,7 @@
   // 4. تغطية البيانات
   const gaps = P.map((r) => [r, HZ.filter((k) => r.hazards[k] && r.hazards[k].no_data)]).filter(([, g]) => g.length);
   h += `<h2>${t('txt.bulletin.044')}</h2>`;
-  h += gaps.length ? `<ul>${gaps.map(([r, g]) => `<li><b>${esc(r.name)}:</b> ${t('txt.bulletin.045')} ${g.map((k) => esc(C.hazards[k].name)).join('، ')}</li>`).join('')}</ul><p class="muted">${t('txt.bulletin.046')}</p>` : `<p class="muted">${t('txt.bulletin.047')}</p>`;
+  h += gaps.length ? `<ul>${gaps.map(([r, g]) => `<li><b>${esc(r.name)}:</b> ${t('txt.bulletin.045')} ${g.map((k) => esc(C.hazards[k].name)).join(SEP)}</li>`).join('')}</ul><p class="muted">${t('txt.bulletin.046')}</p>` : `<p class="muted">${t('txt.bulletin.047')}</p>`;
 
   h += `<h2>${t('txt.bulletin.048')}</h2><ul class="muted">
     <li>${t('txt.bulletin.049')}</li>

@@ -25,7 +25,7 @@ main { padding: 20px 28px 40px; max-width: 1400px; margin: 0 auto; }
 #map { height: 360px; border-radius: 8px; border: 1px solid var(--line); }
 .mapfallback { height: 360px; display: flex; align-items: center; justify-content: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; text-align: center; padding: 20px; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: right; vertical-align: top; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: top; }
 th { background: #eef2f7; color: var(--navy); font-weight: 600; }
 .matrix td.cell { text-align: center; font-weight: 600; color: #fff; cursor: pointer; white-space: nowrap; }
 .matrix tr.row:hover td.gov { background: #eef2f7; }
@@ -74,3 +74,8 @@ nav.tabs a .count { display: inline-block; min-width: 18px; padding: 0 5px; bord
 
 /* الجداول العريضة تُمرَّر داخل بطاقتها، فلا تتجاوز الصفحة عرض الشاشة */
 .card { overflow-x: auto; min-width: 0; }
+.lang { float: inline-end; display: flex; gap: 6px; }
+.lang button { font: inherit; font-size: 13px; padding: 2px 12px; border: 1px solid currentColor; border-radius: 14px; background: transparent; color: inherit; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: #fff; color: var(--navy); border-color: #fff; cursor: default; }
+.page .lang button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.banner.note { background: #eef2f7; color: #33475b; }
