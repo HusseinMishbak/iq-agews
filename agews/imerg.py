@@ -6,7 +6,7 @@
 - لا خلط بين الإصدارين 07 و08.
 - الرمز من ~/.earthdata_token (صلاحية 600) أو EARTHDATA_TOKEN، ويُرسل في Authorization: Bearer. لا يظهر في أي رسالة.
 
-تحقّق من الخادم بلا رمز: الأبعاد [time][lon][lat]، والوحدة mm/hr شهرياً وmm/day يومياً. لم تُقرأ القيم نفسها بعد.
+تحقّق من الخادم (2026-12-12): الأبعاد [time][lon][lat]، والوحدة mm/hr شهرياً وmm/day يومياً، والإحداثيات مطابقة.
 """
 import calendar
 import json
@@ -28,6 +28,7 @@ CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
 CLIM = (2001, 2020)
 OVERLAP = 12                                      # أشهر يُجلب لها النهائي وLate معاً لقياس الفرق بينهما
 MIN_DAYS = 0.9                                    # أقل نسبة أيام صالحة لاعتماد مجموع شهر من اليومي
+ROW_COORD = re.compile(r"^\s*[\w.]+\[[\w.]*time=[^\]]+\]\[[\w.]*lon=(-?[\d.]+)\]\s*,\s*(.+)$")      # اليومي nc4 يكتب الإحداثيات
 NODATA_BELOW = -9000                              # IMERG يستخدم -9999.9 لغياب القيمة
 
 
@@ -81,11 +82,13 @@ def parse_ascii(text, bbox=IRAQ_BBOX):
     (x0, _), (y0, _) = bbox_slices(bbox)
     grid = {}
     for line in text.splitlines():
-        m = ROW.match(line)
-        if not m:
+        if m := ROW.match(line):                                          # الشهري HDF5 يرقّم داخل المجتزأ من الصفر
+            lon_i, vals = int(m[2]) + x0 if int(m[2]) < x0 else int(m[2]), m[3]
+        elif m := ROW_COORD.match(line):
+            lon_i, vals = round((float(m[1]) - LON0) / RES), m[2]
+        else:
             continue
-        lon_i = int(m[2]) + x0 if int(m[2]) < x0 else int(m[2])          # بعض الخوادم ترقّم داخل المجتزأ من الصفر
-        for k, v in enumerate(m[3].split(",")):
+        for k, v in enumerate(vals.split(",")):
             try:
                 val = float(v)
             except ValueError:

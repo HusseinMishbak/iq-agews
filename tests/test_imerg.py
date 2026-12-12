@@ -61,6 +61,17 @@ class ImergTest(unittest.TestCase):
         with self.assertRaises(IM.ImergError):
             IM.parse_ascii("Error { message = \"denied\" }")
 
+    def test_parse_both_real_row_formats(self):
+        """صفوف كما أعادها GES DISC في 2026-12-12، لصندوق 44.0–44.2 شرقاً و33.0–33.1 شمالاً."""
+        box = (44.0, 33.0, 44.2, 33.1)
+        (x0, _), (y0, _) = IM.bbox_slices(box)
+        monthly = "Dataset: a.HDF5\nprecipitation[0][0], 0.069\nprecipitation[0][1], 0.058\n"
+        daily = ("Dataset: b.nc4\nprecipitation.lat, 33.05\n"
+                 "precipitation.precipitation[precipitation.time=17104][precipitation.lon=43.95], 2.915\n"
+                 "precipitation.precipitation[precipitation.time=17104][precipitation.lon=44.05], 2.46\n")
+        self.assertEqual(IM.parse_ascii(monthly, box), {(x0, y0): 0.069, (x0 + 1, y0): 0.058})
+        self.assertEqual(IM.parse_ascii(daily, box), {(x0, y0): 2.915, (x0 + 1, y0): 2.46})
+
     def test_token_is_protected_and_required(self):
         def deny(req):
             self.assertEqual(req.get_header("Authorization"), f"Bearer {TOK}")
