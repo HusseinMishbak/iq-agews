@@ -8,8 +8,8 @@ from xml.sax.saxutils import escape
 from . import protocols
 
 ASSETS = Path(__file__).resolve().parent / "assets"
-HAZ_ORDER = ["drought", "heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
-CAP_CATEGORY = {"drought": "Env", "heat": "Met", "dust": "Met", "flood": "Met",
+HAZ_ORDER = ["drought", "heat", "frost", "livestock_heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
+CAP_CATEGORY = {"drought": "Env", "heat": "Met", "frost": "Met", "livestock_heat": "Met", "dust": "Met", "flood": "Met",
                 "salinity": "Env", "pests": "Env", "animal_disease": "Health", "health": "Health"}
 
 

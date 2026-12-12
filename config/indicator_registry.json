@@ -565,6 +565,167 @@
       "threshold_method_ar": "المستوى يعادل مستوى الإنذار مباشرة.",
       "validation_status": "incomplete",
       "alert_suitability": "eligible_provisional"
+    },
+    "tmin_fc_min": {
+      "name_ar": "أدنى حرارة صغرى متوقعة في موسم الصقيع",
+      "name_en": "Lowest forecast Tmin in frost season",
+      "definition_ar": "أدنى قيمة للحرارة الصغرى في أيام التوقع الواقعة ضمن تشرين الثاني–نيسان.",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "°م",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "الحد الأدنى للسلسلة اليومية المتوقعة.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "حرارة الهواء على ارتفاع 2 م، وحرارة سطح النبات قد تكون أدنى بدرجتين في الليالي الصافية. نقطة واحدة لا تمثّل المنخفضات الباردة.",
+      "threshold_method_ar": "لا يرفع المستوى وحده؛ يُعرض للسياق. الإنذار من tmin_fc_min_unusual شتاءً وtmin_fc_min_spring ربيعاً.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "frost_days_fc": {
+      "name_ar": "عدد أيام الصقيع المتوقعة",
+      "name_en": "Forecast frost days (Tmin ≤ 0°C)",
+      "definition_ar": "عدد الأيام في التوقع بصغرى ≤ 0°م ضمن موسم الصقيع.",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "عدّ مباشر.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "كما في tmin_fc_min.",
+      "threshold_method_ar": "لا يرفع المستوى؛ يُعرض للسياق (أيام الصقيع الخفيف معتادة شتاءً في الشمال والجبال).",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "tmin_fc_min_spring": {
+      "name_ar": "أدنى صغرى متوقعة في أشهر طرد السنابل والإزهار",
+      "name_en": "Lowest forecast Tmin in the zone's heading/flowering months",
+      "definition_ar": "أدنى صغرى في أيام التوقع الواقعة في الأشهر الحساسة للمنطقة الزراعية: الجنوب شباط–آذار، الوسط آذار–نيسان، الشمال نيسان–أيار.",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "°م",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "الحد الأدنى للأيام الربيعية.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "الأشهر الحساسة تقديرية حسب المنطقة، لا من تقويم المحصول الفعلي ولا من تاريخ الزراعة.",
+      "threshold_method_ar": "≤ 1 مراقبة، ≤ −1 إنذار، ≤ −3 تنبيه؛ من أدبيات صقيع القمح عند الإزهار (−2 إلى −4°م)، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "winter_cold_rp": {
+      "name_ar": "فترة عودة البرد الشتوي المتوقع محلياً",
+      "name_en": "Local return period of the coldest forecast winter Tmin (GEV)",
+      "definition_ar": "فترة العودة بالسنوات لأبرد صغرى متوقعة بين تشرين الثاني وشباط، من توزيع GEV لأدنى صغرى في كل شتاء بالمحافظة. صفر إذا لم يكن هناك صقيع (> 0°م).",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "سنة",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "method_ar": "ملاءمة GEV بعزوم-L على سالب أدنى صغرى شتوية (29 شتاءً، 1991–2020)، ثم T = 1/(1−F).",
+      "code_ref": "agews/indicators.py: frost_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "يفترض تأقلم المحاصيل مع البرد المعتاد محلياً. لا يميّز الخضر والحمضيات التي تتضرر من برد معتاد. نحو 29 قيمة سنوية فقط، فعدم اليقين في فترات العودة الطويلة كبير.",
+      "threshold_method_ar": "≥ 2 سنة مراقبة، ≥ 5 إنذار، ≥ 10 تنبيه، مع شرط الصقيع؛ مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "thi_fc_max": {
+      "name_ar": "أعلى مؤشر حرارة ورطوبة للماشية",
+      "name_en": "Maximum forecast livestock THI",
+      "definition_ar": "THI = (1.8T + 32) − (0.55 − 0.0055·RH)(1.8T − 26)، بالحرارة العظمى والرطوبة الصغرى المتوقعتين.",
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "بلا وحدة",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "NRC 1971؛ أعلى قيمة يومية في التوقع.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "فئات العتبات للأبقار الحلوب؛ الأغنام والجاموس والدواجن تختلف. لا يحسب الإشعاع ولا الرياح ولا الظل.",
+      "threshold_method_ar": "≥ 89 تنبيه (إجهاد شديد، Armstrong 1994)؛ مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "thi_run_79": {
+      "name_ar": "أيام متتالية بمؤشر THI ≥ 79",
+      "name_en": "Consecutive days THI ≥ 79",
+      "definition_ar": "أطول سلسلة أيام متتالية بإجهاد حراري متوسط.",
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "من السلسلة اليومية لـ THI.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "كما في thi_fc_max.",
+      "threshold_method_ar": "≥ 3 أيام مراقبة؛ مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "thi_run_84": {
+      "name_ar": "أيام متتالية بمؤشر THI ≥ 84",
+      "name_en": "Consecutive days THI ≥ 84",
+      "definition_ar": "أطول سلسلة أيام متتالية بإجهاد حراري شديد.",
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "من السلسلة اليومية لـ THI.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "كما في thi_fc_max.",
+      "threshold_method_ar": "≥ 3 أيام إنذار؛ مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
     }
   }
 }

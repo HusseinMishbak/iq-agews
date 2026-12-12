@@ -52,6 +52,67 @@ class HindcastTest(unittest.TestCase):
         self.assertEqual(PF._complete_years(["1991-01-01", "2026-12-05"]), (1991, 2025))
 
 
+class FrostThiTest(unittest.TestCase):
+    def test_frost_spring_by_zone_and_out_of_season(self):
+        from agews import indicators as I
+        from agews.triggers import evaluate
+        H = CFG["hazards"]["frost"]
+        act = H["active_months"]
+        fc = {"time": ["2027-03-30", "2027-03-31", "2027-04-01"], "temperature_2m_min": [2.0, -1.5, -0.5]}
+        central = I.frost_indicators(fc, act, None, I.frost_sensitive_months(H, "central"))
+        self.assertEqual((central["tmin_fc_min"], central["frost_days_fc"], central["tmin_fc_min_spring"]), (-1.5, 2, -1.5))
+        self.assertEqual(evaluate(H, central, LABELS)["level"], 2)          # صقيع خفيف عند الإزهار = إنذار
+        north = I.frost_indicators(fc, act, None, I.frost_sensitive_months(H, "north_rainfed"))
+        self.assertEqual(north["tmin_fc_min_spring"], -0.5)                 # آذار ليس حساساً في الشمال
+        self.assertIsNone(I.frost_indicators({"time": ["2027-07-01"], "temperature_2m_min": [25.0]}, act))
+        self.assertEqual(I.frost_indicators({"time": ["2027-01-01"]}, act), {})      # لا متغير = لا بيانات
+
+    def test_winter_cold_uses_local_return_period(self):
+        from agews import indicators as I
+        from agews.triggers import evaluate
+        import random
+        rng = random.Random(3)
+        t = days("1990-11-01", 365 * 31)
+        cold = {"time": t, "temperature_2m_min": [-4 + 3 * rng.gauss(0, 1) for _ in t]}   # منطقة باردة
+        mild = {"time": t, "temperature_2m_min": [6 + 2 * rng.gauss(0, 1) for _ in t]}    # منطقة معتدلة
+        cc, cm = I.tmin_climatology(cold, [1991, 2020]), I.tmin_climatology(mild, [1991, 2020])
+        fc = {"time": ["2027-01-10"], "temperature_2m_min": [-3.0]}
+        H = CFG["hazards"]["frost"]
+        sm = I.frost_sensitive_months(H, "central")
+        f_cold = I.frost_indicators(fc, H["active_months"], cc, sm)
+        f_mild = I.frost_indicators(fc, H["active_months"], cm, sm)
+        self.assertLess(f_cold["winter_cold_rp"], 2)                       # −3 معتاد في المنطقة الباردة
+        self.assertGreaterEqual(f_mild["winter_cold_rp"], 10)              # ونادر في المعتدلة
+        self.assertEqual(evaluate(H, f_cold, LABELS)["level"], 0)
+        self.assertEqual(evaluate(H, f_mild, LABELS)["level"], 3)
+        warm = I.frost_indicators({"time": ["2027-01-10"], "temperature_2m_min": [1.0]}, H["active_months"], cm, sm)
+        self.assertEqual(warm["winter_cold_rp"], 0.0)                      # بلا صقيع لا إنذار شتوي
+
+    def test_thi_formula_and_levels(self):
+        from agews import indicators as I
+        from agews.triggers import evaluate
+        self.assertAlmostEqual(I.thi(30, 50), 78.3, places=1)              # جداول THI: 30°م و50% ≈ 78
+        fc = {"time": [f"2027-07-0{i}" for i in range(1, 5)], "temperature_2m_max": [44, 45, 46, 46],
+              "relative_humidity_2m_min": [30, 30, 30, 30]}
+        ti = I.thi_indicators(fc)
+        self.assertGreaterEqual(ti["thi_run_84"], 3)
+        self.assertGreaterEqual(evaluate(CFG["hazards"]["livestock_heat"], ti, LABELS)["level"], 2)
+        self.assertEqual(I.thi_indicators({"time": ["2027-07-01"], "temperature_2m_max": [40]}), {})
+
+    def test_frost_hindcast_counts_spring_frost(self):
+        import random
+        rng = random.Random(5)
+        t = days("1991-01-01", 365 * 25)
+        tmin = [8 + 2 * rng.gauss(0, 1) for _ in t]
+        i = t.index("2000-03-20")
+        tmin[i] = -4.0                                   # صقيع شديد عند الإزهار في الوسط
+        lv, st = PF.frost_hindcast({"time": t, "temperature_2m_min": tmin}, CFG["hazards"]["frost"], LABELS,
+                                   today=date(2030, 1, 1), zone="central")
+        s = PF._years_summary(lv, st, PF._complete_years(st))
+        self.assertEqual(s["by_year"]["2000"], 3)
+        self.assertEqual(s["freq"]["3"], 1)
+
+
 class GevTest(unittest.TestCase):
     def test_gev_recovers_gumbel_return_level(self):
         import math

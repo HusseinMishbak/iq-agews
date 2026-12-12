@@ -190,6 +190,100 @@ def heat_indicators(fc16, clim):
     }
 
 
+FROST_SPRING_MONTHS = (3, 4)  # افتراضي؛ الإعداد يحدد الأشهر الحساسة لكل منطقة زراعية
+
+
+def frost_sensitive_months(hazard, zone):
+    """أشهر طرد السنابل والإزهار حسب المنطقة الزراعية (تتأخر شمالاً ومع الارتفاع)."""
+    return tuple((hazard.get("sensitive_months_by_zone") or {}).get(zone, FROST_SPRING_MONTHS))
+
+
+WINTER_MONTHS = (11, 12, 1, 2)
+
+
+def tmin_climatology(daily, base):
+    """GEV لأدنى حرارة صغرى في كل شتاء (تشرين الثاني–شباط) خلال فترة الأساس.
+    يُلاءَم التوزيع على سالب القيم الدنيا (قيم قصوى)، فيُقدَّر تكرار برد بعينه محلياً."""
+    if not daily or not daily.get("temperature_2m_min"):
+        return None
+    seasons = {}
+    for t, v in zip(daily["time"], daily["temperature_2m_min"]):
+        m, y = int(t[5:7]), int(t[:4])
+        if v is None or m not in WINTER_MONTHS:
+            continue
+        sy = y if m >= 11 else y - 1
+        if base[0] <= sy <= base[1] - 1:
+            seasons[sy] = min(seasons.get(sy, 99), v)
+    if len(seasons) < 20 or len(set(seasons.values())) < 5:
+        return None
+    params = gev_fit([-v for v in seasons.values()])
+    if params[1] <= 0:
+        return None
+    return {"gev_neg_min": params, "n_seasons": len(seasons)}
+
+
+def gev_cdf(params, x):
+    xi, alpha, k = params
+    if k == 0:
+        return math.exp(-math.exp(-(x - xi) / alpha))
+    z = 1 - k * (x - xi) / alpha
+    if z <= 0:
+        return 1.0 if k > 0 else 0.0
+    return math.exp(-z ** (1 / k))
+
+
+def cold_return_period(clim, tmin):
+    """فترة العودة (سنوات) لأدنى صغرى بهذه البرودة في الشتاء، من GEV المحلي."""
+    f = gev_cdf(clim["gev_neg_min"], -tmin)
+    return round(min(1 / (1 - f), 1000.0), 1) if f < 1 else 1000.0
+
+
+def frost_indicators(fc16, active_months, clim=None, spring_months=FROST_SPRING_MONTHS):
+    """مؤشرات الصقيع في أيام التوقع الواقعة ضمن موسمه.
+    - tmin_fc_min_spring: أدنى صغرى في أشهر طرد السنابل والإزهار للمنطقة (عتبات مطلقة).
+    - winter_cold_rp: فترة عودة أبرد صغرى متوقعة في الشتاء حسب GEV المحلي، بشرط الصقيع (≤ 0°م).
+      المحاصيل الشتوية متأقلمة مع البرد المعتاد محلياً، فالضرر من البرد النادر لا المعتاد.
+    ترجع None إذا لم يقع أي يوم في الأشهر النشطة (خارج الموسم، لا غياب بيانات)."""
+    tmin = fc16.get("temperature_2m_min")
+    if not tmin:
+        return {}
+    days = [(t, v) for t, v in zip(fc16["time"], tmin) if int(t[5:7]) in active_months]
+    if not days:
+        return None
+    vals = [v for _, v in days if v is not None]
+    if not vals:
+        return {}
+    spring = [v for t, v in days if v is not None and int(t[5:7]) in spring_months]
+    winter = [v for t, v in days if v is not None and int(t[5:7]) in WINTER_MONTHS and int(t[5:7]) not in spring_months]
+    rp = None
+    if winter and clim:
+        w = min(winter)
+        rp = cold_return_period(clim, w) if w <= 0 else 0.0
+    return {"tmin_fc_min": round(min(vals), 1), "frost_days_fc": sum(1 for v in vals if v <= 0),
+            "tmin_fc_min_spring": round(min(spring), 1) if spring else None,
+            "winter_cold_rp": rp}
+
+
+def thi(t, rh):
+    """مؤشر الحرارة والرطوبة للماشية (NRC 1971؛ المعادلة المستخدمة في دليل Armstrong 1994)."""
+    return (1.8 * t + 32) - (0.55 - 0.0055 * rh) * (1.8 * t - 26)
+
+
+def thi_indicators(fc16):
+    """THI اليومي من الحرارة العظمى والرطوبة الصغرى المتوقعتين (ذروة الإجهاد بعد الظهر)."""
+    tmax, rh = fc16.get("temperature_2m_max"), fc16.get("relative_humidity_2m_min")
+    if not tmax or not rh:
+        return {}
+    daily = [round(thi(t, h), 1) if t is not None and h is not None else None for t, h in zip(tmax, rh)]
+    vals = [v for v in daily if v is not None]
+    if not vals:
+        return {}
+    return {"thi_fc_max": max(vals),
+            "thi_run_79": _max_run([v is not None and v >= 79 for v in daily]),
+            "thi_run_84": _max_run([v is not None and v >= 84 for v in daily]),
+            "_series": [{"t": t, "thi": v} for t, v in zip(fc16["time"], daily)]}
+
+
 def dust_indicators(dust):
     vals = [v for v in dust["dust"] if v is not None]
     return {"dust_fc_max": round(max(vals), 0) if vals else None}

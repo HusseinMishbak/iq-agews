@@ -10,6 +10,7 @@ RANGES = {
     "et0_fao_evapotranspiration": (0, 25),     # mm/day
     "temperature_2m_max": (-30, 60),           # °C
     "temperature_2m_min": (-40, 50),           # °C
+    "relative_humidity_2m_min": (0, 100),      # %
     "soil_moisture_0_to_7cm_mean": (0, 0.8),   # m³/m³
     "river_discharge": (0, 50000),             # m³/s
     "dust": (0, 50000),                        # μg/m³

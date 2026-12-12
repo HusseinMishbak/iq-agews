@@ -55,8 +55,9 @@ class TestAgriculturalScope(unittest.TestCase):
             out = pipeline.run_governorate(gov, CFG, {}, offline=True, today=date(2026, 12, 11))
         self.assertEqual(out["overall"], 0)
         self.assertEqual(out["coverage"]["status"], "partial")
-        self.assertEqual(set(out["coverage"]["missing"]), {"drought", "heat", "flood"})
-        for hz in ("drought", "heat", "flood"):
+        auto_missing = {"drought", "heat", "frost", "livestock_heat", "flood"}
+        self.assertEqual(set(out["coverage"]["missing"]), auto_missing)
+        for hz in auto_missing:
             self.assertTrue(out["hazards"][hz]["no_data"], hz)
             self.assertIsNone(out["hazards"][hz]["level"], hz)
         self.assertIn("pests", out["coverage"]["missing_manual"])

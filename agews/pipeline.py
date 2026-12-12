@@ -213,6 +213,27 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         r["stale_data"] = arch_stale  # المناخ المرجعي من ERA5
         out["hazards"]["heat"] = r
 
+    # ---------- الصقيع (المحاصيل والأشجار) ----------
+    if fc16 and fc16["time"] and is_operational(H.get("frost")):
+        fi = I.frost_indicators(fc16, H["frost"]["active_months"], I.tmin_climatology(arch, base),
+                                I.frost_sensitive_months(H["frost"], gov.get("zone")))
+        if fi is None:  # خارج موسم الصقيع: مستوى عادي صريح، لا "بلا بيانات"
+            out["hazards"]["frost"] = {"level": 0, "evidence": [], "out_of_season": True, "missing": [],
+                                       "reason": "خارج موسم الصقيع"}
+        elif fi:
+            r = evaluate(H["frost"], fi, labels)
+            r["indicators"] = fi
+            out["hazards"]["frost"] = r
+
+    # ---------- الإجهاد الحراري للماشية (THI) ----------
+    if fc16 and fc16["time"] and is_operational(H.get("livestock_heat")):
+        ti = I.thi_indicators(fc16)
+        if ti:
+            r = evaluate(H["livestock_heat"], ti, labels)
+            r["indicators"] = {k: v for k, v in ti.items() if not k.startswith("_")}
+            r["series"] = ti["_series"]
+            out["hazards"]["livestock_heat"] = r
+
     # ---------- الغبار ----------
     dust = C.future_only(_safe(S.dust_forecast, gov, kind="dust", **kw), today)
     if dust and dust["time"]:
@@ -252,6 +273,8 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
 
     # غياب البيانات لا يعني انخفاض الخطر: كل خطر آلي لم يُحسب يُسجَّل صراحة "بلا بيانات"
     for hz, need, kinds in (("heat", "توقع 16 يوماً + ERA5", ("fc16", arch_kind)), ("dust", "CAMS", ("dust",)),
+                            ("frost", "توقع 16 يوماً (الحرارة الصغرى)", ("fc16",)),
+                            ("livestock_heat", "توقع 16 يوماً (الحرارة والرطوبة)", ("fc16",)),
                             ("flood", "GloFAS", ("river",))):
         if hz not in out["hazards"] and is_operational(H.get(hz)) and (hz != "flood" or gov.get("river_point")):
             out["hazards"][hz] = _missing(need, [status.get(k) for k in kinds if status.get(k, {}).get("status") != "fresh"])

@@ -284,12 +284,15 @@
         "livestock"
       ],
       "hazards_supported": [
-        "heat"
+        "heat",
+        "frost",
+        "livestock_heat"
       ],
       "variables": [
         "temperature_2m_max",
         "temperature_2m_min",
-        "precipitation_sum"
+        "precipitation_sum",
+        "relative_humidity_2m_min"
       ],
       "data_format": "JSON (REST)",
       "api_endpoint": "https://api.open-meteo.com/v1/forecast",
@@ -470,7 +473,8 @@
       ],
       "hazards_supported": [
         "drought",
-        "heat"
+        "heat",
+        "frost"
       ],
       "variables": [
         "total_precipitation",
@@ -1288,7 +1292,9 @@
         "flood",
         "salinity",
         "pests",
-        "animal_disease"
+        "animal_disease",
+        "frost",
+        "livestock_heat"
       ],
       "variables": [
         "ADM1 polygons"
@@ -1351,7 +1357,9 @@
         "flood",
         "salinity",
         "pests",
-        "animal_disease"
+        "animal_disease",
+        "frost",
+        "livestock_heat"
       ],
       "variables": [
         "ADM2 polygons"
@@ -1565,7 +1573,9 @@
       "hazards_supported": [
         "heat",
         "dust",
-        "drought"
+        "drought",
+        "frost",
+        "livestock_heat"
       ],
       "variables": [
         "الحرارة، الأمطار، الرطوبة، الرياح، العواصف الترابية، التوقعات، بيانات المحطات"

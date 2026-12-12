@@ -232,7 +232,7 @@ def river_daily(gov, start, today=None):
 def forecast_16d(gov):
     d = _get("https://api.open-meteo.com/v1/forecast", {
         "latitude": gov["lat"], "longitude": gov["lon"],
-        "daily": "temperature_2m_max,precipitation_sum", "forecast_days": 16,
+        "daily": "temperature_2m_max,temperature_2m_min,relative_humidity_2m_min,precipitation_sum", "forecast_days": 16,
         "timezone": "Asia/Baghdad",
     })["daily"]
     d, qc = _clean(d)

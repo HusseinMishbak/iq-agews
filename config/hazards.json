@@ -87,6 +87,34 @@
       "label": "أيام حارة متتالية فوق المئين 99 (حر استثنائي محلياً)",
       "source": "ECMWF/GFS / Open-Meteo"
     },
+    "tmin_fc_min": {
+      "label": "أدنى حرارة صغرى متوقعة في موسم الصقيع (°م، 16 يوماً)",
+      "source": "Open-Meteo forecast (ECMWF/GFS)"
+    },
+    "frost_days_fc": {
+      "label": "عدد أيام الصقيع المتوقعة (صغرى ≤ 0°م)",
+      "source": "Open-Meteo forecast (ECMWF/GFS)"
+    },
+    "tmin_fc_min_spring": {
+      "label": "أدنى صغرى متوقعة في أشهر طرد السنابل والإزهار للمنطقة (°م)",
+      "source": "Open-Meteo forecast (ECMWF/GFS)"
+    },
+    "winter_cold_rp": {
+      "label": "فترة عودة أبرد صغرى متوقعة في الشتاء محلياً (سنوات، GEV)",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land"
+    },
+    "thi_fc_max": {
+      "label": "أعلى مؤشر حرارة ورطوبة للماشية THI متوقع",
+      "source": "Open-Meteo forecast (ECMWF/GFS)"
+    },
+    "thi_run_79": {
+      "label": "أيام متتالية بمؤشر THI ≥ 79 (إجهاد متوسط)",
+      "source": "Open-Meteo forecast (ECMWF/GFS)"
+    },
+    "thi_run_84": {
+      "label": "أيام متتالية بمؤشر THI ≥ 84 (إجهاد شديد)",
+      "source": "Open-Meteo forecast (ECMWF/GFS)"
+    },
     "tmax_fc_max": {
       "label": "أعلى حرارة عظمى متوقعة (°م)",
       "source": "ECMWF/GFS / Open-Meteo"
@@ -363,6 +391,126 @@
         "previous_inside_targets": "19/54",
         "caveat": "أهداف مقترحة؛ المعايرة على تكرار الظاهرة لا على أثرها"
       }
+    },
+    "frost": {
+      "name": "الصقيع",
+      "operational": true,
+      "agricultural_domain": [
+        "crops"
+      ],
+      "type": "forecast",
+      "active_months": [
+        11,
+        12,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "sensitive_months_by_zone": {
+        "south": [
+          2,
+          3
+        ],
+        "central": [
+          3,
+          4
+        ],
+        "north_rainfed": [
+          4,
+          5
+        ]
+      },
+      "_note": "الشتاء (تشرين الثاني–شباط): المحاصيل الشتوية متأقلمة مع البرد المعتاد في كل منطقة، فيُقاس البرد بندرته محلياً: فترة عودة أبرد صغرى متوقعة من ملاءمة GEV لأدنى صغرى في كل شتاء (1991–2020، ERA5-Land)، بشرط الصقيع (≤ 0°م). المرحلة الحساسة (طرد السنابل والإزهار للقمح والشعير، وإزهار الفاكهة) تتأخر شمالاً: الجنوب شباط–آذار، الوسط آذار–نيسان، الشمال نيسان–أيار، وفيها عتبات مطلقة. الأشهر تقديرية حتى يتوفر تقويم المحاصيل من وزارة الزراعة. لا يميّز المحاصيل الحساسة للبرد المعتاد (الخضر، الحمضيات).",
+      "levels": [
+        {
+          "level": 1,
+          "any": [
+            {
+              "ind": "winter_cold_rp",
+              "op": ">=",
+              "value": 2
+            },
+            {
+              "ind": "tmin_fc_min_spring",
+              "op": "<=",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "any": [
+            {
+              "ind": "winter_cold_rp",
+              "op": ">=",
+              "value": 5
+            },
+            {
+              "ind": "tmin_fc_min_spring",
+              "op": "<=",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "any": [
+            {
+              "ind": "winter_cold_rp",
+              "op": ">=",
+              "value": 10
+            },
+            {
+              "ind": "tmin_fc_min_spring",
+              "op": "<=",
+              "value": -3
+            }
+          ]
+        }
+      ]
+    },
+    "livestock_heat": {
+      "name": "الإجهاد الحراري للماشية",
+      "operational": true,
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "type": "forecast",
+      "_note": "مؤشر THI (NRC 1971) من الحرارة العظمى والرطوبة الصغرى المتوقعتين. فئات Armstrong 1994 للأبقار الحلوب: 72–78 خفيف، 79–88 متوسط، 89–98 شديد. الأغنام والجاموس تختلف عتباتها، وتحتاج مراجعة دائرة البيطرة. لا أرشيف رطوبة بعد للاختبار الرجعي.",
+      "levels": [
+        {
+          "level": 1,
+          "any": [
+            {
+              "ind": "thi_run_79",
+              "op": ">=",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "any": [
+            {
+              "ind": "thi_run_84",
+              "op": ">=",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "any": [
+            {
+              "ind": "thi_fc_max",
+              "op": ">=",
+              "value": 89
+            }
+          ]
+        }
+      ]
     },
     "dust": {
       "name": "العواصف الترابية والغبار",
