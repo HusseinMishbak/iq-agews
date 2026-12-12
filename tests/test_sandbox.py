@@ -1,5 +1,7 @@
 """بيئة الاختبار: كل حالة تعطي نتيجتها المتوقعة، ولا تلمس البيانات الحقيقية."""
 import json
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,24 +15,30 @@ class SandboxTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.before = cls.snapshot()
         cls.out = Path(cls.tmp.name)
-        cls.results = sandbox.build(out=cls.out, log=lambda *_: None)
+        # تُسجَّل مسارات الكتابة نفسها، لا أوقات الملفات: قد يعمل استيراد حقيقي في الوقت ذاته
+        cls.written, cls.watching = [], True
+
+        def hook(event, args):      # لا يمكن إزالته، فيُعطَّل بعد البناء
+            if cls.watching and event == "open" and isinstance(args[0], (str, bytes)) and args[1] and set(args[1]) & set("wax+"):
+                cls.written.append(Path(os.fsdecode(args[0])).resolve())
+        sys.addaudithook(hook)
+        try:
+            cls.results = sandbox.build(out=cls.out, log=lambda *_: None)
+        finally:
+            cls.watching = False
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
-
-    @staticmethod
-    def snapshot():
-        return {p: p.stat().st_mtime_ns for d in ("data", "site") for p in (ROOT / d).rglob("*") if p.is_file()}
 
     def test_every_case_gives_its_expected_result(self):
         self.assertEqual([f"{s}: {t}" for s, ok, t in self.results if not ok], [])
         self.assertGreater(len(self.results), 30)
 
     def test_real_data_is_untouched(self):
-        self.assertEqual(self.snapshot(), self.before)
+        self.assertGreater(len(self.written), 100)                     # المراقبة تعمل فعلاً
+        self.assertEqual([str(p) for p in self.written if p.is_relative_to(ROOT)], [])
 
     def test_pages_say_they_are_synthetic(self):
         for scene in sandbox.SIM:
