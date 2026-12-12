@@ -18,11 +18,10 @@
 """
 import json
 import re
-import ssl
 import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
+
+from . import net
 
 BASE = "https://asis-esri.fao.org/image/rest/services"
 CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
@@ -30,24 +29,18 @@ UA = "IQ-AgEWS-asis/0.1"
 OFFSETS = (-0.3, -0.15, 0, 0.15, 0.3)
 
 
-def _req(url, params, post=False, retries=4):
-    ctx = ssl.create_default_context()  # التحقق من الشهادة إلزامي
-    body = urllib.parse.urlencode(params).encode()
-    for attempt in range(retries):
-        try:
-            if post:
-                req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
-            else:
-                req = urllib.request.Request(f"{url}?{body.decode()}", headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=180, context=ctx) as r:
-                d = json.loads(r.read())
-            if "error" in d:
-                raise RuntimeError(d["error"])
-            return d
-        except Exception:
-            if attempt == retries - 1:
-                raise
-            time.sleep(5 * (attempt + 1))
+def _req(url, params, post=False, retries=4, opener=None, sleep=time.sleep):
+    """طلب ArcGIS REST عبر العميل الموحد. خطأ داخل JSON (حالة 200) يُعامل كخطأ خادم مؤقت فيُعاد."""
+    def once():
+        if post:
+            r = net.request(url, data=params, ua=UA, timeout=180, opener=opener)
+        else:
+            r = net.request(url, params, ua=UA, timeout=180, opener=opener)
+        d = r.json()
+        if "error" in d:
+            raise net.HttpError(f"ArcGIS: {d['error']}", code=502)
+        return d
+    return net.with_retry(once, retries=retries, sleep=sleep, backoff=5)
 
 
 def catalog(service, where):

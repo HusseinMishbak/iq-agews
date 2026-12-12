@@ -4,10 +4,10 @@
 ضغط LZW (5) أو Deflate (8) أو بلا ضغط (1)، مع Predictor 1 أو 2.
 يقرأ الترويسة والبلاطات اللازمة فقط، ويستطيع القراءة من مستوى Overview أخشن (متوسطات) لتقليل التنزيل.
 """
-import ssl
 import struct
-import urllib.request
 import zlib
+
+from . import net
 
 UA = "IQ-AgEWS-cog/0.1"
 BLOCK, MAX_GROUP = 65536, 64_000_000
@@ -26,12 +26,13 @@ class COGError(RuntimeError):
 def http_range(url, start, length, opener=None):
     if not url.startswith("https://"):
         raise COGError("يُسمح بـ https فقط")
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Range": f"bytes={start}-{start + length - 1}"})
-    op = opener or (lambda r: urllib.request.urlopen(r, timeout=120, context=ssl.create_default_context()))
-    with op(req) as r:
-        if getattr(r, "status", 206) not in (200, 206):
-            raise COGError(f"HTTP {r.status}")
-        data = r.read()
+    try:
+        r = net.request(url, headers={"Range": f"bytes={start}-{start + length - 1}"}, ua=UA, timeout=120, opener=opener)
+    except net.HttpError as e:
+        raise COGError(str(e)) from e
+    if r.status not in (200, 206):
+        raise COGError(f"HTTP {r.status}")
+    data = r.body
     if len(data) > length:  # خادم تجاهل Range
         data = data[start:start + length]
     return data

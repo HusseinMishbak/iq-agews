@@ -12,13 +12,11 @@ v3 أرطب عموماً لأنه يصحح نقص التقاط المقاييس 
 """
 import json
 import re
-import ssl
 import time
-import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from . import cog, cropmask
+from . import cog, cropmask, net
 
 BASE = "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/"
 FINAL, PRELIM = BASE + "monthly/global/cogs/", BASE + "prelim/monthly/global/tifs/"
@@ -48,9 +46,7 @@ def patient(fn, tries=5, sleep=time.sleep):
 
 
 def _list(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "IQ-AgEWS-chirps/0.3"})
-    with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context()) as r:
-        return r.read().decode("utf-8", "replace")
+    return net.request(url, ua="IQ-AgEWS-chirps/0.3", timeout=60).body.decode("utf-8", "replace")
 
 
 def months(url, get=_list):

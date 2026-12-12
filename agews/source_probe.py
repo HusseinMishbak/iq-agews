@@ -12,13 +12,10 @@
 """
 import json
 import re
-import socket
-import ssl
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import datetime, timezone
+
+from agews import net
 
 UA = "IQ-AgEWS-source-probe/0.1 (+https://github.com/HusseinMishbak/iq-agews)"
 
@@ -52,36 +49,25 @@ class Fetch:
         return self.body.decode("utf-8", "ignore")
 
 
+_KIND_TO_AVAILABILITY = {"tls": "tls_error", "dns": "dns_error", "unreachable": "unreachable", "timeout": "unreachable",
+                         "invalid": "invalid_response"}
+
+
 def fetch(url, params=None, timeout=45, opener=None):
-    if params:
-        url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params, safe=',')}"
-    if not url.lower().startswith("https://"):
-        return Fetch(error="يُسمح بـ https فقط", availability="invalid_response")
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, text/html, */*"})
+    """طلب واحد عبر العميل الموحد (net.py)، بلا إعادة. لا يرفع استثناء: الفشل يُسجَّل في Fetch."""
     t0 = time.monotonic()
     ms = lambda: round((time.monotonic() - t0) * 1000)  # noqa: E731
     try:
-        open_ = opener or (lambda r: urllib.request.urlopen(r, timeout=timeout, context=ssl.create_default_context()))
-        with open_(req) as r:
-            body = r.read(5_000_000)
-            status = getattr(r, "status", 200)
-            return Fetch(status, body, r.headers.get("Content-Type", ""), ms(),
-                         availability="empty" if status == 204 or not body.strip() else None)
-    except urllib.error.HTTPError as e:
-        body = e.read(2000) if hasattr(e, "read") else b""
-        av = {401: "auth_required", 403: "forbidden", 429: "rate_limited"}.get(e.code, "http_error")
-        return Fetch(e.code, body, "", ms(), error=f"HTTP {e.code}", availability=av)
-    except urllib.error.URLError as e:
-        reason = getattr(e, "reason", e)
-        if isinstance(reason, ssl.SSLCertVerificationError):
-            return Fetch(error=f"TLS: {reason.verify_message}", latency_ms=ms(), availability="tls_error")
-        if isinstance(reason, ssl.SSLError):
-            return Fetch(error=f"TLS: {reason}", latency_ms=ms(), availability="tls_error")
-        if isinstance(reason, socket.gaierror):
-            return Fetch(error=f"DNS: {reason}", latency_ms=ms(), availability="dns_error")
-        return Fetch(error=f"اتصال: {reason}", latency_ms=ms(), availability="unreachable")
-    except (TimeoutError, socket.timeout) as e:
-        return Fetch(error=f"مهلة: {e}", latency_ms=ms(), availability="unreachable")
+        r = net.request(url, params, headers={"Accept": "application/json, text/html, */*"}, timeout=timeout, ua=UA,
+                        opener=opener, max_bytes=5_000_000, safe=",")
+    except net.HttpError as e:
+        if e.code is not None:
+            av = {401: "auth_required", 403: "forbidden", 429: "rate_limited"}.get(e.code, "http_error")
+            return Fetch(e.code, e.body[:2000], "", ms(), error=f"HTTP {e.code}", availability=av)
+        msg = "يُسمح بـ https فقط" if e.kind == "invalid" else (f"TLS: {e}" if e.kind == "tls" else str(e))
+        return Fetch(error=msg, latency_ms=ms(), availability=_KIND_TO_AVAILABILITY.get(e.kind, "unreachable"))
+    return Fetch(r.status, r.body, r.content_type, ms(),
+                 availability="empty" if r.status == 204 or not r.body.strip() else None)
 
 
 # ---------------------------------------------------------------- الفحوص حسب نوع المصدر

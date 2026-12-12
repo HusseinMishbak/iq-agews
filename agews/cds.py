@@ -15,12 +15,11 @@
 import io
 import json
 import os
-import ssl
 import time
-import urllib.error
-import urllib.request
 import zipfile
 from pathlib import Path
+
+from . import net
 
 DEFAULT_URL = "https://cds.climate.copernicus.eu/api"
 UA = "IQ-AgEWS-cds/0.1"
@@ -53,8 +52,7 @@ class Client:
         if not url.startswith("https://"):
             raise CDSError("يُسمح بـ https فقط")
         self.url, self._key = url, key
-        self._open = opener or (lambda req: urllib.request.urlopen(req, timeout=timeout,
-                                                                    context=ssl.create_default_context()))
+        self._open = opener or net.default_opener(timeout)
         self.sleep = sleep
 
     def __repr__(self):  # لا يظهر المفتاح في السجلات
@@ -62,18 +60,13 @@ class Client:
 
     def _req(self, path_or_url, body=None, auth=True):
         url = path_or_url if path_or_url.startswith("https://") else f"{self.url}{path_or_url}"
-        headers = {"User-Agent": UA, "Accept": "application/json"}
-        if auth:
-            headers["PRIVATE-TOKEN"] = self._key
-        data = None
-        if body is not None:
-            data = json.dumps(body).encode()
-            headers["Content-Type"] = "application/json"
+        headers = {"Accept": "application/json", **({"PRIVATE-TOKEN": self._key} if auth else {})}
         try:
-            with self._open(urllib.request.Request(url, data=data, headers=headers)) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:
-            msg = e.read(600).decode("utf-8", "ignore")
+            return net.request(url, json_body=body, headers=headers, ua=UA, opener=self._open).body
+        except net.HttpError as e:
+            if e.code is None:          # TLS أو اتصال: لا رسالة من الخادم
+                raise
+            msg = e.body[:600].decode("utf-8", "ignore")
             try:
                 d = json.loads(msg)
                 msg = d.get("traceback") or d.get("detail") or d.get("title") or msg

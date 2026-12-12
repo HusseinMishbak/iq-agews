@@ -9,72 +9,27 @@
 """
 import json
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
 from . import cache as C
 from . import cds as CDS
 from . import era5land as EL
+from . import net
 from . import qc as QC
 
 CACHE = Path(__file__).resolve().parent.parent / "data" / "cache"
 UA = "IQ-AgEWS-prototype/0.1"
 
 
-class RateLimited(RuntimeError):
-    """تجاوز حد الطلبات. الحد اليومي لا ينفع معه الانتظار: يتوقف الطلب لذلك المضيف حتى نهاية التشغيل."""
-
-
-_BLOCKED = {}  # المضيف → سبب الإيقاف (يُعاد تعيينه مع كل عملية Python)
-MAX_WAIT = 120  # ثانية: أقصى انتظار لطلب واحد
-
-
-def _reason(body):
-    try:
-        return str(json.loads(body).get("reason") or body)[:200]
-    except ValueError:
-        return body[:200]
-
-
-def _retry_after(headers):
-    """Retry-After بالثواني فقط؛ الصيغة التاريخية نادرة هنا فتُهمل."""
-    ra = (headers or {}).get("Retry-After") if headers else None
-    return int(ra) if ra and str(ra).strip().isdigit() else None
+# الطلبات عبر العميل الموحد (net.py): https فقط، وفحص الشهادة، وسياسة إعادة واحدة. الأسماء القديمة باقية للمستدعين.
+RateLimited = net.RateLimited
+_BLOCKED = net._BLOCKED   # المضيف → سبب الإيقاف (يُعاد تعيينه مع كل عملية Python)
+MAX_WAIT = net.MAX_WAIT
 
 
 def _get(url, params, retries=3, sleep=time.sleep, opener=None):
-    host = urllib.parse.urlparse(url).netloc
-    if host in _BLOCKED:
-        raise RateLimited(f"{host}: موقوف في هذا التشغيل – {_BLOCKED[host]}")
-    q = urllib.parse.urlencode(params, safe=",")
-    full = f"{url}?{q}"
-    open_ = opener or (lambda req: urllib.request.urlopen(req, timeout=120))
-    for attempt in range(retries):
-        try:
-            req = urllib.request.Request(full, headers={"User-Agent": UA})
-            with open_(req) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", "ignore")
-            if e.code == 429:
-                reason = _reason(body)
-                # الحد اليومي: الانتظار دقائق لا يفيد، ويؤخر بقية التشغيل (كان يستهلك ~16 دقيقة)
-                if "daily" in reason.lower() or attempt == retries - 1:
-                    _BLOCKED[host] = reason
-                    raise RateLimited(f"HTTP 429 from {host}: {reason}") from e
-                wait = min(_retry_after(e.headers) or 30 * (attempt + 1), MAX_WAIT)
-                print(f"    حد الطلبات (429)، انتظار {wait} ث...")
-                sleep(wait)
-                continue
-            raise RuntimeError(f"HTTP {e.code} from {url}: {body[:300]}") from e
-        except urllib.error.URLError:
-            if attempt == retries - 1:
-                raise
-            sleep(5 * (attempt + 1))
-    raise RuntimeError(f"فشل الطلب بعد {retries} محاولات: {url}")
+    return net.get_json(url, params, retries=retries, sleep=sleep, opener=opener, timeout=120, ua=UA, safe=",")
 
 
 def _load(name):
