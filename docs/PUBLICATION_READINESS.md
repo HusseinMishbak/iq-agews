@@ -12,7 +12,7 @@
 - Adds shortcuts from the Knowledge view to the portal, user guide, Toolkit, brochures, training pack, glossary, changelog and references.
 - Adds a searchable/filterable portal with filters for resource type, audience, hazard/topic, language, review status and publication/update year; includes a latest additions panel.
 - Uses a structured catalogue with unique IDs, Arabic/English titles and descriptions, audience, hazard/topic, language, local path or external publisher URL, publication/update metadata, version, review state, author/publisher, sources and reuse-rights notes.
-- Adds **36 catalogue records**: 27 internal materials and 9 external publisher references.
+- Adds **37 catalogue records**: 28 internal materials (including the curated internal reference-library page) and 9 external publisher references.
 - Adds **29 HTML pages**: the portal, user/operator/advanced analyst/governorate coordinator/technical/anticipatory action/reporting/CAP/data governance guides, FAQs, glossary, training pack, brochure overview, hazard fact sheets, changelog and English companion documents.
 - Includes **seven English companion pages** for core user/operator/technical/anticipatory-action/FAQ/brochure/Toolkit material. Specialist guides, topic fact sheets and all CSV headers remain partly Arabic and require further translation and specialist review.
 - Adds **27 downloadable CSV templates** for daily monitoring, data quality, evidence/source logging, alert verification, confidence/uncertainty, exposure and impact assessment, crop/livestock/water-soil-rangeland assessments, vulnerability prioritisation, field observation and post-event verification, trigger design, hazard-warning-action linkage, action selection/planning/follow-up, operator/coordinator readiness checklists, responsibility and decision logs, warning bulletins, situation reports, post-event reports, KPIs and training evaluation.
@@ -92,7 +92,7 @@ The current GitHub Actions run for branch head `782e61cfa41841315a1348ca5a6950e3
 
 ## Required review before release
 
-1. Build the site from this branch and verify the Knowledge navigation and all 36 catalogue records in the generated `site/knowledge/` folder.
+1. Build the site from this branch and verify the Knowledge navigation and all 37 catalogue records in the generated `site/knowledge/` folder.
 2. Confirm the current CI run passes on Python 3.10, 3.11 and 3.12, as well as frontend syntax.
 3. Test the portal in Arabic and English on desktop and mobile; confirm horizontal navigation, filters, cards and internal links.
 4. Open all 27 CSV templates in Excel/LibreOffice and confirm Arabic encoding, usable column widths and field instructions.
