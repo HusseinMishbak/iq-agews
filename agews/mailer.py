@@ -93,12 +93,18 @@ def _num(v):
     return "—" if v is None else re.sub(r"\.0$", "", f"{float(v):.1f}")
 
 
+def _first(*xs):
+    """أول قيمة ليست None، مثل ?? في JavaScript."""
+    return next((x for x in xs if x is not None), None)
+
+
 def plain_reason(r, k, lang):
     """السبب بلغة غير المختص. مطابق لـplainReason في assets/app.js."""
     z = r["hazards"][k]
     i, lv = z.get("indicators") or {}, z["level"]
     met = {c["ind"] for e in z.get("evidence") or [] if e["level"] != "forecast" and e["level"] <= lv for c in e["conditions"] if c["met"]}
-    t, sep = (lambda key, **kw: _t(key, lang, **kw)), ("، " if lang == "ar" else ", ")
+    t = lambda key, **kw: _t(key, lang, **kw)  # noqa: E731
+    sep = t("sep.list")                      # الفاصل نفسه الذي تستخدمه الواجهة (SEP في i18n.js)
     if k == "drought":
         if z.get("forecast_raised"):
             return t("why.seasonal", p=int(i["seas3_pct_normal"] + 0.5))
@@ -125,9 +131,9 @@ def plain_reason(r, k, lang):
     m = (r.get("manual") or {}).get({"salinity": "ec_dsm", "pests": "pest_level", "animal_disease": "animal_disease_level"}.get(k)) or {}
     place = t("why.place", d=i18n.tx(m["district"], lang)) if m.get("district") else ""
     if k == "salinity":
-        return t("why.salinity", v=_num(m.get("value", i.get("ec_dsm"))), place=place)
+        return t("why.salinity", v=_num(_first(m.get("value"), i.get("ec_dsm"))), place=place)
     st = {"confirmed": "why.st_confirmed", "reported": "why.st_reported", "suspected": "why.st_suspected"}.get(m.get("report_status"), "why.st_none")
-    subject = i18n.tx(m["subject"], lang) if m.get("subject") else t("why.unnamed", v=m.get("value", lv))
+    subject = i18n.tx(m["subject"], lang) if m.get("subject") else t("why.unnamed", v=_first(m.get("value"), lv))
     return t("why.report", subject=subject, place=place, status=t(st))
 
 
