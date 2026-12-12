@@ -133,7 +133,8 @@ def plain_reason(r, k, lang):
     if k == "flood":
         return t(f"why.flood{min(lv, 3)}", r=i18n.tx((r.get("water") or {}).get("river") or "", lang))
     m = (r.get("manual") or {}).get({"salinity": "ec_dsm", "pests": "pest_level", "animal_disease": "animal_disease_level"}.get(k)) or {}
-    place = t("why.place", d=i18n.tx(m["district"], lang)) if m.get("district") else ""
+    district = m.get("district_en") if lang != "ar" and m.get("district_en") else i18n.tx(m.get("district"), lang)
+    place = t("why.place", d=district) if m.get("district") else ""
     if k == "salinity":
         return t("why.salinity", v=_num(_first(m.get("value"), i.get("ec_dsm"))), place=place)
     st = {"confirmed": "why.st_confirmed", "reported": "why.st_reported", "suspected": "why.st_suspected"}.get(m.get("report_status"), "why.st_none")

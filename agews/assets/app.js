@@ -764,7 +764,7 @@
     if (k === 'dust') return t(l >= 2 ? 'why.dust2' : 'why.dust1');
     if (k === 'flood') return t(l >= 3 ? 'why.flood3' : l === 2 ? 'why.flood2' : 'why.flood1', { r: esc(r.water?.river || '') });
     const m = (r.manual || {})[{ salinity: 'ec_dsm', pests: 'pest_level', animal_disease: 'animal_disease_level' }[k]] || {};
-    const place = m.district ? t('why.place', { d: esc(m.district) }) : '';
+    const place = m.district ? t('why.place', { d: esc(LANG !== 'ar' && m.district_en ? m.district_en : m.district) }) : '';     // district_en من جدول OCHA (config/districts.json)
     if (k === 'salinity') return t('why.salinity', { v: one(m.value ?? i.ec_dsm), place });
     const ST = { confirmed: t('why.st_confirmed'), reported: t('why.st_reported'), suspected: t('why.st_suspected') };
     return t('why.report', { subject: m.subject ? esc(m.subject) : t('why.unnamed', { v: m.value ?? l }), place, status: ST[m.report_status] || t('why.st_none') });

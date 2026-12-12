@@ -86,8 +86,9 @@ class ContentTest(unittest.TestCase):
             self.assertIn(f"({n})", text)
             self.assertIn(f'lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}"', doc)
         _, text_en, doc_en = mailer.content(p, "en", now=built_at(p))
-        # النص الحر من البلاغات (القضاء وموضوع البلاغ) يُعرض كما كُتب، كما في اللوحة (i18n.js). كل ما عداه مترجم.
-        free = {v for r in p["data"]["results"] for m in (r.get("manual") or {}).values() for v in (m.get("district"), m.get("subject")) if v}
+        # موضوع البلاغ نص حر يُعرض كما كُتب، كما في اللوحة (i18n.js). الأقضية مترجمة من جدول OCHA، وكل ما عداها مترجم.
+        free = {m["subject"] for r in p["data"]["results"] for m in (r.get("manual") or {}).values() if m.get("subject")}
+        self.assertIn("in Al-Shatra", text_en)
         for doc in (text_en, html.unescape(TAGS.sub("", doc_en))):
             for f in sorted(free, key=len, reverse=True):
                 doc = doc.replace(f, "")
@@ -111,7 +112,8 @@ class ContentTest(unittest.TestCase):
         self.assertIn(f'<span dir="ltr">{until}</span>', doc_ar)                # وإلا ظهر التاريخ مقلوباً
         self.assertIn('<span dir="ltr">6.5 dS/m</span>', doc_ar)                # الرقم قبل الوحدة
         self.assertRegex(doc_ar, r'<span dir="ltr">\d+ / \d+</span>')
-        self.assertIn('<span dir="rtl">أبو الخصيب</span>', doc_en)              # النص العربي الحر في سطر إنجليزي
+        self.assertIn('<span dir="rtl">السونة</span>', doc_en)                  # موضوع البلاغ العربي الحر في سطر إنجليزي
+        self.assertIn("in Abu Al-Khaseeb", doc_en)                              # القضاء بالإنجليزية من جدول OCHA
         self.assertNotIn('dir="ltr">', doc_en.split("<body", 1)[1].split(">", 1)[1])
         self.assertNotIn("<span", text_ar + text_en)                            # النص العادي بلا وسوم
         self.assertIn('<title>IQ-AgEWS', doc_ar)                                 # العنوان بلا وسوم
@@ -181,7 +183,7 @@ for(const job of input){
   global.location={search:'?lang='+job.lang};
   for(const k in store) delete store[k];
   const A=job.payload;
-  const {t,tx,SEP}=window.AGEWS_I18N(A);
+  const {t,tx,SEP,LANG}=window.AGEWS_I18N(A);
   const D=A.data;const hz=(r,k)=>(r.hazards||{})[k]||{};
   const esc=(s)=>String(tx(s??'')).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const plainReason=eval('('+src.trim().replace(/^function plainReason/,'function')+')');

@@ -8,6 +8,8 @@
 """
 import csv
 import math
+
+from . import districts as DI
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -85,13 +87,22 @@ def load(paths, gov_ids, valid_inds, validity_days, today=None):
                 if st and st not in REPORT_STATUS:
                     issues.append(f"{where}: حالة بلاغ غير مقبولة '{st}' (المقبول: {'، '.join(REPORT_STATUS)})")
                     continue
-                # بلاغ بلا قضاء ولا موضوع موقع قائم بذاته: لا يلغي بلاغات الأقضية
-                site = tuple(" ".join((row.get(k) or "").split()).casefold() for k in ("district", "subject")) if ind in SITE_INDICATORS else ()
+                # القضاء يُطابق مع جدول OCHA ضمن محافظته. لا يُغيَّر النص المكتوب؛ يُضاف الاسم الإنجليزي والرمز.
+                # اسم بلا مطابقة يُقبل كما كُتب مع ملاحظة جودة. الإحداثيات (محطات الموصلات) لا تُطابق.
+                dist, dist_rec = (row.get("district") or "").strip(), None
+                if dist and DI.ARABIC.search(dist):
+                    dist_rec, why = DI.match(g, dist)
+                    if why:
+                        issues.append(f"{where}: {why} (يُقبل البلاغ، ويظهر الاسم كما كُتب)")
+                # بلاغ بلا قضاء ولا موضوع موقع قائم بذاته: لا يلغي بلاغات الأقضية. القضاء المطابق يُعرَّف برمزه
+                site = ((dist_rec["pcode"] if dist_rec else " ".join(dist.split()).casefold()),
+                        " ".join((row.get("subject") or "").split()).casefold()) if ind in SITE_INDICATORS else ()
                 key = (g, ind, site)
                 if key not in latest or d >= latest[key]["date"]:
                     latest[key] = {"date": d, "value": v, "source": row["source"], "reporter": row["reporter"],
                                    "note": row.get("note", ""), "file": path.name, "report_status": st or None,
-                                   **{k: row[k].strip() for k in OPTIONAL if (row.get(k) or "").strip()}}
+                                   **{k: row[k].strip() for k in OPTIONAL if (row.get(k) or "").strip()},
+                                   **({"district_en": dist_rec["en"], "district_pcode": dist_rec["pcode"]} if dist_rec else {})}
     worst = {}
     for (g, ind, _), rec in latest.items():
         if (g, ind) not in worst or severity(ind, rec) > severity(ind, worst[g, ind]):

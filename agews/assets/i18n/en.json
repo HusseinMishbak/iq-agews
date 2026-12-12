@@ -1303,7 +1303,16 @@
   "دليل مستقل للتقاطع: يدخل ثقة إنذار الجفاف ولا يرفع المستوى. النسخة الأولية بمحطات أقل. الخادم يحدّ الطلبات (429)، فيُستورد السجل بوتيرة هادئة. أداء الإصدار 3 على محطات العراق لم يُقيَّم.": "Independent evidence for cross-checking: it affects drought alert confidence and does not raise the level. The preliminary version uses fewer stations. The server limits requests (429), so the record is imported at a gentle pace. Version 3 has not been evaluated against Iraqi stations.",
   "استُبدل بـCHIRPS v3 في 2026-12-12: أعلن المنتج انتهاء إنتاج الإصدار 2 بعد كانون الأول 2026، وتأخره هنا نحو شهرين ونصف.": "Replaced by CHIRPS v3 on 2026-12-12: the producer announced that production of version 2 ends after December 2026, and here it runs about two and a half months late.",
   "أولي": "preliminary",
-  "مستبدل بمصدر أحدث": "Superseded by a newer source"
+  "مستبدل بمصدر أحدث": "Superseded by a newer source",
+  "OCHA COD-AB – أسماء الأقضية بالعربية والإنجليزية (irq_admin2)": "OCHA COD-AB – district names in Arabic and English (irq_admin2)",
+  "OCHA عبر HDX": "OCHA via HDX",
+  "XLSX (جدول الأسماء)": "XLSX (names table)",
+  "قضاء (ADM2)، 101 قضاء": "District (ADM2), 101 districts",
+  "ثابت": "Static",
+  "العراق، 18 محافظة": "Iraq, 18 governorates",
+  "عند تحديث OCHA": "When OCHA updates it",
+  "الإملاء العربي في المصدر قد يختلف عن الشائع (ابي الخصيب)، فالمطابقة تطبّع الهمزات والتاء والياء وأبو/أبي، ولا تخمّن. المرجع: config/districts.json.": "Arabic spelling in the source may differ from common usage (Abi rather than Abu Al-Khaseeb), so matching normalises hamza forms, taa marbuta, yaa and Abu/Abi, and does not guess. Reference: config/districts.json.",
+  "مطابقة القضاء في البلاغات الميدانية وعرض اسمه الإنجليزي، وتوحيد الموقع رغم اختلاف الإملاء.": "Matches the district in field reports, shows its English name, and treats spelling variants as one site."
  },
  "_patterns": [
   [
