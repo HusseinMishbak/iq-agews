@@ -1,0 +1,620 @@
+{
+ "_source": "OCHA Common Operational Dataset – Iraq Subnational Administrative Boundaries (COD-AB)، جدول irq_admin2 من irq_admin_boundaries.xlsx",
+ "_url": "https://data.humdata.org/dataset/cod-ab-irq",
+ "_license": "CC BY-IGO",
+ "_attribution": "OCHA, via HDX (Humanitarian Data Exchange)",
+ "_retrieved": "2026-12-12",
+ "_sha256": "26147e60a104148736d7659b342c0e996c61aef9fe5316ecdda364fcc9d4ccc9",
+ "_version": [
+  "1"
+ ],
+ "_note": "الأسماء كما في المصدر. aliases_ar أسماء شائعة يضيفها صاحب المشروع يدوياً بعد التحقق.",
+ "districts": [
+  {
+   "pcode": "IRQ.001.001",
+   "gov_id": "anbar",
+   "ar": "الفلوجة",
+   "en": "Al-Falluja"
+  },
+  {
+   "pcode": "IRQ.001.002",
+   "gov_id": "anbar",
+   "ar": "القائم",
+   "en": "Al-Kaim"
+  },
+  {
+   "pcode": "IRQ.001.003",
+   "gov_id": "anbar",
+   "ar": "الرمادي",
+   "en": "Al-Ramadi"
+  },
+  {
+   "pcode": "IRQ.001.004",
+   "gov_id": "anbar",
+   "ar": "الرطبة",
+   "en": "Al-Rutba"
+  },
+  {
+   "pcode": "IRQ.001.005",
+   "gov_id": "anbar",
+   "ar": "عنه",
+   "en": "Ana"
+  },
+  {
+   "pcode": "IRQ.001.006",
+   "gov_id": "anbar",
+   "ar": "حديثة",
+   "en": "Haditha"
+  },
+  {
+   "pcode": "IRQ.001.007",
+   "gov_id": "anbar",
+   "ar": "هيت",
+   "en": "Heet"
+  },
+  {
+   "pcode": "IRQ.002.001",
+   "gov_id": "basra",
+   "ar": "ابي الخصيب",
+   "en": "Abu Al-Khaseeb"
+  },
+  {
+   "pcode": "IRQ.002.002",
+   "gov_id": "basra",
+   "ar": "البصرة",
+   "en": "Al-Basrah"
+  },
+  {
+   "pcode": "IRQ.002.003",
+   "gov_id": "basra",
+   "ar": "الفاو",
+   "en": "Al-Faw"
+  },
+  {
+   "pcode": "IRQ.002.004",
+   "gov_id": "basra",
+   "ar": "المدينة",
+   "en": "Al-Midaina"
+  },
+  {
+   "pcode": "IRQ.002.005",
+   "gov_id": "basra",
+   "ar": "القرنة",
+   "en": "Al-Qurna"
+  },
+  {
+   "pcode": "IRQ.002.006",
+   "gov_id": "basra",
+   "ar": "الزبير",
+   "en": "Al-Zubair"
+  },
+  {
+   "pcode": "IRQ.002.007",
+   "gov_id": "basra",
+   "ar": "شط العرب",
+   "en": "Shat Al-Arab"
+  },
+  {
+   "pcode": "IRQ.003.001",
+   "gov_id": "muthanna",
+   "ar": "الخضر",
+   "en": "Al-Khidhir"
+  },
+  {
+   "pcode": "IRQ.003.002",
+   "gov_id": "muthanna",
+   "ar": "الرميثة",
+   "en": "Al-Rumaitha"
+  },
+  {
+   "pcode": "IRQ.003.003",
+   "gov_id": "muthanna",
+   "ar": "السلمان",
+   "en": "Al-Salman"
+  },
+  {
+   "pcode": "IRQ.003.004",
+   "gov_id": "muthanna",
+   "ar": "السماوة",
+   "en": "Al-Samawa"
+  },
+  {
+   "pcode": "IRQ.004.001",
+   "gov_id": "najaf",
+   "ar": "الكوفة",
+   "en": "Al-Kufa"
+  },
+  {
+   "pcode": "IRQ.004.002",
+   "gov_id": "najaf",
+   "ar": "المناذرة",
+   "en": "Al-Manathera"
+  },
+  {
+   "pcode": "IRQ.004.003",
+   "gov_id": "najaf",
+   "ar": "النجف",
+   "en": "Al-Najaf"
+  },
+  {
+   "pcode": "IRQ.005.001",
+   "gov_id": "qadisiyah",
+   "ar": "عفك",
+   "en": "Afaq"
+  },
+  {
+   "pcode": "IRQ.005.002",
+   "gov_id": "qadisiyah",
+   "ar": "الديوانية",
+   "en": "Al-Diwaniya"
+  },
+  {
+   "pcode": "IRQ.005.003",
+   "gov_id": "qadisiyah",
+   "ar": "الحمزة",
+   "en": "Al-Hamza"
+  },
+  {
+   "pcode": "IRQ.005.004",
+   "gov_id": "qadisiyah",
+   "ar": "الشامية",
+   "en": "Al-Shamiya"
+  },
+  {
+   "pcode": "IRQ.006.001",
+   "gov_id": "sulaymaniyah",
+   "ar": "السليمانية",
+   "en": "Al-Sulaymaniyah"
+  },
+  {
+   "pcode": "IRQ.006.002",
+   "gov_id": "sulaymaniyah",
+   "ar": "جمجمال",
+   "en": "Chamchamal"
+  },
+  {
+   "pcode": "IRQ.006.003",
+   "gov_id": "sulaymaniyah",
+   "ar": "دربندخان",
+   "en": "Derbendikhan"
+  },
+  {
+   "pcode": "IRQ.006.004",
+   "gov_id": "sulaymaniyah",
+   "ar": "دوكان",
+   "en": "Dokan"
+  },
+  {
+   "pcode": "IRQ.006.005",
+   "gov_id": "sulaymaniyah",
+   "ar": "حلبجة",
+   "en": "Halabcha"
+  },
+  {
+   "pcode": "IRQ.006.006",
+   "gov_id": "sulaymaniyah",
+   "ar": "كلار",
+   "en": "Kalar"
+  },
+  {
+   "pcode": "IRQ.006.007",
+   "gov_id": "sulaymaniyah",
+   "ar": "بنجوين",
+   "en": "Panjwin"
+  },
+  {
+   "pcode": "IRQ.006.008",
+   "gov_id": "sulaymaniyah",
+   "ar": "بشدر",
+   "en": "Pshdar"
+  },
+  {
+   "pcode": "IRQ.006.009",
+   "gov_id": "sulaymaniyah",
+   "ar": "رانية",
+   "en": "Rania"
+  },
+  {
+   "pcode": "IRQ.006.010",
+   "gov_id": "sulaymaniyah",
+   "ar": "شهربازار",
+   "en": "Sharbazher"
+  },
+  {
+   "pcode": "IRQ.007.001",
+   "gov_id": "babil",
+   "ar": "الهاشمية",
+   "en": "Al-Hashimiya"
+  },
+  {
+   "pcode": "IRQ.007.002",
+   "gov_id": "babil",
+   "ar": "الحلة",
+   "en": "Al-Hilla"
+  },
+  {
+   "pcode": "IRQ.007.003",
+   "gov_id": "babil",
+   "ar": "المحاويل",
+   "en": "Al-Mahaweel"
+  },
+  {
+   "pcode": "IRQ.007.004",
+   "gov_id": "babil",
+   "ar": "المسيب",
+   "en": "Al-Mussyab"
+  },
+  {
+   "pcode": "IRQ.008.001",
+   "gov_id": "baghdad",
+   "ar": "الاعظمية",
+   "en": "Al-Adhamiya"
+  },
+  {
+   "pcode": "IRQ.008.002",
+   "gov_id": "baghdad",
+   "ar": "الكاظمية",
+   "en": "Al-Kadhmiyah"
+  },
+  {
+   "pcode": "IRQ.008.003",
+   "gov_id": "baghdad",
+   "ar": "الكرخ",
+   "en": "Al-Karkh"
+  },
+  {
+   "pcode": "IRQ.008.004",
+   "gov_id": "baghdad",
+   "ar": "المدائن",
+   "en": "Al-Mada'in"
+  },
+  {
+   "pcode": "IRQ.008.005",
+   "gov_id": "baghdad",
+   "ar": "المحمودية",
+   "en": "Al-Mahmoudiya"
+  },
+  {
+   "pcode": "IRQ.008.006",
+   "gov_id": "baghdad",
+   "ar": "الرصافة",
+   "en": "Al-Risafa"
+  },
+  {
+   "pcode": "IRQ.008.007",
+   "gov_id": "baghdad",
+   "ar": "الثورة",
+   "en": "Al-Thawra"
+  },
+  {
+   "pcode": "IRQ.009.001",
+   "gov_id": "duhok",
+   "ar": "العمادية",
+   "en": "Al-Amadiya"
+  },
+  {
+   "pcode": "IRQ.009.002",
+   "gov_id": "duhok",
+   "ar": "دهوك",
+   "en": "Duhok"
+  },
+  {
+   "pcode": "IRQ.009.003",
+   "gov_id": "duhok",
+   "ar": "سميل",
+   "en": "Sumail"
+  },
+  {
+   "pcode": "IRQ.009.004",
+   "gov_id": "duhok",
+   "ar": "زاخو",
+   "en": "Zakho"
+  },
+  {
+   "pcode": "IRQ.010.001",
+   "gov_id": "diyala",
+   "ar": "الخالص",
+   "en": "Al-Khalis"
+  },
+  {
+   "pcode": "IRQ.010.002",
+   "gov_id": "diyala",
+   "ar": "المقدادية",
+   "en": "Al-Muqdadiya"
+  },
+  {
+   "pcode": "IRQ.010.003",
+   "gov_id": "diyala",
+   "ar": "مندلي",
+   "en": "Baladruz"
+  },
+  {
+   "pcode": "IRQ.010.004",
+   "gov_id": "diyala",
+   "ar": "بعقوبة",
+   "en": "Baquba"
+  },
+  {
+   "pcode": "IRQ.010.005",
+   "gov_id": "diyala",
+   "ar": "خانقين",
+   "en": "Khanaqin"
+  },
+  {
+   "pcode": "IRQ.010.006",
+   "gov_id": "diyala",
+   "ar": "كفري",
+   "en": "Kifri"
+  },
+  {
+   "pcode": "IRQ.011.001",
+   "gov_id": "erbil",
+   "ar": "الزيبار",
+   "en": "Al-Zibar"
+  },
+  {
+   "pcode": "IRQ.011.002",
+   "gov_id": "erbil",
+   "ar": "اربيل",
+   "en": "Erbil"
+  },
+  {
+   "pcode": "IRQ.011.003",
+   "gov_id": "erbil",
+   "ar": "كويسنجق",
+   "en": "Koysinjaq"
+  },
+  {
+   "pcode": "IRQ.011.004",
+   "gov_id": "erbil",
+   "ar": "مخمور",
+   "en": "Makhmour"
+  },
+  {
+   "pcode": "IRQ.011.005",
+   "gov_id": "erbil",
+   "ar": "راوندوز",
+   "en": "Rawanduz"
+  },
+  {
+   "pcode": "IRQ.011.006",
+   "gov_id": "erbil",
+   "ar": "شقلاوة",
+   "en": "Shaqlawa"
+  },
+  {
+   "pcode": "IRQ.012.001",
+   "gov_id": "karbala",
+   "ar": "عين التمر",
+   "en": "Ain Al-Tamur"
+  },
+  {
+   "pcode": "IRQ.012.002",
+   "gov_id": "karbala",
+   "ar": "الهندية",
+   "en": "Al-Hindiya"
+  },
+  {
+   "pcode": "IRQ.012.003",
+   "gov_id": "karbala",
+   "ar": "كربلاء",
+   "en": "Kerbela"
+  },
+  {
+   "pcode": "IRQ.013.001",
+   "gov_id": "kirkuk",
+   "ar": "الحويجة",
+   "en": "Al-Hawiga"
+  },
+  {
+   "pcode": "IRQ.013.002",
+   "gov_id": "kirkuk",
+   "ar": "داقوق",
+   "en": "Daquq"
+  },
+  {
+   "pcode": "IRQ.013.003",
+   "gov_id": "kirkuk",
+   "ar": "دبس",
+   "en": "Dibis"
+  },
+  {
+   "pcode": "IRQ.013.004",
+   "gov_id": "kirkuk",
+   "ar": "كركوك",
+   "en": "Kirkuk"
+  },
+  {
+   "pcode": "IRQ.014.001",
+   "gov_id": "maysan",
+   "ar": "العمارة",
+   "en": "Al-Amara"
+  },
+  {
+   "pcode": "IRQ.014.002",
+   "gov_id": "maysan",
+   "ar": "علي الغربي",
+   "en": "Ali Al-Gharbi"
+  },
+  {
+   "pcode": "IRQ.014.003",
+   "gov_id": "maysan",
+   "ar": "الكحلاء",
+   "en": "Al-Kahla"
+  },
+  {
+   "pcode": "IRQ.014.004",
+   "gov_id": "maysan",
+   "ar": "الميمونة",
+   "en": "Al-Maimouna"
+  },
+  {
+   "pcode": "IRQ.014.005",
+   "gov_id": "maysan",
+   "ar": "المجر الكبير",
+   "en": "Al-Mejar Al-Kabir"
+  },
+  {
+   "pcode": "IRQ.014.006",
+   "gov_id": "maysan",
+   "ar": "قلعة صالح",
+   "en": "Qalat Saleh"
+  },
+  {
+   "pcode": "IRQ.015.001",
+   "gov_id": "ninawa",
+   "ar": "عقرة",
+   "en": "Aqra"
+  },
+  {
+   "pcode": "IRQ.015.002",
+   "gov_id": "ninawa",
+   "ar": "البعاج",
+   "en": "Al-Baaj"
+  },
+  {
+   "pcode": "IRQ.015.003",
+   "gov_id": "ninawa",
+   "ar": "الحمدانية",
+   "en": "Al-Hamdaniya"
+  },
+  {
+   "pcode": "IRQ.015.004",
+   "gov_id": "ninawa",
+   "ar": "الحضر",
+   "en": "Al-Hatra"
+  },
+  {
+   "pcode": "IRQ.015.005",
+   "gov_id": "ninawa",
+   "ar": "الموصل",
+   "en": "Al-Mosul"
+  },
+  {
+   "pcode": "IRQ.015.006",
+   "gov_id": "ninawa",
+   "ar": "الشيخان",
+   "en": "Al-Shikhan"
+  },
+  {
+   "pcode": "IRQ.015.007",
+   "gov_id": "ninawa",
+   "ar": "سنجار",
+   "en": "Sinjar"
+  },
+  {
+   "pcode": "IRQ.015.008",
+   "gov_id": "ninawa",
+   "ar": "تلعفر",
+   "en": "Telafar"
+  },
+  {
+   "pcode": "IRQ.015.009",
+   "gov_id": "ninawa",
+   "ar": "تلكيف",
+   "en": "Tilkaef"
+  },
+  {
+   "pcode": "IRQ.016.001",
+   "gov_id": "salahaddin",
+   "ar": "الدور",
+   "en": "Al-Daur"
+  },
+  {
+   "pcode": "IRQ.016.002",
+   "gov_id": "salahaddin",
+   "ar": "الشرقاط",
+   "en": "Al-Shirqat"
+  },
+  {
+   "pcode": "IRQ.016.003",
+   "gov_id": "salahaddin",
+   "ar": "بيجي",
+   "en": "Beygee"
+  },
+  {
+   "pcode": "IRQ.016.004",
+   "gov_id": "salahaddin",
+   "ar": "بلد",
+   "en": "Balad"
+  },
+  {
+   "pcode": "IRQ.016.005",
+   "gov_id": "salahaddin",
+   "ar": "سامراء",
+   "en": "Samarra"
+  },
+  {
+   "pcode": "IRQ.016.006",
+   "gov_id": "salahaddin",
+   "ar": "تكريت",
+   "en": "Tikrit"
+  },
+  {
+   "pcode": "IRQ.016.007",
+   "gov_id": "salahaddin",
+   "ar": "طوز خورماتو",
+   "en": "Tooz Khurmato"
+  },
+  {
+   "pcode": "IRQ.017.001",
+   "gov_id": "dhiqar",
+   "ar": "الجبايش",
+   "en": "Al-Chibayish"
+  },
+  {
+   "pcode": "IRQ.017.002",
+   "gov_id": "dhiqar",
+   "ar": "الرفاعي",
+   "en": "Al-Rifai"
+  },
+  {
+   "pcode": "IRQ.017.003",
+   "gov_id": "dhiqar",
+   "ar": "الشطرة",
+   "en": "Al-Shatra"
+  },
+  {
+   "pcode": "IRQ.017.004",
+   "gov_id": "dhiqar",
+   "ar": "الناصرية",
+   "en": "Al-Nasiriya"
+  },
+  {
+   "pcode": "IRQ.017.005",
+   "gov_id": "dhiqar",
+   "ar": "سوق الشيوخ",
+   "en": "Suq Al-Shoyokh"
+  },
+  {
+   "pcode": "IRQ.018.001",
+   "gov_id": "wasit",
+   "ar": "الحي",
+   "en": "Al-Hai"
+  },
+  {
+   "pcode": "IRQ.018.002",
+   "gov_id": "wasit",
+   "ar": "الكوت",
+   "en": "Al-Kut"
+  },
+  {
+   "pcode": "IRQ.018.003",
+   "gov_id": "wasit",
+   "ar": "النعمانية",
+   "en": "Al-Namaniya"
+  },
+  {
+   "pcode": "IRQ.018.004",
+   "gov_id": "wasit",
+   "ar": "الصويرة",
+   "en": "Al-Suwaira"
+  },
+  {
+   "pcode": "IRQ.018.005",
+   "gov_id": "wasit",
+   "ar": "بدرة",
+   "en": "Badra"
+  }
+ ]
+}
