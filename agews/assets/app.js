@@ -474,11 +474,27 @@
       ${recent.length ? `<details><summary>آخر المهام المنتهية (${recent.length})</summary><table>${head}${recent.map(row).join('')}</table></details>` : ''}${iss}</section>`;
   }
 
+  // سجل الإنذار الكامل (agews/alerts.py): الثقة وأسبابها، الصلاحية، طبيعة البيانات، القطاعات، التوصية، المراجعة
+  const CONF_COLOR = { 'عالية': 'var(--l0)', 'متوسطة': 'var(--l1)', 'منخفضة': 'var(--l3)' };
+  function alertRecords() {
+    const A2 = D.alerts;
+    if (!A2) return activeAlerts.length ? `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>السبب</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>';
+    if (!A2.length) return '<p class="muted">لا إنذارات فوق المستوى العادي.</p>';
+    return A2.map((a) => `<div class="haz alert-row" style="margin-bottom:8px">
+      <div class="haz-head"><b>${esc(a.hazard)} – <span class="gov" data-g="${esc(a.gov_id)}" style="cursor:pointer">${esc(a.gov)}</span></b><span>${pill(a.level)}</span></div>
+      <p class="muted ltr" style="font-size:11px">${esc(a.id)}</p>
+      <p><b>السبب:</b> ${esc(a.reason)}</p>
+      <p><b>الثقة:</b> <span style="color:${CONF_COLOR[a.confidence] || 'inherit'};font-weight:700">${esc(a.confidence)}</span> <span class="muted">(${a.confidence_reasons.map(esc).join('؛ ')})</span></p>
+      <p><b>طبيعة البيانات:</b> ${esc(a.data_nature)} · <b>منذ:</b> <span class="ltr">${esc(a.since.replace('T', ' '))}</span> · <b>صالح حتى:</b> <span class="ltr">${esc(a.valid_until.replace('T', ' '))}</span></p>
+      <p><b>القطاعات المتأثرة:</b> ${a.domains.map(esc).join('، ')}</p>
+      <p><b>المراجعة:</b> ${esc(a.review)} · <b>التوصية:</b> <span class="muted">${esc(a.recommendation_status)}</span></p></div>`).join('');
+  }
+
   V.alerts = () => {
     const log = D.alerts_log || [];
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>الإنذارات النشطة (${activeAlerts.length})</h2>
-        ${activeAlerts.length ? `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>السبب</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}${a.z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>'}
+        ${alertRecords()}
         <h3>تنبيهات CAP 1.2 (حالة Test)</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : '<span class="muted">لا يوجد (تصدر لمستوى "إنذار" فأعلى).</span>'}</p>
         <p class="muted">مستوى "إنذار" فأعلى يحتاج تأكيد لجنة التفعيل خلال المهلة المحددة في البروتوكول.</p></section>
       <section class="card"><h2>سجل تغيّر الإنذارات</h2>

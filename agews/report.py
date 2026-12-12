@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from . import alerts as AL
 from . import protocols
 
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -37,6 +38,9 @@ def build_cap(data, cfg, out):
         shutil.rmtree(cap_dir)
     cap_dir.mkdir(parents=True)
     sent = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    tz = datetime.now(timezone.utc).astimezone().strftime("%z")
+    tz = tz[:3] + ":" + tz[3:]
+    rec = {(a["gov_id"], a["hazard_id"]): a for a in data.get("alerts", [])}
     files = []
     for r in data["results"]:
         for hz, h in r.get("hazards", {}).items():
@@ -45,7 +49,15 @@ def build_cap(data, cfg, out):
                 continue
             hname = cfg["hazards"][hz]["name"]
             lname = cfg["levels"][str(lvl)]["name"]
-            ident = f"IQ-AgEWS-{r['id']}-{hz}-{data['today']}"
+            a = rec.get((r["id"], hz), {})
+            ident = a.get("id") or f"IQ-AgEWS-{r['id']}-{hz}-{data['today']}"
+            certainty = AL.CAP_CERTAINTY.get(a.get("confidence"), "Possible")
+            expires = f"\n    <expires>{a['valid_until']}:00{tz}</expires>" if a.get("valid_until") else ""
+            params = "".join(f"\n    <parameter><valueName>{n}</valueName><value>{escape(str(v))}</value></parameter>"
+                             for n, v in (("confidence", a.get("confidence")), ("confidence_reasons", "؛ ".join(a.get("confidence_reasons", []))),
+                                          ("data_nature", a.get("data_nature")), ("review_status", a.get("review")),
+                                          ("recommendation_status", a.get("recommendation_status")),
+                                          ("agricultural_domains", "، ".join(a.get("domains", [])))) if v)
             actions = protocols.instruction_text(cfg, hz, lvl)
             xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
@@ -62,10 +74,10 @@ def build_cap(data, cfg, out):
     <event>{escape(hname)}</event>
     <urgency>{'Immediate' if cfg['hazards'][hz]['type'] == 'forecast' else 'Expected'}</urgency>
     <severity>{cfg['levels'][str(lvl)]['cap_severity']}</severity>
-    <certainty>{'Likely' if lvl >= 3 else 'Possible'}</certainty>
+    <certainty>{certainty}</certainty>{expires}
     <headline>{escape(f"{lname}: {hname} – {r['name']}")}</headline>
     <description>{escape(reason_text(h, cfg))}</description>
-    <instruction>{escape(actions)}</instruction>
+    <instruction>{escape(actions)}</instruction>{params}
     <area>
       <areaDesc>{escape(r['name'])}</areaDesc>
       <circle>{r['lat']},{r['lon']} 40</circle>
@@ -116,13 +128,17 @@ def build(data, cfg, gcfg, out, status_paths=()):
         for hz, h in r.get("hazards", {}).items():
             if h.get("level") is not None:
                 h["reason"] = reason_text(h, cfg)
-    data["cap_files"] = build_cap(data, cfg, out)
     data["alerts_log"] = update_alert_log(data, cfg)
+    tasks = []
     if "protocols" in cfg:
         tasks, k, issues = protocols.update(data, cfg, status_paths)
         # اللوحة تعرض المهام القائمة وآخر 200 مهمة مغلقة فقط
         data["action_tasks"] = [t for t in tasks if t["closed"] is None] + [t for t in tasks if t["closed"]][-200:]
         data["action_kpis"], data["action_issues"] = k, issues
+    reg_p = Path(__file__).resolve().parent.parent / "config" / "indicator_registry.json"
+    registry = json.loads(reg_p.read_text("utf-8")).get("indicators", {}) if reg_p.exists() else {}
+    data["alerts"] = AL.build(data, cfg, registry, tasks)
+    data["cap_files"] = build_cap(data, cfg, out)
     payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": hazard_order(cfg),
                "source_registry": data.get("source_registry", {})}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
