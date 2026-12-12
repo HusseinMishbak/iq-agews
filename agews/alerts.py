@@ -67,7 +67,9 @@ def satellite_rain(h):
         if votes[-1]:
             reasons.append(f"CHIRPS على الأراضي الزراعية {'يؤكد' if votes[-1] > 0 else 'لا يؤكد'} العجز (SPI-3 = {ch['spi3']} في {ch['month']}{tag})")
     if im.get("pct_normal") is not None:
-        votes.append(1 if im["pct_normal"] <= IMERG_DRY else -1 if im["pct_normal"] >= IMERG_NORMAL else 0)
+        # معامل تصحيح Late من سنة واحدة: لا أثر إلا إن بقي الحكم نفسه بالتصحيح وبدونه
+        both = (im["pct_normal"], im.get("pct_uncorrected", im["pct_normal"]))
+        votes.append(1 if max(both) <= IMERG_DRY else -1 if min(both) >= IMERG_NORMAL else 0)
         if votes[-1]:
             reasons.append(f"IMERG على الأراضي الزراعية {'يؤكد' if votes[-1] > 0 else 'لا يؤكد'} العجز (هطول 3 أشهر = {im['pct_normal']}% من المعدل حتى {im['month']})")
     if 1 in votes and -1 in votes:

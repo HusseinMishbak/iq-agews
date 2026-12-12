@@ -143,7 +143,7 @@ class StoreTest(unittest.TestCase):
             s = IM.series(self.d)["g"]
             self.assertEqual(s["factor"], 0.8)
             c = IM.context(s, "2026-11")
-            self.assertEqual((c["pct_normal"], c["late"]), (50, True))           # بلا تصحيح كانت ستظهر 62%
+            self.assertEqual((c["pct_normal"], c["pct_uncorrected"], c["late"]), (50, 62, True))           # بلا تصحيح كانت ستظهر 62%
             self.assertIsNone(IM.context(s, "2026-12"))                          # شهر لم يكتمل
             self.assertIsNone(IM.context(s, "2026-05"))                          # خارج المجلوب
             self.assertIsNone(IM.context(s, "2026-11", min_clim_mm=500))         # موسم جاف
@@ -188,6 +188,11 @@ class ConfidenceTest(unittest.TestCase):
         v, why = self.vote(spi=0.5, pct=40)
         self.assertEqual((v, len(why)), (0, 3))                                  # تعارض: لا أثر، ويُذكر
         self.assertEqual(self.vote(spi=-2, pct=10, level=0), (0, []))
+
+    def test_verdict_must_hold_with_and_without_the_late_correction(self):
+        def vote(a, b):
+            return AL.satellite_rain({"level": 1, "imerg": {"pct_normal": a, "pct_uncorrected": b, "month": "2026-11"}})[0]
+        self.assertEqual([vote(50, 62), vote(60, 90), vote(120, 110), vote(105, 95)], [1, 0, -1, 0])
 
     def test_reasons_have_english(self):
         for spi, pct in ((0.5, 40), (-1.5, 130)):

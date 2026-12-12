@@ -227,14 +227,17 @@ def context(s, month, min_clim_mm=10):
     """هطول ثلاثة أشهر تنتهي بشهر إشارة الجفاف، نسبةً إلى معدلها 2001–2020. None عند نقص أي شهر أو في الموسم الجاف."""
     if not s:
         return None
-    win, total = [_shift(month, -k) for k in (2, 1, 0)], 0
+    win, total, raw = [_shift(month, -k) for k in (2, 1, 0)], 0, 0
     used_late = False
     for m in win:
         v = s["final"].get(m)
         if v is None:
             if s["late"].get(m) is None or s["factor"] is None:
                 return None
+            raw += s["late"][m]
             v, used_late = s["late"][m] * s["factor"], True
+        else:
+            raw += v
         total += v
     clim = []
     for y in range(CLIM[0], CLIM[1] + 1):
@@ -244,5 +247,5 @@ def context(s, month, min_clim_mm=10):
     if len(clim) < 15 or sum(clim) / len(clim) < min_clim_mm:
         return None
     normal = sum(clim) / len(clim)
-    return {"month": month, "pct_normal": round(100 * total / normal), "total_mm": round(total, 1), "normal_mm": round(normal, 1),
+    return {"month": month, "pct_normal": round(100 * total / normal), "pct_uncorrected": round(100 * raw / normal), "total_mm": round(total, 1), "normal_mm": round(normal, 1),
             "late": used_late, "factor": s["factor"]}
