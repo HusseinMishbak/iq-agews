@@ -6,16 +6,32 @@
   const A = window.AGEWS;
   if (!A) { document.body.innerHTML = '<p style="padding:30px">لم يُعثر على data.js. شغّل <code>python3 run.py</code> أولاً.</p>'; return; }
   const D = A.data, C = A.cfg, ORDER = A.order;
+  // ترجمة مركزية (agews/assets/i18n/*.json): لغة غير مكتملة لا تُفعَّل، والمفتاح الناقص يعود إلى العربية
+  const I18N = A.i18n || {};
+  const LANG = (() => { const l = localStorage.getItem('agews_lang'); return l && I18N[l] && I18N[l]._complete ? l : 'ar'; })();
+  const t = (key, vars) => {
+    const s = (I18N[LANG] || {})[key] ?? (I18N.ar || {})[key] ?? key;
+    return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s;
+  };
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = (I18N[LANG] || {})._dir || 'rtl';
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lvlColor = (l, rec) => rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color);
   const lvlName = (l, rec) => rec ? C.recovery.name : (l == null ? 'لا بيانات' : C.levels[l].name);
   const pill = (l, rec) => `<span class="pill" style="background:${lvlColor(l, rec)}">${lvlName(l, rec)}</span>`;
+  const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
   const active = D.results.filter((r) => !r.skipped);
   const skipped = D.results.filter((r) => r.skipped);
   const byId = Object.fromEntries(D.results.map((r) => [r.id, r]));
   const hz = (r, k) => (r.hazards || {})[k] || {};
+  // بروتوكولات الإجراء (config/protocols.json): الإجراء + الجهة القائدة + المهلة
+  const P = C.protocols || { agencies: {}, hazards: {} };
+  const agency = (id) => P.agencies[id] || id || '';
+  const protoActs = (k, l) => ((P.hazards[k] || {}).levels || {})[l] || (C.actions?.[k]?.[l] || []).map((d) => ({ do: d }));
+  const hrs = (h) => (h >= 48 && h % 24 === 0 ? `${h / 24} يوم` : `${h} ساعة`);
+  const actLi = (a) => `<li>${esc(a.do)}${a.lead ? ` <span class="muted">– ${esc(agency(a.lead))}${a.support?.length ? ` (بدعم ${a.support.map(agency).map(esc).join('، ')})` : ''}، خلال ${hrs(a.within_hours)}</span>` : ''}${a.finance ? ' <span class="tag">تمويل مسبق</span>' : ''}</li>`;
   let gov = (active.slice().sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1))[0] || {}).id;
 
   // ================================================================ الرأس
@@ -37,9 +53,9 @@
   activeAlerts.sort((a, b) => b.z.level - a.z.level);
 
   const VIEWS = [
-    ['overview', 'نظرة عامة'], ['drought', 'الجفاف'], ['climate', 'المناخ'], ['water', 'المياه والفيضانات'],
-    ['health', 'الصحة والأوبئة'], ['environment', 'البيئة ووزارة البيئة'], ['sources', 'مصادر البيانات'], ['alerts', 'الإنذارات'], ['reports', 'التقارير والإعدادات'],
-  ];
+    'overview', 'drought', 'climate', 'water', ...(ORDER.includes('health') ? ['health'] : []), 'environment', 'sources',
+    'indicators', 'alerts', 'performance', 'reports',
+  ].map((id) => [id, t('nav.' + id)]);
   function tabs(cur) {
     $('tabs').innerHTML = VIEWS.map(([id, name]) => {
       const n = id === 'alerts' ? activeAlerts.length : 0;
@@ -57,7 +73,16 @@
     const paint = () => {
       layer.clearLayers();
       if (window.AGEWS_BOUNDARIES) {
-        L.geoJSON(window.AGEWS_BOUNDARIES, { style: (f) => ({ color: '#fff', weight: 1, fillOpacity: 0.5, fillColor: byId[f.properties.gov_id] ? colorOf(byId[f.properties.gov_id]) : '#ccc' }) }).addTo(layer);
+        L.geoJSON(window.AGEWS_BOUNDARIES, {
+          style: (f) => ({ color: f.properties.gov_id === gov ? '#000' : '#fff', weight: f.properties.gov_id === gov ? 3 : 1, fillOpacity: 0.6, fillColor: byId[f.properties.gov_id] ? colorOf(byId[f.properties.gov_id]) : '#ccc' }),
+          onEachFeature: (f, l) => {
+            const r = byId[f.properties.gov_id];
+            if (!r) return;
+            l.bindTooltip(`${esc(r.name)}: ${r.skipped ? 'خارج التشغيل' : tipOf(r)}`, { sticky: true });
+            if (!r.skipped) l.on('click', () => { gov = r.id; $('govsel').value = gov; render(); });
+          },
+        }).addTo(layer);
+        return;  // المضلع نفسه يحمل اللون والتلميح؛ الدوائر للحالة التي لا حدود فيها
       }
       D.results.forEach((r) => {
         const m = L.circleMarker([r.lat, r.lon], { radius: r.skipped ? 6 : 12, color: r.id === gov ? '#000' : '#fff', weight: r.id === gov ? 3 : 2, fillOpacity: 0.95, fillColor: r.skipped ? '#9aa4af' : colorOf(r) }).addTo(layer);
@@ -78,12 +103,15 @@
   const SEAS_BINS = [[60, '#c62828', '< 60%'], [80, '#f9a825', '60–80%'], [120, '#e0e0e0', '80–120%'], [9999, '#1565c0', '> 120%']];
   const bin = (v, bins) => { if (v == null) return 'var(--na)'; const b = bins.find((x) => v <= x[0]); return (b || bins[bins.length - 1])[1]; };
   const binLegend = (bins) => bins.map((b) => `<span><i style="background:${b[1]}"></i>${b[2]}</span>`).join('');
+  // لا إنذار في المتاح، لكن خطراً آلياً واحداً على الأقل بلا بيانات: لا يُعرض بالأخضر
+  const C_PARTIAL = '#b0bec5';
+  const unsure = (r) => r.overall === 0 && r.coverage?.status !== 'complete';
   const lvlLegend = () => [0, 1, 2, 3].map((l) => `<span><i style="background:${C.levels[l].color}"></i>${C.levels[l].name}</span>`).join('') + '<span><i style="background:var(--na)"></i>لا بيانات</span>';
   const HYDRO = { much_below: '#7f0000', below: '#ef6c00', normal: '#9e9e9e', above: '#64b5f6', much_above: '#0d47a1' };
   const HYDRO_NAME = { much_below: 'أدنى كثيراً', below: 'أدنى', normal: 'معتاد', above: 'أعلى', much_above: 'أعلى كثيراً' };
 
   const LAYERS = {
-    overall: { name: 'المستوى الإجمالي', color: (r) => lvlColor(r.overall), tip: (r) => lvlName(r.overall), legend: lvlLegend },
+    overall: { name: 'المستوى الإجمالي', color: (r) => (unsure(r) ? C_PARTIAL : lvlColor(r.overall)), tip: (r) => (unsure(r) ? t('state.partial_no_alert') : lvlName(r.overall) + (r.coverage?.status === 'partial' ? ' (تغطية جزئية)' : '')), legend: () => lvlLegend() + `<span><i style="background:${C_PARTIAL}"></i>${t('state.partial_legend')}</span>` },
     ...Object.fromEntries(ORDER.map((k) => [k, { name: C.hazards[k].name, color: (r) => lvlColor(hz(r, k).level, hz(r, k).recovery), tip: (r) => lvlName(hz(r, k).level, hz(r, k).recovery), legend: lvlLegend }])),
     spi3: { name: 'SPI-3', color: (r) => bin(hz(r, 'drought').indicators?.spi3, SPI_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.spi3), legend: () => binLegend(SPI_BINS) },
     sm: { name: 'مئين رطوبة التربة', color: (r) => bin(hz(r, 'drought').indicators?.sm_pct, PCT_BINS), tip: (r) => fmt(hz(r, 'drought').indicators?.sm_pct), legend: () => binLegend(PCT_BINS) },
@@ -135,12 +163,12 @@
     let s = svgOpen(W, H);
     const fc0 = S.findIndex((d) => d.fc);
     if (fc0 >= 0) s += `<rect x="${x(n - 1)}" y="${P.t}" width="${x(fc0) - x(n - 1)}" height="${H - P.t - P.b}" fill="#fff4e5"/><text x="${(x(fc0) + x(n - 1)) / 2}" y="${P.t + 12}" font-size="11" text-anchor="middle" fill="#7a4b00">توقع 30 يوماً</text>`;
-    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'فيضان 5 سنوات', '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
+    [['p95', 'المئين 95', '#f9a825'], ['p99', 'المئين 99', '#ef6c00'], ['rp5', 'فيضان 5 سنوات (GEV)', '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
     [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
     let d = ''; S.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.q).toFixed(1)} `; });
     s += `<path d="${d}" fill="none" stroke="#1f4e79" stroke-width="2"/>`;
     S.forEach((p, i) => { if (i % 15 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${p.t.slice(5)}</text>`; });
-    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 >= mx ? ` عتبة فيضان 5 سنوات (${T.rp5}) خارج المدى المعروض.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
+    return s + `</svg><div class="muted">التصريف اليومي (م³/ث) من GloFAS: آخر 60 يوماً ثم التوقع.${T.rp5 ? ` فيضان 5 سنوات (GEV): ${T.rp5} م³/ث، فاصل ثقة 90%: ${T.rp5_lo}–${T.rp5_hi}${T.rp5 >= mx ? '، خارج المدى المعروض' : ''}.` : ''} GloFAS لا يمثّل تشغيل السدود، فالقيم المطلقة تقديرية.</div>`;
   }
 
   function rainChart(rs) {
@@ -165,21 +193,47 @@
     return (z.evidence || []).map((e) => {
       const title = e.level === 'forecast' ? esc(e.label) : `شروط مستوى ${C.levels[e.level].name}`;
       const conds = e.conditions.map((c) => {
-        const st = c.met === null ? '<span class="na">لا بيانات</span>' : (c.met ? '<span class="ok">✓ متحقق</span>' : '<span class="no">✗ غير متحقق</span>');
+        const st = c.met === null ? '<span class="na">لا بيانات</span>'
+          : c.exploratory ? `<span class="na">عتبة استكشافية${c.exploratory_met ? ' – تجاوزت القيمة' : ''} (لا ترفع المستوى)</span>`
+          : (c.met ? '<span class="ok">✓ متحقق</span>' : '<span class="no">✗ غير متحقق</span>');
         return `<li>${esc(c.label)}: <b class="ltr">${fmt(c.value)}</b> <span class="muted ltr">(${esc(c.rule)})</span> ${st}${c.note ? ` <span class="muted">– ${esc(c.note)}</span>` : ''}</li>`;
       }).join('');
       return `<div class="ev"><b>${title}</b>: ${e.met ? 'متحقق' : 'غير متحقق'}<ul>${conds}</ul></div>`;
     }).join('');
   }
 
+  // غياب البيانات لا يعني انخفاض الخطر: وسم صريح حين يُحسب المستوى الإجمالي من بعض المخاطر الآلية فقط
+  function covTag(r) {
+    const c = r.coverage; if (!c) return '';
+    const stale = (c.stale || []).length ? `<span class="tag" title="سلسلة متأخرة أكثر من المقبول: ${esc(c.stale.map((k) => C.hazards[k]?.name || k).join('، '))}">بيانات قديمة</span>` : '';
+    if (c.status === 'complete') return stale;
+    const names = c.missing.map((k) => C.hazards[k]?.name || k).join('، ');
+    return (c.status === 'none' ? '<span class="tag">بلا بيانات آلية</span>'
+      : `<span class="tag" title="بلا بيانات: ${esc(names)}">تغطية جزئية</span>`) + stale;
+  }
+
+  // حالة مدخلات المحافظة: متى جُمعت، وآخر بيانات فعلية، وصلاحيتها
+  const DS_LABEL = { archive_era5land: 'ERA5-Land (إعادة تحليل، CDS)', chirps: 'CHIRPS (هطول)', dust_hist: 'CAMS (أرشيف الغبار)', archive_era5: 'ERA5 (إعادة تحليل)', river: 'GloFAS (تصريف)', seas: 'SEAS5 (موسمي)', fc16: 'توقع 16 يوماً', dust: 'CAMS (غبار)' };
+  const DS_STATUS = { fresh: ['حديثة', 'var(--l0)'], stale: ['قديمة – تُستخدم مع وسم', 'var(--l2)'], expired: ['منتهية – لا تُستخدم', 'var(--l3)'], missing: ['غير موجودة', 'var(--na)'] };
+  const DS_MODE = { live: 'جلب حي', cache_fallback: 'نسخة مخزنة بعد فشل الجلب', offline: 'نسخة مخزنة (بلا اتصال)' };
+  function dataStatusTable(r) {
+    const st = r.data_status || {}; const keys = Object.keys(st); if (!keys.length) return '';
+    return `<h3>حالة البيانات المستخدمة</h3><table><tr><th>المدخل</th><th>الحالة</th><th>طريقة الحصول</th><th>وقت الجمع</th><th>آخر بيانات فعلية</th></tr>${keys.map((k) => {
+      const f = st[k]; const [lbl, col] = DS_STATUS[f.status] || [f.status, 'var(--na)'];
+      return `<tr><td>${esc(DS_LABEL[k] || k)}</td><td><span class="pill" style="background:${col}">${esc(lbl)}</span>${(f.reasons || []).length ? `<div class="muted">${esc(f.reasons.join('؛ '))}</div>` : ''}</td><td>${esc(DS_MODE[f.mode] || f.mode || '—')}</td><td class="ltr">${esc((f.fetched_at || '—').replace('T', ' ').replace('+00:00', ' UTC'))}${f.estimated ? ' <span class="muted">(تقديري)</span>' : ''}</td><td class="ltr">${esc(f.last_data_time || '—')}</td></tr>`; }).join('')}</table>
+      <p class="muted">"آخر بيانات" في التوقعات = نهاية أفق التوقع. التوقع المنتهي لا يُستخدم، لأنه يصف أياماً مضت.</p>`;
+  }
+
+  const REPORT = { suspected: t('report.suspected'), reported: t('report.reported'), confirmed: t('report.confirmed') };
   function hazardCard(r, k) {
     const z = hz(r, k); if (!Object.keys(z).length) return '';
-    const acts = z.level ? (C.actions[k] || {})[z.level] || [] : [];
+    const acts = z.level ? protoActs(k, z.level) : [];
     let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</span></div>`;
-    if (z.no_data) return h + '<p class="muted">لا توجد بيانات صالحة لهذا الخطر بعد.</p></div>';
+    if (z.no_data) return h + `<p class="muted">لا توجد بيانات صالحة لهذا الخطر.${(z.reasons || []).length ? ' السبب: ' + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
     if (z.reason) h += `<p><b>السبب:</b> ${esc(z.reason)}</p>`;
+    if (z.level && 'report_status' in z) h += `<p><b>${t('report.status')}:</b> ${esc(REPORT[z.report_status] || t('report.unspecified'))}${z.capped_by_status ? ` (${t('report.capped')})` : ''}</p>`;
     if (z.held_back) h += `<p style="color:var(--l2)">شروط مستوى ${lvlName(z.raw_level)} متحققة لكنها لم تستمر المدة المطلوبة بعد.</p>`;
-    if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول:</b><ul>${acts.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
+    if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول (${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">يحتاج تأكيد ${esc(agency(P.activation.lead))} خلال ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
     if (z.evidence?.length) h += `<details><summary>الأدلة الكاملة</summary>${evidenceHtml(z)}</details>`;
     return h + '</div>';
   }
@@ -189,7 +243,7 @@
     const rows = active.map((r) => `<tr class="row ${r.id === gov ? 'sel' : ''}"><td class="gov" data-g="${r.id}">${esc(r.name)}</td>${ORDER.map((k) => {
       const z = hz(r, k); if (!Object.keys(z).length) return '<td class="cell" style="background:var(--na)">—</td>';
       return `<td class="cell" data-g="${r.id}" style="background:${lvlColor(z.level, z.recovery)}">${lvlName(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td>`;
-    }).join('')}<td>${pill(r.overall)}</td></tr>`).join('');
+    }).join('')}<td>${overallPill(r)}${covTag(r)}</td></tr>`).join('');
     const sk = skipped.length ? `<tr class="skipped"><td colspan="${ORDER.length + 2}">${skipped.length} محافظة خارج التشغيل. لتشغيلها: <code>python3 run.py --all</code></td></tr>` : '';
     return `<table class="matrix">${head}${rows}${sk}</table>`;
   };
@@ -216,6 +270,16 @@
     bindGov();
   };
 
+  function waporCard() {
+    const rows = active.filter((x) => hz(x, 'drought').wapor);
+    if (!rows.length) return '';
+    const cell = (a, unit, k = 1, d = 0) => !a ? '<td>—</td><td>—</td>' :
+      `<td class="ltr">${(a.value * k).toFixed(d)} ${unit}</td><td>${a.stale ? `<span class="tag">${t('state.old_value')}</span>` : a.pct_of_mean == null ? '—' : `<b class="ltr">${a.pct_of_mean}%</b>`} <span class="muted ltr">${esc(a.month)}</span></td>`;
+    return `<section class="card" style="margin-top:18px"><h2>${t('wapor.title')}</h2>
+      <table><tr><th>المحافظة</th><th>${t('wapor.aeti')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.npp')}</th><th>${t('wapor.of_month_mean')}</th><th>${t('wapor.rsm')}</th><th>${t('wapor.of_month_mean')}</th></tr>
+      ${rows.map((x) => { const w = hz(x, 'drought').wapor; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td>${cell(w.aeti, 'mm')}${cell(w.npp, 'gC/m²')}${cell(w.rsm, '%', 100)}</tr>`; }).join('')}</table>
+      <p class="muted">${t('wapor.note')}</p></section>`;
+  }
   V.drought = () => {
     const r = byId[gov], dr = hz(r, 'drought');
     const months = ((active.find((x) => hz(x, 'drought').history) || {}).hazards?.drought?.history || []).map((h) => h.m);
@@ -235,7 +299,7 @@
       <section class="card" style="margin-top:18px"><h2>جدول المؤشرات لكل المحافظات</h2>
         <table><tr><th>المحافظة</th><th>المستوى</th><th>SPI-1</th><th>SPI-3</th><th>SPI-6</th><th>SPEI-3</th><th>SPEI-6</th><th>رطوبة التربة (مئين)</th><th>تصريف النهر (مئين)</th><th>VHI</th><th>ASI %</th><th>التوقع الموسمي %</th></tr>
         ${active.map((x) => { const d = hz(x, 'drought'), i = d.indicators || {}; return `<tr class="${x.id === gov ? 'sel' : ''}"><td class="gov" data-g="${x.id}" style="cursor:pointer">${esc(x.name)}</td><td>${pill(d.level, d.recovery)}</td>${['spi1', 'spi3', 'spi6', 'spei3', 'spei6'].map((k) => `<td style="background:${i[k] == null ? 'transparent' : bin(i[k], SPI_BINS) + '33'}">${fmt(i[k])}</td>`).join('')}<td>${fmt(i.sm_pct)}</td><td>${fmt(i.q30_pct)}</td><td style="background:${i.vhi == null ? 'transparent' : bin(i.vhi, VHI_BINS) + '55'}">${fmt(i.vhi)}</td><td style="background:${i.asi == null ? 'transparent' : bin(i.asi, ASI_BINS) + '55'}">${fmt(i.asi)}</td><td>${fmt(d.seasonal?.pct_normal)}</td></tr>`; }).join('')}</table>
-        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، تقريب بشبكة نقاط حول مركز المحافظة). ASI فارغ خارج الموسم الزراعي.</p></section>`;
+        <p class="muted">VHI وASI من أرشيف FAO ASIS (منذ 1991، ${r.asis_method === 'cropland_mask_adm1' ? 'على نقاط الأراضي الزراعية داخل حدود المحافظة' : 'تقريب بشبكة نقاط حول مركز المحافظة'}). ASI فارغ خارج الموسم الزراعي.</p></section>${waporCard()}`;
     let idx = months.length - 1;
     const m = makeMap('map2', (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? lvlColor(h.level) : 'var(--na)'; }, (x) => { const h = (hz(x, 'drought').history || [])[idx]; return h ? `${lvlName(h.level)} · SPI-3 ${fmt(h.spi3)}` : 'لا بيانات'; });
     $('tslider').addEventListener('input', (e) => { idx = +e.target.value; $('tlabel').textContent = months[idx]; m && m.paint(); });
@@ -359,6 +423,27 @@
           (api ? '<div><a href="' + esc(api) + '" target="_blank" rel="noopener">واجهة API</a></div>' : '<div class="muted">API غير مثبتة</div>') + '</td>' +
       '</tr>';
     }).join('');
+    const AS = D.agri_sources || {};
+    const avColor = { ok: 'var(--l0)', reachable: '#567ca5', empty: 'var(--l1)', auth_required: 'var(--na)', rate_limited: 'var(--l2)',
+      forbidden: 'var(--l3)', tls_error: 'var(--l3)', dns_error: 'var(--l3)', unreachable: 'var(--l3)', http_error: 'var(--l3)',
+      invalid_response: 'var(--l3)', not_tested: 'var(--na)' };
+    const catLabels = (AS.enums && AS.enums.catalog_status) || {};
+    const avLabels = AS.availability_labels || {};
+    const qLabels = AS.quality_labels || {};
+    const agriRows = (AS.sources || []).map((s) => {
+      const av = s.availability_status || 'not_tested';
+      const findings = (s.probe_findings || []).slice(0, 2).map(esc).join('<br>');
+      return '<tr>' +
+        '<td><b>' + esc(s.source_name) + '</b><div class="muted">' + esc(s.provider) + '</div><div class="muted ltr">' + esc(s.source_id) + '</div></td>' +
+        '<td>' + esc(catLabels[s.catalog_status] || s.catalog_status) + (s.used_in_pipeline ? '<div><span class="tag">مستخدم في النموذج</span></div>' : '') + '</td>' +
+        '<td><span class="pill" style="background:' + (avColor[av] || 'var(--na)') + '">' + esc(avLabels[av] || av) + '</span>' +
+          (s.http_status ? ' <span class="muted ltr">HTTP ' + esc(s.http_status) + '</span>' : '') + '</td>' +
+        '<td>' + esc(qLabels[s.quality_status] || s.quality_status || '—') + (findings ? '<div class="muted">' + findings + '</div>' : '') + '</td>' +
+        '<td class="ltr">' + esc(s.last_data_timestamp || '—') + '</td>' +
+        '<td>' + esc((s.hazards_supported || []).map((h) => (C.hazards[h] && C.hazards[h].name) || h).join('، ')) + '</td>' +
+        '<td class="muted">' + esc(s.limitations || '') + '</td>' +
+      '</tr>';
+    }).join('');
     const orgRows = organizations.map((o) => {
       const href = link(o.datasets_url);
       return '<tr><td>' + esc(o.name_ar) + '</td><td>' + esc(o.name_en) + '</td><td>' + esc(o.dataset_count ?? 0) + '</td><td>' +
@@ -384,6 +469,11 @@
           '<li>المجموعة الظاهرة باسم وزارة الموارد المائية تتعلق بالهيكل التنظيمي، وليست قياسات تصاريف أو مناسيب الأنهار.</li>' +
         '</ul><p class="muted">تبقى تغذيات DHIS2 وEIS ومحطات المياه والهواء والبيطرة في مسار الربط المؤسسي المرخّص، ولا تُعرض على أنها متصلة قبل التحقق من صلاحياتها.</p></section>' +
       '</div>' +
+      '<section class="card" style="margin-top:18px"><h2>سجل مصادر البيانات الزراعية واختبار الاتصال</h2>' +
+        '<p class="muted">' + esc(AS.policy_ar || '') + '</p>' +
+        '<p class="muted">آخر فحص: <span class="ltr">' + esc(AS.probe_generated || 'لم يُشغَّل بعد – python3 probe_sources.py') + '</span></p>' +
+        (agriRows ? '<table><tr><th>المصدر</th><th>حالة الكتالوج</th><th>الاتصال</th><th>الجودة</th><th>آخر بيانات فعلية</th><th>المخاطر</th><th>القيود</th></tr>' + agriRows + '</table>' : '<p class="muted">لم يُحمّل السجل.</p>') +
+      '</section>' +
       '<section class="card" style="margin-top:18px"><h2>سجل التكامل مع المؤسسات العراقية</h2>' +
         '<p class="muted">' + esc(registry.policy_ar || 'حالة المصدر تصف ما تم التحقق منه في IQ-AgEWS فقط.') + '</p>' +
         (sourceRows ? '<table><tr><th>المؤسسة والمجال</th><th>حالة الوصول</th><th>ما تم التحقق منه</th><th>الخطوة المطلوبة</th><th>الرابط</th></tr>' + sourceRows + '</table>' : '<p class="muted">لم يُحمّل سجل المؤسسات بعد.</p>') +
@@ -403,31 +493,210 @@
       '</section>';
   };
 
+  function tasksCard() {
+    const T = D.action_tasks || [], K = D.action_kpis || {};
+    const open = T.filter((t) => !t.closed && (t.status === 'مفتوح' || t.status === 'جارٍ'))
+      .sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
+    const recent = T.filter((t) => !open.includes(t)).slice(-30).reverse();
+    const row = (t) => `<tr${t.overdue ? ' style="background:#fdecea"' : ''}><td class="gov" data-g="${esc(t.gov_id)}" style="cursor:pointer">${esc(t.gov)}</td><td>${esc(t.hazard)} ${pill(t.level)}</td><td>${esc(t.action)}${t.finance ? ' <span class="tag">تمويل مسبق</span>' : ''}</td><td>${esc(agency(t.lead))}</td><td class="ltr">${esc(t.due.replace('T', ' '))}</td><td>${esc(t.status)}${t.overdue ? ' <b style="color:var(--l3)">متأخر</b>' : ''}${t.note ? `<br><span class="muted">${esc(t.note)}</span>` : ''}</td><td class="ltr muted" style="font-size:11px">${esc(t.id)}</td></tr>`;
+    const head = '<tr><th>المحافظة</th><th>الخطر</th><th>الإجراء</th><th>الجهة القائدة</th><th>الموعد</th><th>الحالة</th><th>رمز المهمة</th></tr>';
+    const kp = K.total ? `<p>مفتوحة: <b>${K.open}</b> · متأخرة: <b>${K.overdue}</b> · منفذة: <b>${K.done}</b>${K.on_time_pct != null ? ` · نُفّذ في الموعد: <b>${K.on_time_pct}%</b>` : ''}${K.median_hours_to_done != null ? ` · وسيط زمن التنفيذ: <b>${K.median_hours_to_done}</b> ساعة` : ''}</p>` : '';
+    const iss = (D.action_issues || []).length ? `<ul class="muted">${D.action_issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    return `<section class="card" style="margin-top:18px"><h2>متابعة إجراءات البروتوكول</h2>
+      <p class="muted">تُفتح المهام آلياً عند ارتفاع المستوى، وتُغلق عند انخفاضه. تحدّث الجهات الحالة في <code>inputs/action_status.csv</code> (<a href="action_status_template.csv" download>القالب</a>) بالحالات: جارٍ، منفذ، متعذر. ${esc(P.status || '')}</p>
+      ${kp}${open.length ? `<h3>مهام قائمة (${open.length})</h3><table>${head}${open.map(row).join('')}</table>` : '<p class="muted">لا مهام قائمة.</p>'}
+      ${recent.length ? `<details><summary>آخر المهام المنتهية (${recent.length})</summary><table>${head}${recent.map(row).join('')}</table></details>` : ''}${iss}</section>`;
+  }
+
+  // سجل الإنذار الكامل (agews/alerts.py): الثقة وأسبابها، الصلاحية، طبيعة البيانات، القطاعات، التوصية، المراجعة
+  const CONF_COLOR = { 'عالية': 'var(--l0)', 'متوسطة': 'var(--l1)', 'منخفضة': 'var(--l3)' };
+  function alertRecords() {
+    const A2 = D.alerts;
+    if (!A2) return activeAlerts.length ? `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>السبب</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>';
+    if (!A2.length) return `<p class="muted">${t('alert.none')}</p>`;
+    return A2.map((a) => `<div class="haz alert-row" style="margin-bottom:8px">
+      <div class="haz-head"><b>${esc(a.hazard)} – <span class="gov" data-g="${esc(a.gov_id)}" style="cursor:pointer">${esc(a.gov)}</span></b><span>${pill(a.level)}</span></div>
+      <p class="muted ltr" style="font-size:11px">${esc(a.id)}</p>
+      <p><b>${t('alert.reason')}</b> ${esc(a.reason)}</p>
+      <p><b>${t('alert.confidence')}</b> <span style="color:${CONF_COLOR[a.confidence] || 'inherit'};font-weight:700">${esc(a.confidence)}</span> <span class="muted">(${a.confidence_reasons.map(esc).join('؛ ')})</span></p>
+      <p><b>${t('alert.data_nature')}</b> ${esc(a.data_nature)} · <b>${t('alert.since')}</b> <span class="ltr">${esc(a.since.replace('T', ' '))}</span> · <b>${t('alert.valid_until')}</b> <span class="ltr">${esc(a.valid_until.replace('T', ' '))}</span></p>
+      <p><b>${t('alert.domains')}</b> ${a.domains.map(esc).join('، ')}</p>
+      <p><b>${t('alert.review')}</b> ${esc(a.review)} · <b>${t('alert.recommendation')}</b> <span class="muted">${esc(a.recommendation_status)}</span></p></div>`).join('');
+  }
+
+  // ================================================================ المؤشرات
+  // كل مؤشر: منهجيته من config/indicator_registry.json، وقيمته وحالة تغطيته في كل محافظة،
+  // والعتبات التي تستخدمه، وتاريخه حيث يتوفر، وتنزيل CSV. غياب القيمة يظهر بسببه، لا كصفر.
+  const IR = A.indicator_registry || { indicators: {}, enums: {} };
+  const ENUM = (k, v) => ((IR.enums || {})[k] || {})[v] || v || '—';
+  const HIST_KEYS = ['spi3', 'spei3', 'sm_pct', 'vhi', 'asi'];
+  let curInd = null;
+  function indHazards(id) {
+    return ORDER.filter((k) => (C.hazards[k].levels || []).some((b) => (b.any || b.all || []).some((c) => c.ind === id)) ||
+      (C.hazards[k].forecast_rule && (C.hazards[k].forecast_rule.any || C.hazards[k].forecast_rule.all || []).some((c) => c.ind === id)));
+  }
+  function indCell(r, id) {
+    // يرجع {value, state}؛ state مفتاح ثابت يُترجم عند العرض، مع سبب صريح لكل غياب
+    if (r.skipped) return { value: null, state: 'skipped' };
+    const hzs = indHazards(id).concat((IR.indicators[id] || {}).hazards || []);
+    for (const k of hzs) {
+      const z = hz(r, k);
+      if (!Object.keys(z).length) continue;
+      if (z.out_of_season) return { value: null, state: 'out_of_season' };
+      if (z.no_data) return { value: null, state: C.hazards[k].type === 'manual' ? 'no_report' : 'missing' };
+      const v = (z.indicators || {})[id];
+      if (v !== undefined && v !== null) return { value: v, state: z.stale_data ? 'stale' : 'ok' };
+      if (z.indicators && id in z.indicators) return { value: null, state: 'no_value' };
+    }
+    return { value: null, state: 'not_computed' };
+  }
+  const STATE_BG = { ok: '', stale: '#fff4e5', missing: '#fdecea' };
+  function csvOf(id) {
+    const m = IR.indicators[id] || {};
+    const safe = (s) => (/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s);  // منع حقن الصيغ في Excel
+    const q = (s) => `"${safe(String(s ?? '')).replace(/"/g, '""')}"`;
+    const head = [`# indicator=${id}`, `# name_ar=${m.name_ar || ''}`, `# unit=${m.unit || ''}`, `# source=${m.source || ''}`,
+      `# validation_status=${m.validation_status || ''}`, `# generated=${D.generated}`].join('\n');
+    const rows = D.results.map((r) => { const c = indCell(r, id); return [r.id, r.name, c.value ?? '', c.state, t('state.' + c.state)].map(q).join(','); });
+    return '﻿' + head + '\ngov_id,gov,value,state,state_label\n' + rows.join('\n') + '\n';
+  }
+  V.indicators = () => {
+    const ids = Object.keys(IR.indicators || {});
+    if (!ids.length) { $('view').innerHTML = `<section class="card"><p class="muted">${t('ind.registry_missing')}</p></section>`; return; }
+    if (!curInd || !IR.indicators[curInd]) curInd = ids.includes('spi3') ? 'spi3' : ids[0];
+    const m = IR.indicators[curInd];
+    const opts = ids.map((id) => `<option value="${esc(id)}" ${id === curInd ? 'selected' : ''}>${esc(IR.indicators[id].name_ar)} (${esc(id)})</option>`).join('');
+    const rules = indHazards(curInd).map((k) => {
+      const H = C.hazards[k];
+      const ls = (H.levels || []).flatMap((b) => (b.any || b.all || []).filter((c) => c.ind === curInd).map((c) =>
+        `<li>${pill(b.level)} <span class="ltr">${esc(c.op)} ${esc(c.value)}</span>${c.validation === 'exploratory' ? ` <span class="tag">${t('ind.exploratory')}</span>` : ''}${c.fallback_for ? ` <span class="muted">${t('ind.fallback')}</span>` : ''}</li>`));
+      return `<p><b>${esc(H.name)}</b></p><ul>${ls.join('') || `<li class="muted">${t('ind.context_only')}</li>`}</ul>`;
+    }).join('') || `<p class="muted">${t('ind.no_rules')}</p>`;
+    const rows = D.results.map((r) => { const c = indCell(r, curInd);
+      return `<tr style="background:${STATE_BG[c.state] || '#f7f7f7'}"><td class="gov" data-g="${r.id}" style="cursor:pointer">${esc(r.name)}</td><td class="ltr"><b>${fmt(c.value)}</b></td><td>${esc(t('state.' + c.state))}</td></tr>`; }).join('');
+    const counts = {}; D.results.forEach((r) => { const s = t('state.' + indCell(r, curInd).state); counts[s] = (counts[s] || 0) + 1; });
+    const r0 = byId[gov];
+    const hist = HIST_KEYS.includes(curInd) ? (hz(r0, 'drought').history || []) : [];
+    const histHtml = hist.length ? `<h3>${esc(t('ind.history_title', { n: hist.length, gov: r0.name }))}</h3><table><tr><th>${t('ind.col_month')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_drought_level')}</th></tr>${hist.slice().reverse().map((h) => `<tr><td class="ltr">${esc(h.m)}</td><td class="ltr">${fmt(h[curInd])}</td><td>${pill(h.level)}</td></tr>`).join('')}</table>` : '';
+    $('view').innerHTML = `<div class="grid two">
+      <section class="card"><h2>${t('ind.title')}</h2>
+        <p><select id="indsel" style="max-width:100%">${opts}</select></p>
+        <h3>${esc(m.name_ar)}</h3><p class="muted ltr">${esc(m.name_en || '')}</p>
+        <p>${esc(m.definition_ar || '')}</p>
+        <table>
+          <tr><th>${t('ind.unit')}</th><td>${esc(m.unit || '—')}</td></tr>
+          <tr><th>${t('ind.data_nature')}</th><td>${esc(ENUM('data_nature', m.data_nature))}</td></tr>
+          <tr><th>${t('ind.source')}</th><td>${esc(m.source || '—')}</td></tr>
+          <tr><th>${t('ind.method')}</th><td>${esc(m.method_ar || '—')}</td></tr>
+          <tr><th>${t('ind.resolution')}</th><td>${esc(m.spatial_resolution || '—')} · ${esc(m.temporal_resolution || '—')}</td></tr>
+          <tr><th>${t('ind.latency')}</th><td>${esc(m.latency || '—')}</td></tr>
+          <tr><th>${t('ind.validity')}</th><td>${esc(m.validity_limits_ar || '—')}</td></tr>
+          <tr><th>${t('ind.threshold_method')}</th><td>${esc(m.threshold_method_ar || '—')}</td></tr>
+          <tr><th>${t('ind.validation')}</th><td>${esc(ENUM('validation_status', m.validation_status))}</td></tr>
+          <tr><th>${t('ind.suitability')}</th><td>${esc(ENUM('alert_suitability', m.alert_suitability))}</td></tr>
+          <tr><th>${t('ind.domains')}</th><td>${(m.agricultural_domain || []).map(esc).join('، ')}</td></tr>
+          <tr><th>${t('ind.code')}</th><td class="ltr"><code>${esc(m.code_ref || '')}</code></td></tr>
+        </table>
+        <h3>${t('ind.rules_title')}</h3>${rules}</section>
+      <section class="card"><h2>${t('ind.values_title')}</h2>
+        <p class="muted">${Object.entries(counts).map(([s, n]) => `${esc(s)}: <b>${n}</b>`).join(' · ')}</p>
+        <p><button id="inddl">${t('ind.download')}</button> <span class="muted">${t('ind.download_note')}</span></p>
+        <table><tr><th>${t('ind.col_gov')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_state')}</th></tr>${rows}</table>${histHtml}</section></div>`;
+    $('indsel').addEventListener('change', (e) => { curInd = e.target.value; V.indicators(); bindGov(); });
+    $('inddl').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csvOf(curInd)], { type: 'text/csv;charset=utf-8' }));
+      a.download = `iq-agews_${curInd}_${D.generated.slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    bindGov();
+  };
+
   V.alerts = () => {
     const log = D.alerts_log || [];
     $('view').innerHTML = `<div class="grid two">
       <section class="card"><h2>الإنذارات النشطة (${activeAlerts.length})</h2>
-        ${activeAlerts.length ? `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>السبب</th></tr>${activeAlerts.map((a) => `<tr class="alert-row"><td>${pill(a.z.level)}${a.z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</td><td>${esc(C.hazards[a.k].name)}</td><td class="gov" data-g="${a.r.id}" style="cursor:pointer">${esc(a.r.name)}</td><td class="muted">${esc(a.z.reason)}</td></tr>`).join('')}</table>` : '<p class="muted">لا إنذارات فوق المستوى العادي.</p>'}
+        ${alertRecords()}
         <h3>تنبيهات CAP 1.2 (حالة Test)</h3><p>${D.cap_files.length ? D.cap_files.map((f) => `<a class="ltr" href="cap/${encodeURIComponent(f)}">${esc(f)}</a>`).join('<br>') : '<span class="muted">لا يوجد (تصدر لمستوى "إنذار" فأعلى).</span>'}</p>
-        <p class="muted">كل مستوى رسمي يحتاج تأكيد لجنة التفعيل خلال 48 ساعة.</p></section>
+        <p class="muted">مستوى "إنذار" فأعلى يحتاج تأكيد لجنة التفعيل خلال المهلة المحددة في البروتوكول.</p></section>
       <section class="card"><h2>سجل تغيّر الإنذارات</h2>
-        ${log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة بعد. يُحدَّث السجل مع كل تشغيل.</p>'}</section></div>`;
+        ${log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.slice(0, 60).map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة بعد. يُحدَّث السجل مع كل تشغيل.</p>'}</section></div>${tasksCard()}`;
     bindGov();
+  };
+
+  V.performance = () => {
+    const PF = D.performance;
+    if (!PF) { $('view').innerHTML = '<section class="card"><p class="muted">لم تُحسب مؤشرات الأداء في هذا التشغيل.</p></section>'; return; }
+    const rp = (v) => (v == null ? '<span class="muted">لم يقع</span>' : `${v}`);
+    const tgt = (hz, k) => { const t = (C.hazards[hz].calibration || {}).targets_return_period_years; return t ? `<span class="muted ltr">(${t[k][0]}–${t[k][1]})</span>` : ''; };
+    const inT = (hz, k, v) => { const t = (C.hazards[hz].calibration || {}).targets_return_period_years; if (!t) return ''; const ok = v != null && v >= t[k][0] && v <= t[k][1]; return ok ? '' : ' style="background:#fff4e5"'; };
+    const hindTable = (hz) => {
+      const H = PF.hindcast[hz]; if (!H || !H.rows.length) return '<p class="muted">لا بيانات كافية.</p>';
+      const head = `<tr><th>المحافظة</th>${['1', '2', '3'].map((k) => `<th>فترة عودة ${lvlName(+k)} ${tgt(hz, k)}</th>`).join('')}<th>أيام في السنة (م/إ/ت)</th></tr>`;
+      return `<table>${head}${H.rows.map((r) => `<tr><td>${esc(r.gov)}</td>${['1', '2', '3'].map((k) => `<td${inT(hz, k, r.return_period[k])}>${rp(r.return_period[k])}</td>`).join('')}<td class="ltr">${['1', '2', '3'].map((k) => r.days_per_year[k]).join(' / ')}</td></tr>`).join('')}</table>
+        <p class="muted">متوسط فترات العودة: ${['1', '2', '3'].map((k) => H.avg_return_period[k]).join(' / ')} سنة. الخلايا المظللة خارج الأهداف.${C.hazards[hz].calibration ? ` معايَر في ${esc(C.hazards[hz].calibration.date)} (ضمن الأهداف ${esc(C.hazards[hz].calibration.inside_targets)}).` : ''}</p>`;
+    };
+    const dr = PF.drought;
+    const S = PF.seasonal;
+    const feeds = PF.feeds.rows;
+    const lagCls = (d) => (d == null ? '' : d > 45 ? ' style="background:#fdecea"' : d > 10 ? ' style="background:#fff4e5"' : '');
+    const pct = (v) => (v == null ? '—' : `${Math.round(100 * v)}%`);
+    const FS = PF.forecast_skill;
+    const contTable = (head, rows) => `<table><tr><th>${head}</th><th>${t('perf.hits')}</th><th>${t('perf.misses')}</th><th>${t('perf.false_alarms')}</th><th>${t('perf.pod')}</th><th>${t('perf.far')}</th><th>CSI</th></tr>${rows.map(([n, c]) => `<tr><td>${n}</td><td>${c.hits ?? c.tp}</td><td>${c.misses ?? c.fn}</td><td>${c.false_alarms ?? c.fp}</td><td class="ltr">${pct(c.pod)}</td><td class="ltr">${pct(c.far)}</td><td class="ltr">${fmt(c.csi)}</td></tr>`).join('')}</table>`;
+    const skill = !FS ? '<p class="muted">لم تُحسب بعد: <code>python3 verify_forecasts.py</code>.</p>' : `
+        <table><tr><th>${t('perf.lead_days')}</th><th>${t('perf.tmax_bias')}</th><th>${t('perf.mae')}</th><th>${t('perf.tmin_bias')}</th><th>${t('perf.mae')}</th></tr>${Object.entries(FS.pooled.leads).map(([k, L]) => `<tr><td>${k}</td><td class="ltr">${fmt(L.tmax.bias)}</td><td class="ltr">${fmt(L.tmax.mae)}</td><td class="ltr">${fmt(L.tmin.bias)}</td><td class="ltr">${fmt(L.tmin.mae)}</td></tr>`).join('')}</table>
+        <h3>${t('perf.heat_rule_title')}</h3>${contTable(t('perf.level_or_above'), ['1', '2', '3'].map((k) => [lvlName(+k), FS.pooled.heat_level[k]]))}
+        ${FS.bias_trial ? `<h3>برد الشتاء النادر (نافذة 7 أيام، بعد ${esc(FS.bias_trial.split)})</h3>${contTable(t('perf.forecast'), [[t('perf.raw'), FS.bias_trial.raw.winter_cold['1']], [t('perf.corrected_used'), FS.bias_trial.operational.winter_cold['1']]])}<p class="muted">${t('perf.winter_note')}</p>` : ''}
+        <h3>${t('perf.frost_day_title')}</h3>${contTable(t('perf.lead_days'), ['1', '3', '5', '7'].map((k) => [k, FS.pooled.leads[k].frost]))}
+        <p class="muted">${FS.governorates_n} محافظة، توقعات صادرة منذ شباط 2024. المرجع ERA5-Land، وهو إعادة تحليل لا محطات. الأفق المختبر 7 أيام، والمنظومة تستخدم 16. مهارة الغبار والفيضان والموسمي غير مقيسة.</p>`;
+    $('view').innerHTML = `<section class="card" style="margin-bottom:18px"><h2>${t('perf.read_title')}</h2>
+        <p>أربعة أشياء مختلفة: <b>1) مهارة توقع حقيقية</b> بتوقعات صدرت فعلاً. <b>2) كشف أحداث تاريخية</b> (مواسم الجفاف)، داخل عينة المعايرة. <b>3) تقييم العتبات على السجل</b>: كم مرة تُتجاوز، لا دقة توقع. <b>4) جودة تغذية البيانات.</b></p></section>
+      <section class="card" style="margin-bottom:18px"><h2>${t('perf.s1')}</h2>${skill}</section>
+      <div class="grid two">
+      <section class="card"><h2>${t('perf.s2')}</h2>
+        <p>التقاط المواسم المرجعية بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} محافظة × موسم). <b>ليست دقة تنبؤ</b>: العتبات عُويرت على السجل نفسه.</p>
+        ${dr.contingency && dr.contingency.all ? contTable(t('perf.period'), [[t('perf.all_record'), dr.contingency.all], [t('perf.to_2010'), dr.contingency.to_2010], [t('perf.from_2010'), dr.contingency.from_2010]]) : ''}
+        ${PF.drought_independent ? `<h3>مقابل دراسة محطات مستقلة (${PF.drought_independent.window.join('–')})</h3>${contTable(t('perf.unit'), [[t('perf.gov_season'), PF.drought_independent.by_gov], [t('perf.national_half'), PF.drought_independent.national]])}
+          <p class="muted ltr">${esc(PF.drought_independent.citation)}</p><p class="muted">القائمة من SPI-12 في 27 محطة. القائمة نفسها لم تُستخدم في المعايرة، لكن 4 من سنواتها السبع (2000 و2008 و2009 و2022) مشتركة مع مواسم المعايرة. من الثلاث الباقية التُقطت 2012 و2018 وفاتت 2010. جفاف مطري وطني، فلا يُنتظر تطابق تام مع الجفاف الزراعي في كل محافظة.</p>` : ''}
+        <table><tr><th>المحافظة</th><th>فترات العودة م/إ/ت</th><th>الالتقاط</th><th>مواسم غير مرجعية بلغت "إنذار"</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
+        <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فنسبة الإنذار الكاذب هنا حدّ أعلى، لا تقدير نهائي.</p>
+        <h2>اتفاق ERA5-Land (نقطة المركز) مع CHIRPS (الأراضي الزراعية)</h2>
+        ${(() => { const rows = D.results.filter((r) => hz(r, 'drought').chirps).map((r) => { const c = hz(r, 'drought').chirps, g = c.agreement || {};
+            return `<tr><td>${esc(r.name)}</td><td class="ltr">${fmt(g.r)}</td><td class="ltr">${g.drought_agreement == null ? '—' : Math.round(100 * g.drought_agreement) + '%'}</td><td class="ltr">${esc(c.month)}: ${fmt(c.spi3)} / ${fmt(c.spi3_era5)}</td></tr>`; }).join('');
+          return rows ? `<table><tr><th>المحافظة</th><th>ارتباط SPI-3</th><th>اتفاق أشهر الجفاف</th><th>آخر شهر CHIRPS: SPI-3 CHIRPS / ERA5-Land</th></tr>${rows}</table>
+            <p class="muted">اتفاق الجفاف: نسبة الأشهر التي يتفق فيها المصدران على SPI-3 ≤ −1 من أشهر الجفاف في أيٍّ منهما. CHIRPS متأخر نحو شهرين ونصف، فيدخل ثقة الإنذار ولا يرفع المستوى.</p>` : '<p class="muted">لا سلاسل CHIRPS مخزنة بعد.</p>'; })()}
+        <h2>التوقع الموسمي: التحقق</h2>
+        ${S.n ? `<p>نسبة الإصابة في الفئة (أدنى/ضمن/أعلى من المعتاد): <b>${S.hit_rate}%</b> من ${S.n} توقعاً (الصدفة ${S.chance_pct}%).</p>` : '<p class="muted">لا توقعات مكتملة التحقق بعد.</p>'}
+        <p class="muted">يُحفظ كل توقع يصدر، ويُقارن بهطول ERA5 حين تكتمل أشهره الثلاثة. بانتظار التحقق: ${S.pending}. لا تتوفر أرشيفات hindcast لـ SEAS5 في المصادر المفتوحة المستخدمة، لذلك تتراكم المهارة من الآن.</p></section>
+      <section class="card"><h2>${t('perf.s3')}</h2><h2>الحر: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('heat')}
+        <h2>الصقيع: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('frost')}
+        <p class="muted">الشتاء بندرة البرد محلياً، وأشهر الإزهار بعتبات مطلقة. متاح فقط حيث يوجد أرشيف ERA5-Land (الحرارة الصغرى).</p>
+        <h2>الإجهاد الحراري للماشية: تكرار تجاوز العتبات في ERA5-Land</h2>${hindTable('livestock_heat')}
+        <h2>الغبار: تكرار تجاوز العتبات في أرشيف CAMS Global</h2>${hindTable('dust')}
+        <p class="muted">سجل قصير (منذ آب 2022)، فالمعايرة بأيام الإنذار في السنة (الهدف 40 و10 و3)، لا بفترات العودة.</p>
+        <h2>الفيضان: تكرار تجاوز العتبات في GloFAS</h2>${hindTable('flood')}
+        <p class="muted">لكل يوم تُستخدم الأيام التالية من إعادة التحليل بدل التوقع، وتُطبَّق القواعد نفسها. يقيس تكرار الإطلاق فقط. GloFAS لا يمثّل تشغيل السدود ولا السحب للري. THI يحتاج أرشيف ERA5-Land بالرطوبة.</p></section></div>
+      <section class="card" style="margin-top:18px"><h2>${t('perf.s4')}</h2>
+        <p>أسوأ تأخر لكل مصدر: ${Object.entries(PF.feeds.worst_lag_days).map(([s, d]) => `${esc(s)} <b>${d}</b> يوماً`).join(' · ') || '—'}</p>
+        <details><summary>التفاصيل (${feeds.length})</summary><table><tr><th>المحافظة</th><th>المصدر</th><th>آخر تاريخ</th><th>التأخر (أيام)</th><th>الحالة</th></tr>${feeds.map((f) => `<tr><td>${esc(f.gov)}</td><td>${esc(f.source)}</td><td class="ltr">${esc(f.last || '—')}</td><td${lagCls(f.lag_days)}>${f.lag_days ?? '—'}</td><td>${esc(f.state || '')}</td></tr>`).join('')}</table></details></section>`;
   };
 
   V.reports = () => {
     const r = byId[gov];
     const q = D.quality_issues || [];
     $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${pill(r.overall)}</h2>
+      <section class="card"><h2>تقرير محافظة ${esc(r.name)} – ${esc(A.zones[r.zone])} ${overallPill(r)}${covTag(r)}</h2>
         ${ORDER.map((k) => hazardCard(r, k)).join('')}
+        ${dataStatusTable(r)}
         ${Object.keys(r.manual || {}).length ? `<h3>الإدخالات المعتمدة</h3><table><tr><th>المؤشر</th><th>القيمة</th><th>التاريخ</th><th>المصدر</th><th>المُدخِل</th></tr>${Object.entries(r.manual).map(([k, v]) => `<tr><td>${esc(C.indicators[k].label)}</td><td>${fmt(v.value)}</td><td class="ltr">${esc(v.date)}</td><td>${esc(v.source)}</td><td>${esc(v.reporter)}</td></tr>`).join('')}</table>` : ''}
         <p><a href="bulletin.html">النشرة الوطنية القابلة للطباعة</a> · <a href="observations_template.csv" download>قالب الإدخال اليدوي</a></p></section>
       <section class="card"><h2>العتبات المستخدمة</h2>
         <p class="muted">من <code>config/hazards.json</code>، وتُعدَّل دون برمجة.</p>
         ${ORDER.map((k) => { const H = C.hazards[k]; if (!H.levels) return `<details><summary>${esc(H.name)}</summary><p class="muted">${esc(H._note || '')}</p></details>`;
-          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? 'أيٌّ من' : 'كلٌّ من'}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>`).join('، ')}</li>`).join('');
+          const lines = H.levels.map((b) => `<li>${pill(b.level)} ${b.any ? 'أيٌّ من' : 'كلٌّ من'}: ${(b.any || b.all).map((c) => `${esc(C.indicators[c.ind].label)} <span class="ltr">${c.op} ${c.value}</span>${c.validation === 'exploratory' ? ' <span class="tag">استكشافي – لا يرفع المستوى</span>' : ''}`).join('، ')}</li>`).join('');
           return `<details><summary>${esc(H.name)}</summary><ul>${lines}</ul>${H.persistence_months ? `<p class="muted">شرط الاستمرار (أشهر): ${['1', '2', '3'].map((x) => H.persistence_months[x]).join('/')}</p>` : ''}</details>`; }).join('')}
+        <h3>بروتوكولات الإجراء</h3><p class="muted">من <code>config/protocols.json</code>. ${esc(P.status || '')}</p>
+        ${ORDER.filter((k) => P.hazards[k]).map((k) => `<details><summary>${esc(C.hazards[k].name)}</summary>${['1', '2', '3'].map((l) => `<p>${pill(+l)}</p><ul>${protoActs(k, l).map(actLi).join('')}</ul>`).join('')}${(P.hazards[k].stand_down || []).length ? `<p><b>عند انتهاء الخطر:</b></p><ul>${P.hazards[k].stand_down.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</details>`).join('')}
         <h3>جودة البيانات</h3>${q.length ? `<ul>${q.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="muted">لا ملاحظات على الإدخالات.</p>'}
         <h3>منصات مرجعية مرتبطة</h3><ul class="muted">
           <li><a href="https://www.fao.org/giews/earthobservation/country/index.jsp?code=IRQ&lang=en" target="_blank" rel="noopener">FAO GIEWS – مؤشرات العراق (ASIS)</a> – أرشيفها مستورد في المنصة</li>
@@ -441,7 +710,7 @@
   function render() {
     maps.forEach((m) => m.remove()); maps = [];
     const v = (location.hash || '#overview').slice(1);
-    const view = V[v] ? v : 'overview';
+    const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'overview';
     tabs(view);
     $('toolbar-note').textContent = ['overview', 'alerts', 'sources'].includes(view) ? '' : 'الرسوم التفصيلية تخص المحافظة المختارة. يمكن اختيارها أيضاً بالنقر على الخريطة أو الجدول.';
     V[view]();

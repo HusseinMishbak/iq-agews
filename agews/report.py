@@ -5,10 +5,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from . import alerts as AL
+from . import protocols
+
 ASSETS = Path(__file__).resolve().parent / "assets"
-HAZ_ORDER = ["drought", "heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
-CAP_CATEGORY = {"drought": "Env", "heat": "Met", "dust": "Met", "flood": "Met",
+HAZ_ORDER = ["drought", "heat", "frost", "livestock_heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
+CAP_CATEGORY = {"drought": "Env", "heat": "Met", "frost": "Met", "livestock_heat": "Met", "dust": "Met", "flood": "Met",
                 "salinity": "Env", "pests": "Env", "animal_disease": "Health", "health": "Health"}
+
+
+def hazard_order(cfg):
+    """ترتيب العرض للمخاطر التشغيلية فقط؛ المخاطر المؤرشفة (operational=false) لا تظهر في اللوحة ولا CAP."""
+    return [k for k in HAZ_ORDER if k in cfg["hazards"] and cfg["hazards"][k].get("operational", True) is not False]
 
 
 def reason_text(h, cfg):
@@ -30,16 +38,27 @@ def build_cap(data, cfg, out):
         shutil.rmtree(cap_dir)
     cap_dir.mkdir(parents=True)
     sent = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+    tz = datetime.now(timezone.utc).astimezone().strftime("%z")
+    tz = tz[:3] + ":" + tz[3:]
+    rec = {(a["gov_id"], a["hazard_id"]): a for a in data.get("alerts", [])}
     files = []
     for r in data["results"]:
         for hz, h in r.get("hazards", {}).items():
             lvl = h.get("level")
-            if lvl is None or lvl < 2:
+            if lvl is None or lvl < 2 or hz not in hazard_order(cfg):
                 continue
             hname = cfg["hazards"][hz]["name"]
             lname = cfg["levels"][str(lvl)]["name"]
-            ident = f"IQ-AgEWS-{r['id']}-{hz}-{data['today']}"
-            actions = " | ".join(cfg["actions"].get(hz, {}).get(str(lvl), []))
+            a = rec.get((r["id"], hz), {})
+            ident = a.get("id") or f"IQ-AgEWS-{r['id']}-{hz}-{data['today']}"
+            certainty = AL.CAP_CERTAINTY.get(a.get("confidence"), "Possible")
+            expires = f"\n    <expires>{a['valid_until']}:00{tz}</expires>" if a.get("valid_until") else ""
+            params = "".join(f"\n    <parameter><valueName>{n}</valueName><value>{escape(str(v))}</value></parameter>"
+                             for n, v in (("confidence", a.get("confidence")), ("confidence_reasons", "؛ ".join(a.get("confidence_reasons", []))),
+                                          ("data_nature", a.get("data_nature")), ("review_status", a.get("review")),
+                                          ("recommendation_status", a.get("recommendation_status")),
+                                          ("agricultural_domains", "، ".join(a.get("domains", [])))) if v)
+            actions = protocols.instruction_text(cfg, hz, lvl)
             xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
   <identifier>{ident}</identifier>
@@ -55,10 +74,10 @@ def build_cap(data, cfg, out):
     <event>{escape(hname)}</event>
     <urgency>{'Immediate' if cfg['hazards'][hz]['type'] == 'forecast' else 'Expected'}</urgency>
     <severity>{cfg['levels'][str(lvl)]['cap_severity']}</severity>
-    <certainty>{'Likely' if lvl >= 3 else 'Possible'}</certainty>
+    <certainty>{certainty}</certainty>{expires}
     <headline>{escape(f"{lname}: {hname} – {r['name']}")}</headline>
     <description>{escape(reason_text(h, cfg))}</description>
-    <instruction>{escape(actions)}</instruction>
+    <instruction>{escape(actions)}</instruction>{params}
     <area>
       <areaDesc>{escape(r['name'])}</areaDesc>
       <circle>{r['lat']},{r['lon']} 40</circle>
@@ -72,10 +91,11 @@ def build_cap(data, cfg, out):
     return files
 
 
-def update_alert_log(data, cfg, keep=500):
+def update_alert_log(data, cfg, keep=500, store_dir=None):
     """سجل تشغيلي: يقارن المستويات الحالية بالتشغيل السابق ويسجّل كل تغيير
     (جديد، تصاعد، تراجع، انتهاء). وضع العرض --demo يُسجَّل في ملف منفصل حتى لا يختلط بالحقيقي."""
-    base = Path(__file__).resolve().parent.parent / "data"
+    base = Path(store_dir) if store_dir else Path(__file__).resolve().parent.parent / "data"
+    base.mkdir(parents=True, exist_ok=True)
     suffix = "_demo" if data.get("demo") else ""
     state_p, log_p = base / f"alerts_state{suffix}.json", base / f"alerts_log{suffix}.json"
     prev = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
@@ -102,17 +122,30 @@ def update_alert_log(data, cfg, keep=500):
     return log[::-1]
 
 
-def build(data, cfg, gcfg, out):
+def build(data, cfg, gcfg, out, status_paths=(), store_dir=None):
+    """store_dir: مجلد حالة التشغيل (سجل الإنذارات والمهام). الافتراضي data/؛ الاختبارات تمرر مجلداً مؤقتاً."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for r in data["results"]:
         for hz, h in r.get("hazards", {}).items():
             if h.get("level") is not None:
                 h["reason"] = reason_text(h, cfg)
+    data["alerts_log"] = update_alert_log(data, cfg, store_dir=store_dir)
+    tasks = []
+    if "protocols" in cfg:
+        tasks, k, issues = protocols.update(data, cfg, status_paths, store_dir=store_dir)
+        # اللوحة تعرض المهام القائمة وآخر 200 مهمة مغلقة فقط
+        data["action_tasks"] = [t for t in tasks if t["closed"] is None] + [t for t in tasks if t["closed"]][-200:]
+        data["action_kpis"], data["action_issues"] = k, issues
+    reg_p = Path(__file__).resolve().parent.parent / "config" / "indicator_registry.json"
+    reg_full = json.loads(reg_p.read_text("utf-8")) if reg_p.exists() else {}
+    registry = reg_full.get("indicators", {})
+    data["alerts"] = AL.build(data, cfg, registry, tasks, store_dir)
     data["cap_files"] = build_cap(data, cfg, out)
-    data["alerts_log"] = update_alert_log(data, cfg)
-    payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": HAZ_ORDER,
-               "source_registry": data.get("source_registry", {})}
+    payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": hazard_order(cfg),
+               "source_registry": data.get("source_registry", {}), "indicator_registry": reg_full,
+               # ملفات الترجمة المركزية؛ لغة ناقصة (_complete=false) تبقى غير مفعّلة في الواجهة
+               "i18n": {f.stem: json.loads(f.read_text("utf-8")) for f in sorted((ASSETS / "i18n").glob("*.json"))}}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
@@ -123,7 +156,10 @@ def build(data, cfg, gcfg, out):
             for ref in ("style.css", "data.js", "boundaries.js", "app.js"):
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
-    bnd = Path(__file__).resolve().parent.parent / "data" / "external" / "boundaries.geojson"
+    root = Path(__file__).resolve().parent.parent
+    bnd = root / "data" / "external" / "boundaries.geojson"  # حدود رسمية محلية إن وُجدت
+    if not bnd.exists():
+        bnd = root / "config" / "boundaries" / "irq_adm1.geojson"  # geoBoundaries (CC0)
     if bnd.exists():
         (out / "boundaries.js").write_text("window.AGEWS_BOUNDARIES = " + bnd.read_text("utf-8") + ";\n", "utf-8")
     else:
@@ -133,6 +169,7 @@ def build(data, cfg, gcfg, out):
         "observations_template.csv",
         "station_registry_template.csv",
         "station_observations_template.csv",
+        "action_status_template.csv",
     ):
         tmpl = inputs_dir / template_name
         if tmpl.exists():

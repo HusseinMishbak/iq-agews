@@ -21,6 +21,10 @@ def check(cond, ind, labels):
     ev = {"ind": cond["ind"], "label": label, "value": v, "rule": f"{cond['op']} {cond['value']}", "met": met}
     if cond.get("note"):
         ev["note"] = cond["note"]
+    # عتبة استكشافية غير متحقق منها علمياً: تُحسب وتُعرض نتيجتها، لكنها لا ترفع المستوى
+    if cond.get("validation") == "exploratory":
+        ev["met"], ev["exploratory"], ev["exploratory_met"] = False, True, met
+        return False, ev
     return met, ev
 
 

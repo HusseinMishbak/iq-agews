@@ -1,0 +1,1753 @@
+{
+  "schema_version": 1,
+  "title_ar": "سجل مصادر البيانات الزراعية الموحد – IQ-AgEWS",
+  "title_en": "Agricultural Data Source Registry – IQ-AgEWS",
+  "policy_ar": "يصف هذا السجل ما ثبت فعلياً بالاختبار. الحقول last_successful_fetch وlast_data_timestamp وquality_status وavailability_status حقول تشغيلية تُملأ من آخر فحص (probe_sources.py → data/source_probe.json) ولا تُكتب يدوياً. HTTP 200 لا يعني جودة البيانات. لا يدخل مصدر في التشغيل إلا بعد اختبار التغطية والتحديث والترخيص والملاءمة الزراعية.",
+  "probe_point": {
+    "name": "بغداد",
+    "latitude": 33.31,
+    "longitude": 44.36
+  },
+  "required_fields": [
+    "source_id",
+    "source_name",
+    "provider",
+    "source_category",
+    "agricultural_domain",
+    "hazards_supported",
+    "variables",
+    "data_format",
+    "api_endpoint",
+    "documentation_url",
+    "authentication_required",
+    "authentication_method",
+    "license",
+    "attribution",
+    "spatial_resolution",
+    "temporal_resolution",
+    "coverage",
+    "units",
+    "scaling_factor",
+    "nodata_values",
+    "update_frequency",
+    "expected_latency",
+    "last_successful_fetch",
+    "last_data_timestamp",
+    "quality_status",
+    "availability_status",
+    "operational_status",
+    "alert_eligible",
+    "limitations",
+    "contact_or_owner"
+  ],
+  "runtime_fields": [
+    "last_successful_fetch",
+    "last_data_timestamp",
+    "quality_status",
+    "availability_status"
+  ],
+  "enums": {
+    "catalog_status": {
+      "available_tested": "متاح ومختبر",
+      "needs_verification": "يحتاج إلى تحقق",
+      "requires_auth": "يتطلب مصادقة",
+      "requires_agreement": "يتطلب اتفاقاً مؤسسياً",
+      "unavailable": "غير متاح",
+      "experimental": "تجريبي",
+      "not_valid": "غير صالح حالياً"
+    },
+    "operational_status": {
+      "operational_prototype": "مستخدم في النموذج الأولي",
+      "candidate": "مرشح للتكامل",
+      "context": "سياق فقط",
+      "reference": "مرجع جغرافي",
+      "catalog_only": "فهرس فقط",
+      "needs_verification": "يحتاج إلى تحقق",
+      "pending_agreement": "بانتظار اتفاق",
+      "unavailable": "غير متاح"
+    }
+  },
+  "excluded_out_of_scope": [
+    {
+      "source_id": "moh_dhis2",
+      "reason_ar": "الصحة البشرية خارج النطاق الزراعي"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "om_era5_archive",
+      "source_name": "ERA5 اليومي (أرشيف إعادة التحليل)",
+      "provider": "ECMWF/C3S عبر Open-Meteo",
+      "source_category": "global_reanalysis",
+      "agricultural_domain": [
+        "crops",
+        "rangeland",
+        "soil_land"
+      ],
+      "hazards_supported": [
+        "drought",
+        "heat"
+      ],
+      "variables": [
+        "precipitation_sum",
+        "et0_fao_evapotranspiration",
+        "temperature_2m_max",
+        "soil_moisture_0_to_7cm_mean"
+      ],
+      "data_format": "JSON (REST)",
+      "api_endpoint": "https://archive-api.open-meteo.com/v1/archive",
+      "documentation_url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد؛ واجهة Open-Meteo: CC BY 4.0",
+      "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) + Contains modified Copernicus information",
+      "spatial_resolution": "0.25° (~28 كم)، نقطة واحدة لكل محافظة",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي، 1940–الآن",
+      "units": {
+        "precipitation_sum": "mm",
+        "et0_fao_evapotranspiration": "mm",
+        "temperature_2m_max": "°C",
+        "soil_moisture_0_to_7cm_mean": "m³/m³"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "~5 أيام",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": true,
+      "limitations": "واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus. نقطة واحدة لا تمثل الأراضي الزراعية للمحافظة. يبقى مصدراً احتياطياً حين لا يتوفر مفتاح CDS (era5_source=auto).",
+      "contact_or_owner": "ECMWF / Open-Meteo",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "أساس SPI/SPEI ورطوبة التربة ومناخ الحرارة: الجفاف الزراعي والإجهاد الحراري.",
+      "probe": {
+        "kind": "open_meteo",
+        "url": "https://archive-api.open-meteo.com/v1/archive",
+        "block": "daily",
+        "params": {
+          "latitude": 33.31,
+          "longitude": 44.36,
+          "start_date": "{d-12}",
+          "end_date": "{d-6}",
+          "daily": "precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max,soil_moisture_0_to_7cm_mean",
+          "models": "era5",
+          "timezone": "Asia/Baghdad"
+        },
+        "variables": [
+          "precipitation_sum",
+          "et0_fao_evapotranspiration",
+          "temperature_2m_max",
+          "soil_moisture_0_to_7cm_mean"
+        ],
+        "max_missing": 0.2
+      }
+    },
+    {
+      "source_id": "om_era5_land",
+      "source_name": "ERA5-Land اليومي",
+      "provider": "ECMWF/C3S عبر Open-Meteo",
+      "source_category": "global_reanalysis",
+      "agricultural_domain": [
+        "soil_land",
+        "crops"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "soil_moisture_0_to_7cm_mean",
+        "soil_moisture_7_to_28cm_mean",
+        "soil_moisture_28_to_100cm_mean"
+      ],
+      "data_format": "JSON (REST)",
+      "api_endpoint": "https://archive-api.open-meteo.com/v1/archive",
+      "documentation_url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد",
+      "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) + Contains modified Copernicus information",
+      "spatial_resolution": "0.1° (~11 كم)",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي، 1950–الآن",
+      "units": {
+        "soil_moisture_*": "m³/m³"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "~5 أيام",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus. غير مستخدم بعد؛ طبقات أعمق تمثل منطقة الجذور أفضل من 0–7 سم.",
+      "contact_or_owner": "ECMWF / Open-Meteo",
+      "catalog_status": "needs_verification",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "رطوبة منطقة الجذور (7–100 سم) أنسب للجفاف الزراعي من الطبقة السطحية.",
+      "probe": {
+        "kind": "open_meteo",
+        "url": "https://archive-api.open-meteo.com/v1/archive",
+        "block": "daily",
+        "params": {
+          "latitude": 33.31,
+          "longitude": 44.36,
+          "start_date": "{d-12}",
+          "end_date": "{d-6}",
+          "daily": "soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean,soil_moisture_28_to_100cm_mean",
+          "models": "era5_land",
+          "timezone": "Asia/Baghdad"
+        },
+        "variables": [
+          "soil_moisture_0_to_7cm_mean",
+          "soil_moisture_7_to_28cm_mean",
+          "soil_moisture_28_to_100cm_mean"
+        ],
+        "max_missing": 0.2
+      }
+    },
+    {
+      "source_id": "om_glofas",
+      "source_name": "GloFAS – تصريف الأنهار (تاريخي وتوقع 30 يوماً)",
+      "provider": "Copernicus EMS عبر Open-Meteo",
+      "source_category": "global_hydrology",
+      "agricultural_domain": [
+        "irrigation_water",
+        "crops",
+        "soil_land"
+      ],
+      "hazards_supported": [
+        "drought",
+        "flood"
+      ],
+      "variables": [
+        "river_discharge"
+      ],
+      "data_format": "JSON (REST)",
+      "api_endpoint": "https://flood-api.open-meteo.com/v1/flood",
+      "documentation_url": "https://open-meteo.com/en/docs/flood-api",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد",
+      "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) + Contains modified Copernicus information",
+      "spatial_resolution": "0.05° (~5 كم)، خلية المجرى الرئيس",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي؛ السلسلة المخزنة فارغة 1991–1996",
+      "units": {
+        "river_discharge": "m³/s"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "يومي (محاكاة + توقع)",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": true,
+      "limitations": "واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus. محاكاة لا تمثل تشغيل السدود ولا السحب للري.",
+      "contact_or_owner": "Copernicus EMS / Open-Meteo",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "شح التصريف لمياه الري، وذروات الفيضان على الأراضي الزراعية.",
+      "probe": {
+        "kind": "open_meteo",
+        "url": "https://flood-api.open-meteo.com/v1/flood",
+        "block": "daily",
+        "params": {
+          "latitude": 33.3,
+          "longitude": 44.4,
+          "daily": "river_discharge",
+          "past_days": 5,
+          "forecast_days": 10
+        },
+        "variables": [
+          "river_discharge"
+        ]
+      }
+    },
+    {
+      "source_id": "om_forecast",
+      "source_name": "توقع الطقس 16 يوماً",
+      "provider": "ECMWF/NOAA/DWD (best_match) عبر Open-Meteo",
+      "source_category": "global_forecast",
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "hazards_supported": [
+        "heat",
+        "frost",
+        "livestock_heat"
+      ],
+      "variables": [
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "precipitation_sum",
+        "relative_humidity_2m_min"
+      ],
+      "data_format": "JSON (REST)",
+      "api_endpoint": "https://api.open-meteo.com/v1/forecast",
+      "documentation_url": "https://open-meteo.com/en/docs",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CC BY 4.0 (Open-Meteo)؛ شروط النماذج المصدرية",
+      "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) + Contains modified Copernicus information",
+      "spatial_resolution": "حسب النموذج (2–25 كم)",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي، 16 يوماً قادمة",
+      "units": {
+        "temperature_2m_max": "°C",
+        "precipitation_sum": "mm"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "كل ساعة",
+      "expected_latency": "آني",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": true,
+      "limitations": "best_match يخلط نماذج مختلفة؛ المهارة تضعف بعد 7–10 أيام. واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus.",
+      "contact_or_owner": "Open-Meteo",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "موجات الحر، والصقيع (Tmin) مستقبلاً.",
+      "probe": {
+        "kind": "open_meteo",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "block": "daily",
+        "params": {
+          "latitude": 33.31,
+          "longitude": 44.36,
+          "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum",
+          "forecast_days": 16,
+          "timezone": "Asia/Baghdad"
+        },
+        "variables": [
+          "temperature_2m_max",
+          "temperature_2m_min",
+          "precipitation_sum"
+        ],
+        "max_missing": 0.1
+      }
+    },
+    {
+      "source_id": "om_cams_dust",
+      "source_name": "CAMS – تركيز الغبار (توقع 4 أيام)",
+      "provider": "Copernicus CAMS عبر Open-Meteo",
+      "source_category": "global_forecast",
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "hazards_supported": [
+        "dust"
+      ],
+      "variables": [
+        "dust"
+      ],
+      "data_format": "JSON (REST)",
+      "api_endpoint": "https://air-quality-api.open-meteo.com/v1/air-quality",
+      "documentation_url": "https://open-meteo.com/en/docs/air-quality-api",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد",
+      "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) + Contains modified Copernicus information",
+      "spatial_resolution": "0.4° (~44 كم، CAMS global)",
+      "temporal_resolution": "ساعي",
+      "coverage": "عالمي، 4–5 أيام",
+      "units": {
+        "dust": "μg/m³"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "مرتان يومياً",
+      "expected_latency": "آني",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": true,
+      "limitations": "تركيز هوائي لا ترسب على المحاصيل؛ لا معايرة مع أضرار زراعية. واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus. يُطلب CAMS Global صراحة (domains=cams_global): الاختيار الآلي يعطي CAMS Europe غرب خط 45° شرقاً وGlobal شرقه، وبينهما فرق نحو عشرة أضعاف. أرشيف Global لدى Open-Meteo يبدأ في 2022-08-04.",
+      "contact_or_owner": "Copernicus CAMS",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "العواصف الترابية وأثرها على المحاصيل والحيوانات.",
+      "probe": {
+        "kind": "open_meteo",
+        "url": "https://air-quality-api.open-meteo.com/v1/air-quality",
+        "block": "hourly",
+        "params": {
+          "latitude": 33.31,
+          "longitude": 44.36,
+          "hourly": "dust",
+          "forecast_days": 4,
+          "timezone": "Asia/Baghdad"
+        },
+        "variables": [
+          "dust"
+        ],
+        "max_missing": 0.1
+      }
+    },
+    {
+      "source_id": "om_seas5",
+      "source_name": "ECMWF SEAS5 – التوقع الموسمي الشهري",
+      "provider": "ECMWF/C3S عبر Open-Meteo",
+      "source_category": "global_forecast",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "precipitation_mean",
+        "precipitation_anomaly"
+      ],
+      "data_format": "JSON (REST)",
+      "api_endpoint": "https://seasonal-api.open-meteo.com/v1/seasonal",
+      "documentation_url": "https://open-meteo.com/en/docs/seasonal-forecast-api",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد",
+      "attribution": "Weather data by Open-Meteo.com (CC BY 4.0) + Contains modified Copernicus information",
+      "spatial_resolution": "~36 كم",
+      "temporal_resolution": "شهري (6 أشهر قادمة)",
+      "coverage": "عالمي",
+      "units": {
+        "precipitation_mean": "mm",
+        "precipitation_anomaly": "mm"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "شهري",
+      "expected_latency": "مطلع الشهر",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": true,
+      "limitations": "مهارة محدودة للهطول في العراق. واجهة Open-Meteo المجانية لغير التجاري، بحد يومي للطلبات (ظهر خطأ 429 'Daily API request limit exceeded' في 2026-12-11). التشغيل الرسمي يحتاج اشتراكاً أو استضافة ذاتية أو سحباً مباشراً من Copernicus.",
+      "contact_or_owner": "ECMWF / Open-Meteo",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "محفز استشرافي للجفاف قبل الموسم.",
+      "probe": {
+        "kind": "open_meteo",
+        "url": "https://seasonal-api.open-meteo.com/v1/seasonal",
+        "block": "monthly",
+        "params": {
+          "latitude": 33.31,
+          "longitude": 44.36,
+          "monthly": "precipitation_mean,precipitation_anomaly"
+        },
+        "variables": [
+          "precipitation_mean",
+          "precipitation_anomaly"
+        ]
+      }
+    },
+    {
+      "source_id": "cds_era5_land",
+      "source_name": "Copernicus Climate Data Store – ERA5-Land (سلسلة نقطية مباشرة)",
+      "provider": "ECMWF/C3S",
+      "source_category": "global_reanalysis",
+      "agricultural_domain": [
+        "soil_land",
+        "crops"
+      ],
+      "hazards_supported": [
+        "drought",
+        "heat",
+        "frost"
+      ],
+      "variables": [
+        "total_precipitation",
+        "2m_temperature",
+        "2m_dewpoint_temperature",
+        "surface_pressure",
+        "surface_solar_radiation_downwards",
+        "10m_u/v_component_of_wind",
+        "volumetric_soil_water_level_1/2"
+      ],
+      "data_format": "CSV داخل ZIP (reanalysis-era5-land-timeseries)",
+      "api_endpoint": "https://cds.climate.copernicus.eu/api/retrieve/v1/processes/reanalysis-era5-land-timeseries",
+      "documentation_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
+      "authentication_required": true,
+      "authentication_method": "مفتاح CDS API شخصي في ‎~/.cdsapirc أو متغير البيئة CDSAPI_KEY؛ قبول ترخيص CC-BY مرة واحدة",
+      "license": "CC-BY 4.0 (ERA5-Land)",
+      "attribution": "Contains modified Copernicus Climate Change Service information",
+      "spatial_resolution": "0.1° (~9 كم)، أقرب خلية لمركز المحافظة",
+      "temporal_resolution": "ساعي ← يومي بتوقيت بغداد",
+      "coverage": "عالمي، 1950-01-02–الآن",
+      "units": {
+        "tp": "m/hour (de-accumulated) ← mm/day",
+        "t2m": "K ← °C",
+        "swvl1": "m³/m³",
+        "ssrd": "J/m² ← MJ/m²/day"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "~6–7 أيام",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": true,
+      "limitations": "طابور CDS: كل طلب 1–3 دقائق. نقطة واحدة لكل محافظة (يمكن لاحقاً طلب عدة نقاط على الأراضي الزراعية). ET0 محسوب محلياً بمعادلة FAO-56 من المتغيرات الساعية. رطوبة التربة تختلف في قيمتها المطلقة عن ERA5، فلا تُقارن بين المصدرين إلا كمئينات. ERA5-Land ≠ ERA5: لا تُدمج السلسلتان.",
+      "contact_or_owner": "ECMWF Copernicus",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "المصدر الأساسي لمؤشرات الجفاف والحرارة التاريخية بدل واجهة Open-Meteo المحدودة يومياً؛ دقة 9 كم أنسب للأراضي الزراعية.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://cds.climate.copernicus.eu/api/catalogue/v1/collections/reanalysis-era5-land",
+        "paths": [
+          "id",
+          "title"
+        ],
+        "availability_on_ok": "reachable"
+      }
+    },
+    {
+      "source_id": "ewds_glofas",
+      "source_name": "Copernicus EWDS – GloFAS (مباشر، مع عتبات فترات العودة)",
+      "provider": "Copernicus EMS",
+      "source_category": "global_hydrology",
+      "agricultural_domain": [
+        "irrigation_water",
+        "crops"
+      ],
+      "hazards_supported": [
+        "flood",
+        "drought"
+      ],
+      "variables": [
+        "river discharge forecast/reanalysis",
+        "return period thresholds"
+      ],
+      "data_format": "NetCDF/GRIB (EWDS API)",
+      "api_endpoint": "https://ewds.climate.copernicus.eu/api",
+      "documentation_url": "https://ewds.climate.copernicus.eu/datasets/cems-glofas-forecast",
+      "authentication_required": true,
+      "authentication_method": "مفتاح EWDS API شخصي",
+      "license": "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد",
+      "attribution": "Copernicus Emergency Management Service",
+      "spatial_resolution": "0.05°",
+      "temporal_resolution": "يومي/6 ساعات",
+      "coverage": "عالمي",
+      "units": {
+        "dis24": "m³/s"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "يومي",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "يتطلب حساباً. عتبات فترات العودة الرسمية فيه تعالج ضعف flood_ratio_rp5 الاستكشافي.",
+      "contact_or_owner": "Copernicus EMS",
+      "catalog_status": "requires_auth",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "عتبات فيضان موثقة (2/5/20 سنة) بدل التقريب الحالي.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://ewds.climate.copernicus.eu/api/catalogue/v1/collections/cems-glofas-forecast",
+        "paths": [
+          "id",
+          "title"
+        ],
+        "availability_on_ok": "reachable"
+      }
+    },
+    {
+      "source_id": "fao_asis",
+      "source_name": "FAO ASIS – مؤشر صحة الغطاء النباتي والإجهاد الزراعي",
+      "provider": "FAO GIEWS",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "VHI_M",
+        "VHI_D",
+        "ASI_D",
+        "VCI_D",
+        "MVHI_D"
+      ],
+      "data_format": "ArcGIS ImageServer (REST)",
+      "api_endpoint": "https://asis-esri.fao.org/image/rest/services",
+      "documentation_url": "https://www.fao.org/giews/earthobservation/asis/",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "شروط FAO (يحتاج تحقق من الترخيص الدقيق قبل إعادة النشر)",
+      "attribution": "FAO GIEWS Agricultural Stress Index System",
+      "spatial_resolution": "1 كم؛ يُعاين نقاط الأراضي الزراعية داخل حدود المحافظة (1379 نقطة، config/asis_cropland_points.json)",
+      "temporal_resolution": "عشري وشهري",
+      "coverage": "عالمي، 1984–الآن",
+      "units": {
+        "VHI": "0–1 (حسب المعالجة في asis.py)",
+        "ASI": "% من المساحة الزراعية"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "عشري",
+      "expected_latency": "أيام بعد نهاية العشرية",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": true,
+      "limitations": "العيّنة شبكة منتظمة (0.025°–0.1°) مُرشّحة بقناع ASIS للأراضي الزراعية، وليست متوسطاً لكل بكسل. حدود geoBoundaries 2022 مبسطة. الأرشيف المحلي يتطلب تشغيل import_asis.py.",
+      "contact_or_owner": "FAO GIEWS",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "رصد مباشر لإجهاد المحاصيل والمراعي من الأقمار الصناعية.",
+      "probe": {
+        "kind": "arcgis_services",
+        "url": "https://asis-esri.fao.org/image/rest/services",
+        "params": {
+          "f": "json"
+        },
+        "expected": [
+          "VHI_M",
+          "VHI_D",
+          "ASI_D"
+        ],
+        "latest_for": [
+          "VHI_M",
+          "ASI_D"
+        ],
+        "sample": {
+          "service": "VHI_M",
+          "lat": 33.0,
+          "lon": 44.4
+        }
+      }
+    },
+    {
+      "source_id": "fao_wapor_v3",
+      "source_name": "FAO WaPOR v3 – المياه والإنتاجية من الاستشعار عن بعد",
+      "provider": "FAO",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "irrigation_water",
+        "soil_land"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "L2-RSM-D",
+        "L2-AETI-D",
+        "L2-AETI-M",
+        "L2-NPP-M",
+        "L2-NPP-D"
+      ],
+      "data_format": "Cloud-Optimized GeoTIFF (REST catalog)",
+      "api_endpoint": "https://data.apps.fao.org/gismgr/api/v2/catalog/workspaces/WAPOR-3",
+      "documentation_url": "https://data.apps.fao.org/wapor/",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "شروط FAO لبيانات WaPOR (يحتاج تحقق)",
+      "attribution": "FAO WaPOR v3",
+      "spatial_resolution": "L2: 100 م؛ يُقرأ مستوى ~870 م على 1379 نقطة زراعية",
+      "temporal_resolution": "عشري وشهري",
+      "coverage": "L2 وطني (يشمل العراق ضمن منطقة الشرق الأدنى وشمال أفريقيا)، 2018–الآن",
+      "units": {
+        "L2-RSM-D": "% (scale 0.001)",
+        "L2-AETI-M": "mm/month (scale 0.1)",
+        "L2-NPP-M": "gC/m²/month (scale 0.001)"
+      },
+      "scaling_factor": "حسب المنتج: RSM 0.001، AETI 0.1، NPP 0.001",
+      "nodata_values": [
+        -9999
+      ],
+      "update_frequency": "عشري/شهري",
+      "expected_latency": "~1 شهر",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": false,
+      "limitations": "سجل قصير (منذ 2018)، فالمؤشرات سياق فقط ولا ترفع مستوى الإنذار. عينة نقاط لا متوسط لكل بكسل. RSM مؤشر نسبي لا يُخلط مع رطوبة التربة الحجمية. الأرشيف المحلي يتطلب تشغيل import_wapor.py.",
+      "contact_or_owner": "FAO Land and Water",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "التبخر-نتح الفعلي (AETI) والإنتاجية (NPP) يكشفان إجهاد المحاصيل المروية الذي لا يظهر في الهطول.",
+      "probe": {
+        "kind": "wapor",
+        "url": "https://data.apps.fao.org/gismgr/api/v2/catalog/workspaces/WAPOR-3/mapsets",
+        "params": {
+          "paged": "false"
+        },
+        "expected": [
+          "L2-RSM-D",
+          "L2-AETI-D",
+          "L2-AETI-M",
+          "L2-NPP-M",
+          "L2-NPP-D"
+        ],
+        "latest_for": [
+          "L2-AETI-M",
+          "L2-RSM-D"
+        ]
+      }
+    },
+    {
+      "source_id": "fao_empres_i",
+      "source_name": "FAO EMPRES-i+ – الأمراض الحيوانية",
+      "provider": "FAO",
+      "source_category": "global_veterinary",
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "hazards_supported": [
+        "animal_disease"
+      ],
+      "variables": [
+        "animal disease events (confirmed)"
+      ],
+      "data_format": "بوابة ويب؛ تصدير",
+      "api_endpoint": "https://empres-i.apps.fao.org/",
+      "documentation_url": "https://empres-i.apps.fao.org/",
+      "authentication_required": true,
+      "authentication_method": "حساب EMPRES-i+ للتصدير؛ السجلات الوطنية بموافقة الجهة المالكة",
+      "license": "شروط FAO",
+      "attribution": "FAO EMPRES-i+",
+      "spatial_resolution": "موقع البؤرة",
+      "temporal_resolution": "حدثي",
+      "coverage": "عالمي؛ يعتمد على إبلاغ الدول",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "عند الإبلاغ",
+      "expected_latency": "أيام إلى أسابيع",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "context",
+      "alert_eligible": false,
+      "limitations": "ليست أداة ترصد وطنية آنية؛ لا تُستورد سجلات مقيدة دون تفويض.",
+      "contact_or_owner": "FAO / دائرة البيطرة العراقية",
+      "catalog_status": "requires_agreement",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "سياق الأمراض الحيوانية العابرة للحدود.",
+      "probe": {
+        "kind": "html",
+        "url": "https://empres-i.apps.fao.org/",
+        "notes": [
+          "الصفحة تستجيب؛ لم تُختبر واجهة بيانات"
+        ]
+      }
+    },
+    {
+      "source_id": "nasa_power",
+      "source_name": "NASA POWER – الأرصاد الزراعية اليومية",
+      "provider": "NASA LaRC",
+      "source_category": "global_reanalysis",
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "hazards_supported": [
+        "heat",
+        "drought"
+      ],
+      "variables": [
+        "T2M_MAX",
+        "PRECTOTCORR",
+        "ALLSKY_SFC_SW_DWN"
+      ],
+      "data_format": "JSON (REST)",
+      "api_endpoint": "https://power.larc.nasa.gov/api/temporal/daily/point",
+      "documentation_url": "https://power.larc.nasa.gov/docs/",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "بيانات NASA مفتوحة بلا قيود؛ يُطلب الإسناد",
+      "attribution": "NASA Langley Research Center POWER Project",
+      "spatial_resolution": "0.5°×0.625° (MERRA-2)؛ الإشعاع 1°",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي، 1981–الآن",
+      "units": {
+        "T2M_MAX": "°C",
+        "PRECTOTCORR": "mm/day",
+        "ALLSKY_SFC_SW_DWN": "kW-hr/m²/day"
+      },
+      "scaling_factor": null,
+      "nodata_values": [
+        -999
+      ],
+      "update_frequency": "يومي",
+      "expected_latency": "أيام (آخر الأيام = -999)",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "القيمة -999 تعني nodata ويجب حذفها قبل أي حساب. دقة خشنة.",
+      "contact_or_owner": "NASA LaRC",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "تحقق مستقل من ERA5 للحرارة والإشعاع (نمذجة المحاصيل).",
+      "probe": {
+        "kind": "nasa_power",
+        "url": "https://power.larc.nasa.gov/api/temporal/daily/point",
+        "params": {
+          "parameters": "T2M_MAX,PRECTOTCORR,ALLSKY_SFC_SW_DWN",
+          "community": "AG",
+          "latitude": 33.31,
+          "longitude": 44.36,
+          "start": "{d-40:%Y%m%d}",
+          "end": "{d-1:%Y%m%d}",
+          "format": "JSON"
+        },
+        "variables": [
+          "T2M_MAX",
+          "PRECTOTCORR",
+          "ALLSKY_SFC_SW_DWN"
+        ]
+      }
+    },
+    {
+      "source_id": "chirps_v3",
+      "source_name": "CHIRPS v3 – الهطول اليومي",
+      "provider": "Climate Hazards Center, UCSB",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "precipitation"
+      ],
+      "data_format": "GeoTIFF / COG / NetCDF (HTTPS)",
+      "api_endpoint": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/",
+      "documentation_url": "https://www.chc.ucsb.edu/data/chirps3",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "ملكية عامة (CC0) حسب CHC – يحتاج تأكيداً للإصدار 3",
+      "attribution": "Climate Hazards Center CHIRPS",
+      "spatial_resolution": "0.05° (~5 كم)",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي ±60°، 1981–الآن",
+      "units": {
+        "precipitation": "mm/day"
+      },
+      "scaling_factor": null,
+      "nodata_values": [
+        -9999
+      ],
+      "update_frequency": "شهري (final)",
+      "expected_latency": "~1–2 شهر للنسخة النهائية",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "يحتاج قراءة GeoTIFF (مكتبة raster أو قراءة COG جزئية). أداء محطات العراق في المعايرة يحتاج تقييماً.",
+      "contact_or_owner": "UCSB CHC",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "SPI بدقة 5 كم ومتوسطات على الأراضي الزراعية بدل نقطة ERA5.",
+      "probe": {
+        "kind": "html",
+        "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/final/rnl/{year}/",
+        "pattern": "chirps-v3\\.0\\.rnl\\.(\\d{4}\\.\\d{2}\\.\\d{2})\\.tif"
+      }
+    },
+    {
+      "source_id": "climateserv_chirps",
+      "source_name": "CHIRPS – متوسط الهطول اليومي على الأراضي الزراعية (ClimateSERV)",
+      "provider": "SERVIR (NASA/USAID) ClimateSERV، بيانات Climate Hazards Center, UCSB",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "precipitation"
+      ],
+      "data_format": "JSON (REST، طلب غير متزامن)",
+      "api_endpoint": "https://climateserv.servirglobal.net/api/submitDataRequest/",
+      "documentation_url": "https://climateserv.servirglobal.net/help",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CHIRPS ملكية عامة حسب CHC؛ ClimateSERV خدمة مفتوحة",
+      "attribution": "CHIRPS (Climate Hazards Center, UCSB) عبر SERVIR ClimateSERV",
+      "spatial_resolution": "0.05° (~5 كم)، متوسطاً على خلايا الأراضي الزراعية (قناع ASIS، شبكة 0.1°)",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي ±50°، 1981–الآن",
+      "units": {
+        "precipitation": "mm/day"
+      },
+      "scaling_factor": null,
+      "nodata_values": [
+        "قيم سالبة"
+      ],
+      "update_frequency": "شهري",
+      "expected_latency": "~75 يوماً (آخر قيمة في 2026-12-12 كانت 2026-09-30)",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "operational_prototype",
+      "alert_eligible": false,
+      "limitations": "دليل مستقل للتقاطع فقط: تأخره نحو شهرين ونصف يمنع استخدامه في الرصد الجاري. طلب واحد لـ 36 سنة يفشل، فيُجلب على دفعات عشر سنوات. نسخة CHIRPS في ClimateSERV (الإصدار 2) غير مؤكدة في التوثيق.",
+      "contact_or_owner": "SERVIR / UCSB CHC",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": true,
+      "agricultural_relevance_ar": "هطول بمتوسط مساحي على الأراضي الزراعية، يؤكد إشارة الجفاف من ERA5-Land عند نقطة المركز أو يخالفها.",
+      "probe": null
+    },
+    {
+      "source_id": "nasa_modis_vi",
+      "source_name": "MODIS MOD13Q1 – مؤشرات الغطاء النباتي (NDVI/EVI)",
+      "provider": "NASA LP DAAC",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "NDVI",
+        "EVI"
+      ],
+      "data_format": "HDF-EOS (Earthdata)",
+      "api_endpoint": "https://cmr.earthdata.nasa.gov/search/collections.json",
+      "documentation_url": "https://lpdaac.usgs.gov/products/mod13q1v061/",
+      "authentication_required": true,
+      "authentication_method": "حساب NASA Earthdata للتنزيل",
+      "license": "بيانات NASA مفتوحة بلا قيود",
+      "attribution": "NASA LP DAAC",
+      "spatial_resolution": "250 م",
+      "temporal_resolution": "16 يوماً",
+      "coverage": "عالمي، 2000–الآن",
+      "units": {
+        "NDVI": "بلا وحدة (scale 0.0001)"
+      },
+      "scaling_factor": "0.0001",
+      "nodata_values": [
+        -3000
+      ],
+      "update_frequency": "16 يوماً",
+      "expected_latency": "~1–2 أسبوع",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "Terra في نهاية عمرها التشغيلي؛ الاستمرارية عبر VIIRS. التنزيل يحتاج Earthdata.",
+      "contact_or_owner": "NASA LP DAAC",
+      "catalog_status": "requires_auth",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "حالة المحاصيل والمراعي بدقة 250 م.",
+      "probe": {
+        "kind": "cmr",
+        "url": "https://cmr.earthdata.nasa.gov/search/collections.json",
+        "params": {
+          "short_name": "MOD13Q1",
+          "version": "061"
+        }
+      }
+    },
+    {
+      "source_id": "nasa_smap",
+      "source_name": "SMAP L3 Enhanced – رطوبة التربة",
+      "provider": "NASA NSIDC DAAC",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "soil_land",
+        "crops"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "soil_moisture (0–5 cm)"
+      ],
+      "data_format": "HDF5 (Earthdata)",
+      "api_endpoint": "https://cmr.earthdata.nasa.gov/search/collections.json",
+      "documentation_url": "https://nsidc.org/data/spl3smp_e",
+      "authentication_required": true,
+      "authentication_method": "حساب NASA Earthdata للتنزيل",
+      "license": "بيانات NASA مفتوحة بلا قيود",
+      "attribution": "NASA NSIDC DAAC",
+      "spatial_resolution": "9 كم",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي، 2015–الآن",
+      "units": {
+        "soil_moisture": "m³/m³"
+      },
+      "scaling_factor": null,
+      "nodata_values": [
+        -9999
+      ],
+      "update_frequency": "يومي",
+      "expected_latency": "~2 يوم",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "طبقة 0–5 سم؛ لا يُخلط مع ERA5 أو WaPOR RSM. ضعف في المناطق المروية الصغيرة.",
+      "contact_or_owner": "NASA NSIDC",
+      "catalog_status": "requires_auth",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "رصد مستقل لرطوبة التربة للتحقق من ERA5.",
+      "probe": {
+        "kind": "cmr",
+        "url": "https://cmr.earthdata.nasa.gov/search/collections.json",
+        "params": {
+          "short_name": "SPL3SMP_E"
+        }
+      }
+    },
+    {
+      "source_id": "nasa_gpm_imerg",
+      "source_name": "GPM IMERG Late – الهطول اليومي",
+      "provider": "NASA GES DISC",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought",
+        "flood"
+      ],
+      "variables": [
+        "precipitation"
+      ],
+      "data_format": "NetCDF/HDF5 (Earthdata)",
+      "api_endpoint": "https://cmr.earthdata.nasa.gov/search/collections.json",
+      "documentation_url": "https://gpm.nasa.gov/data/imerg",
+      "authentication_required": true,
+      "authentication_method": "حساب NASA Earthdata للتنزيل",
+      "license": "بيانات NASA مفتوحة بلا قيود",
+      "attribution": "NASA GES DISC",
+      "spatial_resolution": "0.1°",
+      "temporal_resolution": "يومي",
+      "coverage": "عالمي، 2000–الآن",
+      "units": {
+        "precipitation": "mm/day"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "~12–14 ساعة (Late)",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "يحتاج Earthdata؛ يميل للخطأ في الهطول الخفيف بالمناطق الجافة.",
+      "contact_or_owner": "NASA GES DISC",
+      "catalog_status": "requires_auth",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "هطول قريب من الآني للهطول الشديد والسيول.",
+      "probe": {
+        "kind": "cmr",
+        "url": "https://cmr.earthdata.nasa.gov/search/collections.json",
+        "params": {
+          "short_name": "GPM_3IMERGDL"
+        }
+      }
+    },
+    {
+      "source_id": "cdse_sentinel",
+      "source_name": "Copernicus Data Space – Sentinel-1 وSentinel-2",
+      "provider": "ESA / Copernicus",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "soil_land",
+        "irrigation_water"
+      ],
+      "hazards_supported": [
+        "flood",
+        "drought"
+      ],
+      "variables": [
+        "sentinel-2-l2a (NDVI وغيره)",
+        "sentinel-1-grd (الغمر بالرادار)"
+      ],
+      "data_format": "STAC + COG/SAFE",
+      "api_endpoint": "https://stac.dataspace.copernicus.eu/v1",
+      "documentation_url": "https://documentation.dataspace.copernicus.eu/",
+      "authentication_required": true,
+      "authentication_method": "حساب CDSE للتنزيل؛ الفهرس عام",
+      "license": "Copernicus Sentinel data: استخدام حر ومفتوح مع الإسناد",
+      "attribution": "Contains modified Copernicus Sentinel data",
+      "spatial_resolution": "10–20 م",
+      "temporal_resolution": "5–12 يوماً",
+      "coverage": "عالمي، 2014/2015–الآن",
+      "units": {
+        "S2 L2A": "انعكاسية (scale 0.0001)"
+      },
+      "scaling_factor": "S2: 0.0001 (مع offset منذ baseline 04.00)",
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "ساعات إلى يوم",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "candidate",
+      "alert_eligible": false,
+      "limitations": "حجم بيانات كبير؛ يحتاج معالجة raster وقناع سحب. الأنسب لخرائط الغمر والمساحات المزروعة لا للتنبيه اليومي.",
+      "contact_or_owner": "ESA / European Commission",
+      "catalog_status": "requires_auth",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "خرائط الغمر بعد الفيضان (Sentinel-1) وحالة الحقول بدقة 10 م (Sentinel-2).",
+      "probe": {
+        "kind": "stac",
+        "url": "https://stac.dataspace.copernicus.eu/v1/collections",
+        "expected": [
+          "sentinel-2-l2a",
+          "sentinel-1-grd"
+        ]
+      }
+    },
+    {
+      "source_id": "noaa_ncei_ghcnd",
+      "source_name": "NOAA NCEI GHCN-Daily – محطات عراقية",
+      "provider": "NOAA NCEI",
+      "source_category": "global_station",
+      "agricultural_domain": [
+        "crops"
+      ],
+      "hazards_supported": [
+        "heat",
+        "drought"
+      ],
+      "variables": [
+        "TMAX",
+        "TMIN",
+        "PRCP"
+      ],
+      "data_format": "JSON/CSV (REST)",
+      "api_endpoint": "https://www.ncei.noaa.gov/access/services/data/v1",
+      "documentation_url": "https://www.ncei.noaa.gov/access/services/data/v1",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "بيانات الحكومة الأمريكية؛ بعض بيانات المحطات تخضع لقرار WMO 40",
+      "attribution": "NOAA NCEI GHCN-Daily",
+      "spatial_resolution": "محطة",
+      "temporal_resolution": "يومي",
+      "coverage": "محطات عراقية متفرقة؛ يحتاج جرداً",
+      "units": {
+        "TMAX": "°C",
+        "PRCP": "mm"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "يومي",
+      "expected_latency": "أيام إلى أشهر",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "needs_verification",
+      "alert_eligible": false,
+      "limitations": "الطلب المختبر لمحطة بغداد (IZM00040650) أعاد قائمة فارغة للفترة الأخيرة؛ تغطية العراق الحديثة غير مثبتة.",
+      "contact_or_owner": "NOAA NCEI",
+      "catalog_status": "needs_verification",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "تحقق نقطي من إعادة التحليل، إن ثبتت التغطية.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://www.ncei.noaa.gov/access/services/data/v1",
+        "params": {
+          "dataset": "daily-summaries",
+          "stations": "IZM00040650",
+          "startDate": "{d-60}",
+          "endDate": "{d-1}",
+          "dataTypes": "TMAX,PRCP",
+          "format": "json"
+        },
+        "empty_list_is_empty": true
+      }
+    },
+    {
+      "source_id": "gdacs",
+      "source_name": "GDACS – تنبيهات الكوارث العالمية",
+      "provider": "EC JRC / UN OCHA",
+      "source_category": "global_event_context",
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "hazards_supported": [
+        "flood",
+        "drought"
+      ],
+      "variables": [
+        "event alerts (FL, DR, ...)"
+      ],
+      "data_format": "JSON/GeoJSON (REST)",
+      "api_endpoint": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH",
+      "documentation_url": "https://www.gdacs.org/",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "شروط GDACS (يحتاج تحقق)",
+      "attribution": "GDACS",
+      "spatial_resolution": "حدث",
+      "temporal_resolution": "حدثي",
+      "coverage": "عالمي",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "آني",
+      "expected_latency": "ساعات",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "context",
+      "alert_eligible": false,
+      "limitations": "سياق فقط: لا يستبدل الرصد العراقي ولا يثبت ضرراً زراعياً. HTTP 204 حين لا توجد أحداث.",
+      "contact_or_owner": "EC JRC",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "سياق أحداث كبرى (فيضانات، جفاف) تمس الأراضي الزراعية.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH",
+        "params": {
+          "country": "IRQ"
+        },
+        "paths": [
+          "features"
+        ],
+        "empty_note": "HTTP 204: لا أحداث جارية مسجلة للعراق. متوقع، ولا يثبت أن البيانات تعمل."
+      }
+    },
+    {
+      "source_id": "openaq",
+      "source_name": "OpenAQ – قياسات جودة الهواء",
+      "provider": "OpenAQ",
+      "source_category": "global_station",
+      "agricultural_domain": [
+        "crops"
+      ],
+      "hazards_supported": [
+        "dust"
+      ],
+      "variables": [
+        "PM10",
+        "PM2.5"
+      ],
+      "data_format": "JSON (REST v3)",
+      "api_endpoint": "https://api.openaq.org/v3",
+      "documentation_url": "https://docs.openaq.org/",
+      "authentication_required": true,
+      "authentication_method": "مفتاح API في ترويسة X-API-Key (متغير بيئة)",
+      "license": "حسب مزود كل قياس (غالباً CC BY 4.0)",
+      "attribution": "OpenAQ ومزودو البيانات",
+      "spatial_resolution": "محطة",
+      "temporal_resolution": "ساعي",
+      "coverage": "محطات عراقية محدودة؛ يحتاج جرداً",
+      "units": {
+        "pm10": "μg/m³"
+      },
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "ساعي",
+      "expected_latency": "ساعات",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "needs_verification",
+      "alert_eligible": false,
+      "limitations": "HTTP 401 دون مفتاح: ليس مصدراً عاماً بلا تسجيل. PM10 ليس مكافئاً لتركيز الغبار في CAMS.",
+      "contact_or_owner": "OpenAQ",
+      "catalog_status": "requires_auth",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "تحقق أرضي محتمل لتوقعات الغبار.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://api.openaq.org/v3/locations",
+        "params": {
+          "countries_id": 94
+        },
+        "paths": [
+          "results"
+        ]
+      }
+    },
+    {
+      "source_id": "geoboundaries_adm1",
+      "source_name": "geoBoundaries – حدود المحافظات (ADM1)",
+      "provider": "geoBoundaries (William & Mary)",
+      "source_category": "geospatial_reference",
+      "agricultural_domain": [
+        "crops",
+        "livestock",
+        "soil_land",
+        "irrigation_water",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought",
+        "heat",
+        "dust",
+        "flood",
+        "salinity",
+        "pests",
+        "animal_disease",
+        "frost",
+        "livestock_heat"
+      ],
+      "variables": [
+        "ADM1 polygons"
+      ],
+      "data_format": "GeoJSON",
+      "api_endpoint": "https://www.geoboundaries.org/api/current/gbOpen/IRQ/ADM1/",
+      "documentation_url": "https://www.geoboundaries.org/",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CC0 1.0 (حسب البيانات الوصفية المختبرة)",
+      "attribution": "geoBoundaries",
+      "spatial_resolution": "مضلعات المحافظات (18)",
+      "temporal_resolution": "ثابت (تمثيل 2022)",
+      "coverage": "العراق",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "غير منتظم",
+      "expected_latency": "—",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "reference",
+      "alert_eligible": false,
+      "limitations": "المصدر الأصلي Wikimedia Commons؛ ليست حدوداً رسمية معتمدة من الحكومة العراقية.",
+      "contact_or_owner": "geoBoundaries",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "أساس المتوسطات المكانية والخريطة.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://www.geoboundaries.org/api/current/gbOpen/IRQ/ADM1/",
+        "paths": [
+          "boundaryLicense",
+          "admUnitCount",
+          "gjDownloadURL"
+        ],
+        "equals": {
+          "admUnitCount": "18"
+        }
+      }
+    },
+    {
+      "source_id": "geoboundaries_adm2",
+      "source_name": "geoBoundaries – حدود الأقضية (ADM2)",
+      "provider": "geoBoundaries (OCHA ROWCA مصدراً)",
+      "source_category": "geospatial_reference",
+      "agricultural_domain": [
+        "crops",
+        "livestock",
+        "soil_land",
+        "irrigation_water",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought",
+        "heat",
+        "dust",
+        "flood",
+        "salinity",
+        "pests",
+        "animal_disease",
+        "frost",
+        "livestock_heat"
+      ],
+      "variables": [
+        "ADM2 polygons"
+      ],
+      "data_format": "GeoJSON",
+      "api_endpoint": "https://www.geoboundaries.org/api/current/gbOpen/IRQ/ADM2/",
+      "documentation_url": "https://www.geoboundaries.org/",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CC BY 3.0 IGO (حسب البيانات الوصفية المختبرة)",
+      "attribution": "geoBoundaries",
+      "spatial_resolution": "مضلعات الأقضية (101)",
+      "temporal_resolution": "ثابت (تمثيل 2021)",
+      "coverage": "العراق",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "غير منتظم",
+      "expected_latency": "—",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "reference",
+      "alert_eligible": false,
+      "limitations": "ليست حدوداً رسمية معتمدة؛ يلزم الإسناد (CC BY).",
+      "contact_or_owner": "geoBoundaries",
+      "catalog_status": "available_tested",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "تحليل دون مستوى المحافظة.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://www.geoboundaries.org/api/current/gbOpen/IRQ/ADM2/",
+        "paths": [
+          "boundaryLicense",
+          "admUnitCount",
+          "gjDownloadURL"
+        ]
+      }
+    },
+    {
+      "source_id": "nogp",
+      "source_name": "بوابة البيانات الحكومية المفتوحة (NOGP)",
+      "provider": "الحكومة العراقية",
+      "source_category": "national_catalog",
+      "agricultural_domain": [
+        "crops",
+        "livestock",
+        "irrigation_water",
+        "soil_land"
+      ],
+      "hazards_supported": [
+        "drought",
+        "salinity",
+        "pests",
+        "animal_disease"
+      ],
+      "variables": [
+        "فهرس مجموعات بيانات وموارد"
+      ],
+      "data_format": "JSON (REST) + ملفات موارد",
+      "api_endpoint": "https://nogp.gov.iq/api/v1/",
+      "documentation_url": "https://nogp.gov.iq/ApiDocs.aspx",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "غير محدد في الاستجابة (يحتاج تحقق لكل مجموعة)",
+      "attribution": "بوابة البيانات الحكومية المفتوحة – العراق",
+      "spatial_resolution": "حسب المجموعة",
+      "temporal_resolution": "حسب المجموعة",
+      "coverage": "العراق",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "غير منتظم",
+      "expected_latency": "—",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "catalog_only",
+      "alert_eligible": false,
+      "limitations": "الخادم لا يرسل الشهادة الوسيطة (Let's Encrypt YE2) فيفشل التحقق في Python بخطأ 'unable to get local issuer certificate' (فحص 2026-12-11)، بينما تنجح المتصفحات التي تجلب الوسيطة تلقائياً. لا يُتجاوز الفحص: الحل إصلاح سلسلة الشهادة على الخادم، أو ca_bundle رسمي يضم الوسيطة. ظهور البيانات الوصفية لا يعني اكتمال التكامل. تنزيل بعض الموارد أعاد HTTP 500 سابقاً. روابط الاستجابة تستخدم http لا https.",
+      "contact_or_owner": "مشغّل NOGP",
+      "catalog_status": "needs_verification",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "اكتشاف مجموعات وزارية (زراعة، موارد مائية، بيئة، أنواء) قابلة للتنزيل.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://nogp.gov.iq/api/v1/",
+        "paths": [
+          "success",
+          "data.status",
+          "data.totals.datasets",
+          "data.totals.resources"
+        ],
+        "equals": {
+          "data.status": "ok"
+        },
+        "availability_on_ok": "reachable"
+      }
+    },
+    {
+      "source_id": "mowr_dataportal",
+      "source_name": "وزارة الموارد المائية – بوابة بيانات المحطات (البرنامج الموحد)",
+      "provider": "وزارة الموارد المائية / شركة الفخار",
+      "source_category": "national_hydrology",
+      "agricultural_domain": [
+        "irrigation_water"
+      ],
+      "hazards_supported": [
+        "drought",
+        "flood",
+        "salinity"
+      ],
+      "variables": [
+        "محطات، قياسات، متوسطات (حسب واجهة DataPortal)"
+      ],
+      "data_format": "JSON (REST، Swagger)",
+      "api_endpoint": "https://mowrdataapi.alfakharco.com",
+      "documentation_url": "https://mowrdataapi.alfakharco.com/swagger/index.html",
+      "authentication_required": true,
+      "authentication_method": "Bearer JWT (POST /Auth/login) – صلاحيات حسب المدن والمحطات",
+      "license": "غير محدد – يتطلب اتفاقاً مؤسسياً",
+      "attribution": "وزارة الموارد المائية العراقية",
+      "spatial_resolution": "محطة",
+      "temporal_resolution": "حسب المحطة (Period)",
+      "coverage": "محطات عراقية (العدد غير معروف دون صلاحية)",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "قياس عن بعد",
+      "expected_latency": "غير معروف",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "pending_agreement",
+      "alert_eligible": false,
+      "limitations": "واجهة Swagger عامة لكن كل نقاط البيانات تعيد 401. لم يُنشأ أي حساب: يجب أن يصدر الحساب من الوزارة بصلاحية قراءة فقط.",
+      "contact_or_owner": "المركز الوطني لإدارة الموارد المائية",
+      "catalog_status": "requires_agreement",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "قياسات فعلية للمناسيب والتصاريف تعالج ضعف محاكاة GloFAS.",
+      "probe": {
+        "kind": "json_keys",
+        "url": "https://mowrdataapi.alfakharco.com/DataPortal/station",
+        "params": {
+          "Take": 1
+        },
+        "paths": [
+          "id"
+        ]
+      }
+    },
+    {
+      "source_id": "moe_eis",
+      "source_name": "وزارة البيئة – نظام المعلومات البيئية (EIS Iraq)",
+      "provider": "وزارة البيئة العراقية",
+      "source_category": "national_environment",
+      "agricultural_domain": [
+        "soil_land",
+        "irrigation_water"
+      ],
+      "hazards_supported": [
+        "salinity",
+        "dust"
+      ],
+      "variables": [
+        "الهواء، نوعية المياه، التصحر (حسب الفهرس)"
+      ],
+      "data_format": "WebGIS (غير مثبت)",
+      "api_endpoint": "https://eis-iraq.gov.iq/",
+      "documentation_url": null,
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "غير محدد",
+      "attribution": "وزارة البيئة العراقية",
+      "spatial_resolution": "غير معروف",
+      "temporal_resolution": "غير معروف",
+      "coverage": "العراق",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "غير معروف",
+      "expected_latency": "غير معروف",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "unavailable",
+      "alert_eligible": false,
+      "limitations": "شهادة TLS منتهية الصلاحية (openssl: 'certificate has expired'، فحص 2026-12-11). لا يُتجاوز الفحص: يجب أن يجدد مالك الموقع الشهادة قبل أي تكامل.",
+      "contact_or_owner": "وزارة البيئة",
+      "catalog_status": "unavailable",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "نوعية مياه الري والتصحر وملوحة التربة.",
+      "probe": {
+        "kind": "html",
+        "url": "https://eis-iraq.gov.iq/"
+      }
+    },
+    {
+      "source_id": "imo",
+      "source_name": "الهيئة العامة للأنواء الجوية والرصد الزلزالي",
+      "provider": "وزارة النقل",
+      "source_category": "national_meteorology",
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "hazards_supported": [
+        "heat",
+        "dust",
+        "drought",
+        "frost",
+        "livestock_heat"
+      ],
+      "variables": [
+        "الحرارة، الأمطار، الرطوبة، الرياح، العواصف الترابية، التوقعات، بيانات المحطات"
+      ],
+      "data_format": "غير مثبت",
+      "api_endpoint": "https://meteoseism.gov.iq/",
+      "documentation_url": null,
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "غير محدد",
+      "attribution": "الهيئة العامة للأنواء الجوية",
+      "spatial_resolution": "محطة",
+      "temporal_resolution": "يومي/ساعي (متوقع)",
+      "coverage": "العراق",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "غير معروف",
+      "expected_latency": "غير معروف",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "unavailable",
+      "alert_eligible": false,
+      "limitations": "الموقع أعاد HTTP 403 عبر بوابة حماية (securegateway) من بيئة الاختبار؛ قد يكون حجباً جغرافياً. لا تدفق رقمي مثبت.",
+      "contact_or_owner": "الهيئة العامة للأنواء الجوية والرصد الزلزالي",
+      "catalog_status": "requires_agreement",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "الرصد الأرضي الرسمي للتحقق من كل المؤشرات المناخية.",
+      "probe": {
+        "kind": "html",
+        "url": "https://meteoseism.gov.iq/"
+      }
+    },
+    {
+      "source_id": "moa",
+      "source_name": "وزارة الزراعة العراقية",
+      "provider": "وزارة الزراعة",
+      "source_category": "national_agriculture",
+      "agricultural_domain": [
+        "crops",
+        "livestock",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "pests",
+        "animal_disease",
+        "drought"
+      ],
+      "variables": [
+        "المساحات المزروعة، المحاصيل، الإنتاج، المواسم، الآفات، الثروة الحيوانية، البلاغات البيطرية، الأعلاف"
+      ],
+      "data_format": "غير مثبت",
+      "api_endpoint": "https://zeraa.gov.iq/",
+      "documentation_url": null,
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "غير محدد",
+      "attribution": "وزارة الزراعة العراقية",
+      "spatial_resolution": "محافظة/قضاء (متوقع)",
+      "temporal_resolution": "موسمي (متوقع)",
+      "coverage": "العراق",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "غير معروف",
+      "expected_latency": "غير معروف",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "unavailable",
+      "alert_eligible": false,
+      "limitations": "النطاق zeraa.gov.iq أعاد HTTP 403 من بيئة الاختبار، وعنوان الموقع الرسمي يحتاج تأكيداً. لا واجهة بيانات معروفة.",
+      "contact_or_owner": "وزارة الزراعة – دوائر التخطيط، ووقاية المزروعات، والبيطرة",
+      "catalog_status": "requires_agreement",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "المصدر الأهم: بيانات المحاصيل والتقويم الزراعي والآفات والبلاغات البيطرية.",
+      "probe": {
+        "kind": "html",
+        "url": "https://zeraa.gov.iq/"
+      }
+    },
+    {
+      "source_id": "vet_directorate",
+      "source_name": "دائرة البيطرة – سجلات الأمراض الحيوانية",
+      "provider": "وزارة الزراعة",
+      "source_category": "national_veterinary",
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "hazards_supported": [
+        "animal_disease"
+      ],
+      "variables": [
+        "اشتباه، بلاغ، إصابة مؤكدة، موقع، نوع الحيوان"
+      ],
+      "data_format": "تصدير مؤسسي (CSV)",
+      "api_endpoint": null,
+      "documentation_url": null,
+      "authentication_required": true,
+      "authentication_method": "اتفاق مؤسسي؛ ملفات آمنة",
+      "license": "مقيد",
+      "attribution": "دائرة البيطرة",
+      "spatial_resolution": "قضاء/محافظة (مجمّع)",
+      "temporal_resolution": "أسبوعي (مقترح)",
+      "coverage": "العراق",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "غير معروف",
+      "expected_latency": "غير معروف",
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "operational_status": "pending_agreement",
+      "alert_eligible": false,
+      "limitations": "بيانات حساسة: تُستقبل مجمّعة بلا بيانات شخصية عن المربين.",
+      "contact_or_owner": "دائرة البيطرة",
+      "catalog_status": "requires_agreement",
+      "used_in_pipeline": false,
+      "agricultural_relevance_ar": "المصدر الوحيد لمؤشر animal_disease_level.",
+      "probe": null
+    }
+  ]
+}

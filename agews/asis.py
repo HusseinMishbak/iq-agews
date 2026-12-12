@@ -7,10 +7,12 @@
   الزراعية المتأثرة بالجفاف ضمن الوحدة الإدارية. نأخذ العشرية الأخيرة من كل شهر (D3)
   وللموسمين الزراعيين GS1 وGS2.
 
-الطريقة: شبكة 5×5 نقاط حول مركز كل محافظة (±0.3°)، ثم:
-- VHI: متوسط القيم الصالحة، ونسبة النقاط التي يقل فيها VHI عن 0.35.
+الطريقة (v2، الافتراضية): نقاط الأراضي الزراعية داخل حدود المحافظة الرسمية
+(config/asis_cropland_points.json، انظر agews/cropmask.py)، ثم:
+- VHI: متوسط القيم الصالحة، ونسبة الأراضي الزراعية التي يقل فيها VHI عن 0.35.
 - ASI: متوسط القيم الصالحة (0–100) لكل موسم، ثم الأعلى بين الموسمين.
-هذا تقريب نقطي وليس متوسطاً على حدود المحافظة الرسمية. يُستبدل بالحدود حين تتوفر.
+الطريقة القديمة (v1): شبكة 5×5 حول مركز المحافظة (±0.3°)، وكانت تقع غالباً على صحراء
+في المحافظات الكبيرة. تبقى ملفاتها (asis_vhi.json/asis_asi.json) للرجوع فقط، ولا تُخلط بـ v2.
 
 الأرشيف يُخزن ويُستأنف: التشغيل التالي يسحب الأشهر الجديدة فقط.
 """
@@ -96,20 +98,48 @@ def _save(name, obj):
     (CACHE / name).write_text(json.dumps(obj, ensure_ascii=False), "utf-8")
 
 
-def import_archive(govs, start_year=1991, log=print):
-    """يسحب ما ينقص من الأرشيف ويعيد عدد الأشهر الجديدة لكل منتج."""
-    pts, owner = grid(govs)
+def cropland_grid(govs, points):
+    pts, owner = [], []
+    for g in govs:
+        for p in points.get(g["id"], []):
+            pts.append(p)
+            owner.append(g["id"])
+    return pts, owner
+
+
+def sample_many(service, oid, pts, chunk=1000):
+    out = {}
+    for k in range(0, len(pts), chunk):
+        out.update({k + i: v for i, v in sample(service, oid, pts[k:k + chunk]).items()})
+    return out
+
+
+def _files(version):
+    return ("asis_vhi.json", "asis_asi.json") if version == 1 else ("asis_vhi_v2.json", "asis_asi_v2.json")
+
+
+def import_archive(govs, start_year=1991, log=print, points=None):
+    """يسحب ما ينقص من الأرشيف ويعيد عدد الأشهر الجديدة لكل منتج.
+
+    points: {gov_id: [[lon, lat], ...]} نقاط الأراضي الزراعية (v2). None → يُقرأ من config،
+    وإن لم يوجد فالطريقة القديمة (v1)."""
+    from . import cropmask
+    points = points if points is not None else cropmask.load()
+    version = 2 if points else 1
+    pts, owner = cropland_grid(govs, points) if points else grid(govs)
+    vhi_file, asi_file = _files(version)
+    log(f"  ASIS v{version}: {len(pts)} نقطة")
     gids = [g["id"] for g in govs]
     stats = {}
 
     # ---------- VHI الشهري ----------
-    vhi = _load("asis_vhi.json")
+    vhi = _load(vhi_file)
     items = [i for i in catalog("VHI_M", f"Year>={start_year}") if re.search(r"VHI-M\.(\d{4}-\d{2})$", i["Name"])]
     todo = [i for i in items if re.search(r"(\d{4}-\d{2})$", i["Name"])[1] not in vhi]
     log(f"  ASIS VHI: {len(items)} شهراً في الأرشيف، ينقص {len(todo)}")
     for n, it in enumerate(todo, 1):
         month = re.search(r"(\d{4}-\d{2})$", it["Name"])[1]
-        vals = sample("VHI_M", it["OBJECTID"], pts)
+        vals = sample_many("VHI_M", it["OBJECTID"], pts)
         rec = {}
         for gid in gids:
             v = [vals[i] for i, o in enumerate(owner) if o == gid and i in vals and 0 <= vals[i] <= 1]
@@ -117,13 +147,13 @@ def import_archive(govs, start_year=1991, log=print):
                 rec[gid] = {"mean": round(sum(v) / len(v), 3), "stress_pct": round(100 * sum(x < 0.35 for x in v) / len(v), 1), "n": len(v)}
         vhi[month] = rec
         if n % 25 == 0 or n == len(todo):
-            _save("asis_vhi.json", vhi)
+            _save(vhi_file, vhi)
             log(f"    VHI {n}/{len(todo)} (آخرها {month})")
-    _save("asis_vhi.json", vhi)
+    _save(vhi_file, vhi)
     stats["vhi_months"] = len(vhi)
 
     # ---------- ASI العشري (العشرية الأخيرة من الشهر، أراضٍ زراعية) ----------
-    asi = _load("asis_asi.json")
+    asi = _load(asi_file)
     items = catalog("ASI_D", f"Year>={start_year} AND Name LIKE '%-D3.%LC-C'")
     rx = re.compile(r"ASI-D\.(\d{4}-\d{2})-D3\.(GS\d)\.LC-C$")
     items = [i for i in items if rx.search(i["Name"])]
@@ -132,7 +162,7 @@ def import_archive(govs, start_year=1991, log=print):
     for n, it in enumerate(todo, 1):
         m = rx.search(it["Name"])
         month, season = m[1], m[2]
-        vals = sample("ASI_D", it["OBJECTID"], pts)
+        vals = sample_many("ASI_D", it["OBJECTID"], pts)
         rec = asi.setdefault(month, {"_seasons": []})
         for gid in gids:
             v = [vals[i] for i, o in enumerate(owner) if o == gid and i in vals and 0 <= vals[i] <= 100]
@@ -140,17 +170,21 @@ def import_archive(govs, start_year=1991, log=print):
                 rec.setdefault(gid, {})[season] = round(sum(v) / len(v), 1)
         rec["_seasons"].append(season)
         if n % 25 == 0 or n == len(todo):
-            _save("asis_asi.json", asi)
+            _save(asi_file, asi)
             log(f"    ASI {n}/{len(todo)} (آخرها {month} {season})")
-    _save("asis_asi.json", asi)
+    _save(asi_file, asi)
     stats["asi_months"] = len(asi)
     return stats
 
 
 def monthly_series():
-    """إرجاع {vhi: {gov: {YYYY-MM: mean}}, vhi_stress: {...}, asi: {gov: {YYYY-MM: max_season}}}."""
-    vhi, asi = _load("asis_vhi.json"), _load("asis_asi.json")
-    out = {"vhi": {}, "vhi_stress": {}, "asi": {}}
+    """إرجاع {vhi: {gov: {YYYY-MM: mean}}, vhi_stress: {...}, asi: {gov: {YYYY-MM: max_season}}, method}.
+
+    v2 (الأراضي الزراعية) إن وُجد أرشيفها، وإلا v1. لا خلط بين الطريقتين."""
+    version = 2 if (CACHE / _files(2)[0]).exists() else 1
+    vhi, asi = _load(_files(version)[0]), _load(_files(version)[1])
+    out = {"vhi": {}, "vhi_stress": {}, "asi": {},
+           "method": "cropland_mask_adm1" if version == 2 else "centroid_grid_5x5"}
     for month, rec in vhi.items():
         for gid, v in rec.items():
             out["vhi"].setdefault(gid, {})[month] = v["mean"]

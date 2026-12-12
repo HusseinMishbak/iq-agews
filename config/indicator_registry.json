@@ -1,0 +1,922 @@
+{
+  "schema_version": 1,
+  "title_ar": "سجل المؤشرات الزراعية – IQ-AgEWS",
+  "title_en": "Agricultural Indicator Registry – IQ-AgEWS",
+  "policy_ar": "يصف هذا السجل ما يحسبه الكود فعلياً في هذا الإصدار. المعرّف (id) ثابت ولا يتغير بتغير لغة العرض. حقول التشغيل (آخر تحديث، عدد القراءات، التغطية) تُحسب من البيانات عند البناء ولا تُكتب هنا يدوياً.",
+  "enums": {
+    "validation_status": {
+      "operational_candidate": "منهجية معيارية؛ مرشح للتشغيل بعد اعتماد العتبات",
+      "needs_improvement": "صالح بعد تحسين المعالجة المكانية أو الزمنية",
+      "needs_scientific_validation": "يحتاج إلى تحقق علمي قبل الاعتماد",
+      "needs_alternative_source": "يحتاج إلى مصدر بيانات بديل أو وطني",
+      "incomplete": "غير مكتمل: لا يوجد تدفق بيانات منتظم",
+      "exploratory": "استكشافي: يُعرض ولا يرفع مستوى الإنذار"
+    },
+    "alert_suitability": {
+      "eligible_provisional": "يدخل التقييم بعتبات مبدئية غير معتمدة رسمياً",
+      "context_only": "سياق فقط؛ لا يُطلق إنذاراً منفرداً",
+      "not_eligible": "لا يُستخدم في الإنذار التشغيلي"
+    },
+    "data_nature": {
+      "observed": "رصد مباشر",
+      "reanalysis": "إعادة تحليل (تقدير نموذجي للماضي)",
+      "simulation": "محاكاة هيدرولوجية",
+      "forecast": "توقع مستقبلي",
+      "remote_sensing": "استشعار عن بعد",
+      "field_report": "بلاغ ميداني مؤسسي"
+    }
+  },
+  "runtime_fields": [
+    "last_data_timestamp",
+    "last_successful_fetch",
+    "n_values",
+    "governorates_covered"
+  ],
+  "common_limitations_ar": [
+    "مؤشرات ERA5 وGloFAS وCAMS وSEAS5 تُسحب حالياً لنقطة واحدة (مركز المحافظة أو أقرب خلية نهرية)، لا متوسطاً مكانياً على الأراضي الزراعية للمحافظة.",
+    "غياب القيمة لا يعني انخفاض الخطر؛ يُعرض كـ'لا بيانات'."
+  ],
+  "indicators": {
+    "spi1": {
+      "name_ar": "مؤشر الهطول المعياري لشهر واحد",
+      "name_en": "Standardized Precipitation Index, 1-month",
+      "definition_ar": "انحراف مجموع هطول الشهر عن مناخه في فترة الأساس، محوّلاً إلى التوزيع الطبيعي المعياري.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "بلا وحدة (انحراف معياري)",
+      "data_nature": "reanalysis",
+      "source": "ERA5-Land اليومي من Copernicus CDS (المفضَّل، متاح للمحافظات الثماني عشرة)، وإلا ERA5 عبر Open-Meteo archive-api؛ لا خلط بين المصدرين داخل المحافظة الواحدة",
+      "method_ar": "مجموع الهطول الشهري؛ احتمال تجريبي بصيغة Gringorten مقابل نفس الشهر في 1991–2020؛ تحويل عكسي للتوزيع الطبيعي. يُلغى المؤشر إذا كان متوسط المناخ الشهري أقل من 10 مم.",
+      "code_ref": "agews/indicators.py: standardized_index",
+      "spatial_resolution": "خلية ERA5-Land ‏0.1° (~9 كم) عند مركز المحافظة، أو ERA5 ‏0.25° (~28 كم) عند غيابه",
+      "temporal_resolution": "شهري (الشهور المكتملة فقط)",
+      "latency": "نحو 6 أيام لـ ERA5 + انتظار اكتمال الشهر",
+      "validity_limits_ar": "ضعيف الدلالة في الأشهر الجافة مناخياً (الصيف)؛ يعكس الهطول فقط دون الطلب التبخري أو الري.",
+      "threshold_method_ar": "SPI ≤ −2 لمستوى المراقبة؛ قيمة معيارية من دليل WMO-No.1090 ومعايَرة مؤقتاً بـ calibrate.py على مواسم مرجعية.",
+      "validation_status": "operational_candidate",
+      "alert_suitability": "eligible_provisional"
+    },
+    "spi3": {
+      "name_ar": "مؤشر الهطول المعياري لثلاثة أشهر",
+      "name_en": "Standardized Precipitation Index, 3-month",
+      "definition_ar": "كما في SPI-1 لمجموع ثلاثة أشهر متتالية؛ يقارب الجفاف الزراعي الموسمي.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "بلا وحدة (انحراف معياري)",
+      "data_nature": "reanalysis",
+      "source": "ERA5-Land اليومي من Copernicus CDS (المفضَّل، متاح للمحافظات الثماني عشرة)، وإلا ERA5 عبر Open-Meteo archive-api؛ لا خلط بين المصدرين داخل المحافظة الواحدة",
+      "method_ar": "نافذة متحركة ثلاثة أشهر؛ نفس منهجية SPI-1 اللامعلمية.",
+      "code_ref": "agews/indicators.py: standardized_index",
+      "spatial_resolution": "خلية ERA5-Land ‏0.1° (~9 كم) عند مركز المحافظة، أو ERA5 ‏0.25° (~28 كم) عند غيابه",
+      "temporal_resolution": "شهري",
+      "latency": "نحو 6 أيام + اكتمال الشهر",
+      "validity_limits_ar": "لا يمثل المناطق المروية التي تعتمد على مياه الأنهار أكثر من المطر.",
+      "threshold_method_ar": "SPI-3 ≤ −1.0 لمستوى المراقبة؛ مبدئي ومعايَر مؤقتاً.",
+      "validation_status": "operational_candidate",
+      "alert_suitability": "eligible_provisional"
+    },
+    "spi3_chirps": {
+      "name_ar": "SPI-3 من CHIRPS على الأراضي الزراعية",
+      "name_en": "SPI-3 from CHIRPS averaged over cropland",
+      "definition_ar": "مؤشر الهطول المعياري لثلاثة أشهر من هطول CHIRPS اليومي، بمتوسط مساحي على خلايا الأراضي الزراعية للمحافظة.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "انحراف معياري",
+      "data_nature": "remote_sensing",
+      "source": "CHIRPS عبر SERVIR ClimateSERV",
+      "method_ar": "الطريقة نفسها في SPI-3 (لا-معلمي، فترة الأساس 1991–2020)، على مجاميع شهرية من متوسط مساحي يومي.",
+      "code_ref": "agews/chirps.py، agews/indicators.py: monthly_precip",
+      "spatial_resolution": "0.05°، متوسطاً على الأراضي الزراعية (قناع ASIS)",
+      "temporal_resolution": "شهري",
+      "latency": "~75 يوماً",
+      "validity_limits_ar": "متأخر نحو شهرين ونصف، فلا يصف الشهر الجاري. يُعرض مع شهره صراحة.",
+      "threshold_method_ar": "لا يرفع المستوى. يدخل الثقة: ≤ −1 يؤكد العجز (يرفعها)، و≥ 0 لا يؤكده (يخفضها).",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    },
+    "spi6": {
+      "name_ar": "مؤشر الهطول المعياري لستة أشهر",
+      "name_en": "Standardized Precipitation Index, 6-month",
+      "definition_ar": "SPI لنافذة ستة أشهر؛ يعكس عجز الموسم المطري.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland",
+        "irrigation_water"
+      ],
+      "unit": "بلا وحدة (انحراف معياري)",
+      "data_nature": "reanalysis",
+      "source": "ERA5-Land اليومي من Copernicus CDS (المفضَّل، متاح للمحافظات الثماني عشرة)، وإلا ERA5 عبر Open-Meteo archive-api؛ لا خلط بين المصدرين داخل المحافظة الواحدة",
+      "method_ar": "نافذة متحركة ستة أشهر؛ نفس المنهجية.",
+      "code_ref": "agews/indicators.py: standardized_index",
+      "spatial_resolution": "خلية ERA5-Land ‏0.1° (~9 كم) عند مركز المحافظة، أو ERA5 ‏0.25° (~28 كم) عند غيابه",
+      "temporal_resolution": "شهري",
+      "latency": "نحو 6 أيام + اكتمال الشهر",
+      "validity_limits_ar": "يُحسب ويُعرض؛ لا تستخدمه قواعد الإنذار الحالية.",
+      "threshold_method_ar": "لا عتبة تشغيلية حالياً.",
+      "validation_status": "operational_candidate",
+      "alert_suitability": "context_only"
+    },
+    "spei3": {
+      "name_ar": "مؤشر الهطول والتبخر-نتح المعياري لثلاثة أشهر",
+      "name_en": "Standardized Precipitation-Evapotranspiration Index, 3-month",
+      "definition_ar": "معيار التوازن المائي المناخي (الهطول ناقص التبخر-نتح المرجعي) لثلاثة أشهر.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "بلا وحدة (انحراف معياري)",
+      "data_nature": "reanalysis",
+      "source": "ERA5-Land اليومي من Copernicus CDS (المفضَّل، متاح للمحافظات الثماني عشرة)، وإلا ERA5 عبر Open-Meteo archive-api؛ لا خلط بين المصدرين داخل المحافظة الواحدة. التبخر-نتح المرجعي ET0 بمعادلة FAO-56 من متغيرات ERA5-Land.",
+      "method_ar": "مجموع (P − ET0) لثلاثة أشهر؛ معايرة لامعلمية بصيغة Gringorten مقابل 1991–2020. لا يُطبق حد 10 مم.",
+      "code_ref": "agews/indicators.py: standardized_index(var='wb')",
+      "spatial_resolution": "خلية ERA5-Land ‏0.1° (~9 كم) عند مركز المحافظة، أو ERA5 ‏0.25° (~28 كم) عند غيابه",
+      "temporal_resolution": "شهري",
+      "latency": "نحو 6 أيام + اكتمال الشهر",
+      "validity_limits_ar": "ET0 هنا تقدير FAO-56 من متغيرات ERA5، لا قياس تبخر فعلي.",
+      "threshold_method_ar": "يُعرض فقط؛ لا عتبة تشغيلية.",
+      "validation_status": "operational_candidate",
+      "alert_suitability": "context_only"
+    },
+    "spei6": {
+      "name_ar": "مؤشر الهطول والتبخر-نتح المعياري لستة أشهر",
+      "name_en": "Standardized Precipitation-Evapotranspiration Index, 6-month",
+      "definition_ar": "SPEI لنافذة ستة أشهر.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "بلا وحدة (انحراف معياري)",
+      "data_nature": "reanalysis",
+      "source": "ERA5-Land اليومي من Copernicus CDS (المفضَّل، متاح للمحافظات الثماني عشرة)، وإلا ERA5 عبر Open-Meteo archive-api؛ لا خلط بين المصدرين داخل المحافظة الواحدة. التبخر-نتح المرجعي ET0 بمعادلة FAO-56 من متغيرات ERA5-Land.",
+      "method_ar": "مجموع (P − ET0) لستة أشهر بالمنهجية نفسها.",
+      "code_ref": "agews/indicators.py: standardized_index(var='wb')",
+      "spatial_resolution": "خلية ERA5-Land ‏0.1° (~9 كم) عند مركز المحافظة، أو ERA5 ‏0.25° (~28 كم) عند غيابه",
+      "temporal_resolution": "شهري",
+      "latency": "نحو 6 أيام + اكتمال الشهر",
+      "validity_limits_ar": "بديل مناخي لصحة الغطاء النباتي؛ لا يقيس حالة المحصول مباشرة.",
+      "threshold_method_ar": "SPEI-6 ≤ −1.5 لمستوى التنبيه، ويُستخدم فقط حين يغيب VHI وASI.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "sm_pct": {
+      "name_ar": "مئين رطوبة التربة السطحية",
+      "name_en": "Surface soil moisture percentile (0–7 cm)",
+      "definition_ar": "ترتيب متوسط رطوبة التربة الشهري مقابل نفس الشهر في فترة الأساس.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "soil_land"
+      ],
+      "unit": "مئين (0–100)",
+      "data_nature": "reanalysis",
+      "source": "رطوبة الطبقة 0–7 سم: swvl1 من ERA5-Land (CDS)، أو soil_moisture_0_to_7cm_mean من ERA5 عبر Open-Meteo عند غيابه",
+      "method_ar": "متوسط يومي شهري؛ مئين تجريبي بصيغة Gringorten مقابل 1991–2020.",
+      "code_ref": "agews/indicators.py: monthly_percentile",
+      "spatial_resolution": "خلية ERA5-Land ‏0.1° (~9 كم) عند مركز المحافظة، أو ERA5 ‏0.25° (~28 كم) عند غيابه",
+      "temporal_resolution": "شهري",
+      "latency": "نحو 6 أيام + اكتمال الشهر",
+      "validity_limits_ar": "طبقة سطحية 0–7 سم فقط، ولا تمثل منطقة الجذور. لا تلتقط أثر الري. لا يُخلط مع RSM من WaPOR أو SMAP.",
+      "threshold_method_ar": "مئين ≤ 20 لمستوى الإنذار؛ مبدئي.",
+      "validation_status": "needs_improvement",
+      "alert_suitability": "eligible_provisional"
+    },
+    "q30_pct": {
+      "name_ar": "مئين تصريف النهر (متوسط 30 يوماً)",
+      "name_en": "30-day mean river discharge percentile",
+      "definition_ar": "ترتيب متوسط التصريف لآخر 30 يوماً من الشهر مقابل الأشهر نفسها في فترة الأساس.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "irrigation_water"
+      ],
+      "unit": "مئين (0–100)",
+      "data_nature": "simulation",
+      "source": "GloFAS عبر Open-Meteo flood-api",
+      "method_ar": "اختيار خلية المجرى الرئيس من 25 خلية حول نقطة النهر؛ متوسط 30 يوماً؛ مئين تجريبي.",
+      "code_ref": "agews/indicators.py: river_monthly_q30_pct",
+      "spatial_resolution": "خلية GloFAS ‏0.05°",
+      "temporal_resolution": "شهري",
+      "latency": "يومي (محاكاة)",
+      "validity_limits_ar": "محاكاة نموذجية لا تمثل تماماً الإطلاقات المنظمة من السدود ولا السحب للري. يحتاج إلى مقارنة بقياسات وزارة الموارد المائية.",
+      "threshold_method_ar": "مئين ≤ 10 للمراقبة و≤ 5 للإنذار؛ مبدئي.",
+      "validation_status": "needs_alternative_source",
+      "alert_suitability": "eligible_provisional"
+    },
+    "seas3_pct_normal": {
+      "name_ar": "توقع هطول الأشهر الثلاثة القادمة (% من المعدل)",
+      "name_en": "3-month seasonal precipitation forecast, % of normal",
+      "definition_ar": "نسبة مجموع الهطول المتوقع للأشهر الثلاثة القادمة إلى معدل النموذج نفسه.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "%",
+      "data_nature": "forecast",
+      "source": "ECMWF SEAS5 عبر Open-Meteo seasonal-api",
+      "method_ar": "المعدل = المتوسط المتوقع − الشذوذ؛ النسبة = مجموع المتوقع ÷ مجموع المعدل × 100.",
+      "code_ref": "agews/indicators.py: seasonal_pct_normal",
+      "spatial_resolution": "شبكة SEAS5 (~36 كم) عند مركز المحافظة",
+      "temporal_resolution": "شهري (يصدر شهرياً)",
+      "latency": "يصدر مطلع كل شهر",
+      "validity_limits_ar": "مهارة التوقع الموسمي للهطول في العراق محدودة؛ لا يُعرض كحقيقة.",
+      "threshold_method_ar": "≤ 80% يرفع إلى مستوى المراقبة كحد أقصى (محفز استشرافي) في أشهر الإصدار فقط.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "vhi": {
+      "name_ar": "مؤشر صحة الغطاء النباتي",
+      "name_en": "Vegetation Health Index (VHI)",
+      "definition_ar": "مؤشر مركّب من حالة الغطاء النباتي (VCI) والحالة الحرارية (TCI) من الاستشعار عن بعد.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "0–1 (كما يخزنه المشروع)",
+      "data_nature": "remote_sensing",
+      "source": "FAO ASIS (أرشيف مستورد بـ import_asis.py) أو إدخال يدوي",
+      "method_ar": "متوسط القيم الصالحة من خدمة VHI_M في ASIS على نقاط الأراضي الزراعية داخل حدود المحافظة (config/asis_cropland_points.json).",
+      "code_ref": "agews/asis.py",
+      "spatial_resolution": "1 كم؛ 42–117 نقطة زراعية في كل محافظة",
+      "temporal_resolution": "شهري (VHI_M)",
+      "latency": "حسب تحديث ASIS؛ صلاحية الإدخال اليدوي 20 يوماً",
+      "validity_limits_ar": "عينة نقاط على القناع الزراعي، لا متوسط لكل بكسل. يخلط أثر الحرارة وحالة الغطاء النباتي، فلا يثبت وحده نقص المياه. تغيّرت القيم عن طريقة الشبكة القديمة.",
+      "threshold_method_ar": "VHI < 0.35 لمستوى التنبيه (عتبة FAO الشائعة للإجهاد)؛ مبدئي.",
+      "validation_status": "needs_improvement",
+      "alert_suitability": "eligible_provisional"
+    },
+    "asi": {
+      "name_ar": "مؤشر الإجهاد الزراعي",
+      "name_en": "Agricultural Stress Index (ASI)",
+      "definition_ar": "نسبة الأراضي الزراعية في الوحدة الإدارية التي تعاني إجهاداً (VHI < 0.35) خلال الموسم.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "% من المساحة الزراعية",
+      "data_nature": "remote_sensing",
+      "source": "FAO ASIS (أرشيف آلي)",
+      "method_ar": "قراءة خدمة ASI_D (العشرية الثالثة، قناع الأراضي الزراعية LC-C) على نقاط الأراضي الزراعية داخل حدود المحافظة، ثم الأعلى بين الموسمين.",
+      "code_ref": "agews/asis.py",
+      "spatial_resolution": "1 كم؛ 42–117 نقطة زراعية في كل محافظة",
+      "temporal_resolution": "عشري (العشرية الثالثة من كل شهر)",
+      "latency": "حسب تحديث ASIS",
+      "validity_limits_ar": "يعتمد على قناع ومواسم FAO العالمية؛ يحتاج إلى مطابقة مع تقويم المحاصيل العراقي.",
+      "threshold_method_ar": "ASI ≥ 25% لمستوى التنبيه؛ مبدئي.",
+      "validation_status": "needs_improvement",
+      "alert_suitability": "eligible_provisional"
+    },
+    "reservoir_pct": {
+      "name_ar": "خزين السدود (% من حاجة الموسم)",
+      "name_en": "Reservoir storage, % of seasonal requirement",
+      "definition_ar": "نسبة الخزين المائي المتاح إلى حاجة الخطة الزراعية للموسم.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "irrigation_water"
+      ],
+      "unit": "%",
+      "data_nature": "field_report",
+      "source": "إدخال يدوي – وزارة الموارد المائية",
+      "method_ar": "قيمة تدخلها الوزارة؛ صلاحيتها 35 يوماً.",
+      "code_ref": "agews/manual.py",
+      "spatial_resolution": "محافظة (حسب الإدخال)",
+      "temporal_resolution": "شهري تقريباً",
+      "latency": "حسب الإدخال",
+      "validity_limits_ar": "لا يوجد تدفق آلي؛ التعريف (حاجة الموسم) يحتاج اعتماداً من الوزارة.",
+      "threshold_method_ar": "≤ 50% لمستوى الإنذار؛ مبدئي.",
+      "validation_status": "incomplete",
+      "alert_suitability": "eligible_provisional"
+    },
+    "heat_run_p90": {
+      "name_ar": "أيام حارة متتالية فوق المئين 90",
+      "name_en": "Consecutive forecast days above Tmax p90",
+      "definition_ar": "أطول سلسلة أيام متتالية في توقع 16 يوماً تتجاوز فيها الحرارة العظمى المئين 90 لنفس الشهر.",
+      "hazards": [
+        "heat"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS) + مناخ ERA5-Land (أو ERA5 عند غيابه)",
+      "method_ar": "مئين 90 من Tmax اليومية لكل شهر في 1991–2020؛ مقارنة يومية بالتوقع.",
+      "code_ref": "agews/indicators.py: heat_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي (توقع 16 يوماً)",
+      "latency": "يومي",
+      "validity_limits_ar": "عتبة إحصائية عامة؛ لا تراعي حساسية المحصول أو مرحلة نموه أو نوع الحيوان. التوقع يفقد مهارته بعد نحو 7–10 أيام.",
+      "threshold_method_ar": "≥ 5 أيام متتالية مع Tmax ≥ 35°م للمراقبة؛ معايَر على تكرار التجاوز (calibrate_hazards.py)، غير معتمد رسمياً.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "heat_run_p95": {
+      "name_ar": "أيام حارة متتالية فوق المئين 95",
+      "name_en": "Consecutive forecast days above Tmax p95",
+      "definition_ar": "كما في p90 مع المئين 95.",
+      "hazards": [
+        "heat"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS) + مناخ ERA5-Land (أو ERA5 عند غيابه)",
+      "method_ar": "مئين 95 الشهري من ERA5؛ أطول سلسلة متتالية في التوقع.",
+      "code_ref": "agews/indicators.py: heat_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "كما في p90.",
+      "threshold_method_ar": "≥ 5 أيام متتالية مع Tmax ≥ 40°م للإنذار؛ معايَر على تكرار التجاوز (calibrate_hazards.py)، غير معتمد رسمياً.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "heat_run_p99": {
+      "name_ar": "أيام حارة متتالية فوق المئين 99",
+      "name_en": "Consecutive forecast days above Tmax p99",
+      "definition_ar": "أطول سلسلة أيام متتالية في التوقع تتجاوز فيها الحرارة العظمى المئين 99 الشهري المحلي للمحافظة. يجعل مستوى 'تنبيه' نسبياً لكل محافظة بدل حد مطلق واحد.",
+      "hazards": [
+        "heat"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS) + مناخ ERA5-Land (أو ERA5 عند غيابه)",
+      "method_ar": "مئين 99 الشهري من سجل 1991–2020؛ أطول سلسلة متتالية في التوقع.",
+      "code_ref": "agews/indicators.py: heat_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "المئين 99 من ~30 سنة يقدَّر بعدد قليل من الأيام لكل شهر، فعدم اليقين فيه أعلى من p90 وp95. لا يأخذ مرحلة المحصول ولا نوع الحيوان بالحسبان.",
+      "threshold_method_ar": "≥ 3 أيام مع Tmax ≥ 44°م للتنبيه؛ معايَر على فترات العودة 5–10 سنوات (calibrate_hazards.py)، غير معتمد رسمياً.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "tmax_fc_max": {
+      "name_ar": "أعلى حرارة عظمى متوقعة",
+      "name_en": "Maximum forecast daily Tmax",
+      "definition_ar": "أعلى قيمة للحرارة العظمى اليومية في توقع 16 يوماً.",
+      "hazards": [
+        "heat"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "°م",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (best_match)",
+      "method_ar": "الحد الأعلى للسلسلة المتوقعة.",
+      "code_ref": "agews/indicators.py: heat_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "عتبة مطلقة واحدة لكل المحافظات والفصول والمحاصيل.",
+      "threshold_method_ar": "حدود مطلقة ترافق المئينات: 35 / 40 / 44°م؛ مبدئية وتحتاج عتبات حسب المحصول والحيوان.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "dust_fc_max": {
+      "name_ar": "أعلى تركيز غبار متوقع",
+      "name_en": "Maximum forecast dust concentration",
+      "definition_ar": "أعلى تركيز ساعي للغبار قرب السطح في توقع 4 أيام.",
+      "hazards": [
+        "dust"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "ميكروغرام/م³",
+      "data_nature": "forecast",
+      "source": "CAMS عبر Open-Meteo air-quality-api",
+      "method_ar": "الحد الأعلى للسلسلة الساعية.",
+      "code_ref": "agews/indicators.py: dust_indicators",
+      "spatial_resolution": "شبكة CAMS العالمية (~40 كم) عند مركز المحافظة",
+      "temporal_resolution": "ساعي (توقع 4 أيام)",
+      "latency": "يومي",
+      "validity_limits_ar": "تركيز غبار معدني في الهواء من نموذج، لا PM10 ولا PM2.5 مقاسان، ولا ترسب على النبات، ولا ضرر على المحصول. يقيس تركيز الهواء لا الترسب على المحاصيل؛ العلاقة بالضرر الزراعي غير معايرة.",
+      "threshold_method_ar": "بديل فقط (300، 800، 1500 μg/m³) حين لا يتوفر أرشيف CAMS للمحافظة؛ الإنذار من نسب المئينات المحلية.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "dust_ratio_p90": {
+      "name_ar": "الغبار المتوقع نسبةً إلى المئين 90 المحلي",
+      "name_en": "Forecast dust peak / local p90 of CAMS daily max",
+      "definition_ar": "أعلى تركيز غبار متوقع في الأيام الأربعة القادمة، مقسوماً على المئين 90 لأقصى الغبار اليومي في أرشيف CAMS Global للمحافظة.",
+      "hazards": [
+        "dust"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "CAMS Global عبر Open-Meteo (domains=cams_global)",
+      "method_ar": "مئينات أقصى الغبار اليومي (بتوقيت بغداد) منذ 2022-08-04، وهو أول يوم في أرشيف CAMS Global لدى Open-Meteo.",
+      "code_ref": "agews/indicators.py: dust_indicators",
+      "spatial_resolution": "خلية CAMS Global ‏0.4° عند مركز المحافظة",
+      "temporal_resolution": "ساعي → أقصى يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "تركيز غبار معدني في الهواء من نموذج، لا PM10 ولا PM2.5 مقاسان، ولا ترسب على النبات، ولا ضرر على المحصول. النموذج يقلل الذروات مقارنة بالمحطات، والقيم ليست تركيزات PM10 مقاسة. 4.3 سنوات فقط من الأرشيف، فالمئين 99.5 غير مستقر.",
+      "threshold_method_ar": "≥ 1.4 مراقبة؛ معايَر على أيام الإنذار في السنة (40 و10 و3 هدفاً)، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "dust_ratio_p98": {
+      "name_ar": "الغبار المتوقع نسبةً إلى المئين 98 المحلي",
+      "name_en": "Forecast dust peak / local p98 of CAMS daily max",
+      "definition_ar": "أعلى تركيز غبار متوقع في الأيام الأربعة القادمة، مقسوماً على المئين 98 لأقصى الغبار اليومي في أرشيف CAMS Global للمحافظة.",
+      "hazards": [
+        "dust"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "CAMS Global عبر Open-Meteo (domains=cams_global)",
+      "method_ar": "مئينات أقصى الغبار اليومي (بتوقيت بغداد) منذ 2022-08-04، وهو أول يوم في أرشيف CAMS Global لدى Open-Meteo.",
+      "code_ref": "agews/indicators.py: dust_indicators",
+      "spatial_resolution": "خلية CAMS Global ‏0.4° عند مركز المحافظة",
+      "temporal_resolution": "ساعي → أقصى يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "تركيز غبار معدني في الهواء من نموذج، لا PM10 ولا PM2.5 مقاسان، ولا ترسب على النبات، ولا ضرر على المحصول. النموذج يقلل الذروات مقارنة بالمحطات، والقيم ليست تركيزات PM10 مقاسة. 4.3 سنوات فقط من الأرشيف، فالمئين 99.5 غير مستقر.",
+      "threshold_method_ar": "≥ 1.3 إنذار؛ معايَر على أيام الإنذار في السنة (40 و10 و3 هدفاً)، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "dust_ratio_p995": {
+      "name_ar": "الغبار المتوقع نسبةً إلى المئين 99.5 المحلي",
+      "name_en": "Forecast dust peak / local p99.5 of CAMS daily max",
+      "definition_ar": "أعلى تركيز غبار متوقع في الأيام الأربعة القادمة، مقسوماً على المئين 99.5 لأقصى الغبار اليومي في أرشيف CAMS Global للمحافظة.",
+      "hazards": [
+        "dust"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "CAMS Global عبر Open-Meteo (domains=cams_global)",
+      "method_ar": "مئينات أقصى الغبار اليومي (بتوقيت بغداد) منذ 2022-08-04، وهو أول يوم في أرشيف CAMS Global لدى Open-Meteo.",
+      "code_ref": "agews/indicators.py: dust_indicators",
+      "spatial_resolution": "خلية CAMS Global ‏0.4° عند مركز المحافظة",
+      "temporal_resolution": "ساعي → أقصى يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "تركيز غبار معدني في الهواء من نموذج، لا PM10 ولا PM2.5 مقاسان، ولا ترسب على النبات، ولا ضرر على المحصول. النموذج يقلل الذروات مقارنة بالمحطات، والقيم ليست تركيزات PM10 مقاسة. 4.3 سنوات فقط من الأرشيف، فالمئين 99.5 غير مستقر.",
+      "threshold_method_ar": "≥ 1.15 تنبيه؛ معايَر على أيام الإنذار في السنة (40 و10 و3 هدفاً)، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "flood_ratio_p95": {
+      "name_ar": "ذروة التصريف المتوقع ÷ المئين 95",
+      "name_en": "Forecast peak discharge / p95",
+      "definition_ar": "نسبة أعلى تصريف متوقع خلال 30 يوماً إلى المئين 95 للتصريف اليومي في فترة الأساس.",
+      "hazards": [
+        "flood"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "soil_land",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "GloFAS عبر Open-Meteo flood-api",
+      "method_ar": "المئين 95 لكل القيم اليومية المتاحة ضمن 1991–2020 (السجل الفعلي يبدأ في 1997)؛ يتطلب 3650 يوماً على الأقل.",
+      "code_ref": "agews/indicators.py: flood_indicators",
+      "spatial_resolution": "خلية GloFAS ‏0.05°",
+      "temporal_resolution": "يومي (توقع 30 يوماً)",
+      "latency": "يومي",
+      "validity_limits_ar": "تجاوز المئين 95 تصريف مرتفع لا يعني غمراً للحقول؛ الأنهار العراقية منظمة بالسدود.",
+      "threshold_method_ar": "≥ 1.4 من المئين 95 للمراقبة؛ معايَر على تكرار التجاوز، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "flood_ratio_p99": {
+      "name_ar": "ذروة التصريف المتوقع ÷ المئين 99",
+      "name_en": "Forecast peak discharge / p99",
+      "definition_ar": "كما في p95 مع المئين 99.",
+      "hazards": [
+        "flood"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "soil_land",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "GloFAS عبر Open-Meteo flood-api",
+      "method_ar": "المئين 99 لكل القيم اليومية 1991–2020.",
+      "code_ref": "agews/indicators.py: flood_indicators",
+      "spatial_resolution": "خلية GloFAS ‏0.05°",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "كما في p95.",
+      "threshold_method_ar": "≥ 1.0 من المئين 99 للإنذار؛ معايَر على تكرار التجاوز، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "flood_ratio_rp5": {
+      "name_ar": "ذروة التصريف ÷ فيضان مرة كل 5 سنوات (GEV)",
+      "name_en": "Forecast peak / 5-year return level (GEV, L-moments)",
+      "definition_ar": "نسبة ذروة التصريف المتوقع إلى تصريف فترة عودة 5 سنوات، المقدَّر بملاءمة توزيع القيم المتطرفة المعمم (GEV) على القمم السنوية.",
+      "hazards": [
+        "flood"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "soil_land",
+        "livestock"
+      ],
+      "unit": "نسبة",
+      "data_nature": "forecast",
+      "source": "GloFAS عبر Open-Meteo flood-api",
+      "method_ar": "ملاءمة GEV بعزوم-L (Hosking 1985) على القمم السنوية للسنوات المكتملة ضمن 1991–2020. السجل المتاح يبدأ في 1997، فعدد القمم 24. فاصل ثقة 90% بإعادة المعاينة (500 عينة)، وفحص حسن الملاءمة بمعامل PPCC. إن قل PPCC عن 0.95 أو زاد عرض الفاصل على قيمة التقدير، لا تُحسب النسبة ولا يُرفع بها المستوى.",
+      "code_ref": "agews/indicators.py: flood_indicators",
+      "spatial_resolution": "خلية GloFAS ‏0.05°",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "24 قمة سنوية فقط: عرض فاصل الثقة 32–42% من التقدير في الأنهار المحسوبة. اجتياز فحص الملاءمة لا يعني اعتماد العتبة من جهة مائية. GloFAS لا يمثّل تشغيل السدود ولا الإطلاقات ولا السحب للري. لا يقيس الغمر الفعلي ولا مساحة الأراضي المعرضة.",
+      "threshold_method_ar": "≥ 1.2 من فيضان 5 سنوات للتنبيه؛ معايَر على تكرار التجاوز (calibrate_hazards.py). مؤقت حتى عتبات محطات وزارة الموارد المائية.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "ec_dsm": {
+      "name_ar": "ملوحة مياه الري (الموصلية الكهربائية ECw)",
+      "name_en": "Irrigation water salinity (ECw)",
+      "definition_ar": "الموصلية الكهربائية لمياه الري في نقطة قياس. لا يمثل ملوحة التربة (ECe) ولا المياه الجوفية.",
+      "hazards": [
+        "salinity"
+      ],
+      "agricultural_domain": [
+        "irrigation_water",
+        "soil_land",
+        "crops"
+      ],
+      "unit": "dS/m",
+      "data_nature": "field_report",
+      "source": "إدخال يدوي – الموارد المائية/البيئة",
+      "method_ar": "قيمة مقاسة تدخلها الجهة؛ صلاحيتها 15 يوماً.",
+      "code_ref": "agews/manual.py",
+      "spatial_resolution": "نقطة قياس (تُنسب للمحافظة)",
+      "temporal_resolution": "حسب الإدخال",
+      "latency": "حسب الإدخال",
+      "validity_limits_ar": "يجب أن يحدد المُدخل أن القيمة ECw لمياه الري، مع موقع النقطة. لا يُخلط مع ECe أو مؤشرات الاستشعار عن بعد.",
+      "threshold_method_ar": "2 / 3 / 6 dS/m؛ مبدئية. دليل FAO-29 (Ayers & Westcot) يضع قيود استخدام خفيفة إلى متوسطة بين 0.7 و3، وشديدة فوق 3، وتختلف حسب تحمّل المحصول.",
+      "validation_status": "incomplete",
+      "alert_suitability": "eligible_provisional"
+    },
+    "pest_level": {
+      "name_ar": "مستوى الآفات والأمراض النباتية المُبلَّغ",
+      "name_en": "Reported plant pest/disease level",
+      "definition_ar": "مستوى ترتيبي 0–3 تحدده دائرة وقاية المزروعات.",
+      "hazards": [
+        "pests"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "مستوى ترتيبي 0–3",
+      "data_nature": "field_report",
+      "source": "إدخال يدوي – وقاية المزروعات",
+      "method_ar": "قيمة يدوية (0–3) مع حالة البلاغ report_status: suspected (اشتباه) أو reported (بلاغ ميداني) أو confirmed (مؤكد). صلاحيتها 30 يوماً من تاريخ البلاغ.",
+      "code_ref": "agews/manual.py",
+      "spatial_resolution": "محافظة",
+      "temporal_resolution": "حسب الإدخال",
+      "latency": "حسب الإدخال",
+      "validity_limits_ar": "بلاغ بلا حالة صريحة يُقبل ويُوسم \"غير محدد\" وتنخفض ثقته. لا يقدّر المساحة المتضررة ولا خطر الانتشار. الظروف الجوية الملائمة ليست دليل إصابة.",
+      "threshold_method_ar": "المستوى يعادل مستوى البلاغ (1 و2 و3)، ولا يتجاوز الاشتباه مستوى المراقبة.",
+      "validation_status": "incomplete",
+      "alert_suitability": "eligible_provisional"
+    },
+    "animal_disease_level": {
+      "name_ar": "مستوى الأمراض الحيوانية المُبلَّغ",
+      "name_en": "Reported animal disease level",
+      "definition_ar": "مستوى ترتيبي 0–3 تحدده دائرة البيطرة.",
+      "hazards": [
+        "animal_disease"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "مستوى ترتيبي 0–3",
+      "data_nature": "field_report",
+      "source": "إدخال يدوي – البيطرة",
+      "method_ar": "قيمة يدوية (0–3) مع حالة البلاغ report_status: suspected (اشتباه) أو reported (بلاغ ميداني) أو confirmed (مؤكد). صلاحيتها 30 يوماً من تاريخ البلاغ.",
+      "code_ref": "agews/manual.py",
+      "spatial_resolution": "محافظة",
+      "temporal_resolution": "حسب الإدخال",
+      "latency": "حسب الإدخال",
+      "validity_limits_ar": "بلاغ بلا حالة صريحة يُقبل ويُوسم \"غير محدد\" وتنخفض ثقته. لا يقدّر المساحة المتضررة ولا خطر الانتشار. لا تُسجَّل أسماء المربين ولا بياناتهم الشخصية.",
+      "threshold_method_ar": "المستوى يعادل مستوى البلاغ (1 و2 و3)، ولا يتجاوز الاشتباه مستوى المراقبة.",
+      "validation_status": "incomplete",
+      "alert_suitability": "eligible_provisional"
+    },
+    "tmin_fc_min": {
+      "name_ar": "أدنى حرارة صغرى متوقعة في موسم الصقيع",
+      "name_en": "Lowest forecast Tmin in frost season",
+      "definition_ar": "أدنى قيمة للحرارة الصغرى في أيام التوقع الواقعة ضمن تشرين الثاني–نيسان.",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "°م",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "الحد الأدنى للسلسلة اليومية المتوقعة.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "حرارة الهواء على ارتفاع 2 م، وحرارة سطح النبات قد تكون أدنى بدرجتين في الليالي الصافية. نقطة واحدة لا تمثّل المنخفضات الباردة.",
+      "threshold_method_ar": "لا يرفع المستوى وحده؛ يُعرض للسياق. الإنذار من tmin_fc_min_unusual شتاءً وtmin_fc_min_spring ربيعاً.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "frost_days_fc": {
+      "name_ar": "عدد أيام الصقيع المتوقعة",
+      "name_en": "Forecast frost days (Tmin ≤ 0°C)",
+      "definition_ar": "عدد الأيام في التوقع بصغرى ≤ 0°م ضمن موسم الصقيع.",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "عدّ مباشر.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "كما في tmin_fc_min.",
+      "threshold_method_ar": "لا يرفع المستوى؛ يُعرض للسياق (أيام الصقيع الخفيف معتادة شتاءً في الشمال والجبال).",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "tmin_fc_min_spring": {
+      "name_ar": "أدنى صغرى متوقعة في أشهر طرد السنابل والإزهار",
+      "name_en": "Lowest forecast Tmin in the zone's heading/flowering months",
+      "definition_ar": "أدنى صغرى في أيام التوقع الواقعة في الأشهر الحساسة للمنطقة الزراعية: الجنوب شباط–آذار، الوسط آذار–نيسان، الشمال نيسان–أيار.",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "°م",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "الحد الأدنى للأيام الربيعية.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "الأشهر الحساسة تقديرية حسب المنطقة، لا من تقويم المحصول الفعلي ولا من تاريخ الزراعة.",
+      "threshold_method_ar": "≤ 1 مراقبة، ≤ −1 إنذار، ≤ −3 تنبيه؛ من أدبيات صقيع القمح عند الإزهار (−2 إلى −4°م)، مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "winter_cold_rp": {
+      "name_ar": "فترة عودة البرد الشتوي المتوقع محلياً",
+      "name_en": "Local return period of the coldest forecast winter Tmin (GEV)",
+      "definition_ar": "فترة العودة بالسنوات لأبرد صغرى متوقعة بين تشرين الثاني وشباط، من توزيع GEV لأدنى صغرى في كل شتاء بالمحافظة. صفر إذا لم يكن هناك صقيع (> 0°م).",
+      "hazards": [
+        "frost"
+      ],
+      "agricultural_domain": [
+        "crops"
+      ],
+      "unit": "سنة",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "method_ar": "ملاءمة GEV بعزوم-L على سالب أدنى صغرى شتوية (29 شتاءً، 1991–2020)، ثم T = 1/(1−F). قبل الحساب يُطرح من الصغرى المتوقعة انحيازها الشهري عن ERA5-Land (config/forecast_bias.json) في المحافظات التي اجتاز فيها التصحيح الاختبار خارج العينة.",
+      "code_ref": "agews/indicators.py: frost_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "يفترض تأقلم المحاصيل مع البرد المعتاد محلياً. لا يميّز الخضر والحمضيات التي تتضرر من برد معتاد. نحو 29 قيمة سنوية فقط، فعدم اليقين في فترات العودة الطويلة كبير. مهارة التوقع منخفضة: في اختبار ما بعد حزيران 2025 فاتت معظم نوافذ البرد النادر حتى بعد التصحيح (انظر docs/STATUS.md).",
+      "threshold_method_ar": "≥ 2 سنة مراقبة، ≥ 5 إنذار، ≥ 10 تنبيه، مع شرط الصقيع؛ مبدئي.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "thi_fc_max": {
+      "name_ar": "أعلى مؤشر حرارة ورطوبة للماشية",
+      "name_en": "Maximum forecast livestock THI",
+      "definition_ar": "THI = (1.8T + 32) − (0.55 − 0.0055·RH)(1.8T − 26)، بالحرارة العظمى والرطوبة الصغرى المتوقعتين.",
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "بلا وحدة",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast (ECMWF/GFS)",
+      "method_ar": "NRC 1971؛ أعلى قيمة يومية في التوقع.",
+      "code_ref": "agews/indicators.py",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validity_limits_ar": "فئات العتبات للأبقار الحلوب؛ الأغنام والجاموس والدواجن تختلف. لا يحسب الإشعاع ولا الرياح ولا الظل.",
+      "threshold_method_ar": "لا يرفع المستوى وحده؛ يُعرض للسياق. الإنذار من أيام الإجهاد غير المعتاد محلياً.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional"
+    },
+    "thi_run_l1": {
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "code_ref": "agews/indicators.py: thi_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional",
+      "name_ar": "أيام متتالية بإجهاد حراري غير معتاد للماشية",
+      "name_en": "Consecutive days THI ≥ max(local monthly p90, 79)",
+      "definition_ar": "أطول سلسلة أيام في التوقع يتجاوز فيها THI المئين 90 الشهري للمحافظة والحد 79 معاً.",
+      "method_ar": "مئينات THI الشهرية من ERA5-Land (الحرارة العظمى والرطوبة الصغرى)، 1991–2020.",
+      "validity_limits_ar": "يفترض تأقلم القطعان مع الإجهاد المعتاد، وهو افتراض جزئي: الإجهاد المزمن يخفض الإنتاج ويحتاج إرشاداً موسمياً.",
+      "threshold_method_ar": "≥ 3 أيام مراقبة؛ مبدئي."
+    },
+    "thi_run_l2": {
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "code_ref": "agews/indicators.py: thi_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional",
+      "name_ar": "أيام متتالية بإجهاد حراري شديد غير معتاد",
+      "name_en": "Consecutive days THI ≥ max(local monthly p95, 84)",
+      "definition_ar": "أطول سلسلة أيام يتجاوز فيها THI المئين 95 الشهري والحد 84 معاً.",
+      "method_ar": "كما في thi_run_l1 بالمئين 95.",
+      "validity_limits_ar": "كما في thi_run_l1.",
+      "threshold_method_ar": "≥ 3 أيام إنذار؛ مبدئي."
+    },
+    "thi_days_l3": {
+      "hazards": [
+        "livestock_heat"
+      ],
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "unit": "يوم",
+      "data_nature": "forecast",
+      "source": "Open-Meteo forecast + مناخ ERA5-Land",
+      "code_ref": "agews/indicators.py: thi_indicators",
+      "spatial_resolution": "نقطة مركز المحافظة",
+      "temporal_resolution": "يومي",
+      "latency": "يومي",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "eligible_provisional",
+      "name_ar": "أيام بإجهاد حراري استثنائي للماشية",
+      "name_en": "Days with THI ≥ max(local monthly p99, 89)",
+      "definition_ar": "عدد أيام التوقع التي يتجاوز فيها THI المئين 99 الشهري والحد 89 (شديد جداً عند Armstrong) معاً.",
+      "method_ar": "كما في thi_run_l1 بالمئين 99.",
+      "validity_limits_ar": "المئين 99 من نحو 30 سنة غير مستقر نسبياً.",
+      "threshold_method_ar": "≥ 1 يوم تنبيه؛ مبدئي."
+    },
+    "aeti_pct_mean": {
+      "name_ar": "التبخر-نتح الفعلي على الأراضي الزراعية (% من المتوسط)",
+      "name_en": "Actual evapotranspiration over cropland (% of same-month mean)",
+      "definition_ar": "التبخر من التربة والنتح واعتراض النبات للمطر، لآخر شهر متاح، نسبة إلى متوسط الشهر نفسه في السنوات السابقة.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "irrigation_water"
+      ],
+      "unit": "% من متوسط الشهر نفسه",
+      "data_nature": "remote_sensing",
+      "source": "FAO WaPOR v3 (L2-AETI-M)",
+      "method_ar": "متوسط النقاط الزراعية الصالحة (50% منها على الأقل) من مستوى Overview بدقة ~870 م، مقسوماً على متوسط الشهر نفسه في السنوات السابقة (5 سنوات على الأقل).",
+      "code_ref": "agews/wapor.py، agews/cog.py",
+      "spatial_resolution": "100 م مجمّعة إلى ~870 م، على نقاط قناع ASIS الزراعي",
+      "temporal_resolution": "شهري",
+      "latency": "~1 شهر",
+      "validity_limits_ar": "يتأثر بالري وبالمساحة المزروعة معاً، فانخفاضه لا يثبت وحده نقص المياه. السجل منذ 2018 فقط.",
+      "threshold_method_ar": "لا عتبة ولا يرفع المستوى: السجل أقصر من أن يُعاير عليه.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    },
+    "npp_pct_mean": {
+      "name_ar": "الإنتاجية الأولية الصافية على الأراضي الزراعية (% من المتوسط)",
+      "name_en": "Net primary production over cropland (% of same-month mean)",
+      "definition_ar": "الكربون الذي يثبته النبات بالتمثيل الضوئي، لآخر شهر متاح، نسبة إلى متوسط الشهر نفسه في السنوات السابقة.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "unit": "% من متوسط الشهر نفسه",
+      "data_nature": "remote_sensing",
+      "source": "FAO WaPOR v3 (L2-NPP-M)",
+      "method_ar": "متوسط النقاط الزراعية الصالحة (50% منها على الأقل) من مستوى Overview بدقة ~870 م، مقسوماً على متوسط الشهر نفسه في السنوات السابقة (5 سنوات على الأقل).",
+      "code_ref": "agews/wapor.py، agews/cog.py",
+      "spatial_resolution": "100 م مجمّعة إلى ~870 م، على نقاط قناع ASIS الزراعي",
+      "temporal_resolution": "شهري",
+      "latency": "~1 شهر",
+      "validity_limits_ar": "ليست غلة محصول. ضعيفة الدلالة خارج موسم النمو حين تكون القيم قريبة من الصفر. السجل منذ 2018 فقط.",
+      "threshold_method_ar": "لا عتبة ولا يرفع المستوى: السجل أقصر من أن يُعاير عليه.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    },
+    "rsm_pct_mean": {
+      "name_ar": "رطوبة التربة النسبية (WaPOR) على الأراضي الزراعية (% من المتوسط)",
+      "name_en": "Relative soil moisture (WaPOR) over cropland (% of same-month mean)",
+      "definition_ar": "رطوبة نسبية يستنتجها WaPOR من الأقمار الصناعية، بمتوسط العشريات الثلاث لآخر شهر مكتمل، نسبة إلى متوسط الشهر نفسه في السنوات السابقة.",
+      "hazards": [
+        "drought"
+      ],
+      "agricultural_domain": [
+        "crops",
+        "soil_land"
+      ],
+      "unit": "% من متوسط الشهر نفسه",
+      "data_nature": "remote_sensing",
+      "source": "FAO WaPOR v3 (L2-RSM-D)",
+      "method_ar": "متوسط النقاط الزراعية الصالحة (50% منها على الأقل) من مستوى Overview بدقة ~870 م، مقسوماً على متوسط الشهر نفسه في السنوات السابقة (5 سنوات على الأقل).",
+      "code_ref": "agews/wapor.py، agews/cog.py",
+      "spatial_resolution": "100 م مجمّعة إلى ~870 م، على نقاط قناع ASIS الزراعي",
+      "temporal_resolution": "عشري ← شهري",
+      "latency": "~1 شهر",
+      "validity_limits_ar": "مقياس نسبي مختلف عن رطوبة التربة الحجمية في ERA5-Land، فلا تُقارن القيمتان. السجل منذ 2018 فقط.",
+      "threshold_method_ar": "لا عتبة ولا يرفع المستوى: السجل أقصر من أن يُعاير عليه.",
+      "validation_status": "needs_scientific_validation",
+      "alert_suitability": "context_only"
+    }
+  }
+}

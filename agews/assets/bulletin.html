@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>نشرة الإنذار المبكر – IQ-AgEWS</title>
+<title>تقرير الإنذار المبكر – IQ-AgEWS</title>
 <link rel="stylesheet" href="style.css">
 <style>
   body { background: #fff; }
@@ -19,41 +19,77 @@
 <script src="data.js"></script>
 <script>
 (function () {
-  const A = window.AGEWS, D = A.data, C = A.cfg;
+  // تقرير دوري وقطاعي: ?period=daily|weekly|monthly&sector=all|crops|livestock|irrigation_water|soil_land|rangeland&gov=all|<id>
+  // القيم نفسها في كل التقارير؛ الاختيار يحدد ما يُعرض فقط ولا يغيّر أي حساب.
+  const A = window.AGEWS, D = A.data, C = A.cfg, ORDER = A.order || Object.keys(C.hazards);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pill = (l, rec) => `<span class="pill" style="background:${rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color)}">${rec ? C.recovery.name : (l == null ? 'لا بيانات' : C.levels[l].name)}</span>`;
-  const P = D.results.filter((r) => !r.skipped);
-  const dm = P.map((r) => r.hazards.drought && r.hazards.drought.data_month).find(Boolean);
-  let h = `<p class="print"><button onclick="window.print()">طباعة / حفظ PDF</button> · <a href="index.html">العودة إلى اللوحة</a></p>
-    <h1>نشرة الإنذار المبكر للقطاع الزراعي</h1>
-    <p class="muted">IQ-AgEWS · نموذج أولي · صدرت: <span class="ltr">${esc(D.generated.replace('T', ' '))}</span> · آخر شهر رصد: <span class="ltr">${esc(dm)}</span></p>
-    <p style="background:#fff4e5;padding:6px 10px;border-radius:6px;font-size:13px">نشرة تجريبية: العتبات مبدئية وغير معتمدة رسمياً.${D.demo ? ' <b>تتضمن إدخالات يدوية تجريبية لأغراض العرض.</b>' : ''}</p>`;
+  const PERIODS = { daily: ['يومي', 1, 'اليومي'], weekly: ['أسبوعي', 7, 'الأسبوعي'], monthly: ['شهري', 30, 'الشهري'] };
+  const SECTORS = { all: 'كل القطاعات الزراعية', crops: 'المحاصيل', livestock: 'الثروة الحيوانية', irrigation_water: 'مياه الري',
+    soil_land: 'التربة والأراضي الزراعية', rangeland: 'المراعي' };
+  const q = new URLSearchParams(location.search);
+  const period = PERIODS[q.get('period')] ? q.get('period') : 'weekly';
+  const sector = SECTORS[q.get('sector')] ? q.get('sector') : 'all';
+  const P0 = D.results.filter((r) => !r.skipped);
+  const govSel = P0.some((r) => r.id === q.get('gov')) ? q.get('gov') : 'all';
+  const P = govSel === 'all' ? P0 : P0.filter((r) => r.id === govSel);
+  const HZ = ORDER.filter((k) => C.hazards[k] && (sector === 'all' || (C.hazards[k].agricultural_domain || []).includes(sector)));
+  const nameToId = Object.fromEntries(Object.entries(C.hazards).map(([k, v]) => [v.name, k]));
+  const days = PERIODS[period][1];
+  const since = new Date(new Date(D.generated).getTime() - days * 86400000);
+  const dm = P0.map((r) => r.hazards.drought && r.hazards.drought.data_month).find(Boolean);
+  const sel = (id, opts, cur) => `<select id="${id}">${Object.entries(opts).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  const govOpts = Object.assign({ all: 'كل المحافظات المشمولة' }, Object.fromEntries(P0.map((r) => [r.id, r.name])));
 
-  h += '<h2>1. الخلاصة</h2>';
-  const active = [];
-  P.forEach((r) => Object.entries(r.hazards).forEach(([hz, z]) => { if (z.level >= 1 || z.recovery) active.push({ r, hz, z }); }));
-  active.sort((a, b) => b.z.level - a.z.level);
-  if (!active.length) h += '<p>لا توجد مخاطر فوق المستوى العادي في المحافظات التجريبية خلال فترة هذه النشرة.</p>';
-  else h += `<ul>${active.map((x) => `<li>${pill(x.z.level, x.z.recovery)} <b>${esc(C.hazards[x.hz].name)}</b> في <b>${esc(x.r.name)}</b>${x.z.forecast_raised ? ' (استشرافي)' : ''}</li>`).join('')}</ul>`;
+  let h = `<p class="print">${sel('pp', Object.fromEntries(Object.entries(PERIODS).map(([k, v]) => [k, v[0]])), period)}
+      ${sel('ss', SECTORS, sector)} ${sel('gg', govOpts, govSel)}
+      <button onclick="window.print()">طباعة / حفظ PDF</button> · <a href="index.html">العودة إلى اللوحة</a></p>
+    <h1>التقرير ${esc(PERIODS[period][2])} للإنذار المبكر – ${esc(SECTORS[sector])}</h1>
+    <p class="muted">IQ-AgEWS · ${govSel === 'all' ? `${P.length} محافظة` : esc(P[0].name)} · صدر: <span class="ltr">${esc(D.generated.replace('T', ' '))}</span>
+      · الفترة: منذ <span class="ltr">${esc(since.toISOString().slice(0, 10))}</span> · آخر شهر رصد: <span class="ltr">${esc(dm || '—')}</span></p>
+    <p style="background:#fff4e5;padding:6px 10px;border-radius:6px;font-size:13px">تقرير تجريبي: العتبات والبروتوكولات مبدئية وغير معتمدة رسمياً، وكل الإنذارات بثقة غير "عالية" حتى اعتمادها.${D.demo ? ' <b>يتضمن إدخالات يدوية تجريبية لأغراض العرض.</b>' : ''}</p>`;
 
-  h += '<h2>2. التفاصيل حسب المحافظة</h2>';
+  // 1. الإنذارات النشطة (سجلات كاملة)
+  const recs = (D.alerts || []).filter((a) => HZ.includes(a.hazard_id) && P.some((r) => r.id === a.gov_id));
+  h += `<h2>1. الإنذارات النشطة (${recs.length})</h2>`;
+  if (!recs.length) h += '<p>لا إنذارات فوق المستوى العادي ضمن هذا النطاق. هذا لا يشمل المخاطر بلا بيانات (القسم 4).</p>';
+  else h += `<table><tr><th>المستوى</th><th>الخطر</th><th>المحافظة</th><th>الثقة</th><th>صالح حتى</th><th>المراجعة</th></tr>${recs.map((a) => `<tr><td>${pill(a.level)}</td><td>${esc(a.hazard)}</td><td>${esc(a.gov)}</td><td>${esc(a.confidence)}</td><td class="ltr">${esc(a.valid_until.slice(0, 10))}</td><td>${esc(a.review)}</td></tr>`).join('')}</table>`;
+
+  // 2. التغيرات خلال الفترة
+  const log = (D.alerts_log || []).filter((e) => new Date(e.time) >= since && HZ.includes(nameToId[e.hazard]) && P.some((r) => r.name === e.gov));
+  h += `<h2>2. التغيرات خلال الفترة (${log.length})</h2>`;
+  h += log.length ? `<table><tr><th>الوقت</th><th>المحافظة</th><th>الخطر</th><th>التغيير</th></tr>${log.map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.gov)}</td><td>${esc(e.hazard)}</td><td>${esc(e.change)}: ${pill(e.from || 0)} ← ${pill(e.to || 0)}</td></tr>`).join('')}</table>` : '<p class="muted">لا تغييرات مسجلة في المستويات خلال الفترة.</p>';
+
+  // 3. التفاصيل حسب المحافظة
+  h += '<h2>3. التفاصيل حسب المحافظة</h2>';
+  const PR = C.protocols || { agencies: {}, hazards: {} };
+  const actTxt = (hz, l) => (((PR.hazards[hz] || {}).levels || {})[l] || []).map((a) => `${esc(a.do)} <span style="color:#666">(${esc(PR.agencies[a.lead] || a.lead)}، خلال ${a.within_hours} ساعة)</span>`);
   P.forEach((r) => {
-    h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(r.overall)}`;
-    const rows = Object.entries(r.hazards).filter(([, z]) => z.level != null);
-    h += `<table style="margin-top:6px"><tr><th>الخطر</th><th>المستوى</th><th>السبب</th></tr>${rows.map(([hz, z]) => `<tr><td>${esc(C.hazards[hz].name)}</td><td>${pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : '—'}</td></tr>`).join('')}</table>`;
-    const acts = rows.filter(([, z]) => z.level >= 1).map(([hz, z]) => `<li><b>${esc(C.hazards[hz].name)}:</b> ${(C.actions[hz][z.level] || []).map(esc).join('؛ ')}</li>`);
-    if (acts.length) h += `<p><b>الإجراءات الموصى بها:</b></p><ul>${acts.join('')}</ul>`;
-    const s = r.hazards.drought && r.hazards.drought.seasonal;
+    const rows = HZ.filter((k) => r.hazards[k]).map((k) => [k, r.hazards[k]]);
+    const lv = rows.map(([, z]) => z.level).filter((x) => x != null);
+    h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(lv.length ? Math.max(...lv) : null)}`;
+    h += `<table style="margin-top:6px"><tr><th>الخطر</th><th>المستوى</th><th>السبب أو الحالة</th></tr>${rows.map(([k, z]) => `<tr><td>${esc(C.hazards[k].name)}</td><td>${pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : (z.no_data ? '<span class="muted">بلا بيانات – ليس "عادياً"</span>' : (z.out_of_season ? '<span class="muted">خارج الموسم</span>' : '—'))}</td></tr>`).join('')}</table>`;
+    const acts = rows.filter(([, z]) => z.level >= 1).map(([k, z]) => `<li><b>${esc(C.hazards[k].name)}:</b> ${actTxt(k, z.level).join('؛ ')}</li>`);
+    if (acts.length) h += `<p><b>الإجراءات الموصى بها (آلية أولية، غير معتمدة):</b></p><ul>${acts.join('')}</ul>`;
+    const s = HZ.includes('drought') && r.hazards.drought && r.hazards.drought.seasonal;
     if (s && s.pct_normal != null) h += `<p class="muted">الاستشراف الموسمي: هطول الأشهر الثلاثة القادمة نحو ${s.pct_normal}% من المعدل (مهارة التوقع لم تُختبر على العراق بعد).</p>`;
-    const nd = Object.entries(r.hazards).filter(([, z]) => z.no_data).map(([hz]) => C.hazards[hz].name);
-    if (nd.length) h += `<p class="muted">بلا بيانات: ${nd.map(esc).join('، ')}.</p>`;
     h += '</div>';
   });
-  h += `<h2>3. ملاحظات منهجية</h2><ul class="muted">
+
+  // 4. تغطية البيانات
+  const gaps = P.map((r) => [r, HZ.filter((k) => r.hazards[k] && r.hazards[k].no_data)]).filter(([, g]) => g.length);
+  h += '<h2>4. تغطية البيانات</h2>';
+  h += gaps.length ? `<ul>${gaps.map(([r, g]) => `<li><b>${esc(r.name)}:</b> بلا بيانات لـ ${g.map((k) => esc(C.hazards[k].name)).join('، ')}</li>`).join('')}</ul><p class="muted">المخاطر اليدوية (الملوحة، الآفات، الأمراض الحيوانية) بلا بيانات حتى ترد بلاغات الوزارات.</p>` : '<p class="muted">كل المخاطر ضمن النطاق محسوبة.</p>';
+
+  h += `<h2>5. ملاحظات منهجية</h2><ul class="muted">
     <li>مستويات الجفاف وفق منطق متسلسل: عجز هطول ← رطوبة تربة أو مياه ← أثر على النبات.</li>
     <li>التوقع الموسمي وحده لا يرفع المستوى فوق "مراقبة".</li>
-    <li>يتطلب اعتماد أي مستوى رسمي تأكيد لجنة التفعيل.</li></ul>`;
+    <li>الثقة تُشتق من حالة تحقق المؤشرات وحداثة البيانات وتقاطع الأدلة، ولا تصل إلى "عالية" قبل اعتماد العتبات.</li>
+    <li>يتطلب اعتماد مستوى "إنذار" فأعلى تأكيد لجنة التفعيل خلال المهلة المحددة في البروتوكول.</li>
+    <li>البروتوكولات مسودة للنقاش مع الوزارات وغير معتمدة.</li></ul>`;
   document.getElementById('b').innerHTML = h;
+  const go = () => { const u = new URLSearchParams({ period: document.getElementById('pp').value, sector: document.getElementById('ss').value, gov: document.getElementById('gg').value }); location.search = u.toString(); };
+  ['pp', 'ss', 'gg'].forEach((id) => document.getElementById(id).addEventListener('change', go));
 })();
 </script>
 </body>
