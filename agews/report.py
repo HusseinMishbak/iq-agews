@@ -107,6 +107,8 @@ def update_alert_log(data, cfg, keep=500, store_dir=None):
             if h.get("level"):
                 cur[f"{r['id']}|{hz}"] = {"level": h["level"], "gov": r["name"], "hazard": cfg["hazards"][hz]["name"],
                                           "reason": h.get("reason", "")}
+            elif h.get("level") is None and cfg["hazards"].get(hz, {}).get("type") != "manual" and f"{r['id']}|{hz}" in prev:
+                cur[f"{r['id']}|{hz}"] = prev[f"{r['id']}|{hz}"]   # انقطاع بيانات، لا انتهاء خطر
     for key in sorted(set(prev) | set(cur)):
         a, b = prev.get(key), cur.get(key)
         la, lb = (a or {}).get("level", 0), (b or {}).get("level", 0)

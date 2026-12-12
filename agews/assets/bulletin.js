@@ -36,7 +36,7 @@
     <h1>${t('txt.bulletin.020', { v1: esc(PERIODS[period][2]) })} ${esc(SECTORS[sector])}</h1>
     <p class="muted">IQ-AgEWS · ${govSel === 'all' ? `${P.length} ${t('txt.bulletin.016')}` : esc(P[0].name)} ${t('txt.bulletin.021')} <span class="ltr">${esc(D.generated.replace('T', ' '))}</span>
       ${t('txt.bulletin.022')} <span class="ltr">${esc(since.toISOString().slice(0, 10))}</span> ${t('txt.bulletin.023')} <span class="ltr">${esc(dm || '—')}</span></p>
-    <p style="background:#fff4e5;padding:6px 10px;border-radius:6px;font-size:13px">${t('txt.bulletin.024')}${D.demo ? ` <b>${t('txt.bulletin.017')}</b>` : ''}</p>`;
+    <p style="background:#fff4e5;padding:6px 10px;border-radius:6px;font-size:13px">${t('txt.bulletin.024')}${D.sandbox ? ` <b>${t('page.sandbox')}</b>` : ''}${D.demo ? ` <b>${t('txt.bulletin.017')}</b>` : ''}</p>`;
 
   // 1. الإنذارات النشطة (سجلات كاملة)
   const recs = (D.alerts || []).filter((a) => HZ.includes(a.hazard_id) && P.some((r) => r.id === a.gov_id));

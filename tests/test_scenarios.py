@@ -153,6 +153,25 @@ class Scenario(unittest.TestCase):
         self.assertTrue(all(t["status"] == protocols.CANCELLED for t in frost_tasks))
         self.assertEqual(self.cap_files(), [])
 
+    # 4ب) انقطاع بيانات خطر قائم: المهام تبقى مفتوحة، ولا يُسجَّل "انتهى"، ويعود الإنذار بمعرّفه
+    def test_outage_during_an_active_alert(self):
+        self.put("archive_era5land", archive(TODAY - timedelta(days=5)))
+        self.put("fc16", forecast(TODAY, [-18.0]))
+        d1, _ = self.run_once(NOW)
+        (self.cache / f"fc16_{GOV['id']}.json").rename(self.cache / "hidden.json")
+        (self.cache / f"fc16_{GOV['id']}.meta.json").unlink()
+        d2, r2 = self.run_once(NOW + timedelta(days=1))
+        self.assertIsNone(r2["hazards"]["frost"]["level"])
+        self.assertFalse([a for a in d2["alerts"] if a["hazard_id"] == "frost"])
+        tasks = [t for t in d2["action_tasks"] if t["hazard_id"] == "frost"]
+        self.assertTrue(tasks and all(t["closed"] is None for t in tasks))
+        self.assertFalse(any(e["change"] == "انتهى" for e in d2["alerts_log"]))
+        self.put("fc16", forecast(TODAY, [-18.0]))
+        d3, _ = self.run_once(NOW + timedelta(days=2))
+        frost = lambda d: [a["id"] for a in d["alerts"] if a["hazard_id"] == "frost"]  # noqa: E731
+        self.assertEqual(frost(d1), frost(d3))
+        self.assertEqual(len([t for t in d3["action_tasks"] if t["hazard_id"] == "frost"]), len(tasks))   # لا مهام مكررة
+
     # 5) سجل متأخر: يُقيَّم ويُوسم متأخراً
     def test_stale_archive_is_flagged(self):
         self.put("archive_era5land", archive(TODAY - timedelta(days=120)))

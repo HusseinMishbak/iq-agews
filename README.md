@@ -25,8 +25,12 @@ python3 run.py --serve
 
 ثم افتح `http://localhost:8000`.
 
+**للاختبار على أي جهاز، بلا بيانات ولا إنترنت:** `python3 check.py` ثم `python3 sandbox.py --serve`. الخطوات والنتائج المتوقعة في [دليل الاختبار](docs/TESTING_GUIDE.md).
+
 | الأمر | الوظيفة |
 |---|---|
+| `python3 check.py` | فحص جاهزية الجهاز للاختبار |
+| `python3 sandbox.py --serve` | بيئة اختبار ببيانات اصطناعية لكل المخاطر |
 | `python3 run.py` | تحديث المحافظات التجريبية الخمس وبناء اللوحة في `site/` |
 | `python3 run.py --all` | كل المحافظات الثماني عشرة |
 | `python3 run.py --only basra` | محافظة واحدة |
