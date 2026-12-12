@@ -4,6 +4,8 @@
 ERA5-Land (Copernicus CDS مباشرة)                        agews/cds.py + agews/era5land.py
 مصادر آلية (Open-Meteo: توقع، GloFAS، CAMS، SEAS5)        agews/sources.py   (تخزين وتحديث تزايدي؛ ERA5 احتياطي)
 CHIRPS v3 (ثقة الجفاف) وWaPOR v3 (سياق)، ملفات COG      agews/chirps.py، agews/wapor.py + agews/cog.py
+IMERG V07 (ثقة الجفاف، مع CHIRPS دليل واحد)              agews/imerg.py     (import_imerg.py، يحتاج رمز Earthdata)
+حرائق VIIRS من FIRMS (الخطر معطّل)                       agews/firms.py     (import_firms.py، يحتاج مفتاحاً)
 قناع الأراضي الزراعية وحدود المحافظات                    agews/cropmask.py
 أرشيف FAO ASIS (VHI, ASI)                                agews/asis.py      (import_asis.py)
 فهرس البيانات الحكومية المفتوحة (NOGP)                  agews/nogp.py      (metadata only, cached)

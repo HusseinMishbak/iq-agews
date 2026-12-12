@@ -579,6 +579,7 @@
  "why.frost_winter": "Locally rare cold is forecast: minimum {t}°C.",
  "why.frost_spring": "A minimum of {t}°C is forecast in the heading and flowering months, a stage sensitive to frost.",
  "why.livestock": "Heat and humidity are forecast above what animals in this governorate are used to.",
+ "why.fire": "{n} fire detections on cropland in the last 72 hours, with total radiative power of {f} MW. Permanent gas flares are excluded.",
  "why.dust1": "Dust above normal for the governorate is forecast within 4 days.",
  "why.dust2": "Heavy dust is forecast within 4 days, at a level seen on only a few days a year.",
  "why.flood1": "High discharge is forecast on the {r} within 30 days. It does not necessarily mean flooded fields.",
@@ -1312,7 +1313,37 @@
   "العراق، 18 محافظة": "Iraq, 18 governorates",
   "عند تحديث OCHA": "When OCHA updates it",
   "الإملاء العربي في المصدر قد يختلف عن الشائع (ابي الخصيب)، فالمطابقة تطبّع الهمزات والتاء والياء وأبو/أبي، ولا تخمّن. المرجع: config/districts.json.": "Arabic spelling in the source may differ from common usage (Abi rather than Abu Al-Khaseeb), so matching normalises hamza forms, taa marbuta, yaa and Abu/Abi, and does not guess. Reference: config/districts.json.",
-  "مطابقة القضاء في البلاغات الميدانية وعرض اسمه الإنجليزي، وتوحيد الموقع رغم اختلاف الإملاء.": "Matches the district in field reports, shows its English name, and treats spelling variants as one site."
+  "مطابقة القضاء في البلاغات الميدانية وعرض اسمه الإنجليزي، وتوحيد الموقع رغم اختلاف الإملاء.": "Matches the district in field reports, shows its English name, and treats spelling variants as one site.",
+  "عدد كشوف الحرائق على الأراضي الزراعية في 72 ساعة": "Fire detections on cropland in 72 hours",
+  "مجموع القدرة الإشعاعية لحرائق الأراضي الزراعية في 72 ساعة (MW)": "Total fire radiative power on cropland in 72 hours (MW)",
+  "NASA FIRMS (VIIRS)": "NASA FIRMS (VIIRS)",
+  "الحرائق على الأراضي الزراعية": "Fires on agricultural land",
+  "كشف": "detections",
+  "كشف VIIRS ‏375 م، داخل خلايا الأراضي الزراعية للمحافظة": "VIIRS detection, 375 m, within the governorate's cropland cells",
+  "عدة مرات يومياً": "Several times a day",
+  "ساعات (NRT)": "Hours (NRT)",
+  "عدد كشوف VIIRS بثقة اسمية أو عالية، داخل المحافظة وعلى خلايا أراضيها الزراعية، بعد استبعاد المصادر الثابتة.": "Number of VIIRS detections with nominal or high confidence, inside the governorate and on its cropland cells, after excluding static sources.",
+  "تصفية رباعية للكشوف ثم العد في آخر 3 أيام.": "Four-step filtering of detections, then a count over the last 3 days.",
+  "الدخان والغيوم تحجب الكشف. حريق صغير قد لا يُرصد.": "Smoke and cloud hide detections. A small fire may be missed.",
+  "مبدئي: 3 و10 و30 كشفاً؛ يُعاير على أرشيف VIIRS.": "Provisional: 3, 10 and 30 detections; to be calibrated on the VIIRS archive.",
+  "مجموع القدرة الإشعاعية (FRP) للكشوف الزراعية نفسها في آخر 3 أيام.": "Total fire radiative power (FRP) of the same cropland detections over the last 3 days.",
+  "جمع FRP بعد التصفية.": "Sum of FRP after filtering.",
+  "FRP لحظي عند مرور القمر، لا طاقة الحريق الكلية.": "FRP is instantaneous at overpass, not the fire's total energy.",
+  "مبدئي: 100 و500 MW؛ يُعاير على أرشيف VIIRS.": "Provisional: 100 and 500 MW; to be calibrated on the VIIRS archive.",
+  "NASA FIRMS – كشوف الحرائق النشطة (VIIRS)": "NASA FIRMS – active fire detections (VIIRS)",
+  "يحتاج مفتاحاً يحفظه صاحب المشروع. شعلات الغاز في حقول النفط كشوف دائمة تُستبعد بقناع من الأرشيف قبل أي حكم.": "Needs a key saved by the project owner. Gas flares on oil fields are permanent detections and are excluded with an archive-based mask before any judgement.",
+  "معطّل حتى يُحفظ مفتاح FIRMS ويُستورد الأرشيف ويُبنى قناع الشعلات الغازية. العتبات مبدئية وتُعاير على مناخ المحافظة والشهر من أرشيف VIIRS.": "Disabled until the FIRMS key is saved, the archive imported and the gas-flare mask built. Thresholds are provisional and will be calibrated on the governorate's monthly climate from the VIIRS archive.",
+  "رصد بالأقمار الصناعية": "Satellite observation",
+  "هطول IMERG لثلاثة أشهر على الأراضي الزراعية (% من المعدل؛ تقاطع، لا يرفع المستوى)": "Three-month IMERG rainfall over cropland (% of normal; cross-check, does not raise the level)",
+  "هطول IMERG نسبةً إلى المعدل": "IMERG rainfall, percent of normal",
+  "هطول ثلاثة أشهر تنتهي بشهر إشارة الجفاف على النقاط الزراعية للمحافظة، نسبةً إلى معدل الأشهر نفسها 2001–2020.": "Rainfall over the governorate's cropland points for the three months ending in the month of the drought signal, as a percentage of the 2001–2020 mean for the same months.",
+  "المناخ من الشهري النهائي. الأشهر الأحدث من اليومي Late مضروباً في نسبة النهائي إلى Late في آخر 12 شهراً مشتركة لكل محافظة.": "Climatology from the final monthly product. More recent months come from daily Late, multiplied by the final-to-Late ratio over the last 12 shared months for each governorate.",
+  "Late: نحو 14 ساعة. النهائي V07: حتى أيلول 2025": "Late: about 14 hours. Final V07: up to September 2025",
+  "لم تُقرأ قيم حقيقية بعد: ينتظر رمز Earthdata. مناخ CHIRPS v3 مبني جزئياً على IMERG، فيُحسبان دليلاً واحداً. يُهمل في الموسم الجاف، وحين يقل التداخل عن 8 أشهر.": "No real values have been read yet: waiting for an Earthdata token. The CHIRPS v3 climatology is partly built on IMERG, so the two count as one piece of evidence. Ignored in the dry season and when fewer than 8 months overlap.",
+  "0.1°، عند النقاط الزراعية (قناع ASIS)": "0.1°, at cropland points (ASIS mask)",
+  "GPM IMERG V07 – الهطول الشهري واليومي (Late)": "GPM IMERG V07 – monthly and daily (Late) rainfall",
+  "يحتاج رمز Earthdata يحفظه صاحب المشروع. الشهري النهائي V07 يتوقف في أيلول 2025، فتُؤخذ الأشهر الأحدث من Late بعد تصحيح الفرق. يميل للخطأ في الهطول الخفيف بالمناطق الجافة. لم تُقرأ قيم حقيقية بعد.": "Needs an Earthdata token saved by the project owner. The final monthly V07 product stops in September 2025, so later months come from Late after correcting the difference. Prone to error for light rain in dry regions. No real values have been read yet.",
+  "مصدرا الهطول بالأقمار متعارضان، فلا أثر لهما على الثقة": "The two satellite rainfall sources disagree, so they do not affect confidence"
  },
  "_patterns": [
   [
@@ -1498,6 +1529,14 @@
   [
    "([^؛]+) = (\\S+) \\(([^()؛]+)\\)",
    "$1 = $2 ($3)"
+  ],
+  [
+   "IMERG على الأراضي الزراعية يؤكد العجز \\(هطول 3 أشهر = (\\S+)% من المعدل حتى (\\S+)\\)",
+   "IMERG over cropland confirms the deficit (3-month rainfall = $1% of normal up to $2)"
+  ],
+  [
+   "IMERG على الأراضي الزراعية لا يؤكد العجز \\(هطول 3 أشهر = (\\S+)% من المعدل حتى (\\S+)\\)",
+   "IMERG over cropland does not confirm the deficit (3-month rainfall = $1% of normal up to $2)"
   ]
  ]
 }

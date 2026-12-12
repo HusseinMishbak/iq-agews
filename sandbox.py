@@ -21,6 +21,7 @@ from pathlib import Path
 from unittest import mock
 
 from agews import cache as C
+from agews import firms as FI
 from agews import indicators as I
 from agews import manual, pipeline, protocols, report
 from agews import sources as S
@@ -29,6 +30,8 @@ from agews.source_probe import load_agri_sources
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "site-sandbox"
 CFG = protocols.attach(json.loads((ROOT / "config/hazards.json").read_text("utf-8")))
+# الحرائق معطّلة في التشغيل الحقيقي حتى المفتاح والأرشيف؛ بيئة الاختبار تفعّلها لتختبر مسارها كاملاً
+CFG["hazards"]["fire"]["operational"] = True
 GCFG = json.loads((ROOT / "config/governorates.json").read_text("utf-8"))
 GOVS = {g["id"]: {**g, "pilot": True} for g in GCFG["governorates"]}
 SIM = {"winter": date(2027, 1, 15), "summer": date(2027, 7, 15)}     # تواريخ ثابتة: النتيجة نفسها في أي يوم
@@ -62,6 +65,8 @@ CASES = {
         ("babil", "livestock_heat", 3, "رطوبة مرتفعة مع حر معتاد: إجهاد للماشية لا للمحاصيل"),
         ("muthanna", "dust", 3, "غبار نادر محلياً"),
         ("dhiqar", "drought", 0, "صيف بلا مطر معتاد: الجفاف المناخي ليس إنذاراً"),
+        ("salahaddin", "fire", 2, "12 كشفاً لحريق حقول على أرض زراعية"),
+        ("basra", "fire", 0, "شعلة غاز دائمة: يستبعدها قناع المصادر الثابتة"),
     ],
 }
 REPORTS = [  # (أيام مضت، محافظة، مؤشر، قيمة، حالة، موضوع، قضاء)
@@ -151,6 +156,21 @@ def seasonal(today, ratio):
     return {"time": t, "precipitation_mean": [30 * ratio] * 5, "precipitation_anomaly": [30 * ratio - 30] * 5}
 
 
+def write_fires(scene, today):
+    """كشوف FIRMS اصطناعية: في الصيف حريق حقول في صلاح الدين، وشعلة غاز دائمة في البصرة يستبعدها القناع."""
+    crop = json.loads((ROOT / "config/asis_cropland_points.json").read_text("utf-8"))["governorates"]
+    (fx, fy), (gx, gy) = crop["salahaddin"]["points"][0], crop["basra"]["points"][0]
+    rows = []
+    if scene == "summer":
+        day = today.isoformat()
+        rows += [{"latitude": f"{fy + i * 0.001:.4f}", "longitude": f"{fx:.4f}", "confidence": "h", "acq_date": day, "acq_time": "1030",
+                  "satellite": "N", "frp": "8.0"} for i in range(12)]
+        rows += [{"latitude": f"{gy:.4f}", "longitude": f"{gx:.4f}", "confidence": "n", "acq_date": day, "acq_time": "0130",
+                  "satellite": "N", "frp": "40.0"} for _ in range(12)]
+    FI.save_static([FI._cell(gx, gy)], SRC, cache=S.CACHE)
+    (S.CACHE / "firms_nrt.json").write_text(json.dumps({"fetched_at": f"{today.isoformat()}T05:00", "rows": rows}), "utf-8")
+
+
 def write_inputs(scene, today):
     """يكتب ملفات المصادر بدالة الحفظ الحقيقية، فتمر بفحص الصلاحية نفسه. يعيد أرشيف ASIS الاصطناعي."""
     vhi, asi = {}, {}
@@ -174,6 +194,7 @@ def write_inputs(scene, today):
         bad = set(months[-4:]) if (scene, gid) == ("winter", "ninawa") else set()
         vhi[gid] = {m: .22 if m in bad else .55 for m in months}
         asi[gid] = {m: 45.0 if m in bad else 4.0 for m in months}
+    write_fires(scene, today)
     return {"vhi": vhi, "asi": asi, "method": "cropland_mask_adm1",
             "vhi_stress": {g: {m: 85.0 if v < .35 else 8.0 for m, v in d.items()} for g, d in vhi.items()},
             "vhi_n": {g: dict.fromkeys(d, 200) for g, d in vhi.items()}}
@@ -247,7 +268,8 @@ def build(extra_reports=(), out=OUT, log=print):
         for scene, today in SIM.items():
             base = t / scene
             base.mkdir()
-            with mock.patch.object(S, "CACHE", base / "cache"), mock.patch.object(C, "CACHE", base / "cache"), contextlib.redirect_stdout(io.StringIO()):
+            with mock.patch.object(S, "CACHE", base / "cache"), mock.patch.object(C, "CACHE", base / "cache"), \
+                    mock.patch.object(FI, "CACHE", base / "cache"), contextlib.redirect_stdout(io.StringIO()):
                 asis, when = write_inputs(scene, today), datetime(today.year, today.month, today.day, 6)
                 rep = base / "reports.csv"
                 if scene == "winter":

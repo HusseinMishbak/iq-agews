@@ -761,6 +761,7 @@
     if (k === 'heat') return t('why.heat', { t: one(i.tmax_fc_max), n: i.heat_run_p90 });
     if (k === 'frost') return any('tmin_fc_min_spring') ? t('why.frost_spring', { t: one(i.tmin_fc_min_spring) }) : t('why.frost_winter', { t: one(i.tmin_fc_min) });
     if (k === 'livestock_heat') return t('why.livestock');
+    if (k === 'fire') return t('why.fire', { n: i.fire_count_72h ?? '—', f: one(i.fire_frp_72h) });
     if (k === 'dust') return t(l >= 2 ? 'why.dust2' : 'why.dust1');
     if (k === 'flood') return t(l >= 3 ? 'why.flood3' : l === 2 ? 'why.flood2' : 'why.flood1', { r: esc(r.water?.river || '') });
     const m = (r.manual || {})[{ salinity: 'ec_dsm', pests: 'pest_level', animal_disease: 'animal_disease_level' }[k]] || {};

@@ -43,6 +43,10 @@
       "label": "SPI-3 (ثلاثة أشهر)",
       "source": "ERA5 / Open-Meteo"
     },
+    "imerg_pct_normal": {
+      "label": "هطول IMERG لثلاثة أشهر على الأراضي الزراعية (% من المعدل؛ تقاطع، لا يرفع المستوى)",
+      "source": "GPM IMERG V07 (NASA GES DISC)"
+    },
     "spi3_chirps": {
       "label": "SPI-3 من CHIRPS v3 على الأراضي الزراعية (تقاطع، لا يرفع المستوى)",
       "source": "CHIRPS v3 (Climate Hazards Center)"
@@ -186,6 +190,14 @@
     "rsm_pct_mean": {
       "label": "رطوبة التربة النسبية (WaPOR) على الأراضي الزراعية (% من متوسط الشهر منذ 2018، سياق فقط)",
       "source": "FAO WaPOR v3"
+    },
+    "fire_count_72h": {
+      "label": "عدد كشوف الحرائق على الأراضي الزراعية في 72 ساعة",
+      "source": "NASA FIRMS (VIIRS)"
+    },
+    "fire_frp_72h": {
+      "label": "مجموع القدرة الإشعاعية لحرائق الأراضي الزراعية في 72 ساعة (MW)",
+      "source": "NASA FIRMS (VIIRS)"
     }
   },
   "manual_validity_days": {
@@ -891,6 +903,58 @@
           "link": "البيئة والنواقل"
         }
       }
+    },
+    "fire": {
+      "name": "الحرائق على الأراضي الزراعية",
+      "operational": false,
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "type": "observed",
+      "_note": "معطّل حتى يُحفظ مفتاح FIRMS ويُستورد الأرشيف ويُبنى قناع الشعلات الغازية. العتبات مبدئية وتُعاير على مناخ المحافظة والشهر من أرشيف VIIRS.",
+      "levels": [
+        {
+          "level": 1,
+          "any": [
+            {
+              "ind": "fire_count_72h",
+              "op": ">=",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "any": [
+            {
+              "ind": "fire_count_72h",
+              "op": ">=",
+              "value": 10
+            },
+            {
+              "ind": "fire_frp_72h",
+              "op": ">=",
+              "value": 100
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "any": [
+            {
+              "ind": "fire_count_72h",
+              "op": ">=",
+              "value": 30
+            },
+            {
+              "ind": "fire_frp_72h",
+              "op": ">=",
+              "value": 500
+            }
+          ]
+        }
+      ]
     }
   }
 }

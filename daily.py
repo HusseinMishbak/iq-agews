@@ -6,7 +6,7 @@
   python3 daily.py --print-schedule    # يطبع إعداد الجدولة، ولا يثبّت شيئاً
 
 - لا يعمل تشغيلان معاً (قفل).
-- ASIS وWaPOR وCHIRPS تُحدَّث كل 7 أيام. فشلهما لا يوقف اللوحة.
+- ASIS وWaPOR وCHIRPS (وIMERG إن حُفظ رمز Earthdata) تُحدَّث كل 7 أيام. فشلهما لا يوقف اللوحة.
 - اللوحة تُكتب في آخر خطوة، فيبقى البناء السابق إن فشل ما قبلها.
 - نجاح التشغيل لا يعني بيانات جديدة: يُذكر عدد المدخلات التي استُخدمت من المخزن بعد فشل جلبها.
 - سجل التوقعات والإنذارات والمهام يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً).
@@ -21,18 +21,26 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from agews import mailer
+from agews import imerg, mailer
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 IMPORT_DAYS, KEEP_LOGS = 7, 30
 STEPS = {"run.py": (["run.py", "--all"], 3 * 3600), "import_asis.py": (["import_asis.py"], 2 * 3600), "import_wapor.py": (["import_wapor.py"], 2 * 3600),
-         "import_chirps.py": (["import_chirps.py"], 2 * 3600), "send_bulletin.py": (["send_bulletin.py", "--send"], 900)}
+         "import_chirps.py": (["import_chirps.py"], 2 * 3600), "import_imerg.py": (["import_imerg.py"], 2 * 3600), "send_bulletin.py": (["send_bulletin.py", "--send"], 900)}
 
 
 def last_run(data=DATA):
     p = Path(data) / "last_run.json"
     return json.loads(p.read_text("utf-8")) if p.exists() else {}
+
+
+def imerg_ready():
+    """رمز Earthdata محفوظ. ملف بصلاحية خاطئة يُعد جاهزاً، ليظهر الخطأ في السجل بدل أن يسكت."""
+    try:
+        return bool(imerg.token())
+    except imerg.ImergError:
+        return True
 
 
 def step(name, log):
@@ -79,7 +87,7 @@ def backup(data, now, dest=None):
         return f"فشل: {e}"
 
 
-def daily(now=None, data=DATA, runner=step, site=ROOT / "site", mail=False):
+def daily(now=None, data=DATA, runner=step, site=ROOT / "site", mail=False, imerg=False):
     """يعيد {started, finished, ok, steps, imports}، أو None إن كان تشغيل آخر قائماً."""
     import fcntl      # macOS وLinux فقط؛ --status يعمل على أي نظام
     now, data = now or datetime.now(), Path(data)
@@ -93,7 +101,7 @@ def daily(now=None, data=DATA, runner=step, site=ROOT / "site", mail=False):
         imports = dict(prev.get("imports", {}))
         res = {"started": now.isoformat(timespec="seconds"), "steps": {}}
         with (data / "logs" / f"{now:%Y-%m-%d}.log").open("a", encoding="utf-8") as log:
-            for name in ("import_asis.py", "import_wapor.py", "import_chirps.py"):      # قبل البناء، ليدخل الجديد في لوحة اليوم
+            for name in ("import_asis.py", "import_wapor.py", "import_chirps.py", *(["import_imerg.py"] if imerg else [])):      # قبل البناء، ليدخل الجديد في لوحة اليوم
                 done = imports.get(name)
                 if not done or (now - datetime.fromisoformat(done)).days >= IMPORT_DAYS:
                     res["steps"][name] = runner(name, log)
@@ -156,7 +164,7 @@ def main():
     if a.status:
         print(describe(last_run()))
         return
-    r = daily(mail=mailer.enabled())
+    r = daily(mail=mailer.enabled(), imerg=imerg_ready())
     if r is None:
         sys.exit("تشغيل آخر قائم الآن.")
     print(describe(r))

@@ -96,6 +96,15 @@ class DailyTest(Tmp):
         _, seen = self.run_daily(self.NOW + timedelta(days=7))
         self.assertEqual(seen, ["import_wapor.py", "import_chirps.py", "run.py"])
 
+    def test_imerg_runs_only_when_a_token_is_saved(self):
+        seen = []
+        daily.daily(self.NOW, self.d, lambda n, log: seen.append(n) or True, self.d / "site", imerg=True)
+        self.assertEqual(seen, ["import_asis.py", "import_wapor.py", "import_chirps.py", "import_imerg.py", "run.py"])
+        with mock.patch.object(daily.imerg, "token", return_value=None):
+            self.assertFalse(daily.imerg_ready())
+        with mock.patch.object(daily.imerg, "token", side_effect=daily.imerg.ImergError("chmod 600")):
+            self.assertTrue(daily.imerg_ready())                      # صلاحية خاطئة تظهر في السجل ولا تسكت
+
     def test_failures_are_counted_and_last_success_is_kept(self):
         self.run_daily(self.NOW)
         self.run_daily(self.NOW + timedelta(days=1), ok=False)

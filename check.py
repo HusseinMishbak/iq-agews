@@ -51,6 +51,16 @@ def real_data():
             rows.append((WARN, f"بيانات: {name}", f"غير مستوردة: python3 import_{product}.py"))
         else:
             rows.append((WARN if old else OK, f"بيانات: {name}", f"{len(old)} محافظات تنتظر إعادة الجلب" if old else "مستوردة لكل المحافظات"))
+    from agews import imerg
+    if (C.CACHE / "imerg.json").exists():
+        old = cropmask.outdated("imerg", C.CACHE)
+        rows.append((WARN if old else OK, "بيانات: IMERG", f"{len(old)} محافظات تنتظر إعادة الجلب" if old else "مستوردة"))
+    else:
+        try:
+            note = "الرمز محفوظ ولم تُستورد: python3 import_imerg.py" if imerg.token() else "اختياري: ينتظر رمز Earthdata"
+        except imerg.ImergError as e:
+            note = str(e)
+        rows.append((WARN, "بيانات: IMERG", note))
     return rows
 
 

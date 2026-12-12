@@ -128,6 +128,8 @@ def plain_reason(r, k, lang):
         return t("why.frost_spring", t=_num(i.get("tmin_fc_min_spring"))) if "tmin_fc_min_spring" in met else t("why.frost_winter", t=_num(i.get("tmin_fc_min")))
     if k == "livestock_heat":
         return t("why.livestock")
+    if k == "fire":
+        return t("why.fire", n=_first(i.get("fire_count_72h"), "—"), f=_num(i.get("fire_frp_72h")))
     if k == "dust":
         return t("why.dust2" if lv >= 2 else "why.dust1")
     if k == "flood":
