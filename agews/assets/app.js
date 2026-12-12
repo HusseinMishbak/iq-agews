@@ -655,6 +655,8 @@
       <section class="card"><h2>2) كشف مواسم الجفاف المرجعية</h2>
         <p>التقاط المواسم المرجعية بمستوى "إنذار" فأعلى: <b>${dr.pod_pct ?? '—'}%</b> (${dr.hits}/${dr.total} محافظة × موسم). <b>ليست دقة تنبؤ</b>: العتبات عُويرت على السجل نفسه.</p>
         ${dr.contingency && dr.contingency.all ? contTable('الفترة', [['كل السجل', dr.contingency.all], ['حتى 2009-10', dr.contingency.to_2010], ['من 2010-11', dr.contingency.from_2010]]) : ''}
+        ${PF.drought_independent ? `<h3>مقابل دراسة محطات مستقلة (${PF.drought_independent.window.join('–')})</h3>${contTable('الوحدة', [['محافظة × موسم', PF.drought_independent.by_gov], ['وطني: نصف المحافظات فأكثر', PF.drought_independent.national]])}
+          <p class="muted ltr">${esc(PF.drought_independent.citation)}</p><p class="muted">القائمة من SPI-12 في 27 محطة. القائمة نفسها لم تُستخدم في المعايرة، لكن 4 من سنواتها السبع (2000 و2008 و2009 و2022) مشتركة مع مواسم المعايرة. من الثلاث الباقية التُقطت 2012 و2018 وفاتت 2010. جفاف مطري وطني، فلا يُنتظر تطابق تام مع الجفاف الزراعي في كل محافظة.</p>` : ''}
         <table><tr><th>المحافظة</th><th>فترات العودة م/إ/ت</th><th>الالتقاط</th><th>مواسم غير مرجعية بلغت "إنذار"</th></tr>${dr.rows.map((r) => `<tr><td>${esc(r.gov)}</td><td class="ltr">${['1', '2', '3'].map((k) => r.return_period[k] ?? '—').join(' / ')}</td><td>${r.ref_hits}/${r.ref_total}</td><td>${r.other_warning_rate == null ? '—' : Math.round(100 * r.other_warning_rate) + '%'}</td></tr>`).join('')}</table>
         <p class="muted">القائمة المرجعية من الأدبيات وغير شاملة، فنسبة الإنذار الكاذب هنا حدّ أعلى، لا تقدير نهائي.</p>
         <h2>اتفاق ERA5-Land (نقطة المركز) مع CHIRPS (الأراضي الزراعية)</h2>

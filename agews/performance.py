@@ -330,6 +330,29 @@ def drought_skill(results):
             "in_sample": True, "contingency": {k: skill_scores(v) for k, v in cont.items()}}
 
 
+def independent_check(results, study):
+    """مقارنة بقائمة سنوات جفاف من دراسة محطات مستقلة، داخل نافذتها الزمنية فقط.
+    by_gov: محافظة × موسم. national: موسم يُعدّ جافاً حين تبلغ نصف المحافظات "إنذار" فأعلى."""
+    lo, hi = study["window"]
+    seasons = {f"{y - 1}-{str(y)[2:]}": y in study["driest_years"] for y in range(lo, hi + 1)}
+    bts = [b["by_year"] for r in results if (b := (r.get("hazards") or {}).get("drought", {}).get("backtest"))]
+    if not bts:
+        return None
+    gov, nat = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}, {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+    cell = lambda f, o: ("tp" if o else "fp") if f else ("fn" if o else "tn")  # noqa: E731
+    share, n = {}, 0
+    for s, dry in seasons.items():
+        lv = [b[s] for b in bts if s in b]
+        n = max(n, len(lv))
+        for x in lv:
+            gov[cell(x >= 2, dry)] += 1
+        share[s] = round(sum(x >= 2 for x in lv) / len(lv), 2) if lv else None
+        if lv:
+            nat[cell(share[s] >= 0.5, dry)] += 1
+    return {"citation": study["citation"], "url": study["url"], "window": study["window"], "by_gov": skill_scores(gov),
+            "national": skill_scores(nat), "share_by_season": share, "governorates_n": n}
+
+
 def skill_scores(c):
     tp, fp, fn = c["tp"], c["fp"], c["fn"]
     d = lambda a, b: round(a / b, 2) if b else None  # noqa: E731
@@ -402,6 +425,8 @@ def build(data, cfg, govs, cache_dir=None, store_dir=None, today=None):
         "generated": datetime.now().isoformat(timespec="minutes"),
         "forecast_skill": VF.load(),
         "drought": drought_skill(data["results"]),
+        "drought_independent": (independent_check(data["results"], st) if (st := (cfg["hazards"].get("drought", {}).get("reference_droughts")
+                                                                                      or {}).get("station_study")) else None),
         "hindcast": hazard_hindcasts(cfg, active, cache_dir, today),
         "feeds": data_feeds(data, cache_dir, today),
         "seasonal": seasonal_verify(arch, monthly, cfg["base_period"]),

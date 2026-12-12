@@ -186,6 +186,14 @@ class EvidenceScenarios(unittest.TestCase):
 
 
 class ForecastSkillTest(unittest.TestCase):
+    def test_independent_drought_list_uses_only_its_window(self):
+        from agews import performance as PF
+        study = {"citation": "x", "url": "https://x.test", "window": [2001, 2003], "driest_years": [2001, 2003]}
+        res = [{"hazards": {"drought": {"backtest": {"by_year": {"1999-00": 3, "2000-01": 2, "2001-02": 2, "2002-03": 0}}}}}]
+        r = PF.independent_check(res, study)
+        self.assertEqual([r["by_gov"][k] for k in ("tp", "fp", "fn", "tn")], [1, 1, 1, 0])  # 1999-00 خارج النافذة
+        self.assertEqual(r["national"]["csi"], 0.33)
+
     def test_contingency_definitions(self):
         c = VF.contingency([(True, True)] * 6 + [(False, True)] * 2 + [(True, False)] * 4 + [(False, False)] * 8)
         self.assertEqual((c["pod"], c["far"], c["csi"], c["frequency_bias"]), (0.75, 0.4, 0.5, 1.25))
