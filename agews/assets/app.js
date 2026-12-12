@@ -141,11 +141,11 @@
     const step = (W - P.l - P.r) / Math.max(n - 1, 1), x = (i) => (RTL ? W - P.r - i * step : P.l + i * step);
     const y = (v) => P.t + ((3 - v) * (H - P.t - P.b - 14)) / 6;
     let s = svgOpen(W, H);
-    [-2, -1, 0, 1, 2].forEach((v) => { s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#9aa4af' : '#e6eaef'}" stroke-dasharray="${v === -1 ? '4 3' : ''}"/><text x="${P.l - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${v}</text>`; });
+    [-2, -1, 0, 1, 2].forEach((v) => { s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#9aa4af' : '#e6eaef'}" stroke-dasharray="${v === -1 ? '4 3' : ''}"/><text x="${P.l - 6}" y="${y(v) + 4}" font-size="10" direction="ltr" text-anchor="end" fill="#5f6b7a">${v}</text>`; });
     hist.forEach((h, i) => { const bw = (W - P.l - P.r) / n; s += `<rect x="${x(i) - bw / 2}" y="${H - P.b - 8}" width="${bw}" height="8" fill="${lvlColor(h.level)}"><title>${h.m}: ${lvlName(h.level)}</title></rect>`; if (i % 6 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${h.m}</text>`; });
     const path = (key, col) => { let d = '', pen = false; hist.forEach((h, i) => { const v = h[key]; if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(Math.max(-3, Math.min(3, v))).toFixed(1)} `; pen = true; }); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`; };
-    s += path('spei3', '#ef6c00') + path('spi3', '#1f4e79');
-    s += `<text x="${W - P.r}" y="${P.t + 2}" font-size="11" text-anchor="end" fill="#1f4e79">— SPI-3</text><text x="${W - P.r - 60}" y="${P.t + 2}" font-size="11" text-anchor="end" fill="#ef6c00">— SPEI-3</text>`;
+    s += path('spei3', '#ef6c00') + path('spi3', '#116aab');
+    s += `<text x="${W - P.r}" y="${P.t + 2}" font-size="11" direction="ltr" text-anchor="end" fill="#116aab">— SPI-3</text><text x="${W - P.r - 60}" y="${P.t + 2}" font-size="11" direction="ltr" text-anchor="end" fill="#ef6c00">— SPEI-3</text>`;
     return s + `</svg><div class="muted">${t('txt.ui.031')}</div>`;
   }
 
@@ -179,7 +179,7 @@
     [['p95', t('txt.ui.035'), '#f9a825'], ['p99', t('txt.ui.036'), '#ef6c00'], ['rp5', t('txt.ui.037'), '#c62828']].forEach(([k, n2, c]) => { if (T[k] && T[k] < mx) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(T[k])}" y2="${y(T[k])}" stroke="${c}" stroke-dasharray="6 3"/><text x="${P.l + 4}" y="${y(T[k]) - 3}" font-size="10" fill="${c}">${n2} (${T[k]})</text>`; });
     [0, 0.5, 1].forEach((f) => { s += `<text x="${P.l - 4}" y="${y(mx * f) + 4}" font-size="10" text-anchor="end" fill="#5f6b7a">${Math.round(mx * f)}</text>`; });
     let d = ''; S.forEach((p, i) => { d += `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.q).toFixed(1)} `; });
-    s += `<path d="${d}" fill="none" stroke="#1f4e79" stroke-width="2"/>`;
+    s += `<path d="${d}" fill="none" stroke="#116aab" stroke-width="2"/>`;
     S.forEach((p, i) => { if (i % 15 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${p.t.slice(5)}</text>`; });
     return s + `</svg><div class="muted">${t('txt.ui.040', { v1: T.rp5 ? ` ${t('txt.ui.039', { v1: T.rp5 })} ${T.rp5_lo}–${T.rp5_hi}${T.rp5 >= mx ? t('txt.ui.038') : ''}.` : '' })}</div>`;
   }
@@ -200,6 +200,32 @@
     const last = act.length ? act[act.length - 1][0] : null;
     const note = last && last.median ? `<p>${t('txt.ui.042')} <span class="ltr">${last.m}</span>: <b>${last.actual}</b> ${t('txt.ui.043', { v1: last.median })}<b>${Math.round(100 * last.actual / last.median)}%</b> ${t('txt.ui.044')}</p>` : '';
     return s + `</svg><div class="legend"><span><i style="background:#c62828"></i>${t('txt.ui.045', { v1: esc(rs.season) })}</span><span><i style="background:#64b5f6"></i>${t('txt.ui.046')}</span><span><i style="background:#e3f2fd"></i>${t('txt.ui.047')}</span></div>${note}`;
+  }
+
+  // خريطة المشهد الرئيس: SVG من الحدود المحلية، بلا بلاطات ولا شبكة. الاسم والرمز مع اللون
+  const MARK = { 1: '!', 2: '!!', 3: '!!!' };
+  function iraqMap(key, only) {
+    const B = window.AGEWS_BOUNDARIES; if (!B) return '';
+    const L0 = LAYERS[key], K = 70, kx = K * Math.cos(33.2 * Math.PI / 180), X = (x) => ((x - 38.7) * kx).toFixed(1), Y = (y) => ((37.45 - y) * K).toFixed(1);
+    const ring = (q) => `M${q.map(([x, y]) => `${X(x)},${Y(y)}`).join('L')}Z`;
+    const shape = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((poly) => poly.map(ring).join('')).join('');
+    const F = B.features.filter((f) => byId[f.properties.gov_id]).sort((a, b) => (a.properties.gov_id === only) - (b.properties.gov_id === only));
+    const body = F.map((f) => {
+      const r = byId[f.properties.gov_id], off = r.skipped || (only && r.id !== only);
+      const tip = `${esc(r.name)}: ${r.skipped ? t('txt.ui.013') : L0.tip(r)}`;
+      return `<a class="gv${off ? ' off' : ''}" ${r.skipped ? '' : `href="#governorate" data-open="${r.id}"`} aria-label="${tip.replace(/<[^>]*>/g, '')}"><path fill-rule="evenodd" d="${shape(f.geometry)}" style="fill:${off ? 'var(--hero-off)' : L0.color(r)}"><title>${tip.replace(/<[^>]*>/g, '')}</title></path></a>`;
+    }).join('');
+    // موضع الاسم: مركز مساحة المضلع الأكبر، لا نقطة التوقع
+    const centre = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(([q]) => {
+      let a = 0, cx = 0, cy = 0;
+      q.forEach(([x, y], i) => { const [u, v] = q[(i + 1) % q.length], w = x * v - u * y; a += w; cx += (x + u) * w; cy += (y + v) * w; });
+      return [Math.abs(a), cx / (3 * a), cy / (3 * a)];
+    }).sort((p, q) => q[0] - p[0])[0];
+    const names = only ? '' : F.map((f) => {
+      const [, lon, lat] = centre(f.geometry), r = byId[f.properties.gov_id], lv = key === 'overall' ? r.overall : hz(r, key).level;
+      return `<text x="${X(lon)}" y="${Y(lat)}">${esc(r.name)}${MARK[lv] ? `<tspan x="${X(lon)}" dy="13" class="mk">${MARK[lv]}</tspan>` : ''}</text>`;
+    }).join('');
+    return `<svg class="iraq" viewBox="0 0 ${Math.ceil((48.7 - 38.7) * kx)} ${Math.ceil((37.45 - 28.95) * K)}" role="group" aria-label="${t('today.map')}">${body}<g class="names" aria-hidden="true">${names}</g></svg>`;
   }
 
   function evidenceHtml(z) {
@@ -372,7 +398,7 @@
         <h3>${t('txt.health.013')}</h3><table><tr><th>${t('txt.health.002')}</th><th>${t('txt.health.014')}</th><th>${t('txt.health.015')}</th></tr>${Object.values(dis).map((d) => `<tr><td>${esc(d.name)}</td><td>${d.immediate ? `${t('txt.health.007')} ${tx(C.levels[d.immediate_level].name)}` : `≥ ${d.min_cases} ${t('txt.health.008', { v1: C.hazards.health.sd_multipliers['1'] })}`}</td><td>${esc(d.link)}</td></tr>`).join('')}</table>
         <p class="muted">${t('txt.health.016')}</p></section>
       <section class="card"><h2>${esc(r.name)} ${pill(h.level)}</h2>
-        ${(h.diseases || []).map((d) => bars(d.series, 'c', `${esc(d.name)} ${t('txt.health.009')}`, { zero: true, h: 140, color: (p) => (p.w === d.week && d.level ? C.levels[d.level].color : '#90a4ae'), thresholds: d.baseline_mean != null ? [{ v: d.baseline_mean, n: t('txt.health.010'), c: '#1f4e79' }] : [] })).join('') || `<p class="muted">${t('txt.health.011')}</p>`}
+        ${(h.diseases || []).map((d) => bars(d.series, 'c', `${esc(d.name)} ${t('txt.health.009')}`, { zero: true, h: 140, color: (p) => (p.w === d.week && d.level ? C.levels[d.level].color : '#90a4ae'), thresholds: d.baseline_mean != null ? [{ v: d.baseline_mean, n: t('txt.health.010'), c: '#116aab' }] : [] })).join('') || `<p class="muted">${t('txt.health.011')}</p>`}
         ${hazardCard(r, 'health')}</section></div>`;
     bindGov();
   };
@@ -782,12 +808,12 @@
 
   function alertCard({ r, k, z }, inGov) {
     const a = nextAction(r, k, z.level), rec = alertOf(r, k);
-    return `<article class="alert-card ${lvlClass(z.level)}"><div class="alert-top"><h3>${inGov ? '' : `${esc(r.name)}: `}${esc(C.hazards[k].name)}</h3>${badge(z.level)}</div>
+    return `<article class="alert-card ${lvlClass(z.level)}">${badge(z.level)}<h3>${inGov ? esc(C.hazards[k].name) : `<a href="#governorate" data-open="${r.id}">${esc(r.name)}: ${esc(C.hazards[k].name)}</a>`}</h3>
       <p class="why">${plainReason(r, k)}</p>
       ${a ? `<div class="next${a.overdue ? ' late' : ''}"><b>${esc(a.text)}</b><span>${esc(agency(a.lead))}${a.due ? ` · ${a.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(a.due.replace('T', ' '))}</span>` : a.hours ? `${t('txt.ui.005')} ${hrs(a.hours)}` : ''}</span>${a.more ? `<span class="muted">${t('today.more', { n: a.more })}</span>` : ''}</div>` : ''}
-      <div class="alert-foot"><span class="muted">${rec.confidence ? `${t('today.confidence', { c: esc(rec.confidence) })} · ${esc(rec.review)}` : ''}</span>${inGov ? '' : `<a class="btn" href="#governorate" data-open="${r.id}">${t('today.details')}<span class="sr"> ${esc(r.name)}</span></a>`}</div></article>`;
+      <div class="alert-foot"><span class="muted">${rec.confidence ? `${t('today.confidence', { c: esc(rec.confidence) })} · ${esc(rec.review)}` : ''}</span></div></article>`;
   }
-  const bindOpen = () => document.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => { gov = el.dataset.open; $('govsel').value = gov; }));
+  const bindOpen = (then) => document.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => { gov = el.dataset.open; $('govsel').value = gov; if (then) then(); }));
 
   // ================================================================ اليوم
   const SECTORS = { crops: t('txt.bulletin.010'), livestock: t('txt.bulletin.011'), irrigation_water: t('txt.bulletin.012'), soil_land: t('txt.bulletin.013'), rangeland: t('txt.bulletin.014') };
@@ -795,21 +821,23 @@
   V.today = () => {
     const inSector = (a) => sector === 'all' || (C.hazards[a.k].agricultural_domain || []).includes(sector);
     const list = activeAlerts.filter(inSector), act = list.filter((a) => a.z.level >= 2), watch = list.filter((a) => a.z.level === 1);
-    const need = new Set(act.map((a) => a.r.id)).size, none = active.filter((r) => r.coverage?.status === 'none');
+    const need = new Set(activeAlerts.filter((a) => a.z.level >= 2).map((a) => a.r.id)).size, none = active.filter((r) => r.coverage?.status === 'none');
     const since = new Date(new Date(D.generated) - 864e5), log = (D.alerts_log || []).filter((e) => new Date(e.time) > since);
     const up = log.filter((e) => e.to > e.from).length, n = (f) => active.filter(f).length;
-    const tiles = [[3, n((r) => r.overall === 3)], [2, n((r) => r.overall === 2)], [1, n((r) => r.overall === 1)], [0, n((r) => r.overall === 0 && !unsure(r))]];
-    $('view').innerHTML = `<section class="lead"><h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
-        <p>${t('today.since', { up, down: log.length - up })}${none.length ? ` <b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b>` : ''}</p>
-        <label>${t('today.sector')} <select id="sector"><option value="all">${t('today.all_sectors')}</option>${Object.entries(SECTORS).map(([k, v]) => `<option value="${k}" ${k === sector ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-        ${sector !== 'all' && activeAlerts.length > list.length ? `<p class="muted">${t('today.filtered', { n: activeAlerts.length - list.length })}</p>` : ''}</section>
-      ${act.length ? `<div class="alert-grid">${act.map((a) => alertCard(a)).join('')}</div>` : ''}
+    const keys = [[3, n((r) => r.overall === 3)], [2, n((r) => r.overall === 2)], [1, n((r) => r.overall === 1)], [0, n((r) => r.overall === 0 && !unsure(r))]];
+    const key = (bg, c, name) => `<li><i style="background:${bg}"></i><b>${c}</b><span>${name}</span></li>`;
+    $('view').innerHTML = `<section class="hero"><div class="hero-in"><div class="hero-text">
+        <h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
+        <p>${t('today.since', { up, down: log.length - up })}</p>${none.length ? `<p><b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b></p>` : ''}
+        ${todayLayer === 'overall' ? `<ul class="keys">${keys.map(([l, c]) => key(C.levels[l].color, c, lvlName(l))).join('')}${key('var(--na)', n((r) => unsure(r) || r.overall == null), t('today.incomplete'))}</ul>` : `<div class="legend">${LAYERS[todayLayer].legend()}</div>`}
+        <label>${t('today.layer')} <select id="tlayer">${['overall', ...ORDER].map((k) => `<option value="${k}" ${k === todayLayer ? 'selected' : ''}>${esc(LAYERS[k].name)}</option>`).join('')}</select></label>
+      </div>${iraqMap(todayLayer)}</div></section>
+      <section class="sect-row"><h2 class="sect">${t('today.action_title')}</h2>
+        <label>${t('today.sector')} <select id="sector"><option value="all">${t('today.all_sectors')}</option>${Object.entries(SECTORS).map(([k, v]) => `<option value="${k}" ${k === sector ? 'selected' : ''}>${v}</option>`).join('')}</select></label></section>
+      ${sector !== 'all' && activeAlerts.length > list.length ? `<p class="muted">${t('today.filtered', { n: activeAlerts.length - list.length })}</p>` : ''}
+      ${act.length ? `<div class="alert-grid">${act.map((a) => alertCard(a)).join('')}</div>` : `<p>${t('today.none')}</p>`}
       ${watch.length ? `<h2 class="sect">${t('today.watch_title')}</h2><div class="alert-grid">${watch.map((a) => alertCard(a)).join('')}</div>` : ''}
-      <div class="tiles">${tiles.map(([l, c]) => `<div class="tile ${lvlClass(l)}"><b>${c}</b><span>${lvlName(l)}</span></div>`).join('')}<div class="tile lvn"><b>${n((r) => unsure(r) || r.overall == null)}</b><span>${t('today.incomplete')}</span></div></div>
-      <section class="card"><div class="alert-top"><h2>${t('today.map')}</h2><label>${t('today.layer')} <select id="tlayer">${['overall', ...ORDER].map((k) => `<option value="${k}" ${k === todayLayer ? 'selected' : ''}>${esc(LAYERS[k].name)}</option>`).join('')}</select></label></div>
-        <div id="map0" class="mapbox"></div><div class="legend">${LAYERS[todayLayer].legend()}</div></section>
       <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>`;
-    makeMap('map0', LAYERS[todayLayer].color, LAYERS[todayLayer].tip, (id) => { gov = id; $('govsel').value = id; location.hash = '#governorate'; });
     $('sector').addEventListener('change', (e) => { sector = e.target.value; render(); $('sector').focus(); });
     $('tlayer').addEventListener('change', (e) => { todayLayer = e.target.value; render(); $('tlayer').focus(); });
     bindOpen();
@@ -820,7 +848,7 @@
     const r = byId[gov], mine = activeAlerts.filter((a) => a.r.id === gov), dr = hz(r, 'drought'), e = dr.exposure;
     const rest = ORDER.filter((k) => Object.keys(hz(r, k)).length && !mine.some((a) => a.k === k));
     const open = (D.action_tasks || []).filter((x) => !x.closed && x.gov_id === gov);
-    $('view').innerHTML = `<section class="lead"><h2>${esc(r.name)} ${overallPill(r)}${covTag(r)}</h2><p class="muted">${esc(A.zones[r.zone])}</p></section>
+    $('view').innerHTML = `<section class="hero small"><div class="hero-in"><div class="hero-text"><h2>${esc(r.name)}</h2><p>${overallPill(r)}${covTag(r)}</p><p>${esc(A.zones[r.zone])}</p></div>${iraqMap('overall', gov)}</div></section>
       ${mine.length ? `<h2 class="sect">${t('gov.alerts')}</h2><div class="alert-grid">${mine.map((a) => `<div>${alertCard(a, true)}<details class="card"><summary>${t('txt.ui.089')}</summary>${hazardCard(r, a.k)}</details></div>`).join('')}</div>` : `<p>${t('gov.none')}</p>`}
       <div class="grid two">
         <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)}</span>${pill(hz(r, k).level, hz(r, k).recovery)}</summary>${hazardCard(r, k)}</details>`).join('')}</section>
@@ -832,13 +860,14 @@
       </div>
       <details class="card"><summary>${t('txt.ui.076')}</summary>${dataStatusTable(r)}</details>
       <p><a href="bulletin.html?gov=${encodeURIComponent(gov)}">${t('gov.bulletin')}</a></p>`;
+    bindOpen(render);
   };
   const taskList = (T) => `<ul class="tasks">${T.slice().sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due)).map((x) => `<li class="${x.overdue ? 'late' : ''}"><b>${esc(x.action)}</b><span>${esc(agency(x.lead))} · ${x.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(x.due.replace('T', ' '))}</span></span></li>`).join('')}</ul>`;
 
   V.tasks = () => { $('view').innerHTML = tasksCard(); bindGov(); };
 
   V.reference = () => {
-    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p></section><div class="alert-grid">${REF.map(([id, name]) => `<a class="card ref" href="#${id}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')}</div>`;
+    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p></section><div class="alert-grid">${REF.map(([id, name]) => `<a class="ref" href="#${id}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')}</div>`;
   };
 
   // ================================================================ التوجيه
@@ -851,6 +880,6 @@
     $('toolbar-note').textContent = ['overview', 'governorate'].includes(view) ? '' : t('txt.ui.112');
     V[view]();
   }
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   render();
 })();
