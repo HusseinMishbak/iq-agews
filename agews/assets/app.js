@@ -224,12 +224,14 @@
       <p class="muted">"آخر بيانات" في التوقعات = نهاية أفق التوقع. التوقع المنتهي لا يُستخدم، لأنه يصف أياماً مضت.</p>`;
   }
 
+  const REPORT = { suspected: 'اشتباه', reported: 'بلاغ ميداني', confirmed: 'مؤكد' };
   function hazardCard(r, k) {
     const z = hz(r, k); if (!Object.keys(z).length) return '';
     const acts = z.level ? protoActs(k, z.level) : [];
     let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${pill(z.level, z.recovery)}${z.forecast_raised ? '<span class="tag">استشرافي</span>' : ''}</span></div>`;
     if (z.no_data) return h + `<p class="muted">لا توجد بيانات صالحة لهذا الخطر.${(z.reasons || []).length ? ' السبب: ' + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
     if (z.reason) h += `<p><b>السبب:</b> ${esc(z.reason)}</p>`;
+    if (z.level && 'report_status' in z) h += `<p><b>حالة البلاغ:</b> ${esc(REPORT[z.report_status] || 'غير محددة')}${z.capped_by_status ? ' (الاشتباه لا يتجاوز مستوى المراقبة)' : ''}</p>`;
     if (z.held_back) h += `<p style="color:var(--l2)">شروط مستوى ${lvlName(z.raw_level)} متحققة لكنها لم تستمر المدة المطلوبة بعد.</p>`;
     if (acts.length) h += `<div class="actions"><b>إجراءات البروتوكول (${lvlName(z.level)}):</b><ul>${acts.map(actLi).join('')}</ul>${z.level >= 2 && P.activation ? `<p class="muted">يحتاج تأكيد ${esc(agency(P.activation.lead))} خلال ${hrs(P.activation.confirm_within_hours[z.level])}.</p>` : ''}</div>`;
     if (z.evidence?.length) h += `<details><summary>الأدلة الكاملة</summary>${evidenceHtml(z)}</details>`;

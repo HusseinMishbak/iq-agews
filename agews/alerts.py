@@ -70,6 +70,10 @@ def confidence(h, registry):
         elif ch["spi3"] >= 0:
             score -= 1
             reasons.append(f"CHIRPS على الأراضي الزراعية لا يؤكد العجز (SPI-3 = {ch['spi3']} في {ch['month']})")
+    if "report_status" in h and h["report_status"] != "confirmed":
+        score -= 1
+        reasons.append({"suspected": "اشتباه غير مؤكد", "reported": "بلاغ ميداني لم يُؤكَّد مختبرياً أو فنياً"}.get(
+            h["report_status"], "حالة البلاغ (اشتباه أو مؤكد) غير محددة"))
     if h.get("stale_data"):
         score -= 1
         reasons.append("بيانات متأخرة عن موعدها")

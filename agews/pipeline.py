@@ -295,6 +295,11 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
             r["level"], r["no_data"] = None, True
         r["indicators"] = {c["ind"]: c["value"] for e in r["evidence"] for c in e["conditions"]}
         reports = [out["manual"][i] for i in r["indicators"] if i in out["manual"]]
+        st = {x.get("report_status") for x in reports} if hz != "salinity" else set()
+        if st:
+            r["report_status"] = next(iter(st)) if len(st) == 1 else None
+            if st == {"suspected"} and (r["level"] or 0) > 1:  # اشتباه غير مؤكد: مراقبة كحد أقصى
+                r["level"], r["capped_by_status"] = 1, True
         if reports:  # صلاحية الإنذار من تاريخ البلاغ نفسه، لا من تاريخ التشغيل
             days = cfg.get("manual_validity_days", {})
             r["report_until"] = min((date.fromisoformat(out["manual"][i]["date"]) + timedelta(days=days.get(i, 30))).isoformat()

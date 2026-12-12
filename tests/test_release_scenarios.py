@@ -157,6 +157,29 @@ class EvidenceScenarios(unittest.TestCase):
                 for c in b.get("any") or b.get("all") or []:
                     self.assertNotEqual(REG[c["ind"]]["alert_suitability"], "context_only", f"{hz}/{c['ind']}")
 
+    def test_registry_thresholds_match_configuration(self):
+        """نص العتبات في سجل المؤشرات يذكر كل قيمة في الإعداد، فلا يتباعدان بعد معايرة جديدة."""
+        for hz, h in CFG["hazards"].items():
+            for b in h.get("levels", []):
+                for c in b.get("any") or b.get("all") or []:
+                    self.assertIn(f"{abs(c['value']):g}", REG[c["ind"]]["threshold_method_ar"], f"{hz}/{c['ind']}")
+
+    def test_suspected_report_is_capped_and_confidence_follows_status(self):
+        d, out = TODAY.isoformat(), {}
+        for st in ("suspected", "reported", "confirmed", ""):
+            with tempfile.TemporaryDirectory() as t:
+                p = Path(t) / "o.csv"
+                p.write_text(HDR.strip() + f",report_status\n{d},kirkuk,pest_level,3,x,x,,{st}\n", "utf-8")
+                man, issues, _ = manual.load([p], {"kirkuk"}, set(CFG["indicators"]), {}, today=TODAY)
+            self.assertEqual(issues, [])
+            with tempfile.TemporaryDirectory() as t, mock.patch.object(S, "CACHE", Path(t)):
+                h = pipeline.run_governorate(GOV, CFG, man, offline=True, today=TODAY)["hazards"]["pests"]
+            out[st] = (h["level"], AL.confidence(h, REG)[0])
+        self.assertEqual(out["suspected"][0], 1)
+        self.assertEqual({out[k][0] for k in ("reported", "confirmed", "")}, {3})
+        self.assertEqual(out["confirmed"][1], "متوسطة")
+        self.assertEqual({out[k][1] for k in ("suspected", "reported", "")}, {"منخفضة"})
+
     def test_csv_formula_injection_is_neutralised(self):
         self.assertEqual(csvsafe.row({"a": "=HYPERLINK(1)", "b": "-3.5", "c": "@x", "d": -2, "e": "عادي"}),
                          {"a": "'=HYPERLINK(1)", "b": "-3.5", "c": "'@x", "d": -2, "e": "عادي"})

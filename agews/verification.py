@@ -7,6 +7,8 @@
 الحدود: أفق 7 أيام فقط (المنظومة تستخدم 16)، وسجل منذ 2024، ونموذج "best_match" تغيّر خلاله.
 """
 import json
+import time
+import urllib.parse
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -31,19 +33,45 @@ def daily_by_lead(hourly):
     return out
 
 
-def fetch(gov, end, start=START, get=None):
-    """توقعات محافظة واحدة على أجزاء من 90 يوماً."""
+def _patient(get, params, sleep, log, tries=12):
+    """حد الدقيقة أو الساعة في الخدمة المجانية يُنتظر؛ الحد اليومي يُوقف الجلب (يُستأنف لاحقاً من المخزن)."""
+    from . import sources as S
+    for n in range(tries):
+        try:
+            return get(URL, params, retries=1)
+        except S.RateLimited as e:
+            S._BLOCKED.pop(urllib.parse.urlparse(URL).netloc, None)
+            if "daily" in str(e).lower() or n == tries - 1:
+                raise
+            wait = 600 if "hourly" in str(e).lower() else 65
+            log(f"    {str(e)[-90:]} – انتظار {wait} ث")
+            sleep(wait)
+        except (OSError, RuntimeError):
+            if n == tries - 1:
+                raise
+            sleep(20)
+
+
+def fetch(gov, end, start=START, get=None, store=None, sleep=time.sleep, log=print):
+    """توقعات محافظة واحدة على أجزاء من 90 يوماً. store: ملف يُحفظ فيه كل جزء ليُستأنف الجلب."""
     from . import sources as S
     get = get or S._get
-    out = {k: {} for k in LEADS}
+    done = json.loads(Path(store).read_text("utf-8")) if store and Path(store).exists() else {}
     a = date.fromisoformat(start)
     while a <= end:
         b = min(a + timedelta(days=89), end)
-        d = get(URL, {"latitude": gov["lat"], "longitude": gov["lon"], "start_date": a.isoformat(), "end_date": b.isoformat(),
-                      "hourly": ",".join(f"temperature_2m_previous_day{k}" for k in LEADS), "timezone": "Asia/Baghdad"})
-        for k, days in daily_by_lead(d["hourly"]).items():
-            out[k].update(days)
+        key = f"{a}/{b}"
+        if key not in done:
+            d = _patient(get, {"latitude": gov["lat"], "longitude": gov["lon"], "start_date": a.isoformat(), "end_date": b.isoformat(),
+                               "hourly": ",".join(f"temperature_2m_previous_day{k}" for k in LEADS), "timezone": "Asia/Baghdad"}, sleep, log)
+            done[key] = daily_by_lead(d["hourly"])
+            if store:
+                Path(store).write_text(json.dumps(done), "utf-8")
         a = b + timedelta(days=1)
+    out = {k: {} for k in LEADS}
+    for part in done.values():
+        for k, days in part.items():
+            out[int(k)].update(days)
     return out
 
 

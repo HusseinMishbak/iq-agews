@@ -1,6 +1,8 @@
 """قراءة الإدخالات اليدوية من الوزارات (ملف CSV يُحفظ من Excel).
 
 الأعمدة: date, governorate_id, indicator, value, source, reporter, note
+واختياري للآفات والأمراض الحيوانية: report_status (suspected | reported | confirmed)، وsubject (الآفة أو المرض
+والنوع الحيواني أو المحصول)، وdistrict، وarea_ha. لا تُسجَّل أسماء المربين ولا المزارعين.
 يُعتمد آخر قياس صالح لكل محافظة ومؤشر ضمن مدة الصلاحية المحددة في الإعداد.
 """
 import csv
@@ -14,6 +16,9 @@ RANGES = {"ec_dsm": (0, 100, "EC بوحدة dS/m؛ قيمة بالمئات أو 
           "pest_level": (0, 3, "0 لا إصابة، 1–3 درجة البلاغ"), "animal_disease_level": (0, 3, "0 لا إصابة، 1–3 درجة البلاغ"),
           "vhi": (0, 1, "VHI كسر بين 0 و1؛ قيمة بين 1 و100 تُقسم على 100 عند المصدر"), "asi": (0, 100, "نسبة مئوية"),
           "reservoir_pct": (0, 120, "نسبة مئوية من السعة"), "sm_pct": (0, 100, "مئين، لا رطوبة حجمية")}
+
+REPORT_STATUS = {"suspected": "اشتباه", "reported": "بلاغ ميداني", "confirmed": "مؤكد"}
+OPTIONAL = ("subject", "district", "area_ha")
 
 REQUIRED = ["date", "governorate_id", "indicator", "value", "source", "reporter"]
 
@@ -68,8 +73,13 @@ def load(paths, gov_ids, valid_inds, validity_days, today=None):
                     continue
                 if today - d > timedelta(days=validity_days.get(ind, 30)):
                     continue  # منتهي الصلاحية: لا يدخل في القرار
+                st = (row.get("report_status") or "").strip().lower()
+                if st and st not in REPORT_STATUS:
+                    issues.append(f"{where}: حالة بلاغ غير مقبولة '{st}' (المقبول: {'، '.join(REPORT_STATUS)})")
+                    continue
                 key = (g, ind)
                 if key not in latest or d >= latest[key]["date"]:
                     latest[key] = {"date": d, "value": v, "source": row["source"], "reporter": row["reporter"],
-                                   "note": row.get("note", ""), "file": path.name}
+                                   "note": row.get("note", ""), "file": path.name, "report_status": st or None,
+                                   **{k: row[k].strip() for k in OPTIONAL if (row.get(k) or "").strip()}}
     return latest, issues, rows_read
