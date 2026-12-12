@@ -136,11 +136,12 @@ def build(data, cfg, gcfg, out, status_paths=()):
         data["action_tasks"] = [t for t in tasks if t["closed"] is None] + [t for t in tasks if t["closed"]][-200:]
         data["action_kpis"], data["action_issues"] = k, issues
     reg_p = Path(__file__).resolve().parent.parent / "config" / "indicator_registry.json"
-    registry = json.loads(reg_p.read_text("utf-8")).get("indicators", {}) if reg_p.exists() else {}
+    reg_full = json.loads(reg_p.read_text("utf-8")) if reg_p.exists() else {}
+    registry = reg_full.get("indicators", {})
     data["alerts"] = AL.build(data, cfg, registry, tasks)
     data["cap_files"] = build_cap(data, cfg, out)
     payload = {"data": data, "cfg": cfg, "zones": gcfg["zones"], "order": hazard_order(cfg),
-               "source_registry": data.get("source_registry", {})}
+               "source_registry": data.get("source_registry", {}), "indicator_registry": reg_full}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
