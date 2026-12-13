@@ -6,6 +6,8 @@
   document.title = t('txt.bulletin.001');
   const esc = (s) => String(tx(s ?? '')).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pill = (l, rec) => `<span class="pill lv${rec ? 'r' : l ?? 'n'}" style="background:${rec ? C.recovery.color : (l == null ? 'var(--na)' : C.levels[l].color)}">${rec ? tx(C.recovery.name) : (l == null ? t('txt.bulletin.002') : tx(C.levels[l].name))}</span>`;
+  const CONF = A.confidence || {};
+  const confTag = (k) => (CONF[k] ? ` <small class="conf conf-${CONF[k].grade}">${t('conf.' + CONF[k].grade)}</small>` : '');
   const PERIODS = { daily: [t('txt.bulletin.003'), 1, t('txt.bulletin.004')], weekly: [t('txt.bulletin.005'), 7, t('txt.bulletin.006')], monthly: [t('txt.bulletin.007'), 30, t('txt.bulletin.008')] };
   const SECTORS = { all: t('txt.bulletin.009'), crops: t('txt.bulletin.010'), livestock: t('txt.bulletin.011'), irrigation_water: t('txt.bulletin.012'),
     soil_land: t('txt.bulletin.013'), rangeland: t('txt.bulletin.014') };
@@ -46,11 +48,15 @@
   h += `<h2>${t('txt.bulletin.037')}</h2>`;
   const PR = C.protocols || { agencies: {}, hazards: {} };
   const actTxt = (hz, l) => (((PR.hazards[hz] || {}).levels || {})[l] || []).map((a) => `${esc(a.do)} <span style="color:#666">(${esc(PR.agencies[a.lead] || a.lead)}${t('txt.bulletin.038', { v1: a.within_hours })}</span>`);
+  // محافظة "هادئة" (كل مستوياتها عادي، ولا تعافٍ، ولا تغيّر في الفترة) تُختصر في سطر حين يشمل التقرير كل المحافظات؛
+  // نقص البيانات يبقى ظاهراً في القسم 4، فلا يضيع شيء بالاختصار
+  const quiet = [];
   P.forEach((r) => {
     const rows = HZ.filter((k) => r.hazards[k]).map((k) => [k, r.hazards[k]]);
     const lv = rows.map(([, z]) => z.level).filter((x) => x != null);
+    if (govSel === 'all' && !rows.some(([, z]) => !z.context_only && z.level > 0) && !rows.some(([, z]) => z.recovery) && !log.some((e) => e.gov === r.name)) { quiet.push(r); return; }
     h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(lv.length ? Math.max(...lv) : null)}`;
-    h += `<table style="margin-top:6px"><tr><th>${t('txt.bulletin.028')}</th><th>${t('txt.bulletin.027')}</th><th>${t('txt.bulletin.041')}</th></tr>${rows.map(([k, z]) => `<tr><td>${esc(C.hazards[k].name)}</td><td>${z.context_only ? `<span class="pill lvn" style="background:var(--na)">${t('state.context')}</span>` : pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : (z.context_only ? `<span class="muted">${esc(z.context_reason)}</span>` : z.no_data ? `<span class="muted">${t('txt.bulletin.039')}</span>` : (z.out_of_season ? `<span class="muted">${t('txt.bulletin.040')}</span>` : '—'))}</td></tr>`).join('')}</table>`;
+    h += `<table style="margin-top:6px"><tr><th>${t('txt.bulletin.028')}</th><th>${t('txt.bulletin.027')}</th><th>${t('txt.bulletin.041')}</th></tr>${rows.map(([k, z]) => `<tr><td>${esc(C.hazards[k].name)}${confTag(k)}</td><td>${z.context_only ? `<span class="pill lvn" style="background:var(--na)">${t('state.context')}</span>` : pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : (z.context_only ? `<span class="muted">${esc(z.context_reason)}</span>` : z.no_data ? `<span class="muted">${t('txt.bulletin.039')}</span>` : (z.out_of_season ? `<span class="muted">${t('txt.bulletin.040')}</span>` : '—'))}</td></tr>`).join('')}</table>`;
     // إجراءات "إنذار" فأعلى لا تُنشر قبل موافقة لجنة التفعيل
     const acts = rows.filter(([, z]) => z.level >= 1).map(([k, z]) => {
       const a = recs.find((x) => x.gov_id === r.id && x.hazard_id === k) || {}, ok = z.level < 2 || !('approved_level' in a) || a.approved_level >= z.level;
@@ -61,11 +67,16 @@
     if (s && s.pct_normal != null) h += `<p class="muted">${t('txt.bulletin.043', { v1: s.pct_normal })}</p>`;
     h += '</div>';
   });
+  if (quiet.length) h += `<div class="gov"><b style="font-size:16px">${t('bul.quiet_title', { n: quiet.length })}</b> ${pill(0)}<p>${quiet.map((r) => esc(r.name)).join(SEP)}</p><p class="muted">${t('bul.quiet_note')}</p></div>`;
 
   // 4. تغطية البيانات
   const gaps = P.map((r) => [r, HZ.filter((k) => r.hazards[k] && r.hazards[k].no_data)]).filter(([, g]) => g.length);
   h += `<h2>${t('txt.bulletin.044')}</h2>`;
   h += gaps.length ? `<ul>${gaps.map(([r, g]) => `<li><b>${esc(r.name)}:</b> ${t('txt.bulletin.045')} ${g.map((k) => esc(C.hazards[k].name)).join(SEP)}</li>`).join('')}</ul><p class="muted">${t('txt.bulletin.046')}</p>` : `<p class="muted">${t('txt.bulletin.047')}</p>`;
+
+  // 5. درجة التحقق من كل خطر: ما قيس فعلاً، حتى لا يُقرأ "عادي" في خطر ضعيف التحقق كما يُقرأ في غيره
+  const confHz = HZ.filter((k) => CONF[k]);
+  if (confHz.length) h += `<h2>${t('conf.title')}</h2><ul>${confHz.map((k) => `<li><b>${esc(C.hazards[k].name)}</b>${confTag(k)}: ${esc(CONF[k].note)}</li>`).join('')}</ul>`;
 
   h += `<h2>${t('txt.bulletin.048')}</h2><ul class="muted">
     <li>${t('txt.bulletin.049')}</li>

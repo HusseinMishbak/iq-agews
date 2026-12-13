@@ -159,8 +159,22 @@ footer { background: var(--foot); color: #fff; text-align: center; font-size: 14
 
 
 /* ---- IQ-AgEWS 21:9 hero film ---- */
-main > .hero-banner { width: 100%; margin-top: 0 !important; }
-.hero-banner { background: #081b2a; color: #fff; }
-.hero-banner-frame { position: relative; width: 100%; aspect-ratio: 7 / 3; overflow: hidden; background: #081b2a; }
+/* الفيلم تحت حالة اليوم، ويعمل بنقرة: القرار أولاً، ولا 20 ميغابايت دون طلب */
+.hero-banner { margin-top: 32px; }
+.hero-banner-frame { position: relative; width: 100%; max-width: 960px; aspect-ratio: 7 / 3; overflow: hidden; background: #081b2a; border-radius: 6px; }
 .hero-banner-frame video { display: block; width: 100%; height: 100%; object-fit: cover; background: #081b2a; }
 @media print { .hero-banner { display: none !important; } }
+/* درجة التحقق من كل خطر: وسم صغير بجانب اسمه، لا لون مستوى */
+.conf { display: inline-block; margin-inline-start: 6px; padding: 1px 7px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; vertical-align: middle; }
+.conf-partial, .conf-moderate { color: #2e6b3a; } .conf-weak { color: #a2421b; } .conf-context, .conf-untested { color: #5b6166; } .conf-reports { color: #2b5a85; }
+.conf-note { margin: 6px 0; }
+/* تفاصيل للفريق الفني: مطوية افتراضياً حتى لا تزاحم القارئ غير التقني */
+details.tech { margin: 6px 0 10px; } details.tech > summary { cursor: pointer; font-size: 13px; color: var(--muted, #5b6166); }
+/* أهداف لمس 44 بكسل على الشاشات اللمسية. أشكال الخريطة مستثناة: قائمة المحافظة بديلها المكافئ */
+@media (pointer: coarse) {
+  #lang button { min-height: 44px; min-width: 44px; }
+  #meta a { display: inline-block; min-height: 44px; line-height: 44px; }
+  details:not(.row) > summary { padding-block: 10px; }
+  select { min-height: 44px; }
+  main a[href*="bulletin.html"] { display: inline-block; min-height: 44px; line-height: 44px; }
+}

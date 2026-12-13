@@ -30,6 +30,13 @@
   const zName = (z) => (z.context_only ? t('state.context') : lvlName(z.level, z.recovery));
   const zPill = (z) => (z.context_only ? `<span class="pill lvn" style="background:var(--na)">${t('state.context')}</span>` : pill(z.level, z.recovery));
   const overallPill = (r) => (unsure(r) ? `<span class="pill" style="background:${C_PARTIAL};color:#222">${t('state.partial')}</span>` : pill(r.overall));
+  // درجة التحقق: ما قيس فعلاً من أداء كل خطر (config/hazard_confidence.json)، لا اعتماد
+  const CONF = A.confidence || {};
+  const confTag = (k) => (CONF[k] ? `<span class="conf conf-${CONF[k].grade}">${t('conf.label')}: ${t('conf.' + CONF[k].grade)}</span>` : '');
+  const confNote = (k) => (CONF[k] ? `<p class="muted conf-note">${confTag(k)} ${esc(CONF[k].note)}</p>` : '');
+  // رموز القطاعات (crops…) تُعرض بأسمائها في لغة الواجهة
+  const DOM_KEY = { crops: 'txt.bulletin.010', livestock: 'txt.bulletin.011', irrigation_water: 'txt.bulletin.012', soil_land: 'txt.bulletin.013', rangeland: 'txt.bulletin.014' };
+  const domName = (d) => (DOM_KEY[d] ? t(DOM_KEY[d]) : esc(d));
   const fmt = (v) => (v == null ? '—' : (typeof v === 'number' ? (Math.abs(v) >= 100 ? Math.round(v) : v) : esc(v)));
   const active = D.results.filter((r) => !r.skipped);
   const skipped = D.results.filter((r) => r.skipped);
@@ -539,7 +546,7 @@
         `</ul><p class="muted">${t('txt.sources.028')}</p></section>` +
       '</div>' +
       `<section class="card" style="margin-top:18px"><h2>${t('txt.sources.029')}</h2>` +
-        '<p class="muted">' + esc(AS.policy_ar || '') + '</p>' +
+        `<details class="tech"><summary>${t('tech.summary')}</summary><p class="muted">` + esc(AS.policy_ar || '') + '</p></details>' +
         `<p class="muted">${t('txt.sources.030')} <span class="ltr">` + esc(AS.probe_generated || t('txt.sources.031')) + '</span></p>' +
         (agriRows ? `<table><tr><th>${t('txt.sources.032')}</th><th>${t('txt.sources.033')}</th><th>${t('txt.sources.034')}</th><th>${t('txt.sources.035')}</th><th>${t('txt.ui.081')}</th><th>${t('txt.sources.036')}</th><th>${t('txt.sources.037')}</th></tr>` + agriRows + '</table>' : `<p class="muted">${t('txt.sources.038')}</p>`) +
       '</section>' +
@@ -572,7 +579,8 @@
     const kp = K.total ? `<p>${t('txt.ui.101')} <b>${K.open}</b> ${t('txt.ui.102')} <b>${K.overdue}</b> ${t('txt.ui.103')} <b>${K.done}</b>${K.on_time_pct != null ? ` ${t('txt.ui.099')} <b>${K.on_time_pct}%</b>` : ''}${K.median_hours_to_done != null ? ` ${t('txt.ui.100')} <b>${K.median_hours_to_done}</b> ${t('txt.ui.003')}` : ''}</p>` : '';
     const iss = (D.action_issues || []).length ? `<ul class="muted">${D.action_issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
     return `<section class="card" style="margin-top:18px"><h2>${t('txt.ui.107')}</h2>
-      <p class="muted">${t('txt.ui.108')} <code>inputs/action_status.csv</code> (<a href="action_status_template.csv" download>${t('txt.ui.109')}</a>${t('txt.ui.110')} ${esc(P.status || '')}</p>
+      <p class="muted">${t('txt.ui.108')} ${esc(P.status || '')}</p>
+      <details class="tech"><summary>${t('tech.summary')}</summary><p class="muted">${t('tech.tasks_file')} <code>inputs/action_status.csv</code> (<a href="action_status_template.csv" download>${t('txt.ui.109')}</a>${t('txt.ui.110')}</p></details>
       ${kp}${open.length ? `<h3>${t('txt.ui.104')}${open.length})</h3><table>${head}${open.map(row).join('')}</table>` : `<p class="muted">${t('txt.ui.105')}</p>`}
       ${recent.length ? `<details><summary>${t('txt.ui.106')}${recent.length})</summary><table>${head}${recent.map(row).join('')}</table></details>` : ''}${iss}</section>`;
   }
@@ -589,7 +597,7 @@
       <p><b>${t('alert.reason')}</b> ${esc(a.reason)}</p>
       <p><b>${t('alert.confidence')}</b> <span style="color:${CONF_COLOR[a.confidence] || 'inherit'};font-weight:700">${esc(a.confidence)}</span> <span class="muted">(${a.confidence_reasons.map(esc).join(SEP2)})</span></p>
       <p><b>${t('alert.data_nature')}</b> ${esc(a.data_nature)} · <b>${t('alert.since')}</b> <span class="ltr">${esc(a.since.replace('T', ' '))}</span> · <b>${t('alert.valid_until')}</b> <span class="ltr">${esc(a.valid_until.replace('T', ' '))}</span></p>
-      <p><b>${t('alert.domains')}</b> ${a.domains.map(esc).join(SEP)}</p>
+      <p><b>${t('alert.domains')}</b> ${a.domains.map(domName).join(SEP)}</p>
       <p><b>${t('alert.review')}</b> ${esc(a.review)} · <b>${t('alert.recommendation')}</b> <span class="muted">${esc(a.recommendation_status)}</span></p></div>`).join('');
   }
 
@@ -663,7 +671,7 @@
           <tr><th>${t('ind.threshold_method')}</th><td>${esc(m.threshold_method_ar || '—')}</td></tr>
           <tr><th>${t('ind.validation')}</th><td>${esc(ENUM('validation_status', m.validation_status))}</td></tr>
           <tr><th>${t('ind.suitability')}</th><td>${esc(ENUM('alert_suitability', m.alert_suitability))}</td></tr>
-          <tr><th>${t('ind.domains')}</th><td>${(m.agricultural_domain || []).map(esc).join(SEP)}</td></tr>
+          <tr><th>${t('ind.domains')}</th><td>${(m.agricultural_domain || []).map(domName).join(SEP)}</td></tr>
           <tr><th>${t('ind.code')}</th><td class="ltr"><code>${esc(m.code_ref || '')}</code></td></tr>
         </table>
         <h3>${t('ind.rules_title')}</h3>${rules}</section>
@@ -858,7 +866,7 @@
     return `<article class="alert-card ${lvlClass(z.level)}">${badge(z.level)}<h3>${inGov ? esc(C.hazards[k].name) : `<a href="#governorate" data-open="${r.id}">${esc(r.name)}: ${esc(C.hazards[k].name)}</a>`}</h3>
       <p class="why">${plainReason(r, k)}</p>
       ${a ? `<div class="next${a.overdue ? ' late' : ''}"><b>${esc(a.text)}</b><span>${esc(agency(a.lead))}${a.due ? ` · ${a.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(a.due.replace('T', ' '))}</span>` : a.hours ? `${t('txt.ui.005')} ${hrs(a.hours)}` : ''}</span>${a.more ? `<span class="muted">${t('today.more', { n: a.more })}</span>` : ''}</div>` : ''}
-      <div class="alert-foot"><span class="muted">${rec.confidence ? `${t('today.confidence', { c: esc(rec.confidence) })} · ${esc(rec.review)}` : ''}</span></div></article>`;
+      ${confNote(k)}<div class="alert-foot"><span class="muted">${rec.confidence ? `${t('today.confidence', { c: esc(rec.confidence) })} · ${esc(rec.review)}` : ''}</span></div></article>`;
   }
   const bindOpen = (then) => document.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => { gov = el.dataset.open; $('govsel').value = gov; if (then) then(); }));
 
@@ -873,11 +881,7 @@
     const up = log.filter((e) => e.to > e.from).length, n = (f) => active.filter(f).length;
     const keys = [[3, n((r) => r.overall === 3)], [2, n((r) => r.overall === 2)], [1, n((r) => r.overall === 1)], [0, n((r) => r.overall === 0 && !unsure(r))]];
     const key = (bg, c, name) => `<li><i style="background:${bg}"></i><b>${c}</b><span>${name}</span></li>`;
-    $('view').innerHTML = `<section class="hero-banner" aria-label="${t('film.title')}">
-      <div class="hero-banner-frame">
-        <video id="agews-hero-video" autoplay muted loop playsinline preload="metadata" poster="media/hero-film.jpg" src="media/hero-film.mp4" aria-label="${t('film.label')}"></video>
-      </div>
-    </section><section class="hero"><div class="hero-in"><div class="hero-text">
+    $('view').innerHTML = `<section class="hero"><div class="hero-in"><div class="hero-text">
         <h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
         <p>${t('today.since', { up, down: log.length - up })}</p>${none.length ? `<p><b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b></p>` : ''}
         ${todayLayer === 'overall' ? `<ul class="keys">${keys.map(([l, c]) => key(C.levels[l].color, c, lvlName(l))).join('')}${key('var(--na)', n((r) => unsure(r) || r.overall == null), t('today.incomplete'))}</ul>` : `<div class="legend">${LAYERS[todayLayer].legend()}</div>`}
@@ -889,9 +893,12 @@
       ${act.length ? `<div class="alert-grid">${act.map((a) => alertCard(a)).join('')}</div>` : `<p>${t('today.none')}</p>`}
       ${watch.length ? `<h2 class="sect">${t('today.watch_title')}</h2><div class="alert-grid">${watch.map((a) => alertCard(a)).join('')}</div>` : ''}
       <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>
+      <section class="hero-banner" aria-label="${t('film.title')}"><h2 class="sect">${t('film.title')}</h2>
+        <div class="hero-banner-frame">
+          <video id="agews-hero-video" muted loop playsinline controls preload="none" poster="media/hero-film.jpg" src="media/hero-film.mp4" aria-label="${t('film.label')}"></video>
+        </div><p class="muted">${t('film.note')}</p>
+      </section>
       `;
-    const heroVideo = $('agews-hero-video');
-    heroVideo.play().catch(() => {});
     $('sector').addEventListener('change', (e) => { sector = e.target.value; render(); $('sector').focus(); });
     $('tlayer').addEventListener('change', (e) => { todayLayer = e.target.value; render(); $('tlayer').focus(); });
     bindOpen();
@@ -905,7 +912,7 @@
     $('view').innerHTML = `<section class="hero small"><div class="hero-in"><div class="hero-text"><h2>${esc(r.name)}</h2><p>${overallPill(r)}${covTag(r)}</p><p>${esc(A.zones[r.zone])}</p></div>${iraqMap('overall', gov)}</div></section>
       ${mine.length ? `<h2 class="sect">${t('gov.alerts')}</h2><div class="alert-grid">${mine.map((a) => `<div>${alertCard(a, true)}<details class="card"><summary>${t('txt.ui.089')}</summary>${hazardCard(r, a.k)}</details></div>`).join('')}</div>` : `<p>${t('gov.none')}</p>`}
       <div class="grid two">
-        <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)}</span>${zPill(hz(r, k))}</summary>${hazardCard(r, k)}</details>`).join('')}</section>
+        <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)} ${confTag(k)}</span>${zPill(hz(r, k))}</summary>${confNote(k)}${hazardCard(r, k)}</details>`).join('')}</section>
         <section class="card"><h2>${t('gov.tasks')} (${open.length})</h2>${open.length ? taskList(open) : `<p class="muted">${t('txt.ui.105')}</p>`}</section>
         <section class="card"><h2>${t('gov.drought')}</h2>${dr.history ? lineChart(dr.history) : `<p class="muted">${t('txt.ui.032')}</p>`}${e ? `<p>${t('gov.veg', { p: e.pct, m: `<span class="ltr">${esc(e.month)}</span>` })}. ${e.usual_pct == null ? '' : t('gov.veg_usual', { u: e.usual_pct })}</p>` : ''}</section>
         <section class="card"><h2>${t('gov.rain')}</h2>${rainChart(r.rain_season)}</section>
