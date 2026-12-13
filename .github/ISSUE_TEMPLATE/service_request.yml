@@ -1,0 +1,67 @@
+name: طلب خدمة تجريبية / Pilot service request
+description: اطلب تجربة خدمة من خدمات المنظومة / Ask to pilot one of the system's services
+title: "[SERVICE] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        الخدمات وشروط التجربة في [صفحة الخدمات التجريبية](https://husseinmishbak.github.io/iq-agews/services.html). الطلب عام: لا تكتب بيانات شخصية أو معلومات سرية.
+        Services and pilot terms are on the [pilot services page](https://husseinmishbak.github.io/iq-agews/services.html?lang=en). This request is public: do not include personal data or confidential information.
+  - type: dropdown
+    id: service
+    attributes:
+      label: الخدمة / Service
+      multiple: true
+      options:
+        - البيانات المفتوحة / Open data
+        - التقارير الدورية والقطاعية / Periodic and sector reports
+        - النشرة اليومية بالبريد / Daily email bulletin
+        - ربط بيانات جهتك / Connect your organisation's data
+        - تحليل وتحقق حسب الطلب / Analysis and verification on request
+        - رسائل الإنذار بصيغة CAP / CAP warning messages
+        - تجربة ظل ميدانية / Field shadow trial
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: نوع الجهة / Type of organisation
+      options:
+        - باحث أو جامعة / Researcher or university
+        - منظمة دولية / International organisation
+        - جهة حكومية / Government agency
+        - شركة / Company
+        - منظمة غير حكومية / NGO
+        - أخرى / Other
+    validations:
+      required: true
+  - type: input
+    id: org
+    attributes:
+      label: اسم الجهة (اختياري) / Organisation name (optional)
+    validations:
+      required: false
+  - type: input
+    id: scope
+    attributes:
+      label: المحافظات أو القطاعات / Governorates or sectors
+      placeholder: "نينوى، البصرة؛ المحاصيل / Nineveh, Basra; crops"
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: ما تحتاجه وما تتوقعه / What you need and expect
+      description: القرار أو العمل الذي ستدعمه الخدمة، وكيف ستقيس فائدتها / The decision or work the service will support, and how you will judge its usefulness
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: الشروط / Terms
+      options:
+        - label: أفهم أن الإنذارات غير رسمية والعتبات مبدئية، وأن التجربة دون التزام بمستوى خدمة. / I understand the warnings are not official, the thresholds are provisional, and the pilot has no service-level commitment.
+          required: true
+        - label: لم أكتب بيانات شخصية أو معلومات سرية أو مفاتيح وصول. / I included no personal data, confidential information or access keys.
+          required: true

@@ -3,6 +3,9 @@ contact_links:
   - name: دليل المراجِع / Reviewer guide
     url: https://github.com/HusseinMishbak/iq-agews/blob/main/docs/REVIEWER_GUIDE.md
     about: كيف تتبّع أي رقم إلى مصدره قبل البلاغ / How to trace any number to its source before reporting
+  - name: الخدمات التجريبية / Pilot services
+    url: https://husseinmishbak.github.io/iq-agews/services.html
+    about: ما تقدّمه المنظومة وشروط التجربة / What the system offers and the pilot terms
   - name: سؤال عام / General question
     url: https://github.com/HusseinMishbak/iq-agews/discussions
     about: للأسئلة والنقاش، لا للأخطاء / For questions and discussion, not errors
