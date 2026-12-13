@@ -575,7 +575,7 @@
  "lvl.of": "{n} of 3",
  "film.title": "IQ-AgEWS early-warning film",
  "film.label": "IQ-AgEWS early-warning overview",
- "film.note": "Plays only on click (about 20 MB), so it does not load on slow connections unless requested.",
+ "film.note": "Plays only on click (about 20 MB), so it does not load on slow connections unless requested. Audio is muted by default; use the player volume control to hear the music.",
  "bul.quiet_title": "Governorates with no alert and no change ({n})",
  "bul.quiet_note": "All computed hazards are normal and no level changed during the period. Details are in the single-governorate report, and data gaps in section 4.",
  "tech.summary": "For the technical team",
