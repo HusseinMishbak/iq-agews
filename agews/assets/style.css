@@ -189,3 +189,6 @@ details.tech { margin: 6px 0 10px; } details.tech > summary { cursor: pointer; f
 .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 24px; margin: 0; }
 .glossary dt { font-weight: 700; } .glossary dd { margin: 2px 0 0; color: var(--muted); }
 .glossary [hidden], .alert-grid [hidden] { display: none; }
+/* روابط المسرد: من الشارات إلى مدخلها في صفحة المرجع */
+.glo-link { white-space: nowrap; }
+.glossary .hit { background: #fff8e1; outline: 2px solid #f0d58a; border-radius: 4px; padding: 4px 6px; }
