@@ -242,7 +242,7 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
         res["data_month"] = cur
         res["indicators"] = cur_ind
         # CHIRPS v3 على الأراضي الزراعية: دليل مستقل مكانياً يدخل الثقة، ولا يدخل قواعد المستوى
-        cm = (chirps_series or {}).get(gov["id"])
+        cm, spi_ch = (chirps_series or {}).get(gov["id"]), {}
         if cm:
             spi_ch = I.standardized_index(cm, "p", 3, base, dh["min_clim_mm"])
             last = max(spi_ch, default=None)   # قيمته None في الأشهر الجافة مناخياً
@@ -281,6 +281,10 @@ def run_governorate(gov, cfg, manual, offline=False, today=None, health_rows=Non
                          "sm_pct": series["sm_pct"].get(key), "vhi": series["vhi"].get(key), "asi": series["asi"].get(key),
                          "p": round(monthly[key]["p"], 1)})
         res["history"] = hist[-36:]
+        # السلسلة كاملة لحزمة الباحثين (agews/research.py). report.build لا يكتبها في data.js
+        out["monthly_series"] = {"complete": months, "p_mm": {k: monthly[k]["p"] for k in months}, "wb_mm": {k: monthly[k]["wb"] for k in months},
+                                 **series, "drought_level": dict(zip(months, eff)), "drought_level_raw": dict(zip(months, raw)), "p_chirps_mm": {k: v["p"] for k, v in (cm or {}).items()}, "spi3_chirps": spi_ch,
+                                 "chirps_prelim": {k: v["prelim"] for k, v in (cm or {}).items()}}
         res["backtest"] = backtest(by_year, cfg, hydro_year(cur), dh.get("reference_droughts", {}).get("seasons", []))
         out["rain_season"] = I.season_rain(monthly, cur, base)
         out["hazards"]["drought"] = res

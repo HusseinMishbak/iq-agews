@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "agews" / "assets"
-APP = (ASSETS / "app.js").read_text("utf-8") + (ASSETS / "bulletin.js").read_text("utf-8")
+APP = (ASSETS / "app.js").read_text("utf-8") + (ASSETS / "bulletin.js").read_text("utf-8") + (ASSETS / "research.js").read_text("utf-8")
 INDEX = (ASSETS / "index.html").read_text("utf-8")
 LANGS = {f.stem: json.loads(f.read_text("utf-8")) for f in (ASSETS / "i18n").glob("*.json")}
 VIEWS = ["today", "governorate", "tasks", "reference", "overview", "drought", "climate", "water", "health", "environment", "sources", "indicators", "alerts",

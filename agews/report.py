@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape, unescape
 
 from . import alerts as AL
 from . import cropmask, i18n
-from . import protocols
+from . import protocols, research
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 HAZ_ORDER = ["drought", "heat", "frost", "livestock_heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
@@ -238,14 +238,17 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=froze
                "confidence": json.loads(conf_p.read_text("utf-8"))["hazards"] if (conf_p := reg_p.parent / "hazard_confidence.json").exists() else {},
                # ملفات الترجمة المركزية؛ لغة ناقصة (_complete=false) تبقى غير مفعّلة في الواجهة
                "i18n": {f.stem: json.loads(f.read_text("utf-8")) for f in sorted((ASSETS / "i18n").glob("*.json"))}}
+    src_p = reg_p.parent / "source_registry.json"
+    payload["research"] = research.build(out, data, reg_full, json.loads(src_p.read_text("utf-8")), cfg)
+    payload["data"] = {**data, "results": [{k: v for k, v in r.items() if k != "monthly_series"} for r in data["results"]]}
     (out / "data.js").write_text("window.AGEWS = " + json.dumps(payload, ensure_ascii=False, default=str) + ";\n", "utf-8")
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
     stamp = data["generated"].replace(":", "").replace("-", "")
-    for name in ("index.html", "bulletin.html", "bulletin.js", "i18n.js", "app.js", "style.css"):
+    for name in ("index.html", "bulletin.html", "bulletin.js", "research.html", "research.js", "i18n.js", "app.js", "style.css"):
         text = (ASSETS / name).read_text("utf-8")
         if name.endswith(".html"):
-            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "i18n.js"):
+            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "research.js", "i18n.js"):
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
     shutil.copytree(ASSETS / "media", out / "media", dirs_exist_ok=True)
