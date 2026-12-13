@@ -75,6 +75,8 @@ Draft → In Review → Approved → Effective → Superseded. Each transition r
 | IQ-PM-025 | [Requirements Management Plan](03-planning/REQUIREMENTS_MANAGEMENT_PLAN.md) | Requirements lifecycle, baseline, traceability and acceptance | Draft |
 | IQ-PM-026 | [Procurement and Contract Management Plan](04-finance/PROCUREMENT_AND_CONTRACT_MANAGEMENT_PLAN.md) | Procurement and supplier controls; no purchases authorized | Draft |
 
+| IQ-PM-036 | [PMO Activation Roadmap and Dashboard Specification](16-pmo-operations/PMO_ACTIVATION_AND_DASHBOARD_SPECIFICATION.md) | 30/60/90-day activation plan, operating cadence and controlled dashboard metrics | Draft |
+
 These documents supplement, and do not replace, the authoritative technical records: `README.md`, `docs/ROADMAP.md`, `docs/STATUS.md`, `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md`, `docs/INSTITUTIONAL_DATA_NEEDS.md`, and the dated technical reports.
 
 ## Approval block
