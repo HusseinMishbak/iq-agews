@@ -1,0 +1,12 @@
+Resource ID,Role / Resource Type,Required Competency or Specification,Named Person / Supplier,Allocation / Quantity,Availability Period,Funding Basis,Deputy / Backup,Approval Status,Notes
+RES-001,Project Manager,PMI-aligned planning controls stakeholder coordination and reporting,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
+RES-002,PMO / Project Controls,Schedule cost scope risk change and reporting controls,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
+RES-003,Agricultural Science Lead,Agronomy crop calendars and agricultural impact,TBD,TBD,TBD,TBD,TBD,Not appointed,Independent approval boundaries apply
+RES-004,Climate and Hydrology Specialist,Forecast meteorology hydrology and station validation,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
+RES-005,Data Governance / Engineering Lead,Data integration licence quality provenance and access,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
+RES-006,Technical / DevOps Lead,Architecture build deployment reliability and recovery,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
+RES-007,QA / Verification Lead,Test strategy defect control independent-review coordination,TBD,TBD,TBD,TBD,TBD,Not appointed,Must not self-approve own work
+RES-008,Security Lead,Threat modelling access controls incidents and audit,TBD,TBD,TBD,TBD,TBD,Not appointed,Independent external audit still required
+RES-009,Institutional / Field Coordinator,Agency agreements sites observers and field procedures,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
+RES-010,Finance / Procurement Support,Cost estimating funding reporting and procurement controls,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
+RES-011,MEAL / Communications,Outcome measurement evaluation learning and reporting,TBD,TBD,TBD,TBD,TBD,Not appointed,Role requirement only
