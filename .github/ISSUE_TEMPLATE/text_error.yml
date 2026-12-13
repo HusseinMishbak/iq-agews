@@ -1,0 +1,35 @@
+name: خطأ في النص أو الترجمة / Text or translation error
+description: صياغة مضللة أو ترجمة خاطئة بالعربية أو الإنجليزية / Misleading wording or a wrong Arabic or English translation
+title: "[TEXT] "
+labels: ["documentation"]
+body:
+  - type: dropdown
+    id: lang
+    attributes:
+      label: اللغة / Language
+      options:
+        - العربية / Arabic
+        - English
+        - كلاهما / Both
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: أين؟ / Where?
+      description: الصفحة أو الملف، والقسم / Page or file, and section
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: النص الحالي / Current text
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: النص المقترح ولماذا / Proposed text, and why
+    validations:
+      required: true
