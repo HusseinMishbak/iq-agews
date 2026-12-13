@@ -70,6 +70,8 @@ Draft → In Review → Approved → Effective → Superseded. Each transition r
 | IQ-PM-020 | [Evidence Register](15-assessment/EVIDENCE_REGISTER.csv) | Claim-to-evidence traceability | Initial |
 | IQ-PM-021 | [Decision Register](10-controls/DECISION_REGISTER.csv) | Decisions requiring authorization | Initial |
 | IQ-PM-022 | [Early Warning and Anticipatory Action Governance](12-transition/EARLY_WARNING_AND_ANTICIPATORY_ACTION_GOVERNANCE.md) | Separate warning authority from system signal and action approval | Draft |
+| IQ-PM-023 | [Document Register](00-document-control/DOCUMENT_REGISTER.csv) | Controlled list of documents, owners and approval status | Initial |
+| IQ-PM-024 | [Risk Register](06-risk/RISK_REGISTER.csv) | Working project risk register | Initial |
 
 These documents supplement, and do not replace, the authoritative technical records: `README.md`, `docs/ROADMAP.md`, `docs/STATUS.md`, `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md`, `docs/INSTITUTIONAL_DATA_NEEDS.md`, and the dated technical reports.
 
