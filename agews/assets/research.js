@@ -20,7 +20,9 @@
     <p class="muted">${t('res.built', { d: ltr(date) })}</p>
     <p class="warn">${R.synthetic ? t('res.synthetic') : R.data_licence ? t('res.licensed', { p: ltr(R.data_licence) }) : t('res.draft', { p: ltr(R.data_licence_proposed) })}</p>
     ${t('page.unofficial') ? `<p class="muted">${t('page.unofficial')}</p>` : ''}
-    <h2>${t('res.limits')}</h2><ul><li>${t('res.l1')}</li><li>${t('res.l2')}</li><li>${t('res.l3')}</li><li>${t('res.l4')}</li><li>${t('res.l5')}</li></ul>`;
+    <h2>${t('res.limits')}</h2><ul><li>${t('res.l1')}</li><li>${t('res.l2')}</li><li>${t('res.l3')}</li><li>${t('res.l4')}</li><li>${t('res.l5')}</li></ul>
+    <h2>${t('res.review')}</h2><p>${t('res.review_note')}</p>
+    <p><a href="${esc(R.repository)}/blob/main/docs/REVIEWER_GUIDE.md${LANG === 'ar' ? '' : '#reviewer-guide-how-to-audit-iq-agews'}">${t('res.review_guide')}</a> · <a href="${esc(R.repository)}/issues/new/choose">${t('res.review_report')}</a></p>`;
 
   if (!R.synthetic) {
     const csv = R.files.filter((f) => f.kind === 'csv'), rest = R.files.filter((f) => f.kind !== 'csv');

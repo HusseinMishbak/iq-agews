@@ -1,0 +1,40 @@
+name: مصدر بيانات أفضل / Better data source
+description: مصدر رسمي أو أدق، أو ترخيص موصوف خطأً / An official or more accurate source, or a licence described wrongly
+title: "[SOURCE] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: hazard
+    attributes:
+      label: الخطر أو المؤشر / Hazard or indicator
+      placeholder: "الجفاف، SPI-3 / Drought, SPI-3"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: المصدر المقترح / Proposed source
+      description: الاسم والجهة والرابط / Name, provider and link
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: لماذا هو أفضل؟ / Why is it better?
+      description: الدقة، أو التغطية، أو الصفة الرسمية، أو زمن التأخر / Accuracy, coverage, official status or latency
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: ترخيصه وشروط استخدامه / Its licence and terms of use
+      description: هل يسمح بإعادة النشر وبالاستخدام التجاري؟ / Does it allow redistribution and commercial use?
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: الخصوصية / Privacy
+      options:
+        - label: لم أرفق بيانات مقيدة أو مفاتيح وصول. / I attached no restricted data or access keys.
+          required: true

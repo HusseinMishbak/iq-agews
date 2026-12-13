@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: دليل المراجِع / Reviewer guide
+    url: https://github.com/HusseinMishbak/iq-agews/blob/main/docs/REVIEWER_GUIDE.md
+    about: كيف تتبّع أي رقم إلى مصدره قبل البلاغ / How to trace any number to its source before reporting
+  - name: سؤال عام / General question
+    url: https://github.com/HusseinMishbak/iq-agews/discussions
+    about: للأسئلة والنقاش، لا للأخطاء / For questions and discussion, not errors

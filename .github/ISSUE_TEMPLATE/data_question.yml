@@ -1,0 +1,59 @@
+name: رقم أو مستوى أشك فيه / Doubtful number or level
+description: قيمة أو مستوى أو درجة تحقق لا تتفق مع المصدر أو مع الواقع / A value, level or verification grade that disagrees with the source or with reality
+title: "[DATA] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        طريقة تتبّع أي رقم إلى مصدره في [دليل المراجِع](https://github.com/HusseinMishbak/iq-agews/blob/main/docs/REVIEWER_GUIDE.md).
+        How to trace any number to its source: see the [reviewer guide](https://github.com/HusseinMishbak/iq-agews/blob/main/docs/REVIEWER_GUIDE.md#reviewer-guide-how-to-audit-iq-agews).
+  - type: input
+    id: where
+    attributes:
+      label: أين رأيته؟ / Where did you see it?
+      description: الصفحة والمحافظة والخطر والمؤشر / Page, governorate, hazard and indicator
+      placeholder: "المحافظة ← نينوى ← الجفاف ← SPI-3 / Governorate → Nineveh → Drought → SPI-3"
+    validations:
+      required: true
+  - type: input
+    id: run
+    attributes:
+      label: تاريخ التشغيل / Run date
+      description: يظهر أعلى اللوحة "تاريخ التشغيل"، أو `data.generated` في data.json / Shown at the top as "Run date", or `data.generated` in data.json
+      placeholder: 2026-12-13T14:24
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: ما تعرضه المنظومة / What the system shows
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ما تتوقعه ولماذا / What you expected, and why
+      description: المصدر الذي قارنت به (رابط أو مرجع أو ملاحظة ميدانية)، وطريقة المقارنة / The source you compared with (link, reference or field observation) and how you compared
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: نوع المشكلة / Kind of problem
+      options:
+        - قيمة تختلف عن المصدر الأصلي / Value differs from the original source
+        - مستوى لا يتبع عتبته المسجلة / Level does not follow its registered threshold
+        - درجة تحقق تبالغ أو تقلل / Verification grade overstates or understates
+        - طريقة موصوفة لا تطابق الشيفرة / Described method does not match the code
+        - حدّ مهم غير مذكور / Important limitation not stated
+        - أخرى / Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: الخصوصية / Privacy
+      options:
+        - label: لم أرفق بيانات شخصية أو ملفات حكومية مقيدة أو مفاتيح وصول. / I attached no personal data, restricted government files or access keys.
+          required: true
