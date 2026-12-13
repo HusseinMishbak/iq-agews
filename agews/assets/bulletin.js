@@ -48,9 +48,13 @@
   h += `<h2>${t('txt.bulletin.037')}</h2>`;
   const PR = C.protocols || { agencies: {}, hazards: {} };
   const actTxt = (hz, l) => (((PR.hazards[hz] || {}).levels || {})[l] || []).map((a) => `${esc(a.do)} <span style="color:#666">(${esc(PR.agencies[a.lead] || a.lead)}${t('txt.bulletin.038', { v1: a.within_hours })}</span>`);
+  // محافظة "هادئة" (كل مستوياتها عادي، ولا تعافٍ، ولا تغيّر في الفترة) تُختصر في سطر حين يشمل التقرير كل المحافظات؛
+  // نقص البيانات يبقى ظاهراً في القسم 4، فلا يضيع شيء بالاختصار
+  const quiet = [];
   P.forEach((r) => {
     const rows = HZ.filter((k) => r.hazards[k]).map((k) => [k, r.hazards[k]]);
     const lv = rows.map(([, z]) => z.level).filter((x) => x != null);
+    if (govSel === 'all' && !rows.some(([, z]) => !z.context_only && z.level > 0) && !rows.some(([, z]) => z.recovery) && !log.some((e) => e.gov === r.name)) { quiet.push(r); return; }
     h += `<div class="gov"><b style="font-size:16px">${esc(r.name)}</b> ${pill(lv.length ? Math.max(...lv) : null)}`;
     h += `<table style="margin-top:6px"><tr><th>${t('txt.bulletin.028')}</th><th>${t('txt.bulletin.027')}</th><th>${t('txt.bulletin.041')}</th></tr>${rows.map(([k, z]) => `<tr><td>${esc(C.hazards[k].name)}${confTag(k)}</td><td>${z.context_only ? `<span class="pill lvn" style="background:var(--na)">${t('state.context')}</span>` : pill(z.level, z.recovery)}</td><td>${z.level ? esc(z.reason) : (z.context_only ? `<span class="muted">${esc(z.context_reason)}</span>` : z.no_data ? `<span class="muted">${t('txt.bulletin.039')}</span>` : (z.out_of_season ? `<span class="muted">${t('txt.bulletin.040')}</span>` : '—'))}</td></tr>`).join('')}</table>`;
     // إجراءات "إنذار" فأعلى لا تُنشر قبل موافقة لجنة التفعيل
@@ -63,6 +67,7 @@
     if (s && s.pct_normal != null) h += `<p class="muted">${t('txt.bulletin.043', { v1: s.pct_normal })}</p>`;
     h += '</div>';
   });
+  if (quiet.length) h += `<div class="gov"><b style="font-size:16px">${t('bul.quiet_title', { n: quiet.length })}</b> ${pill(0)}<p>${quiet.map((r) => esc(r.name)).join(SEP)}</p><p class="muted">${t('bul.quiet_note')}</p></div>`;
 
   // 4. تغطية البيانات
   const gaps = P.map((r) => [r, HZ.filter((k) => r.hazards[k] && r.hazards[k].no_data)]).filter(([, g]) => g.length);

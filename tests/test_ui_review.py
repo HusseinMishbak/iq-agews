@@ -82,5 +82,23 @@ class TechnicalTextFolded(unittest.TestCase):
         self.assertNotIn("بلا حذف", LANGS["ar"]["ref.intro"])
 
 
+class BulletinAndTouch(unittest.TestCase):
+    def test_quiet_governorates_are_summarised_only_in_the_all_governorates_report(self):
+        self.assertIn("quiet.push(r); return;", BULLETIN)
+        cond = BULLETIN[BULLETIN.index("if (govSel === 'all' && !rows.some"):BULLETIN.index("quiet.push(r)")]
+        self.assertIn("z.level > 0", cond)
+        self.assertIn("z.recovery", cond)
+        self.assertIn("log.some", cond)
+        self.assertIn("bul.quiet_title", BULLETIN)
+        for d in LANGS.values():
+            self.assertIn("{n}", d["bul.quiet_title"])
+
+    def test_touch_targets_are_44px_on_touch_screens(self):
+        css = (ASSETS / "style.css").read_text("utf-8")
+        block = css[css.index("@media (pointer: coarse)"):]
+        for sel in ("#lang button", "select", "details:not(.row) > summary", 'main a[href*="bulletin.html"]'):
+            self.assertIn(sel, block)
+
+
 if __name__ == "__main__":
     unittest.main()

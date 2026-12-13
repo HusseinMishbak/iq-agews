@@ -170,3 +170,11 @@ footer { background: var(--foot); color: #fff; text-align: center; font-size: 14
 .conf-note { margin: 6px 0; }
 /* تفاصيل للفريق الفني: مطوية افتراضياً حتى لا تزاحم القارئ غير التقني */
 details.tech { margin: 6px 0 10px; } details.tech > summary { cursor: pointer; font-size: 13px; color: var(--muted, #5b6166); }
+/* أهداف لمس 44 بكسل على الشاشات اللمسية. أشكال الخريطة مستثناة: قائمة المحافظة بديلها المكافئ */
+@media (pointer: coarse) {
+  #lang button { min-height: 44px; min-width: 44px; }
+  #meta a { display: inline-block; min-height: 44px; line-height: 44px; }
+  details:not(.row) > summary { padding-block: 10px; }
+  select { min-height: 44px; }
+  main a[href*="bulletin.html"] { display: inline-block; min-height: 44px; line-height: 44px; }
+}
