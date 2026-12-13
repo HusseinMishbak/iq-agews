@@ -16,8 +16,9 @@
   document.title = `IQ-AgEWS – ${t('res.title')}`;
 
   const date = R.generated.replace('T', ' '), c = R.citation;
-  let h = `<p><a href="index.html">${t('res.back')}</a> · <a href="services.html${LANG === 'ar' ? '' : '?lang=en'}">${t('svc.title')}</a></p><h1>${t('res.title')}</h1><p>${t('res.intro')}</p>
-    <p class="muted">${t('res.built', { d: ltr(date) })}</p>
+  // ترويسة ملوّنة بعرض الصفحة، ثم المحتوى في عمود مقروء (style.css: الصفحات المستقلة)
+  let h = `<section class="doc-head"><div class="doc-in"><p class="doc-crumbs"><a href="index.html">${t('res.back')}</a> · <a href="services.html${LANG === 'ar' ? '' : '?lang=en'}">${t('svc.title')}</a></p><h1>${t('res.title')}</h1><p class="doc-lead">${t('res.intro')}</p>
+    <p class="doc-meta">${t('res.built', { d: ltr(date) })}</p></div></section><div class="doc-in doc-body">
     <p class="warn">${R.synthetic ? t('res.synthetic') : R.data_licence ? t('res.licensed', { p: ltr(R.data_licence) }) : t('res.draft', { p: ltr(R.data_licence_proposed) })}</p>
     ${t('page.unofficial') ? `<p class="muted">${t('page.unofficial')}</p>` : ''}
     <h2>${t('res.limits')}</h2><ul><li>${t('res.l1')}</li><li>${t('res.l2')}</li><li>${t('res.l3')}</li><li>${t('res.l4')}</li><li>${t('res.l5')}</li></ul>
@@ -44,5 +45,5 @@
         v.evidence ? `<a href="${esc(`${R.repository}/blob/main/${v.evidence}`)}">${ltr(v.evidence.split('/').pop())}</a>` : '']))}
     <h2>${t('res.cite')}</h2><pre>${esc(`${c.authors.join('; ')} (${R.generated.slice(0, 4)}). ${c.title}. Built ${R.generated.slice(0, 10)}. ${c.doi || R.repository}`)}</pre>
     <p class="muted">${t('res.cite_note')}</p><p><a href="${esc(R.repository)}">${t('res.code', { l: ltr(R.code_licence) })}</a></p>`;
-  document.getElementById('r').innerHTML = h;
+  document.getElementById('r').innerHTML = h + '</div>';
 })();
