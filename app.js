@@ -905,7 +905,13 @@
     const up = log.filter((e) => e.to > e.from).length, n = (f) => active.filter(f).length;
     const keys = [[3, n((r) => r.overall === 3)], [2, n((r) => r.overall === 2)], [1, n((r) => r.overall === 1)], [0, n((r) => r.overall === 0 && !unsure(r))]];
     const key = (bg, c, name) => `<li><i style="background:${bg}"></i><b>${c}</b><span>${name}</span></li>`;
-    $('view').innerHTML = `<section class="hero"><div class="hero-in"><div class="hero-text">
+    $('view').innerHTML = `<section class="hero-film" aria-label="${t('film.title')}"><h2 class="sr">${t('film.title')}</h2>
+        <div class="hero-banner-frame">
+          <video id="agews-hero-video" muted loop playsinline controls ${heroAuto ? 'autoplay preload="auto"' : 'preload="none"'} poster="media/hero-film.jpg?v=${MEDIA_V}" src="media/hero-film.mp4?v=${MEDIA_V}" aria-label="${t('film.label')}"></video>
+          <button type="button" id="hero-sound" class="hero-sound" aria-pressed="false"></button>
+        </div><p class="muted film-note">${t(heroAuto ? 'film.note' : 'film.note_saver')}</p>
+      </section>
+      <section class="hero"><div class="hero-in"><div class="hero-text">
         <h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
         <p>${t('today.since', { up, down: log.length - up })}</p>${none.length ? `<p><b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b></p>` : ''}
         ${todayLayer === 'overall' ? `<ul class="keys">${keys.map(([l, c]) => key(C.levels[l].color, c, lvlName(l))).join('')}${key('var(--na)', n((r) => unsure(r) || r.overall == null), t('today.incomplete'))}</ul><p class="muted">${gloLink('levels', t('glo.levels_link'))}</p>` : `<div class="legend">${LAYERS[todayLayer].legend()}</div>`}
@@ -917,12 +923,6 @@
       ${act.length ? `<div class="alert-grid">${act.map((a) => alertCard(a)).join('')}</div>` : `<p>${t('today.none')}</p>`}
       ${watch.length ? `<h2 class="sect">${t('today.watch_title')}</h2><div class="alert-grid">${watch.map((a) => alertCard(a)).join('')}</div>` : ''}
       <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>
-      <section class="hero-banner" aria-label="${t('film.title')}"><h2 class="sect">${t('film.title')}</h2>
-        <div class="hero-banner-frame">
-          <video id="agews-hero-video" muted loop playsinline controls ${heroAuto ? 'autoplay preload="auto"' : 'preload="none"'} poster="media/hero-film.jpg?v=${MEDIA_V}" src="media/hero-film.mp4?v=${MEDIA_V}" aria-label="${t('film.label')}"></video>
-          <button type="button" id="hero-sound" class="hero-sound" aria-pressed="false"></button>
-        </div><p class="muted">${t(heroAuto ? 'film.note' : 'film.note_saver')}</p>
-      </section>
       `;
     bindHero();
     $('sector').addEventListener('change', (e) => { sector = e.target.value; render(); $('sector').focus(); });

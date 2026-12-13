@@ -19,11 +19,14 @@
   ];
   document.title = `IQ-AgEWS – ${t('svc.title')}`;
   const request = `${repo}/issues/new?template=service_request.yml`;
-  document.getElementById('r').innerHTML = `<p>${a('index.html', t('res.back'))} · ${a('research.html' + en, t('res.title'))}</p>
-    <h1>${t('svc.title')}</h1><p>${t('svc.intro')}</p>
+  // ترويسة ملوّنة بعرض الصفحة، ثم بطاقات الخدمات في شبكة (style.css: الصفحات المستقلة)
+  const count = (k) => S.filter((s) => s.st === k).length;
+  document.getElementById('r').innerHTML = `<section class="doc-head"><div class="doc-in"><p class="doc-crumbs">${a('index.html', t('res.back'))} · ${a('research.html' + en, t('res.title'))}</p>
+    <h1>${t('svc.title')}</h1><p class="doc-lead">${t('svc.intro')}</p>
+    <ul class="doc-stats">${['now', 'req', 'partner'].map((k) => `<li class="st-${k}"><b>${count(k)}</b><span>${ST[k]}</span></li>`).join('')}</ul></div></section>
+    <div class="doc-in doc-body">
     ${t('page.unofficial') ? `<p class="muted">${t('page.unofficial')}</p>` : ''}
-    <p class="muted">${t('svc.legend')} <span class="st st-now">${ST.now}</span> <span class="st st-req">${ST.req}</span> <span class="st st-partner">${ST.partner}</span></p>
-    ${S.map((s) => `<section class="svc"><h3>${s.h}<span class="st st-${s.st}">${ST[s.st]}</span></h3><p>${s.p}</p>${s.how ? `<p>${s.how}</p>` : ''}</section>`).join('')}
+    <div class="svc-grid">${S.map((s) => `<section class="svc svc-${s.st}"><h3>${s.h}</h3><span class="st st-${s.st}">${ST[s.st]}</span><p>${s.p}</p>${s.how ? `<p class="svc-how">${s.how}</p>` : ''}</section>`).join('')}</div>
     <h2>${t('svc.terms')}</h2><ul><li>${t('svc.t1')}</li><li>${t('svc.t2')}</li><li>${t('svc.t3')}</li><li>${t('svc.t4')}</li><li>${t('svc.t5')}</li></ul>
-    <h2>${t('svc.ask')}</h2><p>${t('svc.ask_p')}</p><p>${a(request, t('svc.ask_l'))}</p><p class="muted">${t('svc.ask_note')}</p>`;
+    <section class="doc-cta"><h2>${t('svc.ask')}</h2><p>${t('svc.ask_p')}</p><p><a class="btn" href="${esc(request)}">${t('svc.ask_l')}</a></p><p class="muted">${t('svc.ask_note')}</p></section></div>`;
 })();
