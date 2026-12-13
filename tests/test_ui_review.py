@@ -36,9 +36,13 @@ class TodayFirst(unittest.TestCase):
         self.assertIn("hero-film.mp4?v=${MEDIA_V}", video)
         self.assertIn('payload["media_v"]', (ROOT / "agews" / "report.py").read_text("utf-8"))
 
-    def test_status_comes_before_the_film(self):
+    def test_film_opens_the_page_at_full_width_then_the_status(self):
+        # قرار المستخدم (2026-12-13): الفيلم أعلى الصفحة الرئيسية وبعرضها الكامل، وحالة اليوم تليه مباشرة
         v = today_view()
-        self.assertLess(v.index("today.none"), v.index("agews-hero-video"))
+        self.assertLess(v.index("agews-hero-video"), v.index('<section class="hero">'))
+        self.assertLess(v.index('<section class="hero">'), v.index("today.action_title"))
+        css = (ROOT / "agews" / "assets" / "style.css").read_text("utf-8")
+        self.assertIn("main > .hero-film { width: 100%; }", css)
 
 
 class Confidence(unittest.TestCase):
