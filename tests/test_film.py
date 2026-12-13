@@ -16,18 +16,24 @@ ASSETS = Path(__file__).resolve().parent.parent / "agews" / "assets"
 
 class FilmTest(unittest.TestCase):
     def test_page_files_exist_and_csp_allows_them(self):
-        refs = re.findall(r'"(media/[^"]+)"', (ASSETS / "app.js").read_text("utf-8"))
+        # الرابط يحمل بصمة الملف (?v=) حتى لا يُعرض فيلم قديم مخزن
+        refs = [r.split("?")[0] for r in re.findall(r'"(media/[^"]+)"', (ASSETS / "app.js").read_text("utf-8"))]
         self.assertEqual(len(refs), 2)
         for r in refs:
             self.assertTrue((ASSETS / r).is_file(), r)
         self.assertIn("media-src 'self'", (ASSETS / "index.html").read_text("utf-8"))
 
-    def test_film_is_silent(self):
-        """الموسيقى مكتومة: الفيديو muted ولا شيء في الصفحة يلغي الكتم."""
+    def test_film_starts_muted_and_only_a_click_unmutes_it(self):
+        """الموسيقى مدمجة في الملف ومكتومة افتراضياً؛ لا يلغي الكتم إلا زر الصوت بنقرة الزائر."""
         app = (ASSETS / "app.js").read_text("utf-8")
         self.assertRegex(app, r'<video id="agews-hero-video"[^>]* muted ')
-        self.assertNotIn("hero-audio-toggle", app)
-        self.assertNotRegex(app, r"\.muted = (?!true)")
+        self.assertIn("let heroMuted = true", app)
+        # كل إسناد لـ muted إما true، أو داخل معالج نقرة الزر، أو استعادة اختيار الزائر نفسه
+        allowed = ("vid.muted = true", "vid.muted = !vid.muted", "vid.muted = heroMuted")
+        for m in re.finditer(r"\.muted = [^;]+", app):
+            self.assertIn("vid" + m.group(0), allowed)
+        click = re.search(r"btn\.addEventListener\('click', \(\) => \{[^}]*\}", app)[0]
+        self.assertIn("vid.muted = !vid.muted", click)
 
     def test_server_answers_range_requests(self):
         with tempfile.TemporaryDirectory() as d:
