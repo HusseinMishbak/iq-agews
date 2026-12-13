@@ -72,6 +72,8 @@ Draft → In Review → Approved → Effective → Superseded. Each transition r
 | IQ-PM-022 | [Early Warning and Anticipatory Action Governance](12-transition/EARLY_WARNING_AND_ANTICIPATORY_ACTION_GOVERNANCE.md) | Separate warning authority from system signal and action approval | Draft |
 | IQ-PM-023 | [Document Register](00-document-control/DOCUMENT_REGISTER.csv) | Controlled list of documents, owners and approval status | Initial |
 | IQ-PM-024 | [Risk Register](06-risk/RISK_REGISTER.csv) | Working project risk register | Initial |
+| IQ-PM-025 | [Requirements Management Plan](03-planning/REQUIREMENTS_MANAGEMENT_PLAN.md) | Requirements lifecycle, baseline, traceability and acceptance | Draft |
+| IQ-PM-026 | [Procurement and Contract Management Plan](04-finance/PROCUREMENT_AND_CONTRACT_MANAGEMENT_PLAN.md) | Procurement and supplier controls; no purchases authorized | Draft |
 
 These documents supplement, and do not replace, the authoritative technical records: `README.md`, `docs/ROADMAP.md`, `docs/STATUS.md`, `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md`, `docs/INSTITUTIONAL_DATA_NEEDS.md`, and the dated technical reports.
 
