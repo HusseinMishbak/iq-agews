@@ -30,10 +30,32 @@ LOCAL_PATH = re.compile(r"/Users/[^/\s\"']+|/private/(?:tmp|var)/|/home/[^/\s\"'
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 README = """# IQ-AgEWS: published site
 
-This branch holds only the built output of `python3 run.py --offline --all` from `main`, served by GitHub Pages.
+This branch holds the built IQ-AgEWS site from `main`, served by GitHub Pages.
 It is written by `publish_pages.py` (daily run). Do not edit it by hand.
+
+The independent `pmo/` route is a public, read-only snapshot of project-management registers, not the warning console.
 """
 
+
+PMO_SOURCE = ROOT / "pmo_dashboard"
+PMO_DOCS = ROOT / "docs" / "project-management"
+PMO_ASSETS = ("index.html", "styles.css", "app.js")
+PMO_REGISTERS = (
+    ("DOCUMENT_REGISTER.csv", "00-document-control/DOCUMENT_REGISTER.csv"),
+    ("RISK_REGISTER.csv", "06-risk/RISK_REGISTER.csv"),
+    ("STAKEHOLDER_REGISTER.csv", "05-stakeholders/STAKEHOLDER_REGISTER.csv"),
+    ("MILESTONE_REGISTER.csv", "03-planning/MILESTONE_REGISTER.csv"),
+    ("REQUIREMENTS_TRACEABILITY.csv", "03-planning/REQUIREMENTS_TRACEABILITY.csv"),
+    ("DECISION_REGISTER.csv", "10-controls/DECISION_REGISTER.csv"),
+    ("COST_ESTIMATE_REGISTER.csv", "04-finance/COST_ESTIMATE_REGISTER.csv"),
+    ("ISSUE_LOG.csv", "10-controls/ISSUE_LOG.csv"),
+    ("ACTION_LOG.csv", "10-controls/ACTION_LOG.csv"),
+    ("RESOURCE_REGISTER.csv", "08-resources/RESOURCE_REGISTER.csv"),
+    ("EVIDENCE_REGISTER.csv", "15-assessment/EVIDENCE_REGISTER.csv"),
+    ("KPI_DICTIONARY.csv", "13-performance/KPI_DICTIONARY.csv"),
+    ("ASSUMPTION_DEPENDENCY_LOG.csv", "10-controls/ASSUMPTION_DEPENDENCY_LOG.csv"),
+    ("WBS_DICTIONARY.csv", "03-planning/WBS_DICTIONARY.csv"),
+)
 
 ARCHIVE = "archive"
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}$")
@@ -122,24 +144,35 @@ ARCHIVE_PAGE = """<!DOCTYPE html>
 """
 
 
-def check(site):
-    """قائمة المشكلات التي تمنع النشر (فارغة = سليم)."""
-    site, issues = Path(site), []
+def check(site, pmo_source=PMO_SOURCE, pm_docs=PMO_DOCS):
+    """فحوص نشر الموقع وسجلات PMO العامة؛ فارغة = سليم."""
+    site, pmo_source, pm_docs, issues = Path(site), Path(pmo_source), Path(pm_docs), []
     for name in REQUIRED:
         if not (site / name).is_file():
             issues.append(f"ملف ناقص: {name}")
-    for f in sorted(p for p in site.rglob("*") if p.is_file()):
-        rel = f.relative_to(site).as_posix()
+    candidates = [(f, f.relative_to(site).as_posix()) for f in site.rglob("*") if f.is_file()]
+    for name in PMO_ASSETS:
+        f = pmo_source / name
+        if not f.is_file():
+            issues.append(f"ملف PMO ناقص: {name}")
+        else:
+            candidates.append((f, f"pmo/{name}"))
+    for public_name, relative in PMO_REGISTERS:
+        f = pm_docs / relative
+        if not f.is_file():
+            issues.append(f"سجل PMO ناقص: {relative}")
+        else:
+            candidates.append((f, f"pmo/data/{public_name}"))
+    for f, rel in candidates:
         if f.stat().st_size > MAX_BYTES:
             issues.append(f"ملف أكبر من حد GitHub: {rel}")
         if f.suffix.lower() in TEXT:
-            text = f.read_text("utf-8", errors="replace")
-            if m := LOCAL_PATH.search(text):
+            content = f.read_text("utf-8", errors="replace")
+            if m := LOCAL_PATH.search(content):
                 issues.append(f"مسار محلي في {rel}: {m.group(0)}")
-            if m := EMAIL.search(text):
+            if m := EMAIL.search(content):
                 issues.append(f"عنوان بريد في {rel}: {m.group(0)}")
     return issues
-
 
 def git(repo, *args, env=None, check_rc=True):
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=env)
@@ -154,15 +187,43 @@ def _remote_head(repo, remote, branch):
     return r.stdout.strip() or None
 
 
-def _tree(repo, site, parent=None):
-    """شجرة git لمحتوى الموقع مع .nojekyll وREADME والأرشيف المؤرَّخ، عبر فهرس مؤقت."""
+def _copy_pmo_dashboard(repo, stage, pmo_source=PMO_SOURCE, pm_docs=PMO_DOCS):
+    """نسخ واجهة PMO والسجلات العامة إلى مسار مستقل /pmo/."""
+    target = Path(stage) / "pmo"
+    if target.exists():
+        shutil.rmtree(target)
+    target.mkdir(parents=True)
+    for name in PMO_ASSETS:
+        shutil.copy2(Path(pmo_source) / name, target / name)
+    data = target / "data"
+    data.mkdir()
+    for public_name, relative in PMO_REGISTERS:
+        shutil.copy2(Path(pm_docs) / relative, data / public_name)
+    commit = git(repo, "rev-parse", "HEAD").stdout.strip()
+    branch = git(repo, "branch", "--show-current", check_rc=False).stdout.strip()
+    date = git(repo, "show", "-s", "--format=%cI", "HEAD").stdout.strip()
+    manifest = {
+        "snapshot_type": "public_read_only_repository_registers",
+        "source_repository": "HusseinMishbak/iq-agews",
+        "source_branch": branch or "unknown",
+        "source_commit": commit,
+        "source_commit_date": date,
+        "data_files": [name for name, _ in PMO_REGISTERS],
+        "notice": "Public repository snapshot only; not a private PMO workspace or warning system."
+    }
+    (data / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8")
+
+
+def _tree(repo, site, parent=None, pmo_source=PMO_SOURCE, pm_docs=PMO_DOCS):
+    """شجرة Git للموقع، مع الأرشيف وواجهة PMO العامة المنفصلة."""
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp) / "stage"
         shutil.copytree(site, stage)
         if (stage / ARCHIVE).exists():
-            shutil.rmtree(stage / ARCHIVE)          # الأرشيف مصدره gh-pages وحده، لا البناء المحلي
+            shutil.rmtree(stage / ARCHIVE)
         _carry_archive(repo, parent, stage)
         _snapshot(site, stage)
+        _copy_pmo_dashboard(repo, stage, pmo_source, pm_docs)
         (stage / ".nojekyll").write_text("")
         (stage / "README.md").write_text(README, "utf-8")
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
@@ -171,18 +232,18 @@ def _tree(repo, site, parent=None):
         git(repo, *base, "add", "-A", "-f", ".", env=env)
         return git(repo, *base, "write-tree", env=env).stdout.strip()
 
-
-def publish(site=ROOT / "site", repo=ROOT, remote="origin", branch="gh-pages", message=None):
-    """ينشر ويعيد (الحالة، commit). الحالة: published أو unchanged. يرفع PublishError عند أي فشل."""
+def publish(site=ROOT / "site", repo=ROOT, remote="origin", branch="gh-pages", message=None,
+            pmo_source=PMO_SOURCE, pm_docs=PMO_DOCS):
+    """ينشر الموقع ولقطة PMO العامة ويعيد (الحالة، commit) دون تعديل فرع المشروع."""
     site = Path(site)
-    if issues := check(site):
+    if issues := check(site, pmo_source, pm_docs):
         raise PublishError("لم يُنشر شيء: " + "؛ ".join(issues[:10]))
     generated = ""
     if (site / "data.json").is_file():
         generated = json.loads((site / "data.json").read_text("utf-8")).get("data", {}).get("generated", "")
     for attempt in (1, 2):
         parent = _remote_head(repo, remote, branch)
-        tree = _tree(repo, site, parent)
+        tree = _tree(repo, site, parent, pmo_source, pm_docs)
         if parent and git(repo, "rev-parse", f"{parent}^{{tree}}").stdout.strip() == tree:
             return "unchanged", parent
         msg = message or f"Publish IQ-AgEWS site built {generated}".strip()

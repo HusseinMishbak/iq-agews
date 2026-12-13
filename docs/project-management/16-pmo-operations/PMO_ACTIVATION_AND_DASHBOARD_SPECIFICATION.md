@@ -188,3 +188,10 @@ This document supplements, and does not replace:
 - `14-ai-governance/AI_AGENT_GOVERNANCE.md`
 
 **Approval note:** Version 0.1 is a proposed operating design only. It becomes effective only after the competent authority approves it and appoints accountable owners.
+
+
+## 13. Prototype implementation note
+
+A standalone static prototype is maintained in the repository under `pmo_dashboard/`. The GitHub Pages publisher copies it to the independent `/pmo/` route together with a snapshot of the public CSV registers and a manifest identifying the source commit. The prototype is read-only and has no login or write API. It is therefore a **public repository snapshot**, not a private internal PMO workspace.
+
+Publication remains subject to merge of the reviewed changes and the existing explicit GitHub Pages publishing switch. Do not put personal, confidential or restricted institutional records in public project registers. A secured internal PMO dashboard would require a separately approved authenticated data service and access-control design.

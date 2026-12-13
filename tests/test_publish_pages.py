@@ -55,6 +55,44 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(sh(self.repo, "rev-parse", "HEAD"), head)
         self.assertEqual(sh(self.repo, "status", "--porcelain"), "")
 
+    def test_pmo_dashboard_is_published_as_a_separate_read_only_snapshot(self):
+        pmo_source = self.d / "pmo-dashboard-source"
+        pmo_source.mkdir()
+        for name in P.PMO_ASSETS:
+            (pmo_source / name).write_text(f"<!-- {name} -->")
+        pm_docs = self.d / "pm-docs"
+        for public_name, relative in P.PMO_REGISTERS:
+            target = pm_docs / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("ID,Status\nX-001,Draft\n")
+        source_commit = sh(self.repo, "rev-parse", "HEAD")
+        state, _ = P.publish(self.site, self.repo, pmo_source=pmo_source, pm_docs=pm_docs)
+        self.assertEqual(state, "published")
+        for path in ("pmo/index.html", "pmo/styles.css", "pmo/app.js",
+                     "pmo/data/DOCUMENT_REGISTER.csv", "pmo/data/RISK_REGISTER.csv",
+                     "pmo/data/manifest.json"):
+            self.assertIn(path, self.files())
+        manifest = json.loads(self.blob("pmo/data/manifest.json"))
+        self.assertEqual(manifest["source_commit"], source_commit)
+        self.assertEqual(manifest["snapshot_type"], "public_read_only_repository_registers")
+
+    def test_pmo_sensitive_content_blocks_publication(self):
+        pmo_source = self.d / "pmo-dashboard-source"
+        pmo_source.mkdir()
+        for name in P.PMO_ASSETS:
+            (pmo_source / name).write_text("ok")
+        (pmo_source / "app.js").write_text("const contact = 'person@example.org';")
+        pm_docs = self.d / "pm-docs"
+        for _, relative in P.PMO_REGISTERS:
+            target = pm_docs / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("ID,Status\nX-001,Draft\n")
+        issues = P.check(self.site, pmo_source, pm_docs)
+        self.assertTrue(any("عنوان بريد" in issue for issue in issues))
+        with self.assertRaises(P.PublishError):
+            P.publish(self.site, self.repo, pmo_source=pmo_source, pm_docs=pm_docs)
+        self.assertEqual(sh(self.remote, "branch", "--list", "gh-pages"), "")
+
     def research(self, generated, body, synthetic=False):
         """حزمة باحثين صغيرة في الموقع، كما يكتبها research.py."""
         (self.site / "research").mkdir(exist_ok=True)

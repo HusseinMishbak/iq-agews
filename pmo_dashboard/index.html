@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="لوحة PMO عامة للقراءة فقط من سجلات IQ-AgEWS المنشورة">
+<title>IQ-AgEWS | PMO</title><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+</head><body>
+<header class="top"><div class="brand"><span class="mark">IQ</span><div><b>IQ-AgEWS</b><small data-i18n="sub">مكتب إدارة المشروع · لوحة متابعة</small></div></div>
+<div class="actions"><span class="badge" data-i18n="public">لقطة عامة للقراءة فقط</span><button id="lang">EN</button><button id="refresh" data-i18n="refresh">تحديث</button><button id="print" data-i18n="print">طباعة</button></div></header>
+<div class="layout"><aside>
+<div class="project"><small data-i18n="project">المشروع · العراق</small><b data-i18n="name">المنظومة العراقية للإنذار المبكر بالمخاطر الزراعية</b><span data-i18n="stage">بحث وتطوير وتجربة ظل</span></div>
+<nav id="nav"><button class="active" data-view="overview" data-i18n="overview">نظرة عامة</button><button data-view="risks" data-i18n="risks">المخاطر</button><button data-view="delivery" data-i18n="delivery">المعالم والمتطلبات</button><button data-view="stakeholders" data-i18n="stakeholders">أصحاب المصلحة</button><button data-view="governance" data-i18n="governance">القرارات والسجلات</button><button data-view="documents" data-i18n="documents">الوثائق</button></nav>
+<div class="side-note"><b data-i18n="draft">مسودات · بانتظار الاعتماد</b><p data-i18n="sideNote">لا تمثل اللوحة سلطة تشغيل أو اعتماد إنذار رسمي.</p></div></aside>
+<main><div class="heading"><div><small>PROJECT MANAGEMENT OFFICE</small><h1 data-i18n="title">لوحة إدارة المشروع</h1><p data-i18n="intro">لقطة إدارية من سجلات المستودع العام، وليست نظاماً تشغيلياً للإنذار.</p></div><div class="snapshot"><small data-i18n="snapshot">مرجع اللقطة</small><b id="snapDate">—</b><code id="commit">—</code></div></div>
+<div id="notice" role="status" class="notice">جارٍ تحميل السجلات…</div>
+<section id="panel-overview" class="panel"><div class="section"><div><h2 data-i18n="metrics">مؤشرات الحالة الإدارية</h2><p data-i18n="metricNote">الأرقام تعدّ السجلات، ولا تعني اعتمادها أو اكتمالها.</p></div></div>
+<div id="metrics" class="metrics"></div><div class="cols"><article class="card"><div class="cardhead"><div><h3 data-i18n="topRisks">أعلى المخاطر الأولية</h3><p data-i18n="riskHint">الدرجة أولية وتحتاج إلى تحقق مالك الخطر.</p></div><button data-go="risks" class="link" data-i18n="all">عرض الكل</button></div><div id="riskBars"></div></article>
+<article class="card"><div class="cardhead"><div><h3 data-i18n="gates">بوابات المشروع</h3><p data-i18n="gateHint">وفق سجل المعالم؛ التواريخ غير معتمدة.</p></div><button data-go="delivery" class="link" data-i18n="all">عرض الكل</button></div><div id="gateList"></div></article></div>
+<div class="cols lower"><article class="card"><h3 data-i18n="evidence">حالة سجل الأدلة</h3><div id="evidence"></div></article><article class="card"><h3 data-i18n="attention">ما يحتاج قراراً أو إثباتاً</h3><ul id="attention"></ul></article></div></section>
+<section id="panel-risks" class="panel" hidden><div class="section"><h2 data-i18n="riskRegister">سجل المخاطر</h2></div><div class="card tablewrap" id="riskTable"></div></section>
+<section id="panel-delivery" class="panel" hidden><div class="section"><h2 data-i18n="deliveryTitle">المعالم والمتطلبات</h2></div><div class="card tablewrap" id="milestones"></div><div class="card tablewrap gap" id="requirements"></div></section>
+<section id="panel-stakeholders" class="panel" hidden><div class="section"><h2 data-i18n="stakeholderTitle">أصحاب المصلحة</h2></div><div class="card tablewrap" id="stakeholderTable"></div></section>
+<section id="panel-governance" class="panel" hidden><div class="section"><h2 data-i18n="governanceTitle">القرارات وسجلات المتابعة</h2></div><div class="card tablewrap" id="decisions"></div><div class="cols gap"><article class="card" id="issueSummary"></article><article class="card" id="actionSummary"></article></div><div class="card tablewrap gap" id="resources"></div></section>
+<section id="panel-documents" class="panel" hidden><div class="section"><h2 data-i18n="documentTitle">الوثائق المضبوطة</h2></div><div class="card tablewrap" id="documentTable"></div></section>
+<footer><div><b data-i18n="privacyTitle">تنبيه الخصوصية والحوكمة</b><p data-i18n="privacy">هذه صفحة عامة بلا تسجيل دخول؛ لا تضع معلومات شخصية أو سرية أو تشغيلية مقيدة في سجلات المستودع العام.</p></div><div class="footlinks"><a href="https://github.com/HusseinMishbak/iq-agews" target="_blank" rel="noopener" data-i18n="repo">المستودع</a><a href="https://github.com/HusseinMishbak/iq-agews/tree/main/docs/project-management" target="_blank" rel="noopener" data-i18n="docs">وثائق إدارة المشروع</a><a href="../index.html" data-i18n="system">منظومة الإنذار</a></div><small data-i18n="footer">لا تتصل هذه اللوحة بمحرك الإنذار، ولا تصدر أو تعدل تنبيهات أو عتبات أو رسائل CAP.</small></footer>
+</main></div></body></html>

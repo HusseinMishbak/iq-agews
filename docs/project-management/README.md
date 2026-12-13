@@ -77,6 +77,10 @@ Draft → In Review → Approved → Effective → Superseded. Each transition r
 
 | IQ-PM-036 | [PMO Activation Roadmap and Dashboard Specification](16-pmo-operations/PMO_ACTIVATION_AND_DASHBOARD_SPECIFICATION.md) | 30/60/90-day activation plan, operating cadence and controlled dashboard metrics | Draft |
 
+### Standalone PMO dashboard prototype
+
+The public read-only prototype source is in [pmo_dashboard/](../../pmo_dashboard/). The Pages publisher copies the interface and public CSV register snapshot to the independent `/pmo/` route. It is not a private PMO workspace or part of the warning console.
+
 These documents supplement, and do not replace, the authoritative technical records: `README.md`, `docs/ROADMAP.md`, `docs/STATUS.md`, `docs/ARCHITECTURE.md`, `docs/OPERATIONS.md`, `docs/INSTITUTIONAL_DATA_NEEDS.md`, and the dated technical reports.
 
 ## Approval block
