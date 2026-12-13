@@ -249,10 +249,10 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=froze
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
     stamp = data["generated"].replace(":", "").replace("-", "")
-    for name in ("index.html", "bulletin.html", "bulletin.js", "research.html", "research.js", "i18n.js", "app.js", "style.css"):
+    for name in ("index.html", "bulletin.html", "bulletin.js", "research.html", "research.js", "services.html", "services.js", "i18n.js", "app.js", "style.css"):
         text = (ASSETS / name).read_text("utf-8")
         if name.endswith(".html"):
-            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "research.js", "i18n.js"):
+            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "research.js", "services.js", "i18n.js"):
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
     shutil.copytree(ASSETS / "media", out / "media", dirs_exist_ok=True)
