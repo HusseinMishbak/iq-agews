@@ -178,3 +178,8 @@ details.tech { margin: 6px 0 10px; } details.tech > summary { cursor: pointer; f
   select { min-height: 44px; }
   main a[href*="bulletin.html"] { display: inline-block; min-height: 44px; line-height: 44px; }
 }
+/* مرشحات وعدادات (المهام، والباحثون) */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0; }
+.tiles { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; padding: 0; margin: 12px 0; }
+.tiles li { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.tiles b { display: block; font-size: 26px; line-height: 1.2; } .tiles .late b { color: var(--l3); }

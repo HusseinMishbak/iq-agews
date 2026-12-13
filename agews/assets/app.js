@@ -569,8 +569,7 @@
       '</section>';
   };
 
-  function tasksCard() {
-    const T = D.action_tasks || [], K = D.action_kpis || {};
+  function tasksCard(T = D.action_tasks || [], K = D.action_kpis || {}) {
     const open = T.filter((t) => !t.closed && (t.status === 'مفتوح' || t.status === 'جارٍ'))
       .sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
     const recent = T.filter((t) => !open.includes(t)).slice(-30).reverse();
@@ -925,7 +924,34 @@
   };
   const taskList = (T) => `<ul class="tasks">${T.slice().sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due)).map((x) => `<li class="${x.overdue ? 'late' : ''}"><b>${esc(x.action)}</b><span>${esc(agency(x.lead))} · ${x.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(x.due.replace('T', ' '))}</span></span></li>`).join('')}</ul>`;
 
-  V.tasks = () => { $('view').innerHTML = tasksCard(); bindGov(); };
+  // صفحة المهام: مرشحات بالمحافظة والخطر والجهة، وعدادات، وتنزيل ما يظهر. المؤشرات العامة (نسبة الالتزام بالموعد) تبقى للكل
+  let taskF = { gov: 'all', hz: 'all', lead: 'all' };
+  const taskCsv = (T) => {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const cols = ['id', 'gov', 'hazard', 'level', 'action', 'lead', 'opened', 'due', 'status', 'closed'];
+    return '\ufeff' + cols.join(',') + '\n' + T.map((x) => cols.map((c) => q(c === 'lead' ? agency(x.lead) : x[c])).join(',')).join('\n') + '\n';
+  };
+  V.tasks = () => {
+    const T = D.action_tasks || [];
+    const opts = (f) => [...new Map(T.map(f)).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'ar'));
+    const sel = (id, key, list) => `<label>${t('tasks.f_' + key)} <select id="${id}"><option value="all">${t('tasks.all')}</option>${list.map(([v, n]) => `<option value="${esc(v)}" ${taskF[key] === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+    const F = T.filter((x) => (taskF.gov === 'all' || x.gov_id === taskF.gov) && (taskF.hz === 'all' || x.hazard_id === taskF.hz) && (taskF.lead === 'all' || x.lead === taskF.lead));
+    const all = taskF.gov === 'all' && taskF.hz === 'all' && taskF.lead === 'all';
+    const tile = (n, label, cls) => `<li class="${cls || ''}"><b>${n}</b><span>${label}</span></li>`;
+    $('view').innerHTML = `<section class="lead"><h2>${t('tasks.title')}</h2><p>${t('tasks.intro')}</p>
+      <div class="filters">${sel('tf-gov', 'gov', opts((x) => [x.gov_id, x.gov]))}${sel('tf-hz', 'hz', opts((x) => [x.hazard_id, x.hazard]))}${sel('tf-lead', 'lead', opts((x) => [x.lead, agency(x.lead)]))}
+        <button id="tf-dl" ${F.length ? '' : 'disabled'}>${t('tasks.download', { n: F.length })}</button></div>
+      <ul class="tiles">${tile(F.filter((x) => !x.closed).length, t('tasks.k_open'))}${tile(F.filter((x) => !x.closed && x.overdue).length, t('tasks.k_overdue'), 'late')}${tile(F.filter((x) => x.closed).length, t('tasks.k_closed'))}${tile(F.length, t('tasks.k_total'))}</ul></section>
+      ${tasksCard(F, all ? (D.action_kpis || {}) : {})}`;
+    ['gov', 'hz', 'lead'].forEach((k) => $('tf-' + k).addEventListener('change', (e) => { taskF[k] = e.target.value; V.tasks(); $('tf-' + k).focus(); }));
+    $('tf-dl').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([taskCsv(F)], { type: 'text/csv;charset=utf-8' }));
+      a.download = `iq-agews_tasks_${D.generated.slice(0, 10)}.csv`;
+      a.click();
+    });
+    bindGov();
+  };
 
   V.reference = () => {
     $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p></section><div class="alert-grid">${REF.map(([id, name]) => `<a class="ref" href="#${id}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')}</div>`;
