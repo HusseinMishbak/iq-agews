@@ -1,0 +1,7 @@
+IBM Plex Sans Arabic (Light, Regular, SemiBold, Bold), version 1.005
+Copyright 2019 IBM Corp. All rights reserved.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The license is available with a FAQ at: https://openfontlicense.org (http://scripts.sil.org/OFL)
+
+The files are unmodified copies, served by the IQ-AgEWS site so that pages need no external font service.
