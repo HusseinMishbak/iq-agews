@@ -950,7 +950,7 @@
   // صفحة المهام: مرشحات بالمحافظة والخطر والجهة، وعدادات، وتنزيل ما يظهر. المؤشرات العامة (نسبة الالتزام بالموعد) تبقى للكل
   let taskF = { gov: 'all', hz: 'all', lead: 'all' };
   const taskCsv = (T) => {
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const q = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s).replace(/"/g, '""')}"`; };  // منع حقن الصيغ في Excel
     const cols = ['id', 'gov', 'hazard', 'level', 'action', 'lead', 'opened', 'due', 'status', 'closed'];
     return '\ufeff' + cols.join(',') + '\n' + T.map((x) => cols.map((c) => q(c === 'lead' ? agency(x.lead) : x[c])).join(',')).join('\n') + '\n';
   };

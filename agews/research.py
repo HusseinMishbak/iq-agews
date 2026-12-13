@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 
 from . import i18n
+from . import csvsafe
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -38,7 +39,7 @@ def _csv(recs, cols):
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(cols)
     for r in recs:
-        w.writerow(["" if r.get(c) is None else r[c] for c in cols])
+        w.writerow(["" if r.get(c) is None else csvsafe.cell(r[c]) for c in cols])
     return "﻿" + buf.getvalue(), len(recs)
 
 

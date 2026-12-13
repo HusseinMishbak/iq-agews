@@ -31,6 +31,9 @@
     R.dictionary.filter((d) => d.in_monthly === 'yes').map((d) => [`<code>${esc(d.name)}</code>`, esc(pick(d, 'name')), esc(LANG === 'ar' ? d.unit_ar : d.unit), ltr(d.source_ids), d.licences.map((x) => esc(tx(x))).join('<br>')]))}
     <h2>${t('res.excluded')}</h2><ul>${R.excluded.map((g) => `<li>${esc(pick(g, 'reason'))} ${ltr(g.ids.join(', '))}</li>`).join('')}
       <li>${t('res.withheld', { h: R.withheld.map((k) => esc(tx(A.cfg.hazards[k].name))).join(SEP) })}</li></ul>
+    <h2>${t('res.ver')}</h2><p>${t('res.ver_note')}</p>${table([t('res.hazard'), t('conf.label'), t('res.measured'), t('res.evidence')],
+      Object.entries(A.confidence || {}).map(([k, v]) => [esc(tx(A.cfg.hazards[k] ? A.cfg.hazards[k].name : k)), `<small class="conf conf-${esc(v.grade)}">${t('conf.' + v.grade)}</small>`, esc(tx(v.note)),
+        v.evidence ? `<a href="${esc(`${R.repository}/blob/main/${v.evidence}`)}">${ltr(v.evidence.split('/').pop())}</a>` : '']))}
     <h2>${t('res.cite')}</h2><pre>${esc(`${c.authors.join('; ')} (${R.generated.slice(0, 4)}). ${c.title}. Built ${R.generated.slice(0, 10)}. ${c.doi || R.repository}`)}</pre>
     <p class="muted">${t('res.cite_note')}</p><p><a href="${esc(R.repository)}">${t('res.code', { l: ltr(R.code_licence) })}</a></p>`;
   document.getElementById('r').innerHTML = h;

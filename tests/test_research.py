@@ -175,3 +175,14 @@ class DocumentsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CsvInjectionTest(unittest.TestCase):
+    def test_formula_text_is_neutralised_and_numbers_kept(self):
+        from agews import research
+        text, n = research._csv([{"a": "=HYPERLINK(1)", "b": -1.5}, {"a": "@x", "b": "-2"}], ["a", "b"])
+        self.assertIn("'=HYPERLINK(1)", text)
+        self.assertIn("'@x", text)
+        self.assertIn(",-1.5", text)
+        self.assertIn(",-2", text)
+        self.assertEqual(n, 2)
