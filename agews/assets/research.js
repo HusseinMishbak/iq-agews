@@ -30,6 +30,7 @@
       ${table([t('res.file'), t('res.content'), t('res.rows'), t('res.size')], csv.map((f) => [link(f), ABOUT[f.file.split('/').pop()] || '', f.rows, ltr(size(f.bytes))]))}
       <details><summary>${t('res.other')}</summary><ul>${rest.map((f) => `<li>${link(f)} <span class="muted">${ltr(size(f.bytes))}</span></li>`).join('')}</ul></details>
       <details><summary>${t('res.hash')}</summary><ul class="hash">${[R.archive, ...R.files].map((f) => `<li>${esc(f.file.split('/').pop())}<br>${esc(f.sha256)}</li>`).join('')}</ul></details>`;
+    if (!R.synthetic) h += `<h3>${t('res.archive')}</h3><p>${t('res.archive_note')} <a href="archive/">${t('res.archive_open')}</a> · <a href="archive/index.json" class="ltr">index.json</a></p>`;
   }
 
   h += `<h2>${t('res.dic')}</h2>${table([t('res.col'), t('res.meaning'), t('res.unit'), t('res.source'), t('res.licence')],
