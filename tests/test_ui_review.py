@@ -102,3 +102,17 @@ class BulletinAndTouch(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GlossaryLinkTest(unittest.TestCase):
+    """روابط #reference:<مدخل> في اللوحة يجب أن تشير إلى مدخل موجود في مسرد المرجع."""
+
+    def test_every_glossary_link_has_an_entry(self):
+        import re
+        js = (Path(__file__).resolve().parent.parent / "agews" / "assets" / "app.js").read_text("utf-8")
+        entries = set(re.findall(r"'([a-z_]+)'", re.search(r"const GLOSSARY = \[([^\]]*)\]", js).group(1)))
+        linked = set(re.findall(r"gloLink\('([a-z_]+)'", js))
+        research = (Path(__file__).resolve().parent.parent / "agews" / "assets" / "research.js").read_text("utf-8")
+        linked |= set(re.findall(r"index\.html#reference:([a-z_]+)", research))
+        self.assertTrue(linked)
+        self.assertLessEqual(linked, entries)

@@ -33,7 +33,8 @@
   // درجة التحقق: ما قيس فعلاً من أداء كل خطر (config/hazard_confidence.json)، لا اعتماد
   const CONF = A.confidence || {};
   const confTag = (k) => (CONF[k] ? `<span class="conf conf-${CONF[k].grade}">${t('conf.label')}: ${t('conf.' + CONF[k].grade)}</span>` : '');
-  const confNote = (k) => (CONF[k] ? `<p class="muted conf-note">${confTag(k)} ${esc(CONF[k].note)}</p>` : '');
+  const gloLink = (k, label) => `<a class="glo-link" href="#reference:${k}">${label || t('glo.what')}</a>`;  // مدخل المسرد في صفحة المرجع
+  const confNote = (k) => (CONF[k] ? `<p class="muted conf-note">${confTag(k)} ${esc(CONF[k].note)} ${gloLink('verification')}</p>` : '');
   // رموز القطاعات (crops…) تُعرض بأسمائها في لغة الواجهة
   const DOM_KEY = { crops: 'txt.bulletin.010', livestock: 'txt.bulletin.011', irrigation_water: 'txt.bulletin.012', soil_land: 'txt.bulletin.013', rangeland: 'txt.bulletin.014' };
   const domName = (d) => (DOM_KEY[d] ? t(DOM_KEY[d]) : esc(d));
@@ -883,7 +884,7 @@
     $('view').innerHTML = `<section class="hero"><div class="hero-in"><div class="hero-text">
         <h2>${need ? t('today.need', { n: need }) : t('today.none')}</h2>
         <p>${t('today.since', { up, down: log.length - up })}</p>${none.length ? `<p><b>${t('today.nodata', { list: none.map((r) => esc(r.name)).join(SEP) })}</b></p>` : ''}
-        ${todayLayer === 'overall' ? `<ul class="keys">${keys.map(([l, c]) => key(C.levels[l].color, c, lvlName(l))).join('')}${key('var(--na)', n((r) => unsure(r) || r.overall == null), t('today.incomplete'))}</ul>` : `<div class="legend">${LAYERS[todayLayer].legend()}</div>`}
+        ${todayLayer === 'overall' ? `<ul class="keys">${keys.map(([l, c]) => key(C.levels[l].color, c, lvlName(l))).join('')}${key('var(--na)', n((r) => unsure(r) || r.overall == null), t('today.incomplete'))}</ul><p class="muted">${gloLink('levels', t('glo.levels_link'))}</p>` : `<div class="legend">${LAYERS[todayLayer].legend()}</div>`}
         <label>${t('today.layer')} <select id="tlayer">${['overall', ...ORDER].map((k) => `<option value="${k}" ${k === todayLayer ? 'selected' : ''}>${esc(LAYERS[k].name)}</option>`).join('')}</select></label>
       </div>${iraqMap(todayLayer)}</div></section>
       <section class="sect-row"><h2 class="sect">${t('today.action_title')}</h2>
@@ -985,7 +986,7 @@
     $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p>
         <label class="search">${t('ref.search')} <input id="refq" type="search" autocomplete="off"></label></section>
       <div class="alert-grid" id="refcards">${cards}</div>
-      <section class="card" style="margin-top:18px"><h2>${t('glo.title')}</h2><dl class="glossary" id="refglo">${glo.map(([a, b]) => `<div data-q="${esc(a + ' ' + b)}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+      <section class="card" style="margin-top:18px"><h2>${t('glo.title')}</h2><dl class="glossary" id="refglo">${glo.map(([a, b], i) => `<div id="glo-${GLOSSARY[i]}" data-q="${esc(a + ' ' + b)}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
         <p class="muted" id="refnone" hidden>${t('ref.none')}</p></section>`;
     $('refq').addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
@@ -998,13 +999,16 @@
   // ================================================================ التوجيه
   function render() {
     maps.forEach((m) => m.remove()); maps = [];
-    const v = (location.hash || '#today').slice(1);
+    const [v, anchor] = (location.hash || '#today').slice(1).split(':');  // #reference:levels يفتح الصفحة على مدخل المسرد
     const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'today';
     tabs(view);
     $('toolbar').hidden = ['today', 'tasks', 'reference', 'alerts', 'sources', 'performance'].includes(view);
     $('toolbar-note').textContent = ['overview', 'governorate'].includes(view) ? '' : t('txt.ui.112');
     V[view]();
+    const target = anchor && document.getElementById('glo-' + anchor);
+    if (target) { target.classList.add('hit'); target.scrollIntoView({ block: 'center' }); return true; }
+    return false;
   }
-  window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { if (!render()) window.scrollTo(0, 0); });
   render();
 })();
