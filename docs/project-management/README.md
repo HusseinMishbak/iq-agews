@@ -8,6 +8,10 @@
 
 This is an evidence-based, provisional management-documentation baseline for the Iraqi Agricultural Early Warning System (IQ-AgEWS). It is tailored to the project's current prototype, research, and shadow-trial stage. It does not claim PMI certification, formal compliance certification, government endorsement, or national operational authorization.
 
+## الملخص التنفيذي بالعربية
+
+راجع [الملخص التنفيذي العربي](EXECUTIVE_SUMMARY_AR.md) للاطلاع على هدف الحزمة ونتيجة التقييم الأولي والقرارات المطلوبة.
+
 ## Reference framework
 
 Primary reference: PMI, **A Guide to the Project Management Body of Knowledge (PMBOK® Guide) — Eighth Edition**, published November 2025, including The Standard for Project Management. PMI identifies six core principles and seven performance domains: Governance, Scope, Schedule, Finance, Stakeholders, Resources, and Risk. See [PMI's official guide page](https://www.pmi.org/standards/pmbok).
