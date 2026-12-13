@@ -1,0 +1,9 @@
+Milestone ID,Milestone Name,Gate,Exit Criteria,Planned Date,Actual Date,Owner,Status,Approval Evidence
+MS-000,Project charter authorization,G0,"Sponsor, mandate, owner authority and charter approved",TBD,TBD,Project Sponsor,Pending,Pending
+MS-010,Integrated baseline approval,G1,"Scope/WBS, schedule, cost, resources, stakeholders and risks approved",TBD,TBD,Project Sponsor / PM,Pending,Pending
+MS-020,Data and scientific readiness,G2,"Data permissions, methods, reviewers and validation design accepted",TBD,TBD,Scientific / Data Authorities,Pending,Pending
+MS-030,Shadow-trial readiness,G3,"Sites, field roles, criteria and protocol formally approved before evaluation",TBD,TBD,Trial Governance Body,Pending,Pending
+MS-040,Shadow-trial close-out,G4,"Required trial window completed and independent evaluation accepted",TBD,TBD,Independent Evaluator,Pending,Pending
+MS-050,Operational readiness,G5,"Hosting, security, DR, staffing, support, finance and training accepted",TBD,TBD,Operating Authority,Pending,Pending
+MS-060,Controlled operational launch,G6,"Written sponsor decision and operating/warning authority acceptance",TBD,TBD,Sponsor / Operating Authority,Pending,Pending
+MS-070,Benefits review,G7,"Benefits owners report results against approved baseline and targets",TBD,TBD,Sponsor / MEAL Lead,Pending,Pending"
