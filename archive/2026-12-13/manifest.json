@@ -1,0 +1,150 @@
+{
+ "generated": "2026-12-13T15:04",
+ "status": "draft",
+ "data_licence": null,
+ "data_licence_proposed": "CC BY 4.0",
+ "code_licence": "Apache-2.0",
+ "repository": "https://github.com/HusseinMishbak/iq-agews",
+ "citation": {
+  "title": "IQ-AgEWS: Iraq Agricultural Early Warning System (research prototype)",
+  "authors": [
+   "Mishbak, Hussein"
+  ],
+  "doi": null
+ },
+ "archive": {
+  "file": "iq-agews-research.zip",
+  "kind": "zip",
+  "rows": null,
+  "bytes": 234704,
+  "sha256": "230c15e1c9d4f33b5b023ae4aa84f69f777ef325b597df9bc67f349fc5c51f01"
+ },
+ "files": [
+  {
+   "file": "monthly_indicators.csv",
+   "kind": "csv",
+   "rows": 7740,
+   "bytes": 618519,
+   "sha256": "201ccc5f299db5c52ae488ec3df1ba4d84be04e9188dd699c9ef94892057cbc0"
+  },
+  {
+   "file": "levels_current.csv",
+   "kind": "csv",
+   "rows": 122,
+   "bytes": 4499,
+   "sha256": "2628d84a702475669df082b1a35fd31ffbb51f43124fadd8b58d370df9a3e5bf"
+  },
+  {
+   "file": "indicators_current.csv",
+   "kind": "csv",
+   "rows": 509,
+   "bytes": 20797,
+   "sha256": "16e0b61c6fe43aab75fb1a0dae1e53f1ffe3dae6fff04be6e32ba9a268ece02f"
+  },
+  {
+   "file": "alerts_log.csv",
+   "kind": "csv",
+   "rows": 4,
+   "bytes": 187,
+   "sha256": "0f42a09e90c98f969cfe4d6b3259da75ecb774c2009b522bca901b76fd273c16"
+  },
+  {
+   "file": "governorates.csv",
+   "kind": "csv",
+   "rows": 18,
+   "bytes": 1387,
+   "sha256": "c190d9e6586d7072f4754594f654f291e7c3eaf02fb0ded0a24cec201c290f42"
+  },
+  {
+   "file": "data_dictionary.csv",
+   "kind": "csv",
+   "rows": 50,
+   "bytes": 26621,
+   "sha256": "30560df16c2adf6319eb0badab86f2dd9bbfbc745e6610fe0af75567fc5fc99c"
+  },
+  {
+   "file": "CITATION.cff",
+   "kind": "doc",
+   "rows": null,
+   "bytes": 711,
+   "sha256": "668bf4a0634fb3a6bc0279b25869440ecf4c42dc9708a1f31466fedcfd4cdcc9"
+  },
+  {
+   "file": "RESEARCH_DATA.md",
+   "kind": "doc",
+   "rows": null,
+   "bytes": 7098,
+   "sha256": "ceec47635ae208a9bf82f54e19552e014149987707cef0a58f66f229a5f0e6f4"
+  },
+  {
+   "file": "indicator_registry.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 69196,
+   "sha256": "4e382441d0b63ad4dce9d53712b3fe984c04dcde04b2c8ce005eae87aaff1758"
+  },
+  {
+   "file": "source_registry.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 76079,
+   "sha256": "94005dcb824dacaf646399052452b56da93fa2dfcfd147b8e8fecd8125af4f80"
+  },
+  {
+   "file": "threshold_register.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 20739,
+   "sha256": "ff1d2bd3c07fddf34e21933eba745f42bd9ec9f45beef2cc216f95eda4019aec"
+  },
+  {
+   "file": "hazard_confidence.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 2271,
+   "sha256": "3298699cf0eecb143834bcf4d117d846a23f5d7904de329c2d81c8811fbbee78"
+  },
+  {
+   "file": "verification_protocol.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 1231,
+   "sha256": "5ced9924e236799539a43744c3e2a188bb215a14940336b94b5426715a4c09b6"
+  },
+  {
+   "file": "forecast_verification.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 109253,
+   "sha256": "bb1456aa9ae4117d3b085c473076ca7642388d95e34f4b63c1a288926825bf65"
+  },
+  {
+   "file": "horizon_verification.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 49132,
+   "sha256": "5a40d55f6ca5a6ebcb50c6d1a58b6aada4b918b4287aa082b531acbae6e26465"
+  },
+  {
+   "file": "impact_verification.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 6040,
+   "sha256": "4f6c6581970c660156b163ac550ba0b306ba63a64c23c1e802f61f7d1adb9307"
+  },
+  {
+   "file": "frost_dust_verification.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 7683,
+   "sha256": "b00306661e20243de55637a1569c92bdcb9536c1a35bed21ca3fd5599185c141"
+  },
+  {
+   "file": "pilot_trial.json",
+   "kind": "json",
+   "rows": null,
+   "bytes": 2280,
+   "sha256": "d8185e0939b750ce2e939020bb5eb56a11bd33ae32280b73ff78d8964963dcaf"
+  }
+ ]
+}

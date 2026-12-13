@@ -1,0 +1,12 @@
+{
+ "snapshots": [
+  {
+   "date": "2026-12-13",
+   "generated": "2026-12-13T15:04",
+   "zip": "2026-12-13/iq-agews-research.zip",
+   "bytes": 234704,
+   "sha256": "230c15e1c9d4f33b5b023ae4aa84f69f777ef325b597df9bc67f349fc5c51f01",
+   "manifest": "2026-12-13/manifest.json"
+  }
+ ]
+}
