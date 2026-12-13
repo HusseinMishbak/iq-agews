@@ -578,7 +578,7 @@
     const head = `<tr><th>${t('txt.ui.090')}</th><th>${t('txt.ui.094')}</th><th>${t('txt.ui.095')}</th><th>${t('txt.ui.096')}</th><th>${t('txt.ui.097')}</th><th>${t('txt.ui.078')}</th><th>${t('txt.ui.098')}</th></tr>`;
     const kp = K.total ? `<p>${t('txt.ui.101')} <b>${K.open}</b> ${t('txt.ui.102')} <b>${K.overdue}</b> ${t('txt.ui.103')} <b>${K.done}</b>${K.on_time_pct != null ? ` ${t('txt.ui.099')} <b>${K.on_time_pct}%</b>` : ''}${K.median_hours_to_done != null ? ` ${t('txt.ui.100')} <b>${K.median_hours_to_done}</b> ${t('txt.ui.003')}` : ''}</p>` : '';
     const iss = (D.action_issues || []).length ? `<ul class="muted">${D.action_issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-    return `<section class="card" style="margin-top:18px"><h2>${t('txt.ui.107')}</h2>
+    return `<section class="panel"><h2 class="ph">${t('txt.ui.107')}</h2>
       <p class="muted">${t('txt.ui.108')} ${esc(P.status || '')}</p>
       <details class="tech"><summary>${t('tech.summary')}</summary><p class="muted">${t('tech.tasks_file')} <code>inputs/action_status.csv</code> (<a href="action_status_template.csv" download>${t('txt.ui.109')}</a>${t('txt.ui.110')}</p></details>
       ${kp}${open.length ? `<h3>${t('txt.ui.104')}${open.length})</h3><table>${head}${open.map(row).join('')}</table>` : `<p class="muted">${t('txt.ui.105')}</p>`}
@@ -642,7 +642,9 @@
     if (!ids.length) { $('view').innerHTML = `<section class="card"><p class="muted">${t('ind.registry_missing')}</p></section>`; return; }
     if (!curInd || !IR.indicators[curInd]) curInd = ids.includes('spi3') ? 'spi3' : ids[0];
     const m = IR.indicators[curInd];
-    const opts = ids.map((id) => `<option value="${esc(id)}" ${id === curInd ? 'selected' : ''}>${esc(IR.indicators[id].name_ar)} (${esc(id)})</option>`).join('');
+    // القائمة مجمّعة حسب الخطر الأول للمؤشر حتى يسهل الوصول إلى 40 مؤشراً
+    const grp = new Map(); ids.forEach((id) => { const k = (IR.indicators[id].hazards || indHazards(id))[0] || 'other'; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(id); });
+    const opts = [...grp.entries()].map(([k, list]) => `<optgroup label="${esc(C.hazards[k]?.name || t('ind.other'))}">${list.map((id) => `<option value="${esc(id)}" ${id === curInd ? 'selected' : ''}>${indName(id)} (${esc(id)})</option>`).join('')}</optgroup>`).join('');
     const rules = indHazards(curInd).map((k) => {
       const H = C.hazards[k];
       const ls = (H.levels || []).flatMap((b) => (b.any || b.all || []).filter((c) => c.ind === curInd).map((c) =>
@@ -650,17 +652,45 @@
       return `<p><b>${esc(H.name)}</b></p><ul>${ls.join('') || `<li class="muted">${t('ind.context_only')}</li>`}</ul>`;
     }).join('') || `<p class="muted">${t('ind.no_rules')}</p>`;
     const rows = D.results.map((r) => { const c = indCell(r, curInd);
-      return `<tr style="background:${STATE_BG[c.state] || '#f7f7f7'}"><td class="gov" data-g="${r.id}" style="cursor:pointer">${esc(r.name)}</td><td class="ltr"><b>${fmt(c.value)}</b></td><td>${esc(t('state.' + c.state))}</td></tr>`; }).join('');
+      return `<tr class="${r.id === gov ? 'sel' : ''}" style="background:${r.id === gov ? '' : STATE_BG[c.state] || '#f7f7f7'}"><td class="gov" data-g="${r.id}" style="cursor:pointer">${esc(r.name)}</td><td><span class="sw" style="background:${indColor(curInd, c.value)}"></span><b>${nf(c.value)}</b></td><td>${esc(t('state.' + c.state))}</td></tr>`; }).join('');
     const counts = {}; D.results.forEach((r) => { const s = t('state.' + indCell(r, curInd).state); counts[s] = (counts[s] || 0) + 1; });
-    const r0 = byId[gov];
+    const vs = valsOf(curInd), sorted = vs.slice().sort((a, b) => a.v - b.v), r0 = byId[gov], c0 = indCell(r0, curInd);
+    const lo = sorted[0], hi = sorted[sorted.length - 1], md = median(vs.map((x) => x.v));
     const hist = HIST_KEYS.includes(curInd) ? (hz(r0, 'drought').history || []) : [];
-    const histHtml = hist.length ? `<h3>${esc(t('ind.history_title', { n: hist.length, gov: tx(r0.name) }))}</h3><table><tr><th>${t('ind.col_month')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_drought_level')}</th></tr>${hist.slice().reverse().map((h) => `<tr><td class="ltr">${esc(h.m)}</td><td class="ltr">${fmt(h[curInd])}</td><td>${pill(h.level)}</td></tr>`).join('')}</table>` : '';
-    $('view').innerHTML = `<div class="grid two">
-      <section class="card"><h2>${t('ind.title')}</h2>
-        <p><select id="indsel" style="max-width:100%">${opts}</select></p>
-        <h3>${esc(m.name_ar)}</h3><p class="muted ltr">${esc(m.name_en || '')}</p>
-        <p>${esc(m.definition_ar || '')}</p>
-        <table>
+    const histChart = hist.length ? (() => {
+      const W = 760, H = 220, P = { l: 44, r: 34, t: 14, b: 26 }, pts = hist.map((h, i) => [i, h[curInd]]).filter(([, v]) => v != null);
+      if (pts.length < 2) return '';
+      const vals = pts.map(([, v]) => v).concat(indRules(curInd).map((c) => c.value)), mn = Math.min(...vals), mx = Math.max(...vals), sp = mx - mn || 1;
+      const x = (i) => (RTL ? W - P.r - (i * (W - P.l - P.r)) / (hist.length - 1) : P.l + (i * (W - P.l - P.r)) / (hist.length - 1)), y = (v) => P.t + (1 - (v - mn) / sp) * (H - P.t - P.b);
+      let s = svgOpen(W, H, `class="wide" role="img" aria-label="${esc(t('ind.history_title', { n: hist.length, gov: tx(r0.name) }))}"`);
+      indRules(curInd).forEach((c) => { s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(c.value)}" y2="${y(c.value)}" stroke="${C.levels[c.level].color}" stroke-dasharray="5 3"/><text x="${P.l + 2}" y="${y(c.value) - 3}" font-size="10" direction="ltr" fill="${C.levels[c.level].color}">${esc(c.op)} ${c.value}</text>`; });
+      [mn, (mn + mx) / 2, mx].forEach((v) => { s += `<text x="${P.l - 4}" y="${y(v) + 4}" font-size="10" text-anchor="end" direction="ltr" fill="#5f6b7a">${+v.toFixed(2)}</text>`; });
+      s += `<polyline points="${pts.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="#116aab" stroke-width="2"/>`;
+      s += pts.map(([i, v]) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${indColor(curInd, v)}" stroke="#fff"><title>${esc(hist[i].m)}: ${v}</title></circle>`).join('');
+      hist.forEach((h, i) => { if (i % 6 === 0) s += `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#5f6b7a">${esc(h.m)}</text>`; });
+      return s + '</svg>';
+    })() : '';
+    const histTable = hist.length ? `<details><summary>${t('ind.history_table')}</summary><table><tr><th>${t('ind.col_month')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_drought_level')}</th></tr>${hist.slice().reverse().map((h) => `<tr><td class="ltr">${esc(h.m)}</td><td class="ltr">${fmt(h[curInd])}</td><td>${pill(h.level)}</td></tr>`).join('')}</table></details>` : '';
+    $('view').innerHTML = `<section class="page-head"><p class="eyebrow">${t('ind.eyebrow')}</p>
+        <label class="inline big">${t('ind.pick')} <select id="indsel">${opts}</select></label>
+        <h2>${indName(curInd)}</h2><p class="muted ltr">${esc(LANG === 'ar' ? m.name_en || '' : m.name_ar || '')} · <code>${esc(curInd)}</code></p>
+        <p>${esc(m.definition_ar || '')}</p></section>
+      ${stats([
+        { v: `${vs.length}<small>/${active.length}</small>`, l: t('ind.k_with'), c: 'var(--navy)' },
+        lo ? { v: nf(lo.v), l: t('ind.k_min'), s: esc(lo.r.name), c: indColor(curInd, lo.v) } : null,
+        md != null ? { v: nf(md), l: t('ind.k_median'), c: indColor(curInd, md) } : null,
+        hi ? { v: nf(hi.v), l: t('ind.k_max'), s: esc(hi.r.name), c: indColor(curInd, hi.v) } : null,
+        { v: c0.value == null ? '—' : nf(c0.value), l: esc(r0.name), s: esc(t('state.' + c0.state)), c: indColor(curInd, c0.value) },
+      ])}
+      <div class="grid two panels">
+        <section class="panel"><h2 class="ph">${t('ind.map_title')}</h2><div id="imap" class="mapbox"></div><div class="legend">${indLegend(curInd)}</div>
+          <p class="muted">${t('ind.map_note')}</p></section>
+        <section class="panel"><h2 class="ph">${t('ind.rank_title')}</h2><p class="muted">${t(lowBad(curInd) ? 'ind.rank_low' : 'ind.rank_high')}</p>${rankBars(curInd, gov)}</section>
+      </div>
+      ${histChart ? `<section class="panel"><h2 class="ph">${esc(t('ind.history_title', { n: hist.length, gov: tx(r0.name) }))}</h2>${histChart}${histTable}</section>` : ''}
+      <div class="grid two panels">
+        <section class="panel"><h2 class="ph">${t('ind.card_title')}</h2>
+        <table class="meta-t">
           <tr><th>${t('ind.unit')}</th><td>${esc(m.unit || '—')}</td></tr>
           <tr><th>${t('ind.data_nature')}</th><td>${esc(ENUM('data_nature', m.data_nature))}</td></tr>
           <tr><th>${t('ind.source')}</th><td>${esc(m.source || '—')}</td></tr>
@@ -675,11 +705,13 @@
           <tr><th>${t('ind.code')}</th><td class="ltr"><code>${esc(m.code_ref || '')}</code></td></tr>
         </table>
         <h3>${t('ind.rules_title')}</h3>${rules}</section>
-      <section class="card"><h2>${t('ind.values_title')}</h2>
-        <p class="muted">${Object.entries(counts).map(([s, n]) => `${esc(s)}: <b>${n}</b>`).join(' · ')}</p>
-        <p><button id="inddl">${t('ind.download')}</button> <span class="muted">${t('ind.download_note')}</span></p>
-        <table><tr><th>${t('ind.col_gov')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_state')}</th></tr>${rows}</table>${histHtml}</section></div>`;
-    $('indsel').addEventListener('change', (e) => { curInd = e.target.value; V.indicators(); bindGov(); });
+        <section class="panel"><h2 class="ph">${t('ind.values_title')}</h2>
+          <p class="muted">${Object.entries(counts).map(([s, n]) => `${esc(s)}: <b>${n}</b>`).join(' · ')}</p>
+          <p><button class="btn-o" id="inddl">${t('ind.download')}</button> <span class="muted">${t('ind.download_note')}</span></p>
+          <table><tr><th>${t('ind.col_gov')}</th><th>${t('ind.col_value')}</th><th>${t('ind.col_state')}</th></tr>${rows}</table></section>
+      </div>`;
+    layerMap('imap', curInd);
+    $('indsel').addEventListener('change', (e) => { curInd = e.target.value; render(); $('indsel').focus(); });
     $('inddl').addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csvOf(curInd)], { type: 'text/csv;charset=utf-8' }));
@@ -930,24 +962,157 @@
     bindOpen();
   };
 
+  // ================================================================ عناصر عرض مشتركة: المحافظة والمؤشرات والمهام والمرجع
+  // سلّم الألوان لكل مؤشر له فئات معروفة؛ غيره يُلوَّن بالمستوى الذي توحي به عتبته وحده، وإلا بتدرج من أدنى قيمة إلى أعلاها
+  const IND_SCALE = {
+    spi1: [-3, 3, SPI_BINS], spi3: [-3, 3, SPI_BINS], spi6: [-3, 3, SPI_BINS], spei3: [-3, 3, SPI_BINS], spei6: [-3, 3, SPI_BINS], spi3_chirps: [-3, 3, SPI_BINS],
+    sm_pct: [0, 100, PCT_BINS], q30_pct: [0, 100, PCT_BINS], vhi: [0, 1, VHI_BINS], asi: [0, 100, ASI_BINS],
+    seas3_pct_normal: [0, 200, SEAS_BINS], imerg_pct_normal: [0, 200, SEAS_BINS], aeti_pct_mean: [0, 200, SEAS_BINS], npp_pct_mean: [0, 200, SEAS_BINS], rsm_pct_mean: [0, 200, SEAS_BINS],
+  };
+  const LOW_BAD = new Set(['seas3_pct_normal', 'imerg_pct_normal', 'aeti_pct_mean', 'npp_pct_mean', 'rsm_pct_mean', 'spi3_chirps', 'tmin_fc_min']);
+  const OPS = { '<=': (a, b) => a <= b, '<': (a, b) => a < b, '>=': (a, b) => a >= b, '>': (a, b) => a > b };
+  // شروط "أي منها" وحدها: شرط "كلها" لا يكفي فيه مؤشر واحد للحكم. الشروط الاستكشافية لا تُحسب
+  const indRules = (id) => ORDER.flatMap((k) => (C.hazards[k].levels || []).flatMap((b) => (b.any || []).filter((c) => c.ind === id && OPS[c.op] && typeof c.value === 'number' && c.validation !== 'exploratory').map((c) => ({ ...c, level: b.level, k }))));
+  const ruleLevel = (id, v) => (v == null ? null : indRules(id).filter((c) => OPS[c.op](v, c.value)).reduce((m, c) => Math.max(m, c.level), 0));
+  const lowBad = (id) => LOW_BAD.has(id) || indRules(id).some((c) => c.op[0] === '<');
+  const indMeta = (id) => (IR.indicators || {})[id] || {};
+  const indName = (id) => { const m = indMeta(id); return esc(LANG === 'ar' ? (m.name_ar || id) : (m.name_en || m.name_ar || id)); };
+  const nf = (v) => (v == null || Number.isNaN(+v) ? '—' : `<span class="ltr">${Math.abs(v) >= 100 ? Math.round(v) : +(+v).toFixed(2)}</span>`);
+  const valsOf = (id) => active.map((r) => ({ r, v: indCell(r, id).value })).filter((x) => x.v != null && typeof x.v === 'number');
+  const median = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  function seqColor(f) {   // من أزرق فاتح إلى أزرق المنظومة
+    const a = [219, 233, 245], b = [17, 106, 171], c = a.map((x, i) => Math.round(x + (b[i] - x) * Math.max(0, Math.min(1, f))));
+    return `#${c.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+  }
+  function indColor(id, v) {
+    if (v == null || typeof v !== 'number') return 'var(--na)';
+    if (IND_SCALE[id]) return bin(v, IND_SCALE[id][2]);
+    if (indRules(id).length) return lvlColor(ruleLevel(id, v));
+    const vs = valsOf(id).map((x) => x.v), lo = Math.min(...vs), hi = Math.max(...vs);
+    return seqColor(hi > lo ? (v - lo) / (hi - lo) : 0.5);
+  }
+  function indLegend(id) {
+    if (IND_SCALE[id]) return binLegend(IND_SCALE[id][2]) + `<span><i style="background:var(--na)"></i>${t('txt.ui.001')}</span>`;
+    if (indRules(id).length) return lvlLegend() + `<span class="muted">${t('ind.legend_rule')}</span>`;
+    const vs = valsOf(id).map((x) => x.v);
+    return vs.length ? `<span><i style="background:${seqColor(0)}"></i>${nf(Math.min(...vs))}</span><span><i style="background:${seqColor(1)}"></i>${nf(Math.max(...vs))}</span>` : '';
+  }
+
+  // شريط أرقام: قيمة كبيرة وتسمية وسطر توضيح، بحافة علوية ملوّنة اختيارياً
+  const stats = (items) => `<ul class="stats">${items.filter(Boolean).map((x) => `<li${x.c ? ` style="--c:${x.c}"` : ''}><b>${x.v}</b><span>${x.l}</span>${x.s ? `<small>${x.s}</small>` : ''}</li>`).join('')}</ul>`;
+
+  // ترتيب المحافظات أفقياً على مؤشر واحد، المحافظة المختارة مميزة، وخطوط العتبات من سجل الإنذار
+  function rankBars(id, sel) {
+    const rows = valsOf(id).sort((a, b) => (lowBad(id) ? a.v - b.v : b.v - a.v));
+    if (!rows.length) return `<p class="muted">${t('ind.no_values')}</p>`;
+    const rules = indRules(id), W = 640, RH = 22, LBL = 112, PAD = 46, H = rows.length * RH + 30;
+    const lo = Math.min(0, ...rows.map((x) => x.v), ...rules.map((c) => c.value)), hi = Math.max(0, ...rows.map((x) => x.v), ...rules.map((c) => c.value));
+    const span = hi - lo || 1, plot = W - LBL - 2 * PAD;
+    const px = (v) => { const f = (v - lo) / span; return RTL ? W - LBL - PAD - f * plot : LBL + PAD + f * plot; };
+    let s = svgOpen(W, H, `class="rank" role="img" aria-label="${t('ind.rank_title')}"`);
+    rules.forEach((c) => { const x = px(c.value).toFixed(1); s += `<line x1="${x}" x2="${x}" y1="14" y2="${H - 4}" stroke="${C.levels[c.level].color}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x}" y="10" font-size="10" text-anchor="middle" direction="ltr" fill="${C.levels[c.level].color}">${esc(c.op)} ${c.value}</text>`; });
+    s += `<line x1="${px(0)}" x2="${px(0)}" y1="14" y2="${H - 4}" stroke="#9aa4af"/>`;
+    rows.forEach(({ r, v }, i) => {
+      const y = 18 + i * RH, a = px(0), b = px(v), on = r.id === sel, left = b < a;
+      s += `<g class="${on ? 'on' : ''}"><rect x="${Math.min(a, b).toFixed(1)}" y="${y}" width="${Math.max(Math.abs(b - a), 1.5).toFixed(1)}" height="${RH - 7}" rx="2" fill="${indColor(id, v)}" ${on ? 'stroke="#000" stroke-width="1.5"' : ''}><title>${esc(r.name)}: ${+(+v).toFixed(2)}</title></rect>`
+        + `<text x="${RTL ? W - 4 : LBL - 6}" y="${y + 12}" font-size="12" text-anchor="end" direction="ltr" ${on ? 'font-weight="700"' : ''} fill="#333a40">${esc(r.name)}</text>`
+        + `<text x="${(left ? b - 4 : b + 4).toFixed(1)}" y="${y + 12}" font-size="11" text-anchor="${left ? 'end' : 'start'}" direction="ltr" fill="#5c656d">${Math.abs(v) >= 100 ? Math.round(v) : +(+v).toFixed(2)}</text></g>`;
+    });
+    return s + '</svg>';
+  }
+
+  // مقياس أفقي لقيمة واحدة: فئات المؤشر ملونة وعلامة القيمة، مع ترتيب المحافظة والوسيط الوطني
+  function gaugeRow(r, id) {
+    const sc = IND_SCALE[id], c = indCell(r, id), v = c.value;
+    const [lo, hi, bins] = sc, pct = (x) => (100 * (Math.max(lo, Math.min(hi, x)) - lo)) / (hi - lo);
+    let p0 = 0; const stops = bins.map(([ub, col]) => { const p1 = pct(ub); const st = `${col} ${p0.toFixed(1)}% ${p1.toFixed(1)}%`; p0 = p1; return st; }).join(', ');
+    const all = valsOf(id), ord = all.slice().sort((a, b) => (lowBad(id) ? a.v - b.v : b.v - a.v)), rank = ord.findIndex((x) => x.r.id === r.id) + 1, md = median(all.map((x) => x.v));
+    return `<div class="gauge-row"><span class="g-name">${indName(id)}</span>
+      <span class="gauge" style="background:linear-gradient(to ${RTL ? 'left' : 'right'}, ${stops})">${v == null ? '' : `<i style="inset-inline-start:${pct(v).toFixed(1)}%"></i>`}${md == null ? '' : `<u style="inset-inline-start:${pct(md).toFixed(1)}%" title="${t('gov.median')}"></u>`}</span>
+      <b class="g-val">${v == null ? `<span class="muted">${esc(t('state.' + c.state))}</span>` : nf(v)}</b>
+      <span class="g-rank muted">${rank ? t('gov.rank', { n: rank, of: all.length }) : ''}</span></div>`;
+  }
+
   // ================================================================ المحافظة
+  // مؤشر واحد يلخص كل خطر في بطاقته: القيمة التي يقرأ منها المستوى
+  const HZ_KEY = { drought: 'spi3', heat: 'tmax_fc_max', frost: 'tmin_fc_min', livestock_heat: 'thi_fc_max', dust: 'dust_fc_max', flood: 'flood_ratio_p95', fire: 'fire_count_72h', salinity: 'ec_dsm', pests: 'pest_level', animal_disease: 'animal_disease_level' };
+  function hazardTile(r, k) {
+    const z = hz(r, k); if (!Object.keys(z).length) return '';
+    const id = HZ_KEY[k], v = id ? (z.indicators || {})[id] : null;
+    const col = z.context_only || z.no_data ? 'var(--na)' : lvlColor(z.level, z.recovery);
+    const line = z.no_data ? t('gov.tile_nodata') : v == null ? '' : `${indName(id)}: <b>${nf(v)}</b>`;
+    return `<a class="hz-tile" href="#gov-hz-${k}" style="--c:${col}"><span class="hz-name">${esc(C.hazards[k].name)}</span>${zPill(z)}<span class="hz-val">${line}</span>${confTag(k)}</a>`;
+  }
+  const GOV_LAYERS = ['overall', 'spi3', 'spei3', 'sm_pct', 'vhi', 'asi', 'seas3_pct_normal', 'tmax_fc_max', 'tmin_fc_min', 'thi_fc_max', 'dust_fc_max'];
+  const GAUGES = ['spi1', 'spi3', 'spi6', 'spei3', 'spei6', 'sm_pct', 'q30_pct', 'vhi', 'asi', 'seas3_pct_normal', 'aeti_pct_mean', 'npp_pct_mean', 'rsm_pct_mean'];
+  let govLayer = 'spi3';
+  const layerName = (k) => (k === 'overall' ? esc(LAYERS.overall.name) : indName(k));
+  function layerMap(el, key, focus) {
+    const col = (x) => (key === 'overall' ? LAYERS.overall.color(x) : indColor(key, indCell(x, key).value));
+    const tip = (x) => (key === 'overall' ? LAYERS.overall.tip(x) : (() => { const c = indCell(x, key); return c.value == null ? esc(t('state.' + c.state)) : `${+(+c.value).toFixed(2)}`; })());
+    const m = makeMap(el, col, tip);
+    // المحافظة المختارة في وسط الخريطة مع جوارها، وإلا العراق كله
+    const B = window.AGEWS_BOUNDARIES, f = focus && B && B.features.find((x) => x.properties.gov_id === focus);
+    if (m && B) m.map.fitBounds(f ? L.geoJSON(f).getBounds().pad(0.35) : L.geoJSON(B).getBounds(), { padding: [6, 6] });
+    return m;
+  }
+  const levelStrip = (hist) => {
+    const n = [0, 1, 2, 3].map((l) => hist.filter((h) => h.level === l).length);
+    return `<div class="lvl-strip" role="img" aria-label="${t('gov.strip')}">${hist.map((h) => `<i style="background:${lvlColor(h.level)}" title="${esc(h.m)}: ${lvlName(h.level)}"></i>`).join('')}</div>
+      <p class="muted">${t('gov.strip_sum', { n: hist.length })} ${[0, 1, 2, 3].map((l) => `${lvlName(l)} <b>${n[l]}</b>`).join(SEP)}</p>`;
+  };
   V.governorate = () => {
-    const r = byId[gov], mine = activeAlerts.filter((a) => a.r.id === gov), dr = hz(r, 'drought'), e = dr.exposure;
+    const r = byId[gov], mine = activeAlerts.filter((a) => a.r.id === gov), dr = hz(r, 'drought'), e = dr.exposure, di = dr.indicators || {};
     const rest = ORDER.filter((k) => Object.keys(hz(r, k)).length && !mine.some((a) => a.k === k));
     const open = (D.action_tasks || []).filter((x) => !x.closed && x.gov_id === gov);
-    $('view').innerHTML = `<section class="hero small"><div class="hero-in"><div class="hero-text"><h2>${esc(r.name)}</h2><p>${overallPill(r)}${covTag(r)}</p><p>${esc(A.zones[r.zone])}</p><p class="gov-sum">${govSummary(r)}</p></div>${iraqMap('overall', gov)}</div></section>
-      ${mine.length ? `<h2 class="sect">${t('gov.alerts')}</h2><div class="alert-grid">${mine.map((a) => `<div>${alertCard(a, true)}<details class="card"><summary>${t('txt.ui.089')}</summary>${hazardCard(r, a.k)}</details></div>`).join('')}</div>` : `<p>${t('gov.none')}</p>`}
-      <div class="grid two">
-        <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)} ${confTag(k)}</span>${zPill(hz(r, k))}</summary>${confNote(k)}${hazardCard(r, k)}</details>`).join('')}</section>
-        <section class="card"><h2>${t('gov.tasks')} (${open.length})</h2>${open.length ? taskList(open) : `<p class="muted">${t('txt.ui.105')}</p>`}</section>
-        <section class="card"><h2>${t('gov.drought')}</h2>${dr.history ? lineChart(dr.history) + `<p><button id="gov-dl">${t('gov.download')}</button> <span class="muted">${t('gov.download_note')}</span></p>` : `<p class="muted">${t('txt.ui.032')}</p>`}${e ? `<p>${t('gov.veg', { p: e.pct, m: `<span class="ltr">${esc(e.month)}</span>` })}. ${e.usual_pct == null ? '' : t('gov.veg_usual', { u: e.usual_pct })}</p>` : ''}</section>
-        <section class="card"><h2>${t('gov.rain')}</h2>${rainChart(r.rain_season)}</section>
-        <section class="card"><h2>${t('gov.heat')}</h2>${bars(hz(r, 'heat').series, 'tmax', t('txt.climate.001'))}</section>
-        ${r.water ? `<section class="card"><h2>${t('gov.river')}: ${esc(r.water.river)}</h2>${hydrograph(r.water)}</section>` : ''}
+    const zs = ORDER.map((k) => hz(r, k)).filter((z) => Object.keys(z).length), cnt = (f) => zs.filter(f).length;
+    const rankOf = (id) => { const o = valsOf(id).sort((a, b) => (lowBad(id) ? a.v - b.v : b.v - a.v)); const i = o.findIndex((x) => x.r.id === gov); return i < 0 ? '' : t('gov.rank', { n: i + 1, of: o.length }); };
+    const lt = hz(r, 'livestock_heat'), du = hz(r, 'dust');
+    $('view').innerHTML = `<section class="hero small"><div class="hero-in"><div class="hero-text"><p class="eyebrow">${t('gov.eyebrow')} · ${esc(A.zones[r.zone])}</p><h2>${esc(r.name)}</h2><p>${overallPill(r)}${covTag(r)}</p><p class="gov-sum">${govSummary(r)}</p></div>${iraqMap('overall', gov)}</div></section>
+      ${stats([
+        { v: cnt((z) => !z.context_only && z.level > 0), l: t('gov.k_alert'), c: cnt((z) => !z.context_only && z.level > 0) ? 'var(--l2)' : 'var(--l0)' },
+        { v: cnt((z) => !z.context_only && z.level === 0), l: t('gov.k_normal'), c: 'var(--l0)' },
+        { v: cnt((z) => z.no_data), l: t('gov.k_nodata'), c: 'var(--na)' },
+        { v: open.length, l: t('gov.k_tasks'), c: open.some((x) => x.overdue) ? 'var(--l3)' : 'var(--navy)' },
+        { v: nf(di.spi3), l: 'SPI-3', s: rankOf('spi3'), c: bin(di.spi3, SPI_BINS) },
+        e ? { v: `<span class="ltr">${e.pct}%</span>`, l: t('gov.k_veg'), s: e.usual_pct == null ? esc(e.month) : t('gov.veg_usual', { u: e.usual_pct }), c: 'var(--navy)' } : null,
+      ])}
+      ${mine.length ? `<h2 class="sect">${t('gov.alerts')}</h2><div class="alert-grid">${mine.map((a) => `<div>${alertCard(a, true)}<details class="card"><summary>${t('txt.ui.089')}</summary>${hazardCard(r, a.k)}</details></div>`).join('')}</div>` : `<p class="ok-line">${t('gov.none')}</p>`}
+      <section class="panel"><h2 class="ph">${t('gov.profile')}</h2><p class="muted">${t('gov.profile_note')}</p><div class="hz-grid">${ORDER.map((k) => hazardTile(r, k)).join('')}</div></section>
+      <div class="grid two panels">
+        <section class="panel"><h2 class="ph">${t('gov.map_title')}</h2>
+          <label class="inline">${t('gov.layer')} <select id="glayer">${GOV_LAYERS.map((k) => `<option value="${k}" ${k === govLayer ? 'selected' : ''}>${layerName(k)}</option>`).join('')}</select></label>
+          <div id="gmap" class="mapbox"></div><div class="legend">${govLayer === 'overall' ? LAYERS.overall.legend() : indLegend(govLayer)}</div></section>
+        <section class="panel"><h2 class="ph">${t('gov.compare_title', { x: layerName(govLayer === 'overall' ? 'spi3' : govLayer) })}</h2>
+          <p class="muted">${t('gov.compare_note')}</p>${rankBars(govLayer === 'overall' ? 'spi3' : govLayer, gov)}</section>
       </div>
-      <section class="card"><h2>${t('gov.changes')}</h2>${govChanges(r)}</section>
+      <section class="panel"><h2 class="ph">${t('gov.ind_title')}</h2><p class="muted">${t('gov.ind_note')}</p>
+        <div class="gauges">${GAUGES.filter((id) => indCell(r, id).state !== 'not_computed').map((id) => gaugeRow(r, id)).join('')}</div>
+        <p class="legend"><span><i class="mk-v"></i>${t('gov.this_gov')}</span><span><i class="mk-m"></i>${t('gov.median')}</span> <a href="#indicators">${t('gov.all_ind')}</a></p></section>
+      <div class="grid two panels">
+        <section class="panel"><h2 class="ph">${t('gov.drought')} ${pill(dr.level, dr.recovery)}</h2>${dr.history ? lineChart(dr.history) + levelStrip(dr.history) + `<p><button class="btn-o" id="gov-dl">${t('gov.download')}</button> <span class="muted">${t('gov.download_note')}</span></p>` : `<p class="muted">${t('txt.ui.032')}</p>`}${e ? `<p>${t('gov.veg', { p: e.pct, m: `<span class="ltr">${esc(e.month)}</span>` })}. ${e.usual_pct == null ? '' : t('gov.veg_usual', { u: e.usual_pct })}</p>` : ''}</section>
+        <section class="panel"><h2 class="ph">${t('gov.rain')}</h2>${rainChart(r.rain_season)}</section>
+        <section class="panel"><h2 class="ph">${t('gov.heat')} ${zPill(hz(r, 'heat'))}</h2>${bars(hz(r, 'heat').series, 'tmax', t('txt.climate.001'))}</section>
+        ${lt.series?.length ? `<section class="panel"><h2 class="ph">${t('gov.thi')} ${zPill(lt)}</h2>${bars(lt.series, 'thi', t('gov.thi_note'), { color: () => '#8d6e63' })}</section>` : ''}
+        ${du.series?.length ? `<section class="panel"><h2 class="ph">${t('gov.dust')} ${zPill(du)}</h2>${bars(du.series, 'max', t('txt.environment.001'), { zero: true, color: () => '#a1887f', thresholds: (C.hazards.dust.levels || []).filter((b) => b.any?.[0]).map((b) => ({ v: b.any[0].value, n: tx(C.levels[b.level].name), c: C.levels[b.level].color })) })}</section>` : ''}
+        ${r.water ? `<section class="panel"><h2 class="ph">${t('gov.river')}: ${esc(r.water.river)}</h2>${hydrograph(r.water)}</section>` : ''}
+      </div>
+      <div class="grid two panels">
+        <section class="panel"><h2 class="ph">${t('gov.rest')}</h2>${rest.map((k) => `<details class="row" id="gov-hz-${k}"><summary><span>${esc(C.hazards[k].name)} ${confTag(k)}</span>${zPill(hz(r, k))}</summary>${confNote(k)}${hazardCard(r, k)}</details>`).join('') || `<p class="muted">${t('gov.rest_none')}</p>`}</section>
+        <section class="panel"><h2 class="ph">${t('gov.tasks')} (${open.length})</h2>${open.length ? taskList(open) : `<p class="muted">${t('txt.ui.105')}</p>`}
+          <h3>${t('gov.changes')}</h3>${govChanges(r)}</section>
+      </div>
       <details class="card"><summary>${t('txt.ui.076')}</summary>${dataStatusTable(r)}</details>
-      <p><a href="bulletin.html?gov=${encodeURIComponent(gov)}">${t('gov.bulletin')}</a> · <a href="research.html">${t('gov.research')}</a></p>`;
+      <p class="links"><a href="bulletin.html?gov=${encodeURIComponent(gov)}">${t('gov.bulletin')}</a> · <a href="#indicators">${t('gov.all_ind')}</a> · <a href="research.html">${t('gov.research')}</a></p>`;
+    // بطاقة خطر في إنذار تفتح بطاقته أعلى الصفحة؛ غيرها يفتح تفاصيله في "بقية المخاطر"
+    document.querySelectorAll('.hz-tile').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const d = document.getElementById(a.getAttribute('href').slice(1));
+      if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); d.querySelector('summary')?.focus(); }
+      else document.querySelector('.alert-grid')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }));
+    layerMap('gmap', govLayer, gov);
+    $('glayer').addEventListener('change', (ev) => { govLayer = ev.target.value; const y = window.scrollY; render(); window.scrollTo(0, y); $('glayer').focus(); });
     const dl = $('gov-dl');
     if (dl) dl.addEventListener('click', () => {
       const a = document.createElement('a');
@@ -971,28 +1136,59 @@
   }
   // سلسلة الجفاف لآخر 36 شهراً. VHI وASI من FAO لا تُنزَّل حتى يُحسم ترخيص إعادة نشرها
   const HIST_COLS = ['m', 'level', 'raw', 'spi3', 'spei3', 'sm_pct', 'p'];
-  const historyCsv = (r) => '\ufeff' + HIST_COLS.join(',') + '\n' + (hz(r, 'drought').history || []).map((x) => HIST_COLS.map((c) => x[c] ?? '').join(',')).join('\n') + '\n';
+  const historyCsv = (r) => '﻿' + HIST_COLS.join(',') + '\n' + (hz(r, 'drought').history || []).map((x) => HIST_COLS.map((c) => x[c] ?? '').join(',')).join('\n') + '\n';
   const taskList = (T) => `<ul class="tasks">${T.slice().sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due)).map((x) => `<li class="${x.overdue ? 'late' : ''}"><b>${esc(x.action)}</b><span>${esc(agency(x.lead))} · ${x.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(x.due.replace('T', ' '))}</span></span></li>`).join('')}</ul>`;
 
-  // صفحة المهام: مرشحات بالمحافظة والخطر والجهة، وعدادات، وتنزيل ما يظهر. المؤشرات العامة (نسبة الالتزام بالموعد) تبقى للكل
+  // أعمدة أفقية للعدّ (HTML لا SVG حتى يتبع اتجاه القراءة تلقائياً)
+  const countBars = (rows, color = 'var(--navy)') => {
+    const mx = Math.max(1, ...rows.map((x) => x[1]));
+    return rows.length ? `<div class="cbars">${rows.map(([name, n, c]) => `<div class="cbar"><span class="cb-name">${name}</span><span class="cb-track"><i style="width:${((100 * n) / mx).toFixed(1)}%;background:${c || color}"></i></span><b class="ltr">${n}</b></div>`).join('')}</div>` : `<p class="muted">${t('tasks.none_yet')}</p>`;
+  };
+  const tally = (T, f) => [...T.reduce((m, x) => m.set(f(x), (m.get(f(x)) || 0) + 1), new Map()).entries()].sort((a, b) => b[1] - a[1]);
+
+  // صفحة المهام: مرشحات بالمحافظة والخطر والجهة، وعدادات، وتوزيع، وتنزيل ما يظهر. المؤشرات العامة (نسبة الالتزام بالموعد) تبقى للكل
   let taskF = { gov: 'all', hz: 'all', lead: 'all' };
   const taskCsv = (T) => {
     const q = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s).replace(/"/g, '""')}"`; };  // منع حقن الصيغ في Excel
     const cols = ['id', 'gov', 'hazard', 'level', 'action', 'lead', 'opened', 'due', 'status', 'closed'];
-    return '\ufeff' + cols.join(',') + '\n' + T.map((x) => cols.map((c) => q(c === 'lead' ? agency(x.lead) : x[c])).join(',')).join('\n') + '\n';
+    return '﻿' + cols.join(',') + '\n' + T.map((x) => cols.map((c) => q(c === 'lead' ? agency(x.lead) : x[c])).join(',')).join('\n') + '\n';
   };
+  // ما أعدّه البروتوكول لكل خطر ومستوى: عدد الإجراءات وأقصر مهلة، وعبء كل جهة قائدة
+  function protocolPanel() {
+    const acts = ORDER.flatMap((k) => [1, 2, 3].flatMap((l) => (((P.hazards[k] || {}).levels || {})[l] || []).map((a) => ({ ...a, k, l }))));
+    if (!acts.length) return '';
+    const cell = (k, l) => { const A2 = acts.filter((a) => a.k === k && a.l === l); if (!A2.length) return '<td class="muted">—</td>'; const h = Math.min(...A2.map((a) => a.within_hours || Infinity)); return `<td><b>${A2.length}</b> <span class="muted">${Number.isFinite(h) ? `· ${hrs(h)}` : ''}</span></td>`; };
+    return `<div class="grid two panels">
+      <section class="panel"><h2 class="ph">${t('tasks.proto_title')}</h2><p class="muted">${t('tasks.proto_note')}</p>
+        <table class="proto"><tr><th>${t('txt.ui.094')}</th>${[1, 2, 3].map((l) => `<th>${pill(l)}</th>`).join('')}</tr>${ORDER.filter((k) => acts.some((a) => a.k === k)).map((k) => `<tr><td>${esc(C.hazards[k].name)}</td>${[1, 2, 3].map((l) => cell(k, l)).join('')}</tr>`).join('')}</table></section>
+      <section class="panel"><h2 class="ph">${t('tasks.load_title')}</h2><p class="muted">${t('tasks.load_note', { n: acts.length })}</p>
+        ${countBars(tally(acts.filter((a) => a.lead), (a) => a.lead).map(([id, n]) => [esc(agency(id)), n]))}</section></div>`;
+  }
   V.tasks = () => {
     const T = D.action_tasks || [];
     const opts = (f) => [...new Map(T.map(f)).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'ar'));
     const sel = (id, key, list, label) => `<label>${label} <select id="${id}"><option value="all">${t('tasks.all')}</option>${list.map(([v, n]) => `<option value="${esc(v)}" ${taskF[key] === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
     const F = T.filter((x) => (taskF.gov === 'all' || x.gov_id === taskF.gov) && (taskF.hz === 'all' || x.hazard_id === taskF.hz) && (taskF.lead === 'all' || x.lead === taskF.lead));
-    const all = taskF.gov === 'all' && taskF.hz === 'all' && taskF.lead === 'all';
-    const tile = (n, label, cls) => `<li class="${cls || ''}"><b>${n}</b><span>${label}</span></li>`;
-    $('view').innerHTML = `<section class="lead"><h2>${t('tasks.title')}</h2><p>${t('tasks.intro')}</p>
+    const all = taskF.gov === 'all' && taskF.hz === 'all' && taskF.lead === 'all', K = all ? (D.action_kpis || {}) : {};
+    const nOpen = F.filter((x) => !x.closed).length, nLate = F.filter((x) => !x.closed && x.overdue).length;
+    $('view').innerHTML = `<section class="page-head"><p class="eyebrow">${t('tasks.eyebrow')}</p><h2>${t('tasks.title')}</h2><p>${t('tasks.intro')}</p>
       <div class="filters">${sel('tf-gov', 'gov', opts((x) => [x.gov_id, x.gov]), t('tasks.f_gov'))}${sel('tf-hz', 'hz', opts((x) => [x.hazard_id, x.hazard]), t('tasks.f_hz'))}${sel('tf-lead', 'lead', opts((x) => [x.lead, agency(x.lead)]), t('tasks.f_lead'))}
-        <button id="tf-dl" ${F.length ? '' : 'disabled'}>${t('tasks.download', { n: F.length })}</button></div>
-      <ul class="tiles">${tile(F.filter((x) => !x.closed).length, t('tasks.k_open'))}${tile(F.filter((x) => !x.closed && x.overdue).length, t('tasks.k_overdue'), 'late')}${tile(F.filter((x) => x.closed).length, t('tasks.k_closed'))}${tile(F.length, t('tasks.k_total'))}</ul></section>
-      ${tasksCard(F, all ? (D.action_kpis || {}) : {})}`;
+        <button class="btn-o" id="tf-dl" ${F.length ? '' : 'disabled'}>${t('tasks.download', { n: F.length })}</button></div></section>
+      ${stats([
+        { v: nOpen, l: t('tasks.k_open'), c: 'var(--navy)' },
+        { v: nLate, l: t('tasks.k_overdue'), c: nLate ? 'var(--l3)' : 'var(--l0)' },
+        { v: F.filter((x) => x.closed).length, l: t('tasks.k_closed'), c: 'var(--l0)' },
+        { v: F.length, l: t('tasks.k_total'), c: 'var(--rule)' },
+        K.on_time_pct != null ? { v: `<span class="ltr">${K.on_time_pct}%</span>`, l: t('tasks.k_ontime'), c: 'var(--l0)' } : null,
+        K.median_hours_to_done != null ? { v: `<span class="ltr">${K.median_hours_to_done}</span>`, l: t('tasks.k_median'), c: 'var(--navy)' } : null,
+      ])}
+      <div class="grid three panels">
+        <section class="panel"><h2 class="ph">${t('tasks.by_status')}</h2>${countBars(tally(F, (x) => esc(x.status)), '#5c7f99')}</section>
+        <section class="panel"><h2 class="ph">${t('tasks.by_hazard')}</h2>${countBars(tally(F, (x) => esc(x.hazard)), '#ef6c00')}</section>
+        <section class="panel"><h2 class="ph">${t('tasks.by_lead')}</h2>${countBars(tally(F, (x) => esc(agency(x.lead))))}</section>
+      </div>
+      ${tasksCard(F, K)}
+      ${protocolPanel()}`;
     ['gov', 'hz', 'lead'].forEach((k) => $('tf-' + k).addEventListener('change', (e) => { taskF[k] = e.target.value; V.tasks(); $('tf-' + k).focus(); }));
     $('tf-dl').addEventListener('click', () => {
       const a = document.createElement('a');
@@ -1003,22 +1199,36 @@
     bindGov();
   };
 
-  // المرجع: بحث فوري في البطاقات والمصطلحات، ومسرد يشرح ما يُساء فهمه (الثقة مقابل التحقق، وسياق فقط، ولا بيانات)
+  // المرجع: أرقام موجزة، وبطاقات مجمّعة حسب الغرض، وبحث فوري، ومسرد يشرح ما يُساء فهمه (الثقة مقابل التحقق، وسياق فقط، ولا بيانات)
   const GLOSSARY = ['levels', 'no_data', 'context', 'partial', 'confidence', 'verification', 'recovery', 'committee', 'cap', 'spi'];
+  const REF_GROUPS = [['maps', ['overview', 'drought', 'climate', 'water', 'environment', 'health']], ['method', ['indicators', 'sources', 'reports']], ['record', ['alerts', 'performance']]];
   V.reference = () => {
-    const cards = REF.map(([id, name]) => `<a class="ref" href="#${id}" data-q="${esc(name + ' ' + t('ref.' + id))}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')
-      + `<a class="ref" href="research.html" data-q="${esc(t('ref.research_title') + ' ' + t('ref.research'))}"><h2>${t('ref.research_title')}</h2><p>${t('ref.research')}</p></a>`
-      + `<a class="ref" href="services.html" data-q="${esc(t('ref.services_title') + ' ' + t('ref.services'))}"><h2>${t('ref.services_title')}</h2><p>${t('ref.services')}</p></a>`;
+    const names = Object.fromEntries(REF), nInd = Object.keys(IR.indicators || {}).length, nSrc = ((A.source_registry || {}).sources || []).length;
+    const meta = { indicators: t('ref.m_ind', { n: nInd }), sources: nSrc ? t('ref.m_src', { n: nSrc }) : '', alerts: t('ref.m_alerts', { n: activeAlerts.length }), overview: t('ref.m_govs', { n: active.length }) };
+    const GROUP_NAME = { maps: t('ref.g_maps'), method: t('ref.g_method'), record: t('ref.g_record') };
+    const card = (href, name, desc, m) => `<a class="ref-card" href="${href}" data-q="${esc(name + ' ' + desc)}"><h3>${name}</h3><p>${desc}</p>${m ? `<span class="ref-meta">${m}</span>` : ''}</a>`;
+    const groups = REF_GROUPS.map(([g, ids]) => {
+      const cs = ids.filter((id) => names[id]).map((id) => card('#' + id, names[id], t('ref.' + id), meta[id])).join('');
+      return cs ? `<section class="ref-group" data-group><h2 class="ph">${GROUP_NAME[g]}</h2><div class="ref-grid">${cs}</div></section>` : '';
+    }).join('') + `<section class="ref-group" data-group><h2 class="ph">${t('ref.g_outside')}</h2><div class="ref-grid">${card('research.html', t('ref.research_title'), t('ref.research'))}<a class="ref-card" href="services.html" data-q="${esc(t('ref.services_title') + ' ' + t('ref.services'))}"><h3>${t('ref.services_title')}</h3><p>${t('ref.services')}</p></a></div></section>`;
     const glo = GLOSSARY.map((k) => [t('glo.' + k + '.t'), t('glo.' + k + '.d')]);
-    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p>
+    $('view').innerHTML = `<section class="page-head"><p class="eyebrow">${t('ref.eyebrow')}</p><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p>
         <label class="search">${t('ref.search')} <input id="refq" type="search" autocomplete="off"></label></section>
-      <div class="alert-grid" id="refcards">${cards}</div>
-      <section class="card" style="margin-top:18px"><h2>${t('glo.title')}</h2><dl class="glossary" id="refglo">${glo.map(([a, b], i) => `<div id="glo-${GLOSSARY[i]}" data-q="${esc(a + ' ' + b)}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+      ${stats([
+        { v: nInd, l: t('ref.k_ind'), c: 'var(--navy)' },
+        nSrc ? { v: nSrc, l: t('ref.k_src'), c: 'var(--navy)' } : null,
+        { v: ORDER.length, l: t('ref.k_hz'), c: 'var(--navy)' },
+        { v: active.length, l: t('ref.k_govs'), c: 'var(--navy)' },
+        { v: activeAlerts.length, l: t('ref.k_alerts'), c: activeAlerts.length ? 'var(--l2)' : 'var(--l0)' },
+      ])}
+      <div id="refcards">${groups}</div>
+      <section class="panel"><h2 class="ph">${t('glo.title')}</h2><dl class="glossary" id="refglo">${glo.map(([a, b], i) => `<div id="glo-${GLOSSARY[i]}" data-q="${esc(a + ' ' + b)}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
         <p class="muted" id="refnone" hidden>${t('ref.none')}</p></section>`;
     $('refq').addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
       let shown = 0;
       document.querySelectorAll('#refcards [data-q], #refglo [data-q]').forEach((el) => { const ok = !q || el.dataset.q.toLowerCase().includes(q); el.hidden = !ok; shown += ok; });
+      document.querySelectorAll('#refcards [data-group]').forEach((g) => { g.hidden = !g.querySelector('[data-q]:not([hidden])'); });
       $('refnone').hidden = shown > 0;
     });
   };

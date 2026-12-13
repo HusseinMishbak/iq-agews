@@ -256,6 +256,8 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=froze
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
     shutil.copytree(ASSETS / "media", out / "media", dirs_exist_ok=True)
+    # خط الواجهة العربي (IBM Plex Sans Arabic، رخصة OFL) يُخدم من الموقع نفسه: لا خدمة خطوط خارجية
+    shutil.copytree(ASSETS / "fonts", out / "fonts", dirs_exist_ok=True)
     root = Path(__file__).resolve().parent.parent
     bnd = root / "data" / "external" / "boundaries.geojson"  # حدود رسمية محلية إن وُجدت
     if not bnd.exists():
