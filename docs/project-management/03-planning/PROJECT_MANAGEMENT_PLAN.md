@@ -29,7 +29,7 @@ The existing ten-phase `docs/ROADMAP.md` remains the authoritative technical his
 
 ## 3. Subsidiary plans
 
-This integrated plan is supported by IQ-PM-006 through IQ-PM-017: scope/WBS; roadmap/schedule; finance; stakeholder engagement; risk; quality/scientific validation; resources; communications; change/configuration; data governance; operational transition; and KPI/benefits measurement.
+This integrated plan is supported by IQ-PM-006 through IQ-PM-017 and the specialist plans IQ-PM-025 and IQ-PM-026: scope/WBS; roadmap/schedule; finance; stakeholder engagement; risk; quality/scientific validation; resources; communications; change/configuration; data governance; operational transition; KPI/benefits measurement; requirements management; and procurement/contract management.
 
 ## 4. Baseline management
 
