@@ -976,8 +976,23 @@
     bindGov();
   };
 
+  // المرجع: بحث فوري في البطاقات والمصطلحات، ومسرد يشرح ما يُساء فهمه (الثقة مقابل التحقق، وسياق فقط، ولا بيانات)
+  const GLOSSARY = ['levels', 'no_data', 'context', 'partial', 'confidence', 'verification', 'recovery', 'committee', 'cap', 'spi'];
   V.reference = () => {
-    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p></section><div class="alert-grid">${REF.map(([id, name]) => `<a class="ref" href="#${id}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')}</div>`;
+    const cards = REF.map(([id, name]) => `<a class="ref" href="#${id}" data-q="${esc(name + ' ' + t('ref.' + id))}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')
+      + `<a class="ref" href="research.html" data-q="${esc(t('ref.research_title') + ' ' + t('ref.research'))}"><h2>${t('ref.research_title')}</h2><p>${t('ref.research')}</p></a>`;
+    const glo = GLOSSARY.map((k) => [t('glo.' + k + '.t'), t('glo.' + k + '.d')]);
+    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p>
+        <label class="search">${t('ref.search')} <input id="refq" type="search" autocomplete="off"></label></section>
+      <div class="alert-grid" id="refcards">${cards}</div>
+      <section class="card" style="margin-top:18px"><h2>${t('glo.title')}</h2><dl class="glossary" id="refglo">${glo.map(([a, b]) => `<div data-q="${esc(a + ' ' + b)}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+        <p class="muted" id="refnone" hidden>${t('ref.none')}</p></section>`;
+    $('refq').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('#refcards [data-q], #refglo [data-q]').forEach((el) => { const ok = !q || el.dataset.q.toLowerCase().includes(q); el.hidden = !ok; shown += ok; });
+      $('refnone').hidden = shown > 0;
+    });
   };
 
   // ================================================================ التوجيه

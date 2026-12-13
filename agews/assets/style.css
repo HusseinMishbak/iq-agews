@@ -184,3 +184,8 @@ details.tech { margin: 6px 0 10px; } details.tech > summary { cursor: pointer; f
 .tiles li { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
 .tiles b { display: block; font-size: 26px; line-height: 1.2; } .tiles .late b { color: var(--l3); }
 .gov-sum { font-size: 14px; opacity: .92; }
+/* المرجع: بحث ومسرد */
+.search { display: block; margin-top: 12px; } .search input { width: min(420px, 100%); min-height: 40px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 4px; font: inherit; }
+.glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 24px; margin: 0; }
+.glossary dt { font-weight: 700; } .glossary dd { margin: 2px 0 0; color: var(--muted); }
+.glossary [hidden], .alert-grid [hidden] { display: none; }
