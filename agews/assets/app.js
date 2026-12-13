@@ -569,8 +569,7 @@
       '</section>';
   };
 
-  function tasksCard() {
-    const T = D.action_tasks || [], K = D.action_kpis || {};
+  function tasksCard(T = D.action_tasks || [], K = D.action_kpis || {}) {
     const open = T.filter((t) => !t.closed && (t.status === 'مفتوح' || t.status === 'جارٍ'))
       .sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due));
     const recent = T.filter((t) => !open.includes(t)).slice(-30).reverse();
@@ -909,26 +908,91 @@
     const r = byId[gov], mine = activeAlerts.filter((a) => a.r.id === gov), dr = hz(r, 'drought'), e = dr.exposure;
     const rest = ORDER.filter((k) => Object.keys(hz(r, k)).length && !mine.some((a) => a.k === k));
     const open = (D.action_tasks || []).filter((x) => !x.closed && x.gov_id === gov);
-    $('view').innerHTML = `<section class="hero small"><div class="hero-in"><div class="hero-text"><h2>${esc(r.name)}</h2><p>${overallPill(r)}${covTag(r)}</p><p>${esc(A.zones[r.zone])}</p></div>${iraqMap('overall', gov)}</div></section>
+    $('view').innerHTML = `<section class="hero small"><div class="hero-in"><div class="hero-text"><h2>${esc(r.name)}</h2><p>${overallPill(r)}${covTag(r)}</p><p>${esc(A.zones[r.zone])}</p><p class="gov-sum">${govSummary(r)}</p></div>${iraqMap('overall', gov)}</div></section>
       ${mine.length ? `<h2 class="sect">${t('gov.alerts')}</h2><div class="alert-grid">${mine.map((a) => `<div>${alertCard(a, true)}<details class="card"><summary>${t('txt.ui.089')}</summary>${hazardCard(r, a.k)}</details></div>`).join('')}</div>` : `<p>${t('gov.none')}</p>`}
       <div class="grid two">
         <section class="card"><h2>${t('gov.rest')}</h2>${rest.map((k) => `<details class="row"><summary><span>${esc(C.hazards[k].name)} ${confTag(k)}</span>${zPill(hz(r, k))}</summary>${confNote(k)}${hazardCard(r, k)}</details>`).join('')}</section>
         <section class="card"><h2>${t('gov.tasks')} (${open.length})</h2>${open.length ? taskList(open) : `<p class="muted">${t('txt.ui.105')}</p>`}</section>
-        <section class="card"><h2>${t('gov.drought')}</h2>${dr.history ? lineChart(dr.history) : `<p class="muted">${t('txt.ui.032')}</p>`}${e ? `<p>${t('gov.veg', { p: e.pct, m: `<span class="ltr">${esc(e.month)}</span>` })}. ${e.usual_pct == null ? '' : t('gov.veg_usual', { u: e.usual_pct })}</p>` : ''}</section>
+        <section class="card"><h2>${t('gov.drought')}</h2>${dr.history ? lineChart(dr.history) + `<p><button id="gov-dl">${t('gov.download')}</button> <span class="muted">${t('gov.download_note')}</span></p>` : `<p class="muted">${t('txt.ui.032')}</p>`}${e ? `<p>${t('gov.veg', { p: e.pct, m: `<span class="ltr">${esc(e.month)}</span>` })}. ${e.usual_pct == null ? '' : t('gov.veg_usual', { u: e.usual_pct })}</p>` : ''}</section>
         <section class="card"><h2>${t('gov.rain')}</h2>${rainChart(r.rain_season)}</section>
         <section class="card"><h2>${t('gov.heat')}</h2>${bars(hz(r, 'heat').series, 'tmax', t('txt.climate.001'))}</section>
         ${r.water ? `<section class="card"><h2>${t('gov.river')}: ${esc(r.water.river)}</h2>${hydrograph(r.water)}</section>` : ''}
       </div>
+      <section class="card"><h2>${t('gov.changes')}</h2>${govChanges(r)}</section>
       <details class="card"><summary>${t('txt.ui.076')}</summary>${dataStatusTable(r)}</details>
-      <p><a href="bulletin.html?gov=${encodeURIComponent(gov)}">${t('gov.bulletin')}</a></p>`;
+      <p><a href="bulletin.html?gov=${encodeURIComponent(gov)}">${t('gov.bulletin')}</a> · <a href="research.html">${t('gov.research')}</a></p>`;
+    const dl = $('gov-dl');
+    if (dl) dl.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([historyCsv(r)], { type: 'text/csv;charset=utf-8' }));
+      a.download = `iq-agews_${r.id}_drought_36m_${D.generated.slice(0, 10)}.csv`;
+      a.click();
+    });
     bindOpen(render);
   };
+  // ملخص المحافظة: كم خطراً في كل حالة، حتى يُقرأ "عادي" مع عدد ما لا بيانات له
+  function govSummary(r) {
+    const zs = ORDER.map((k) => hz(r, k)).filter((z) => Object.keys(z).length);
+    const n = (f) => zs.filter(f).length;
+    return t('gov.summary', { a: n((z) => !z.context_only && z.level > 0), n: n((z) => !z.context_only && z.level === 0), d: n((z) => z.no_data), c: n((z) => z.context_only) });
+  }
+  // آخر تغيّرات المستوى في المحافظة، من سجل الإنذارات
+  function govChanges(r) {
+    const L = (D.alerts_log || []).filter((e) => e.gov === r.name).slice(-10).reverse();
+    if (!L.length) return `<p class="muted">${t('gov.no_changes')}</p>`;
+    return `<table><tr><th>${t('txt.bulletin.034')}</th><th>${t('txt.bulletin.028')}</th><th>${t('txt.bulletin.035')}</th></tr>${L.map((e) => `<tr><td class="ltr">${esc(e.time.replace('T', ' '))}</td><td>${esc(e.hazard)}</td><td>${pill(e.from)} ${TO} ${pill(e.to)}</td></tr>`).join('')}</table>`;
+  }
+  // سلسلة الجفاف لآخر 36 شهراً. VHI وASI من FAO لا تُنزَّل حتى يُحسم ترخيص إعادة نشرها
+  const HIST_COLS = ['m', 'level', 'raw', 'spi3', 'spei3', 'sm_pct', 'p'];
+  const historyCsv = (r) => '\ufeff' + HIST_COLS.join(',') + '\n' + (hz(r, 'drought').history || []).map((x) => HIST_COLS.map((c) => x[c] ?? '').join(',')).join('\n') + '\n';
   const taskList = (T) => `<ul class="tasks">${T.slice().sort((a, b) => (b.overdue - a.overdue) || a.due.localeCompare(b.due)).map((x) => `<li class="${x.overdue ? 'late' : ''}"><b>${esc(x.action)}</b><span>${esc(agency(x.lead))} · ${x.overdue ? t('today.overdue') : t('today.due')} <span class="ltr">${esc(x.due.replace('T', ' '))}</span></span></li>`).join('')}</ul>`;
 
-  V.tasks = () => { $('view').innerHTML = tasksCard(); bindGov(); };
+  // صفحة المهام: مرشحات بالمحافظة والخطر والجهة، وعدادات، وتنزيل ما يظهر. المؤشرات العامة (نسبة الالتزام بالموعد) تبقى للكل
+  let taskF = { gov: 'all', hz: 'all', lead: 'all' };
+  const taskCsv = (T) => {
+    const q = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s).replace(/"/g, '""')}"`; };  // منع حقن الصيغ في Excel
+    const cols = ['id', 'gov', 'hazard', 'level', 'action', 'lead', 'opened', 'due', 'status', 'closed'];
+    return '\ufeff' + cols.join(',') + '\n' + T.map((x) => cols.map((c) => q(c === 'lead' ? agency(x.lead) : x[c])).join(',')).join('\n') + '\n';
+  };
+  V.tasks = () => {
+    const T = D.action_tasks || [];
+    const opts = (f) => [...new Map(T.map(f)).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'ar'));
+    const sel = (id, key, list, label) => `<label>${label} <select id="${id}"><option value="all">${t('tasks.all')}</option>${list.map(([v, n]) => `<option value="${esc(v)}" ${taskF[key] === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+    const F = T.filter((x) => (taskF.gov === 'all' || x.gov_id === taskF.gov) && (taskF.hz === 'all' || x.hazard_id === taskF.hz) && (taskF.lead === 'all' || x.lead === taskF.lead));
+    const all = taskF.gov === 'all' && taskF.hz === 'all' && taskF.lead === 'all';
+    const tile = (n, label, cls) => `<li class="${cls || ''}"><b>${n}</b><span>${label}</span></li>`;
+    $('view').innerHTML = `<section class="lead"><h2>${t('tasks.title')}</h2><p>${t('tasks.intro')}</p>
+      <div class="filters">${sel('tf-gov', 'gov', opts((x) => [x.gov_id, x.gov]), t('tasks.f_gov'))}${sel('tf-hz', 'hz', opts((x) => [x.hazard_id, x.hazard]), t('tasks.f_hz'))}${sel('tf-lead', 'lead', opts((x) => [x.lead, agency(x.lead)]), t('tasks.f_lead'))}
+        <button id="tf-dl" ${F.length ? '' : 'disabled'}>${t('tasks.download', { n: F.length })}</button></div>
+      <ul class="tiles">${tile(F.filter((x) => !x.closed).length, t('tasks.k_open'))}${tile(F.filter((x) => !x.closed && x.overdue).length, t('tasks.k_overdue'), 'late')}${tile(F.filter((x) => x.closed).length, t('tasks.k_closed'))}${tile(F.length, t('tasks.k_total'))}</ul></section>
+      ${tasksCard(F, all ? (D.action_kpis || {}) : {})}`;
+    ['gov', 'hz', 'lead'].forEach((k) => $('tf-' + k).addEventListener('change', (e) => { taskF[k] = e.target.value; V.tasks(); $('tf-' + k).focus(); }));
+    $('tf-dl').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([taskCsv(F)], { type: 'text/csv;charset=utf-8' }));
+      a.download = `iq-agews_tasks_${D.generated.slice(0, 10)}.csv`;
+      a.click();
+    });
+    bindGov();
+  };
 
+  // المرجع: بحث فوري في البطاقات والمصطلحات، ومسرد يشرح ما يُساء فهمه (الثقة مقابل التحقق، وسياق فقط، ولا بيانات)
+  const GLOSSARY = ['levels', 'no_data', 'context', 'partial', 'confidence', 'verification', 'recovery', 'committee', 'cap', 'spi'];
   V.reference = () => {
-    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p></section><div class="alert-grid">${REF.map(([id, name]) => `<a class="ref" href="#${id}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')}</div>`;
+    const cards = REF.map(([id, name]) => `<a class="ref" href="#${id}" data-q="${esc(name + ' ' + t('ref.' + id))}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')
+      + `<a class="ref" href="research.html" data-q="${esc(t('ref.research_title') + ' ' + t('ref.research'))}"><h2>${t('ref.research_title')}</h2><p>${t('ref.research')}</p></a>`;
+    const glo = GLOSSARY.map((k) => [t('glo.' + k + '.t'), t('glo.' + k + '.d')]);
+    $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p>
+        <label class="search">${t('ref.search')} <input id="refq" type="search" autocomplete="off"></label></section>
+      <div class="alert-grid" id="refcards">${cards}</div>
+      <section class="card" style="margin-top:18px"><h2>${t('glo.title')}</h2><dl class="glossary" id="refglo">${glo.map(([a, b]) => `<div data-q="${esc(a + ' ' + b)}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+        <p class="muted" id="refnone" hidden>${t('ref.none')}</p></section>`;
+    $('refq').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('#refcards [data-q], #refglo [data-q]').forEach((el) => { const ok = !q || el.dataset.q.toLowerCase().includes(q); el.hidden = !ok; shown += ok; });
+      $('refnone').hidden = shown > 0;
+    });
   };
 
   // ================================================================ التوجيه
