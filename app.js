@@ -285,8 +285,8 @@
     const z = hz(r, k); if (!Object.keys(z).length) return '';
     const acts = z.level ? protoActs(k, z.level) : [], g = gate(r, k, z.level);
     let h = `<div class="haz"><div class="haz-head"><b>${esc(C.hazards[k].name)}</b><span>${zPill(z)}${z.forecast_raised ? `<span class="tag">${t('txt.ui.083')}</span>` : ''}</span></div>`;
-    if (z.no_data) return h + `<p class="muted">${t('txt.ui.085')}${(z.reasons || []).length ? ` ${t('txt.ui.084')} ` + esc(z.reasons.join('؛ ')) : ''}</p></div>`;
-    if (z.context_only) h += `<p>${esc(z.context_reason)}</p>`;
+    if (z.no_data) return h + `<p class="muted">${t('txt.ui.085')}${(z.reasons || []).length ? ` ${t('txt.ui.084')} ` + esc(z.reasons.join('؛ ')) : ''} ${gloLink('no_data', t('glo.meaning'))}</p></div>`;
+    if (z.context_only) h += `<p>${esc(z.context_reason)} ${gloLink('context', t('glo.meaning'))}</p>`;
     if (z.reason) h += `<p><b>${t('txt.ui.084')}</b> ${esc(z.reason)}</p>`;
     if (z.level && 'report_status' in z) h += `<p><b>${t('report.status')}:</b> ${esc(REPORT[z.report_status] || t('report.unspecified'))}${z.capped_by_status ? ` (${t('report.capped')})` : ''}</p>`;
     if (z.pending_approval) h += `<p style="color:var(--warn-ink)">${t('report.pending')}</p>`;
