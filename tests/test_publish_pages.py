@@ -1,4 +1,5 @@
 """نشر الموقع على GitHub Pages: الفحوص قبل الدفع، ودفع عادي إلى gh-pages، وربطه بالتشغيل اليومي. على مستودع محلي مؤقت، بلا شبكة."""
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -53,6 +54,58 @@ class PublishTest(unittest.TestCase):
         # مجلد المشروع لم يُمس: الفرع والملفات والفهرس كما هي
         self.assertEqual(sh(self.repo, "rev-parse", "HEAD"), head)
         self.assertEqual(sh(self.repo, "status", "--porcelain"), "")
+
+    def research(self, generated, body, synthetic=False):
+        """حزمة باحثين صغيرة في الموقع، كما يكتبها research.py."""
+        (self.site / "research").mkdir(exist_ok=True)
+        z = self.site / "research" / "iq-agews-research.zip"
+        z.write_bytes(body)
+        h = hashlib.sha256(body).hexdigest()
+        (self.site / "data.json").write_text(json.dumps({"data": {"generated": generated}, "research": {
+            "generated": generated, "synthetic": synthetic, "status": "draft", "repository": "https://example.invalid/r",
+            "archive": {"file": "research/iq-agews-research.zip", "kind": "zip", "rows": None, "bytes": len(body), "sha256": h},
+            "files": [{"file": "research/a.csv", "kind": "csv", "rows": 1, "bytes": 3, "sha256": "x"}]}}))
+        return h
+
+    def blob(self, path):
+        return subprocess.run(["git", "-C", str(self.remote), "show", f"gh-pages:{path}"], capture_output=True, check=True).stdout
+
+    def test_daily_archive_is_kept_fixed_and_carried_forward(self):
+        h1 = self.research("2026-12-13T06:05", b"day one")
+        P.publish(self.site, self.repo)
+        self.assertEqual(self.blob("archive/2026-12-13/iq-agews-research.zip"), b"day one")
+        m = json.loads(self.blob("archive/2026-12-13/manifest.json"))
+        self.assertEqual(m["archive"]["sha256"], h1)
+        self.assertEqual(m["files"][0]["file"], "a.csv")
+        # تشغيل ثانٍ في اليوم نفسه: اللقطة لا تتغير
+        self.research("2026-12-13T14:00", b"day one, later")
+        P.publish(self.site, self.repo)
+        self.assertEqual(self.blob("archive/2026-12-13/iq-agews-research.zip"), b"day one")
+        # يوم جديد: لقطة جديدة، والقديمة باقية رغم أن البناء المحلي لا يحويها
+        h2 = self.research("2026-12-14T06:05", b"day two")
+        P.publish(self.site, self.repo)
+        self.assertEqual(self.blob("archive/2026-12-13/iq-agews-research.zip"), b"day one")
+        self.assertEqual(self.blob("archive/2026-12-14/iq-agews-research.zip"), b"day two")
+        index = json.loads(self.blob("archive/index.json"))["snapshots"]
+        self.assertEqual([x["date"] for x in index], ["2026-12-14", "2026-12-13"])
+        self.assertEqual(index[0]["sha256"], h2)
+        page = self.blob("archive/index.html").decode()
+        self.assertIn("2026-12-13/iq-agews-research.zip", page)
+        self.assertIn(h1, page)
+
+    def test_synthetic_data_is_never_archived(self):
+        self.research("2026-12-13T06:05", b"fake", synthetic=True)
+        P.publish(self.site, self.repo)
+        self.assertFalse(any(f.startswith("archive/") for f in self.files()))
+
+    def test_a_local_archive_folder_cannot_overwrite_the_published_one(self):
+        self.research("2026-12-13T06:05", b"real")
+        P.publish(self.site, self.repo)
+        (self.site / "archive" / "2026-12-13").mkdir(parents=True)
+        (self.site / "archive" / "2026-12-13" / "iq-agews-research.zip").write_bytes(b"tampered")
+        (self.site / "app.js").write_text("<p>v2</p>")
+        P.publish(self.site, self.repo)
+        self.assertEqual(self.blob("archive/2026-12-13/iq-agews-research.zip"), b"real")
 
     def test_a_removed_page_disappears_from_the_site(self):
         (self.site / "old.html").write_text("x")

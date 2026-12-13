@@ -55,7 +55,7 @@ curl -s https://husseinmishbak.github.io/iq-agews/data.json \
 shasum -a 256 monthly_indicators.csv
 ```
 
-يجب أن تطابق البصمة المنشورة. الملفات تُعاد كتابتها مع كل تشغيل يومي، فاذكر تاريخ التشغيل والبصمة في منهجيتك.
+يجب أن تطابق البصمة المنشورة. الملفات تُعاد كتابتها مع كل تشغيل يومي، لذا تُحفظ لقطة ثابتة من الحزمة لكل يوم في [الأرشيف](https://husseinmishbak.github.io/iq-agews/archive/)، مع بيان بصمات ملفاتها. استشهد برابط لقطة اليوم الذي حلّلته وبصمتها، ولا تتغير اللقطة بعد نشرها.
 
 ## 4. إعادة الإنتاج على جهازك
 
@@ -141,7 +141,7 @@ Read the value directly with the `curl` command in the Arabic section above.
 
 ## 3. Check downloaded files
 
-Every file on the research page has a SHA-256 fingerprint. After downloading, run `shasum -a 256 <file>`; the result must match the published one. Files are rewritten on every daily run, so cite the run date and fingerprint in your methods.
+Every file on the research page has a SHA-256 fingerprint. After downloading, run `shasum -a 256 <file>`; the result must match the published one. Files are rewritten on every daily run, so a fixed snapshot of the package is kept for each day in the [archive](https://husseinmishbak.github.io/iq-agews/archive/), with a manifest of its file fingerprints. Cite the link and fingerprint of the snapshot you analysed; a snapshot never changes after publication.
 
 ## 4. Reproduce on your machine
 
