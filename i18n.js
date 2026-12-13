@@ -20,7 +20,10 @@ window.AGEWS_I18N = function (A) {
     for (const [sep, out] of [['؛ ', '; '], ['، ', ', ']]) if (s.includes(sep)) return s.split(sep).map(look).join(out);
     return s;
   };
-  const tx = LANG === 'ar' ? (s) => s : (s) => (typeof s === 'string' ? (memo[s] ??= look(s)) : s);
+  // العربية تُعرض بلا تشكيل إلا للضرورة (قرار المستخدم 2026-12-13): نصوص الواجهة كُتبت بلا حركات، ونصوص البيانات
+  // من ملفات الإعداد تُجرَّد من الحركات عند العرض فقط. القيم الأصلية تبقى كما هي للمقارنة وللتقارير.
+  const bare = (s) => (typeof s === 'string' ? s.replace(/[ً-ْ]/g, '') : s);
+  const tx = LANG === 'ar' ? bare : (s) => (typeof s === 'string' ? (memo[s] ??= look(s)) : s);
   document.documentElement.lang = LANG;
   document.documentElement.dir = D._dir || 'rtl';
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
