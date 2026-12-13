@@ -1,0 +1,509 @@
+{
+ "_note": "تحقق مستقل للصقيع والغبار. يُولَّد بـ verify_frost_dust.py. لا يغيّر عتبة ولا قاعدة. المحطات عامة من NOAA لا من هيئة الأنواء، ومرجع الغبار تقريبي (الرؤية).",
+ "generated": "2026-12-13",
+ "frost": {
+  "split": "2025-06-30",
+  "reference": "مطارات GHCNh بعد split",
+  "stations": 5,
+  "bias_months": {
+   "baghdad": {
+    "1": 2.9,
+    "2": 2.26,
+    "3": 2.77,
+    "4": 3.3,
+    "5": 4.56,
+    "6": 5.06,
+    "7": 5.67,
+    "8": 5.53,
+    "9": 6.01,
+    "10": 4.77,
+    "11": 4.06,
+    "12": 2.63
+   },
+   "basra": {
+    "1": 4.11,
+    "2": 3.56,
+    "3": 3.55,
+    "4": 3.83,
+    "5": 5.1,
+    "6": 5.82,
+    "7": 6.08,
+    "8": 5.46,
+    "9": 5.3,
+    "10": 4.52,
+    "11": 4.04,
+    "12": 3.53
+   },
+   "erbil": {
+    "1": 1.81,
+    "2": 1.8,
+    "3": 2.07,
+    "4": 2.5,
+    "5": 3.31,
+    "6": 3.54,
+    "7": 3.9,
+    "8": 3.73,
+    "9": 4.13,
+    "10": 3.46,
+    "11": 2.61,
+    "12": 1.82
+   },
+   "najaf": {
+    "1": 1.11,
+    "2": 0.47,
+    "3": 1.02,
+    "4": 1.07,
+    "5": 1.46,
+    "6": 1.26,
+    "7": 1.24,
+    "8": 1.27,
+    "9": 1.86,
+    "10": 1.51,
+    "11": 1.58,
+    "12": 0.79
+   },
+   "sulaymaniyah": {
+    "1": -1.13,
+    "2": -0.71,
+    "3": 0.59,
+    "4": 1.24,
+    "5": 1.15,
+    "6": 1.28,
+    "7": 1.44,
+    "8": 2.51,
+    "9": 2.59,
+    "10": 1.44,
+    "11": 0.44,
+    "12": -1.24
+   }
+  },
+  "raw": {
+   "1-7": {
+    "frost_day": {
+     "n": 4402,
+     "hits": 90,
+     "misses": 51,
+     "false_alarms": 20,
+     "pod": 0.64,
+     "far": 0.18,
+     "pod_ci": [
+      0.5,
+      0.8
+     ],
+     "far_ci": [
+      0.0,
+      0.3
+     ]
+    },
+    "spring_frost": {
+     "1": {
+      "n": 40,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     },
+     "2": {
+      "n": 40,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     }
+    }
+   },
+   "8-14": {
+    "frost_day": {
+     "n": 4333,
+     "hits": 76,
+     "misses": 71,
+     "false_alarms": 45,
+     "pod": 0.52,
+     "far": 0.37,
+     "pod_ci": [
+      0.21,
+      0.66
+     ],
+     "far_ci": [
+      0.29,
+      0.75
+     ]
+    },
+    "spring_frost": {
+     "1": {
+      "n": 42,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     },
+     "2": {
+      "n": 42,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     }
+    }
+   }
+  },
+  "corrected": {
+   "1-7": {
+    "frost_day": {
+     "n": 4402,
+     "hits": 106,
+     "misses": 35,
+     "false_alarms": 31,
+     "pod": 0.75,
+     "far": 0.23,
+     "pod_ci": [
+      0.67,
+      1.0
+     ],
+     "far_ci": [
+      0.0,
+      0.29
+     ]
+    },
+    "spring_frost": {
+     "1": {
+      "n": 40,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     },
+     "2": {
+      "n": 40,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     }
+    }
+   },
+   "8-14": {
+    "frost_day": {
+     "n": 4333,
+     "hits": 83,
+     "misses": 64,
+     "false_alarms": 57,
+     "pod": 0.56,
+     "far": 0.41,
+     "pod_ci": [
+      0.33,
+      0.78
+     ],
+     "far_ci": [
+      0.32,
+      0.6
+     ]
+    },
+    "spring_frost": {
+     "1": {
+      "n": 42,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     },
+     "2": {
+      "n": 42,
+      "hits": 0,
+      "misses": 0,
+      "false_alarms": 0,
+      "pod": null,
+      "far": null,
+      "pod_ci": null,
+      "far_ci": null
+     }
+    }
+   }
+  }
+ },
+ "dust": {
+  "rule": [
+   {
+    "level": 1,
+    "percentile": "p90",
+    "ratio": 1.4
+   },
+   {
+    "level": 2,
+    "percentile": "p98",
+    "ratio": 1.3
+   },
+   {
+    "level": 3,
+    "percentile": "p995",
+    "ratio": 1.15
+   }
+  ],
+  "reference": {
+   "codes": [
+    "06",
+    "07",
+    "08",
+    "09",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35"
+   ],
+   "severe_codes": [
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35"
+   ],
+   "vis_km": 5.0,
+   "severe_km": 1.0,
+   "min_hours": 16
+  },
+  "by_governorate": {
+   "erbil": {
+    "days": 1467,
+    "dust_days": 82,
+    "severe_days": 1,
+    "L1_vs_dust": {
+     "n": 1467,
+     "hits": 17,
+     "misses": 65,
+     "false_alarms": 35,
+     "pod": 0.21,
+     "far": 0.67,
+     "pod_ci": [
+      0.08,
+      0.34
+     ],
+     "far_ci": [
+      0.51,
+      0.84
+     ]
+    }
+   },
+   "sulaymaniyah": {
+    "days": 1287,
+    "dust_days": 53,
+    "severe_days": 4,
+    "L1_vs_dust": {
+     "n": 1287,
+     "hits": 21,
+     "misses": 32,
+     "false_alarms": 42,
+     "pod": 0.4,
+     "far": 0.67,
+     "pod_ci": [
+      0.21,
+      0.57
+     ],
+     "far_ci": [
+      0.47,
+      0.85
+     ]
+    }
+   },
+   "baghdad": {
+    "days": 1553,
+    "dust_days": 204,
+    "severe_days": 31,
+    "L1_vs_dust": {
+     "n": 1553,
+     "hits": 14,
+     "misses": 190,
+     "false_alarms": 35,
+     "pod": 0.07,
+     "far": 0.71,
+     "pod_ci": [
+      0.02,
+      0.12
+     ],
+     "far_ci": [
+      0.54,
+      0.87
+     ]
+    }
+   },
+   "najaf": {
+    "days": 1269,
+    "dust_days": 322,
+    "severe_days": 28,
+    "L1_vs_dust": {
+     "n": 1269,
+     "hits": 13,
+     "misses": 309,
+     "false_alarms": 19,
+     "pod": 0.04,
+     "far": 0.59,
+     "pod_ci": [
+      0.02,
+      0.06
+     ],
+     "far_ci": [
+      0.28,
+      0.81
+     ]
+    }
+   },
+   "basra": {
+    "days": 1520,
+    "dust_days": 151,
+    "severe_days": 27,
+    "L1_vs_dust": {
+     "n": 1520,
+     "hits": 12,
+     "misses": 139,
+     "false_alarms": 30,
+     "pod": 0.08,
+     "far": 0.71,
+     "pod_ci": [
+      0.03,
+      0.13
+     ],
+     "far_ci": [
+      0.55,
+      0.85
+     ]
+    }
+   }
+  },
+  "days": 7096,
+  "dust_days": 812,
+  "severe_days": 91,
+  "vs_dust": {
+   "L1": {
+    "n": 7096,
+    "hits": 77,
+    "misses": 735,
+    "false_alarms": 161,
+    "pod": 0.09,
+    "far": 0.68,
+    "pod_ci": [
+     0.06,
+     0.13
+    ],
+    "far_ci": [
+     0.55,
+     0.79
+    ]
+   },
+   "L2": {
+    "n": 7096,
+    "hits": 13,
+    "misses": 799,
+    "false_alarms": 15,
+    "pod": 0.02,
+    "far": 0.54,
+    "pod_ci": [
+     0.01,
+     0.03
+    ],
+    "far_ci": [
+     0.28,
+     0.81
+    ]
+   },
+   "L3": {
+    "n": 7096,
+    "hits": 8,
+    "misses": 804,
+    "false_alarms": 6,
+    "pod": 0.01,
+    "far": 0.43,
+    "pod_ci": [
+     0.0,
+     0.02
+    ],
+    "far_ci": [
+     0.14,
+     0.8
+    ]
+   }
+  },
+  "auc_ratio_p90": 0.668,
+  "L1_within_1_day": {
+   "hits": 116,
+   "events": 812,
+   "pod": 0.14
+  },
+  "matched_frequency": {
+   "threshold_ratio": 0.94,
+   "pod": 0.24
+  },
+  "vs_severe": {
+   "L1": {
+    "n": 7096,
+    "hits": 19,
+    "misses": 72,
+    "false_alarms": 219,
+    "pod": 0.21,
+    "far": 0.92,
+    "pod_ci": [
+     0.11,
+     0.3
+    ],
+    "far_ci": [
+     0.86,
+     0.97
+    ]
+   },
+   "L2": {
+    "n": 7096,
+    "hits": 4,
+    "misses": 87,
+    "false_alarms": 24,
+    "pod": 0.04,
+    "far": 0.86,
+    "pod_ci": [
+     0.0,
+     0.08
+    ],
+    "far_ci": [
+     0.7,
+     1.0
+    ]
+   },
+   "L3": {
+    "n": 7096,
+    "hits": 3,
+    "misses": 88,
+    "false_alarms": 11,
+    "pod": 0.03,
+    "far": 0.79,
+    "pod_ci": [
+     0.0,
+     0.07
+    ],
+    "far_ci": [
+     0.5,
+     1.0
+    ]
+   }
+  }
+ }
+}

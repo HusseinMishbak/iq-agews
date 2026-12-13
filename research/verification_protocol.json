@@ -1,0 +1,16 @@
+{
+ "_note": "أهداف الأداء تضعها الجهة المختصة قبل رؤية النتائج، لا المبرمج. القيم null حتى يصل قرار مكتوب. الهدف يُحكم به على توقعات صدرت بعد set_on فقط. الحكم بطرف فاصل الثقة 95%: أدنى POD لا يقل عن pod_min، وأعلى FAR لا يزيد على far_max.",
+ "version": 1,
+ "fixed_on": "2026-12-12",
+ "design": {
+  "issues": "تشغيل 00Z كل 3 أيام من 2024-03-14، بلا اختيار لاحق",
+  "windows": ["1-7", "8-14"],
+  "event": "بلوغ المستوى فأعلى في النافذة بالقواعد التشغيلية نفسها",
+  "interval": "95% بإعادة معاينة كتل من 30 يوماً، 1000 مرة",
+  "min_events": 10
+ },
+ "targets": {
+  "heat": {"level": 2, "window": "1-7", "pod_min": null, "far_max": null, "owner": "وزارة الزراعة مع هيئة الأنواء الجوية", "set_by": null, "set_on": null, "reference": null},
+  "spring_frost": {"level": 1, "window": "1-7", "pod_min": null, "far_max": null, "owner": "وزارة الزراعة مع هيئة الأنواء الجوية", "set_by": null, "set_on": null, "reference": null}
+ }
+}

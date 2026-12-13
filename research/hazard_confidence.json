@@ -1,0 +1,15 @@
+{
+ "_note": "درجة التحقق من كل خطر، تُعرض بجانبه في اللوحة والنشرة. وصف لما قيس فعلاً، لا اعتماد ولا عتبة. تُحدَّث يدوياً بعد كل تقرير تحقق، مع رابط الدليل.",
+ "grades": ["partial", "moderate", "weak", "context", "reports", "untested"],
+ "hazards": {
+  "drought": {"grade": "partial", "note": "قورن بقائمة جفاف منشورة وبالغلة الوطنية؛ ارتباطه بغلة القمح ضعيف، والعتبات غير معتمدة.", "evidence": "docs/reports/2026-12-12-phase-b-verification.md"},
+  "heat": {"grade": "moderate", "note": "على محطات NOAA للأيام 1–7: يكشف نحو 45% من أيام الحر، وربع إنذاراته إلى ثلثها كاذبة.", "evidence": "docs/reports/2026-12-12-phase-b-verification.md"},
+  "frost": {"grade": "moderate", "note": "على خمسة مطارات للأيام 1–7: يكشف 64% من أيام الصقيع، و18% من إنذاراته كاذبة.", "evidence": "docs/reports/2026-12-13-frost-dust-skill.md"},
+  "livestock_heat": {"grade": "untested", "note": "مشتق من توقع الحرارة والرطوبة، ولم يُقارن بأثر فعلي على الماشية.", "evidence": null},
+  "dust": {"grade": "weak", "note": "يكشف 9% فقط من أيام الغبار المرصودة في المطارات؛ مؤشر سياق لا إنذار موثوق.", "evidence": "docs/reports/2026-12-13-frost-dust-skill.md"},
+  "flood": {"grade": "context", "note": "تصريف GloFAS لا يمثّل السدود، ولا سجل فيضانات كافياً لقياس المهارة.", "evidence": "docs/reports/2026-12-13-frost-dust-skill.md"},
+  "salinity": {"grade": "reports", "note": "يعتمد على بلاغات الجهات وقياساتها، لا على تقدير نموذجي.", "evidence": null},
+  "pests": {"grade": "reports", "note": "يعتمد على بلاغات الجهات وقياساتها، لا على تقدير نموذجي.", "evidence": null},
+  "animal_disease": {"grade": "reports", "note": "يعتمد على بلاغات الجهات وقياساتها، لا على تقدير نموذجي.", "evidence": null}
+ }
+}

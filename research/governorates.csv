@@ -1,0 +1,19 @@
+﻿gov_id,name,name_en,zone,lat,lon,archive_source,soil_moisture_source
+ninawa,نينوى,Nineveh,north_rainfed,36.34,43.13,archive_era5land,centre
+duhok,دهوك,Duhok,north_rainfed,36.87,42.99,archive_era5land,centre
+erbil,أربيل,Erbil,north_rainfed,36.19,44.01,archive_era5land,centre
+sulaymaniyah,السليمانية,Sulaymaniyah,north_rainfed,35.56,45.44,archive_era5land,centre
+kirkuk,كركوك,Kirkuk,north_rainfed,35.47,44.39,archive_era5land,centre
+salahaddin,صلاح الدين,Salah al-Din,central,34.61,43.68,archive_era5land,centre
+diyala,ديالى,Diyala,central,33.75,44.64,archive_era5land,centre
+anbar,الأنبار,Anbar,central,33.42,43.3,archive_era5land,centre
+baghdad,بغداد,Baghdad,central,33.31,44.37,archive_era5land,centre
+babil,بابل,Babil,central,32.48,44.43,archive_era5land,centre
+karbala,كربلاء,Karbala,central,32.62,44.02,archive_era5land,centre
+wasit,واسط,Wasit,central,32.51,45.82,archive_era5land,centre
+najaf,النجف,Najaf,south,32.0,44.33,archive_era5land,centre
+qadisiyah,القادسية,Al-Qadisiyah,south,31.99,44.92,archive_era5land,centre
+muthanna,المثنى,Muthanna,south,31.31,45.28,archive_era5land,centre
+dhiqar,ذي قار,Dhi Qar,south,31.05,46.26,archive_era5land,centre
+maysan,ميسان,Maysan,south,31.84,47.14,archive_era5land,centre
+basra,البصرة,Basra,south,30.51,47.81,archive_era5land,centre
