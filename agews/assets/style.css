@@ -189,3 +189,9 @@ details.tech { margin: 6px 0 10px; } details.tech > summary { cursor: pointer; f
 .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 24px; margin: 0; }
 .glossary dt { font-weight: 700; } .glossary dd { margin: 2px 0 0; color: var(--muted); }
 .glossary [hidden], .alert-grid [hidden] { display: none; }
+/* زر صوت فيلم الواجهة: فوق الإطار في الزاوية العليا، بعيداً عن شريط أدوات المشغّل */
+.hero-sound { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 22px; background: rgba(8, 27, 42, .72); color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+.hero-sound:hover { background: rgba(8, 27, 42, .9); }
+.hero-sound:focus-visible { outline: 3px solid #ffd54f; outline-offset: 2px; }
+.hero-sound[aria-pressed="true"] { background: rgba(17, 106, 171, .85); }
+@media (max-width: 640px) { .hero-sound { top: 8px; inset-inline-start: 8px; padding: 0 12px; font-size: 14px; } }

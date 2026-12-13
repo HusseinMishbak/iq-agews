@@ -1,4 +1,5 @@
 """بناء مخرجات المنظومة: لوحة HTML، ونشرة قابلة للطباعة، وتنبيهات CAP 1.2."""
+import hashlib
 import json
 import re
 import shutil
@@ -238,6 +239,9 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=froze
                "confidence": json.loads(conf_p.read_text("utf-8"))["hazards"] if (conf_p := reg_p.parent / "hazard_confidence.json").exists() else {},
                # ملفات الترجمة المركزية؛ لغة ناقصة (_complete=false) تبقى غير مفعّلة في الواجهة
                "i18n": {f.stem: json.loads(f.read_text("utf-8")) for f in sorted((ASSETS / "i18n").glob("*.json"))}}
+    # بصمة فيلم الواجهة: تدخل رابطه (?v=) فيجلب المتصفح النسخة الجديدة متى تغيّر الملف
+    film = ASSETS / "media" / "hero-film.mp4"
+    payload["media_v"] = hashlib.sha256(film.read_bytes()).hexdigest()[:12] if film.exists() else ""
     src_p = reg_p.parent / "source_registry.json"
     payload["research"] = research.build(out, data, reg_full, json.loads(src_p.read_text("utf-8")), cfg)
     payload["data"] = {**data, "results": [{k: v for k, v in r.items() if k != "monthly_series"} for r in data["results"]]}

@@ -872,6 +872,30 @@
   // ================================================================ اليوم
   const SECTORS = { crops: t('txt.bulletin.010'), livestock: t('txt.bulletin.011'), irrigation_water: t('txt.bulletin.012'), soil_land: t('txt.bulletin.013'), rangeland: t('txt.bulletin.014') };
   let sector = 'all', todayLayer = 'overall';
+  // فيلم الواجهة: يبدأ تلقائياً بلا صوت (سياسة المتصفحات)، والموسيقى مدمجة في الملف نفسه وتُسمع بزر الصوت.
+  // لا تشغيل تلقائي مع "توفير البيانات" أو الاتصال 2G أو "تقليل الحركة". ‎?v=‎ بصمة الملف من البناء حتى لا تُعرض نسخة مخزنة قديمة.
+  const MEDIA_V = A.media_v || '';
+  const NET = navigator.connection || {};
+  const heroAuto = !NET.saveData && !/2g$/.test(NET.effectiveType || '') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let heroMuted = true;
+  const SPEAKER = (on) => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/>${on
+    ? '<path d="M16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>'
+    : '<path d="M16 9.4 17.4 8l2.1 2.1L21.6 8 23 9.4 20.9 11.5 23 13.6 21.6 15l-2.1-2.1-2.1 2.1L16 13.6l2.1-2.1z"/>'}</svg>`;
+  function bindHero() {
+    const vid = $('agews-hero-video'), btn = $('hero-sound');
+    if (!vid || !btn) return;
+    const sync = () => {
+      btn.setAttribute('aria-pressed', String(!vid.muted));
+      btn.innerHTML = `${SPEAKER(!vid.muted)}<span>${t(vid.muted ? 'film.unmute' : 'film.mute')}</span>`;
+    };
+    const start = () => vid.play().catch(() => { if (!vid.muted) { vid.muted = true; vid.play().catch(() => {}); } });
+    btn.addEventListener('click', () => { vid.muted = !vid.muted; heroMuted = vid.muted; if (vid.paused) start(); sync(); });
+    vid.addEventListener('volumechange', () => { heroMuted = vid.muted; sync(); });
+    vid.muted = heroMuted;   // يبقى اختيار الزائر بعد إعادة رسم الصفحة
+    sync();
+    if (heroAuto) start();
+  }
+
   V.today = () => {
     const inSector = (a) => sector === 'all' || (C.hazards[a.k].agricultural_domain || []).includes(sector);
     const list = activeAlerts.filter(inSector), act = list.filter((a) => a.z.level >= 2), watch = list.filter((a) => a.z.level === 1);
@@ -894,10 +918,12 @@
       <p class="muted">${t('today.fresh', { when: `<b class="ltr">${esc(D.generated.replace('T', ' '))}</b>`, month: `<b class="ltr">${esc(dm || '—')}</b>` })} ${t('today.manual')}</p>
       <section class="hero-banner" aria-label="${t('film.title')}"><h2 class="sect">${t('film.title')}</h2>
         <div class="hero-banner-frame">
-          <video id="agews-hero-video" muted loop playsinline controls preload="none" poster="media/hero-film.jpg" src="media/hero-film.mp4" aria-label="${t('film.label')}"></video>
-        </div><p class="muted">${t('film.note')}</p>
+          <video id="agews-hero-video" muted loop playsinline controls ${heroAuto ? 'autoplay preload="auto"' : 'preload="none"'} poster="media/hero-film.jpg?v=${MEDIA_V}" src="media/hero-film.mp4?v=${MEDIA_V}" aria-label="${t('film.label')}"></video>
+          <button type="button" id="hero-sound" class="hero-sound" aria-pressed="false"></button>
+        </div><p class="muted">${t(heroAuto ? 'film.note' : 'film.note_saver')}</p>
       </section>
       `;
+    bindHero();
     $('sector').addEventListener('change', (e) => { sector = e.target.value; render(); $('sector').focus(); });
     $('tlayer').addEventListener('change', (e) => { todayLayer = e.target.value; render(); $('tlayer').focus(); });
     bindOpen();

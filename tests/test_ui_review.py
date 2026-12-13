@@ -19,12 +19,22 @@ def today_view():
 
 
 class TodayFirst(unittest.TestCase):
-    def test_film_does_not_play_or_load_by_itself(self):
+    def test_film_autoplays_muted_with_a_sound_button(self):
         video = re.search(r"<video [^>]*>", APP)[0]
-        self.assertNotIn("autoplay", video)
-        self.assertIn('preload="none"', video)
-        self.assertIn("controls", video)
-        self.assertNotIn(".play()", APP)
+        for attr in ("muted", "playsinline", "controls", "loop"):
+            self.assertIn(attr, video)
+        # التشغيل التلقائي مشروط: لا مع توفير البيانات أو 2G أو تقليل الحركة
+        self.assertIn("heroAuto ? 'autoplay", video)
+        for cond in ("saveData", "2g", "prefers-reduced-motion"):
+            self.assertIn(cond, APP)
+        self.assertIn("let heroMuted = true", APP)
+        self.assertIn('id="hero-sound"', APP)
+        self.assertIn('aria-pressed', APP)
+
+    def test_film_url_carries_the_file_fingerprint(self):
+        video = re.search(r"<video [^>]*>", APP)[0]
+        self.assertIn("hero-film.mp4?v=${MEDIA_V}", video)
+        self.assertIn('payload["media_v"]', (ROOT / "agews" / "report.py").read_text("utf-8"))
 
     def test_status_comes_before_the_film(self):
         v = today_view()
