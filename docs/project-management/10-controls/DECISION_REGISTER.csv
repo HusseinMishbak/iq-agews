@@ -1,16 +1,16 @@
-Decision ID,Decision topic,Decision owner,Status,Impact if unresolved,Required evidence / next action
-D-001,Appointment of project sponsor,Competent sponsoring authority,TBD / not evidenced,No strategic mandate or investment authority,Written sponsor appointment and terms of reference
-D-002,Designation of national operating authority,Competent national authority,TBD / not evidenced,No accountable owner for national operation,Formal designation and delegation instrument
-D-003,Appointment of Project Manager and PMO Lead,Project Sponsor / Project Owner,TBD,No accountable integrated delivery control,Approved role appointment and authority limits
-D-004,Approval of Project Charter and objectives,Sponsor,TBD,No authorized project mandate or success criteria,Signed charter and approval date
-D-005,Approval of scope and WBS baseline,Sponsor / Project Owner,TBD,Scope changes and completion cannot be controlled,Approved scope baseline and acceptance criteria
-D-006,Approval of schedule and resource baseline,Sponsor / Project Manager,TBD,No reliable schedule performance or capacity forecast,Integrated resource-loaded schedule
-D-007,Approval of budget and funding source,Authorized budget holder / Sponsor,TBD,No funding basis or affordability evidence,Cost baseline, funding agreement and financial authority
-D-008,Approval of institutional data-sharing agreements,Each data-owning institution,TBD,Key institutional observations remain unavailable,Source-specific agreements and access controls
-D-009,Approval of scientific panel and validation protocol,Competent scientific authority,TBD,Threshold validity and trial metrics lack formal acceptance,Panel terms of reference and locked hazard protocols
-D-010,Approval of shadow-trial criteria and field roles,Partner agencies / trial governance body,TBD,Trial evidence may not be valid or representative,Prospective criteria, named observers, site list and signed trial plan
-D-011,Approval of warning activation/cancellation protocol,Authorized warning authority,TBD,No authority to issue operational warnings,Formal signed protocol and nominated committee
-D-012,Approval of institutional hosting, backup and DR design,Operating Authority / Sponsor,TBD,Current local setup unsuitable as national service,Approved architecture, budget and successful restore evidence
-D-013,Approval of independent security assessment,Operating Authority / Sponsor,TBD,Security readiness not independently assured,Independent auditor engagement and closure of critical findings
-D-014,Approval of public communication and CAP channel,Warning authority / Communications authority,TBD,Risk of public misunderstanding or unauthorized distribution,Approved communications protocol and channel ownership
-D-015,Approval of benefits owners, baseline and targets,Sponsor and benefit-owning institutions,TBD,Project value cannot be measured or attributed,Approved benefits register and measurement protocol
+"Decision ID","Decision topic","Decision owner","Status","Impact if unresolved","Required evidence / next action"
+"D-001","Appointment of project sponsor","Competent sponsoring authority","TBD / not evidenced","No strategic mandate or investment authority","Written sponsor appointment and terms of reference"
+"D-002","Designation of national operating authority","Competent national authority","TBD / not evidenced","No accountable owner for national operation","Formal designation and delegation instrument"
+"D-003","Appointment of Project Manager and PMO Lead","Project Sponsor / Project Owner","TBD","No accountable integrated delivery control","Approved role appointment and authority limits"
+"D-004","Approval of Project Charter and objectives","Sponsor","TBD","No authorized project mandate or success criteria","Signed charter and approval date"
+"D-005","Approval of scope and WBS baseline","Sponsor / Project Owner","TBD","Scope changes and completion cannot be controlled","Approved scope baseline and acceptance criteria"
+"D-006","Approval of schedule and resource baseline","Sponsor / Project Manager","TBD","No reliable schedule performance or capacity forecast","Integrated resource-loaded schedule"
+"D-007","Approval of budget and funding source","Authorized budget holder / Sponsor","TBD","No funding basis or affordability evidence","Cost baseline; funding agreement and financial authority"
+"D-008","Approval of institutional data-sharing agreements","Each data-owning institution","TBD","Key institutional observations remain unavailable","Source-specific agreements and access controls"
+"D-009","Approval of scientific panel and validation protocol","Competent scientific authority","TBD","Threshold validity and trial metrics lack formal acceptance","Panel terms of reference and locked hazard protocols"
+"D-010","Approval of shadow-trial criteria and field roles","Partner agencies / trial governance body","TBD","Trial evidence may not be valid or representative","Prospective criteria; named observers; site list and signed trial plan"
+"D-011","Approval of warning activation/cancellation protocol","Authorized warning authority","TBD","No authority to issue operational warnings","Formal signed protocol and nominated committee"
+"D-012","Approval of institutional hosting; backup and DR design","Operating Authority / Sponsor","TBD","Current local setup unsuitable as national service","Approved architecture; budget and successful restore evidence"
+"D-013","Approval of independent security assessment","Operating Authority / Sponsor","TBD","Security readiness not independently assured","Independent auditor engagement and closure of critical findings"
+"D-014","Approval of public communication and CAP channel","Warning authority / Communications authority","TBD","Risk of public misunderstanding or unauthorized distribution","Approved communications protocol and channel ownership"
+"D-015","Approval of benefits owners; baseline and targets","Sponsor and benefit-owning institutions","TBD","Project value cannot be measured or attributed","Approved benefits register and measurement protocol"
