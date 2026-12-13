@@ -1007,7 +1007,8 @@
   const GLOSSARY = ['levels', 'no_data', 'context', 'partial', 'confidence', 'verification', 'recovery', 'committee', 'cap', 'spi'];
   V.reference = () => {
     const cards = REF.map(([id, name]) => `<a class="ref" href="#${id}" data-q="${esc(name + ' ' + t('ref.' + id))}"><h2>${name}</h2><p>${t('ref.' + id)}</p></a>`).join('')
-      + `<a class="ref" href="research.html" data-q="${esc(t('ref.research_title') + ' ' + t('ref.research'))}"><h2>${t('ref.research_title')}</h2><p>${t('ref.research')}</p></a>`;
+      + `<a class="ref" href="research.html" data-q="${esc(t('ref.research_title') + ' ' + t('ref.research'))}"><h2>${t('ref.research_title')}</h2><p>${t('ref.research')}</p></a>`
+      + `<a class="ref" href="services.html" data-q="${esc(t('ref.services_title') + ' ' + t('ref.services'))}"><h2>${t('ref.services_title')}</h2><p>${t('ref.services')}</p></a>`;
     const glo = GLOSSARY.map((k) => [t('glo.' + k + '.t'), t('glo.' + k + '.d')]);
     $('view').innerHTML = `<section class="lead"><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p>
         <label class="search">${t('ref.search')} <input id="refq" type="search" autocomplete="off"></label></section>

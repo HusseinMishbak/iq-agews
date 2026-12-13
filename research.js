@@ -16,7 +16,7 @@
   document.title = `IQ-AgEWS – ${t('res.title')}`;
 
   const date = R.generated.replace('T', ' '), c = R.citation;
-  let h = `<p><a href="index.html">${t('res.back')}</a></p><h1>${t('res.title')}</h1><p>${t('res.intro')}</p>
+  let h = `<p><a href="index.html">${t('res.back')}</a> · <a href="services.html${LANG === 'ar' ? '' : '?lang=en'}">${t('svc.title')}</a></p><h1>${t('res.title')}</h1><p>${t('res.intro')}</p>
     <p class="muted">${t('res.built', { d: ltr(date) })}</p>
     <p class="warn">${R.synthetic ? t('res.synthetic') : R.data_licence ? t('res.licensed', { p: ltr(R.data_licence) }) : t('res.draft', { p: ltr(R.data_licence_proposed) })}</p>
     ${t('page.unofficial') ? `<p class="muted">${t('page.unofficial')}</p>` : ''}
