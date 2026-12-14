@@ -247,6 +247,8 @@ python3 connectors.py fetch
 
 الملف `config/protocols.json` يحدد لكل خطر ومستوى ما يجب فعله. البروتوكولات الحالية مسودة للنقاش مع الوزارات، وليست معتمدة.
 
+**التغطية ليست قدرة:** [docs/COVERAGE_VS_CAPACITY.md](docs/COVERAGE_VS_CAPACITY.md) يربط كل ما تغطيه المنظومة بما يُقاس فعلاً من قدرتها.
+
 **توثيق النماذج والتراخيص:** [بطاقات نماذج المخاطر](docs/MODEL_CARDS.md) و[سجل تراخيص المصادر](docs/LICENCE_REGISTER.md)، يولّدهما `python3 model_cards.py` من الإعداد نفسه، ويفشل الاختبار إن صارتا قديمتين.
 
 **للقراءة:** [دليل تشغيل البروتوكولات](docs/PROTOCOLS_GUIDE.md) ([English](docs/PROTOCOLS_GUIDE.en.md)) وصفحة `protocols.html` في اللوحة يعرضان الملف نفسه لكل خطر ومستوى. يولّد الدليلَ الأمرُ `python3 protocols_guide.py`، وبعد أي تعديل في `protocols.json` يُعاد التوليد، وإلا فشل الاختبار.
