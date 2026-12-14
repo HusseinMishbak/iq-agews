@@ -58,6 +58,15 @@
     <span>${t('txt.ui.009')} <b>${active.length}</b></span>
     <span><a href="bulletin.html">${t('txt.ui.010')}</a></span>`;
   if (D.sandbox) { const b = $('banner'); b.classList.add('demo'); b.textContent = t('page.sandbox'); }
+  // حداثة التشغيل: إن مضى على آخر تشغيل أكثر من 36 ساعة بساعة جهاز القارئ، يظهر تنبيه أعلى الصفحة،
+  // فلا تُقرأ مستويات قديمة على أنها حالية. التشغيل اليومي يتم 06:00، فـ36 ساعة تعني تخلّف تشغيل واحد على الأقل.
+  const runAgeH = (g, now) => { const t0 = Date.parse(g); return Number.isFinite(t0) ? (now - t0) / 36e5 : null; };
+  const ageH = runAgeH(D.generated, Date.now());
+  if (!D.sandbox && ageH != null && ageH > 36) {
+    const b = $('banner'); b.classList.add('demo', 'stale-run');
+    const ago = ageH >= 48 ? `${Math.floor(ageH / 24)} ${t('txt.ui.002')}` : `${Math.floor(ageH)} ${t('txt.ui.003')}`;
+    b.textContent = [b.textContent, t('page.stale_run', { ago, when: D.generated.replace('T', ' ') })].filter(Boolean).join(' ');
+  }
   if (D.demo) {
     const b = $('banner'); b.classList.add('demo');
     b.textContent = t('txt.ui.011');

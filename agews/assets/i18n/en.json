@@ -557,6 +557,7 @@
  "txt.bulletin.052": "Approving the \"Warning\" level or above needs confirmation by the activation committee within the time set in the protocol.",
  "txt.bulletin.053": "The protocols are a draft for discussion with the ministries and are not approved.",
  "page.sandbox": "Test environment: every number here is synthetic and the date is assumed. It does not describe any governorate.",
+ "page.stale_run": "Warning: the system last ran {ago} ago ({when}). The levels shown may not reflect the current situation; do not rely on them until the cause of the stopped update is checked.",
  "sep.list": ", ",
  "sep.item": "; ",
  "sep.to": "→",
