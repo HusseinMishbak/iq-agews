@@ -9,7 +9,8 @@
 - ASIS وWaPOR وCHIRPS (وIMERG إن حُفظ رمز Earthdata) تُحدَّث كل 7 أيام. فشلهما لا يوقف اللوحة.
 - اللوحة تُكتب في آخر خطوة، فيبقى البناء السابق إن فشل ما قبلها.
 - نجاح التشغيل لا يعني بيانات جديدة: يُذكر عدد المدخلات التي استُخدمت من المخزن بعد فشل جلبها.
-- سجل التوقعات والإنذارات والمهام وسجل تجربة الظل (data/pilot/) يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً).
+- سجل التوقعات والإنذارات والمهام وسجل تجربة الظل (data/pilot/) يُنسخ يومياً إلى ~/IQ-AgEWS-backup (آخر 30 يوماً)،
+  وإلى نسخة ثانية في AGEWS_BACKUP_MIRROR إن حُددت (مجلد متزامن أو قرص خارجي).
 - النشرة البريدية تُرسل إن كان enabled: true في ~/.iq-agews-mail.json (send_bulletin.py). فشلها يُذكر ولا يُفشل التشغيل.
 - الموقع المنشور (GitHub Pages) يُحدَّث بعد نجاح البناء فقط، إن كان {"pages": true} في data/publish.json (publish_pages.py).
   فشل النشر يُذكر ولا يُفشل التشغيل، ويبقى المنشور على آخر نسخة سليمة.
@@ -17,6 +18,7 @@
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -68,6 +70,7 @@ def fallbacks(site=ROOT / "site"):
 
 
 BACKUP = Path.home() / "IQ-AgEWS-backup"
+MIRROR_ENV = "AGEWS_BACKUP_MIRROR"      # نسخة ثانية خارج الجهاز (مجلد متزامن أو قرص خارجي)، يحددها صاحب الجهاز
 PRECIOUS = ("forecast_log.json", "seasonal_forecasts.json", "alerts_log.json", "action_tasks.json", "cap_state.json")     # لا يمكن إعادة توليدها
 
 
@@ -130,6 +133,8 @@ def daily(now=None, data=DATA, runner=step, site=ROOT / "site", mail=False, imer
         res.update(finished=datetime.now().isoformat(timespec="seconds"), ok=ok, imports=imports,
                    last_ok=res["started"] if ok else prev.get("last_ok"), failures=0 if ok else prev.get("failures", 0) + 1)
         res["backup"] = backup(data, now)
+        if os.environ.get(MIRROR_ENV):
+            res["backup_mirror"] = backup(data, now, os.environ[MIRROR_ENV])
         tmp = data / "last_run.tmp"
         tmp.write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
         tmp.replace(data / "last_run.json")
@@ -149,6 +154,7 @@ def describe(r, now=None):
             + (f"آخر نجاح قبل {age:.0f} ساعة." if age is not None else "لم ينجح أي تشغيل بعد.")
             + (f" إخفاقات متتالية: {r['failures']}." if r.get("failures") else "")
             + (f" النسخ الاحتياطي {r['backup']}." if str(r.get("backup") or "").startswith("فشل") else "")
+            + (f" النسخة الثانية {r['backup_mirror']}." if str(r.get("backup_mirror") or "").startswith("فشل") else "")
             + (f" تحذير: {n} من {total} مدخلاً من المخزن لأن جلبها فشل." if n else ""))
 
 
