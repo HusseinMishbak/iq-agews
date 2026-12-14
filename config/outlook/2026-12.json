@@ -70,15 +70,15 @@
   },
   {
    "id": "arabcof",
-   "name_ar": "المنتدى العربي لتوقعات المناخ (ArabCOF): توقع كانون الأول – شباط",
-   "name_en": "Arab Climate Outlook Forum (ArabCOF): December–February outlook",
-   "issue_date": null,
-   "url": "https://riccar.org/riccar",
-   "licence_ar": "لم يُتحقق منه",
-   "licence_en": "Not confirmed",
-   "status": "not_checked",
-   "summary_ar": "",
-   "summary_en": ""
+   "name_ar": "المنتدى العربي لتوقعات المناخ (ArabCOF): توقع تشرين الأول – كانون الأول 2026",
+   "name_en": "Arab Climate Outlook Forum (ArabCOF): October–December 2026 outlook",
+   "issue_date": "2026-10-15",
+   "url": "https://wmo.int/media/news/wetter-and-warmer-conditions-forecast-across-arab-region",
+   "licence_ar": "© WMO؛ الترخيص لم يُتحقق منه؛ ملخص ورابط فقط",
+   "licence_en": "© WMO; licence not confirmed; summary and link only",
+   "status": "no_iraq_mention",
+   "summary_ar": "وفق إعلان المنظمة العالمية للأرصاد الجوية (آخر تحديث 5 تشرين الثاني 2026): يتوقع المنتدى، في دورة استثنائية عبر الإنترنت، أمطاراً وحرارة فوق المعتاد في معظم المنطقة العربية بين تشرين الأول وكانون الأول 2026، مع شذوذ مطري كبير في تشرين الثاني فوق بلدان الشرق الأوسط، ومطر أقرب إلى المعتاد في كانون الأول. والسبب المذكور ظاهرة النينيو المتوقع أن تبلغ ذروتها في كانون الأول. لا يذكر العراق بالاسم ولا احتمالات.",
+   "summary_en": "Per the WMO notice (last updated 5 November 2026): in an extraordinary online session the Forum expects above-normal rainfall and temperatures across most of the Arab region for October–December 2026, with a large rainfall anomaly over Middle Eastern countries in November and rainfall closer to normal in December. The stated driver is El Niño, expected to peak in December. Iraq is not named and no probabilities are given."
   }
  ],
  "iraqi_data": {

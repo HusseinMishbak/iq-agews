@@ -39,9 +39,10 @@ class IssueValidationTest(unittest.TestCase):
         self.assertTrue(self.bad(lambda x: x["sources"][0].update(issue_date=None)))
 
     def test_unread_source_may_be_empty_but_still_needs_link_and_licence(self):
-        unread = next(s for s in ISSUE["sources"] if s["status"] == "not_checked")
-        self.assertEqual((unread["summary_ar"], unread["summary_en"]), ("", ""))
-        self.assertTrue(self.bad(lambda x: next(s for s in x["sources"] if s["status"] == "not_checked").update(url="http://x")))
+        def unread(x, url="https://example.org"):
+            x["sources"][0].update(status="not_checked", summary_ar="", summary_en="", issue_date=None, url=url)
+        self.assertEqual(self.bad(unread), [])
+        self.assertTrue(self.bad(lambda x: unread(x, "http://x")))
 
     def test_cross_check_refers_to_known_zones_and_sources(self):
         self.assertTrue(self.bad(lambda x: x["cross_check"][0].update(zone="nowhere")))
