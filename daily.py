@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 import publish_pages
-from agews import imerg, mailer
+from agews import imerg, kpi, mailer
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -133,6 +133,7 @@ def daily(now=None, data=DATA, runner=step, site=ROOT / "site", mail=False, imer
         tmp = data / "last_run.tmp"
         tmp.write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
         tmp.replace(data / "last_run.json")
+        kpi.record_run(res, data / "run_history.json")      # لمؤشر انتظام التشغيل في صفحة الأداء
         for old in sorted((data / "logs").glob("????-??-??.log"))[:-KEEP_LOGS]:
             old.unlink()
         return res
