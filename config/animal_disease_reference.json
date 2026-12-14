@@ -1,0 +1,326 @@
+{
+ "_note": "أحداث الأمراض الحيوانية في العراق كما أبلغ بها العراق WOAH (WAHIS). مرجع لا يغيّر قاعدة. يولّده reference_wahis.py.",
+ "generated": "2026-12-15",
+ "source": "WOAH WAHIS public interface (wahis.woah.org)، immediate notifications and follow-up reports",
+ "events": [
+  {
+   "event_id": 105,
+   "start": "2006-01-18",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N1",
+   "reason": "First occurrence in a zone or a compartment",
+   "latest_report": "2006-02-07",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 1376,
+   "start": "2013-05-08",
+   "disease": "Chrysomya bezziana (Inf. with) (Old world screwworm)",
+   "subtype": null,
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2014-04-13",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 1470,
+   "start": "2013-08-26",
+   "disease": "Lumpy skin disease virus (Inf. with) ",
+   "subtype": null,
+   "reason": "First occurrence in a zone or a compartment",
+   "latest_report": "2014-04-13",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 1938,
+   "start": "2015-12-16",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N1",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2016-05-04",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 1988,
+   "start": "2016-06-15",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N1",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2016-10-19",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 2441,
+   "start": "2017-12-27",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N8",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2018-07-17",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 2788,
+   "start": "2018-11-01",
+   "disease": "Koi herpesvirus (Inf. with)",
+   "subtype": null,
+   "reason": "First occurrence in the country/territory",
+   "latest_report": "2020-08-26",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 2845,
+   "start": "2019-03-17",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N8",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2019-12-12",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 3196,
+   "start": "2020-05-09",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N8",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2020-08-18",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 3393,
+   "start": "2020-10-26",
+   "disease": "Koi herpesvirus (Inf. with)",
+   "subtype": null,
+   "reason": "Recurrence",
+   "latest_report": "2022-03-31",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 3502,
+   "start": "2021-01-12",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N8",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2021-11-05",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 3877,
+   "start": "2021-08-12",
+   "disease": "Anthrax ",
+   "subtype": null,
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2022-03-29",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 4477,
+   "start": "2022-05-18",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N8",
+   "reason": "Recurrence of an eradicated strain",
+   "latest_report": "2022-06-30",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 4856,
+   "start": "2023-01-03",
+   "disease": "Foot and mouth disease virus (Inf. with) ",
+   "subtype": "SAT 2",
+   "reason": "Unexpected change or increase",
+   "latest_report": "2025-04-06",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 5483,
+   "start": "2023-12-06",
+   "disease": "Bluetongue virus (Inf. with) ",
+   "subtype": "Untyped or partially typed",
+   "reason": "First occurrence in the country/territory",
+   "latest_report": "2024-02-08",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 5485,
+   "start": "2024-01-08",
+   "disease": "Burkholderia mallei (Inf. with) (Glanders)",
+   "subtype": null,
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2025-09-26",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 5695,
+   "start": "2024-05-11",
+   "disease": "Influenza A viruses of high pathogenicity (Inf. with) (non-poultry including wild birds) (2017-)",
+   "subtype": "H5N1",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2025-03-02",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 7009,
+   "start": "2024-07-01",
+   "disease": "Trypanosoma evansi (Inf. with) (Surra)",
+   "subtype": null,
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2025-11-24",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 7076,
+   "start": "2025-01-14",
+   "disease": "Peste des petits ruminants virus (Inf. with) ",
+   "subtype": null,
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2025-12-08",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 6290,
+   "start": "2025-01-15",
+   "disease": "Foot and mouth disease virus (Inf. with) ",
+   "subtype": "O",
+   "reason": "Unexpected change or increase",
+   "latest_report": "2025-05-05",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 6449,
+   "start": "2025-01-15",
+   "disease": "Foot and mouth disease virus (Inf. with) ",
+   "subtype": "SAT 1",
+   "reason": "New strain in a zone or a compartment",
+   "latest_report": "2025-05-05",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 6448,
+   "start": "2025-02-09",
+   "disease": "Foot and mouth disease virus (Inf. with) ",
+   "subtype": "SAT 1",
+   "reason": "New strain in the country/territory",
+   "latest_report": "2025-05-05",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 7613,
+   "start": "2025-07-04",
+   "disease": "Rabies virus (Inf. with) ",
+   "subtype": "Not sampled",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2026-06-11",
+   "reports_listed": 1,
+   "status": "Stable"
+  },
+  {
+   "event_id": 7588,
+   "start": "2025-07-25",
+   "disease": "Pullorum disease ",
+   "subtype": null,
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2026-06-18",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 6887,
+   "start": "2025-10-12",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N1",
+   "reason": "Recurrence of an eradicated strain",
+   "latest_report": "2025-10-20",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 7079,
+   "start": "2025-11-24",
+   "disease": "Koi herpesvirus (Inf. with)",
+   "subtype": null,
+   "reason": "Recurrence",
+   "latest_report": "2025-12-19",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 7067,
+   "start": "2025-11-27",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N1",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2025-12-19",
+   "reports_listed": 1,
+   "status": "Resolved"
+  },
+  {
+   "event_id": 7181,
+   "start": "2026-01-09",
+   "disease": "High pathogenicity avian influenza viruses (Inf. with) (poultry)",
+   "subtype": "H5N1",
+   "reason": "Recurrence of an eradicated disease",
+   "latest_report": "2026-03-03",
+   "reports_listed": 1,
+   "status": "Resolved"
+  }
+ ],
+ "by_disease": {
+  "High pathogenicity avian influenza viruses (Inf. with) (poultry)": 11,
+  "Foot and mouth disease virus (Inf. with) ": 4,
+  "Koi herpesvirus (Inf. with)": 3,
+  "Chrysomya bezziana (Inf. with) (Old world screwworm)": 1,
+  "Lumpy skin disease virus (Inf. with) ": 1,
+  "Anthrax ": 1,
+  "Bluetongue virus (Inf. with) ": 1,
+  "Burkholderia mallei (Inf. with) (Glanders)": 1,
+  "Influenza A viruses of high pathogenicity (Inf. with) (non-poultry including wild birds) (2017-)": 1,
+  "Trypanosoma evansi (Inf. with) (Surra)": 1,
+  "Peste des petits ruminants virus (Inf. with) ": 1,
+  "Rabies virus (Inf. with) ": 1,
+  "Pullorum disease ": 1
+ },
+ "by_start_month": {
+  "01": 8,
+  "02": 1,
+  "03": 1,
+  "04": 0,
+  "05": 4,
+  "06": 1,
+  "07": 3,
+  "08": 2,
+  "09": 0,
+  "10": 2,
+  "11": 3,
+  "12": 3
+ },
+ "by_reason": {
+  "Recurrence of an eradicated disease": 16,
+  "First occurrence in a zone or a compartment": 2,
+  "First occurrence in the country/territory": 2,
+  "Recurrence": 2,
+  "Recurrence of an eradicated strain": 2,
+  "Unexpected change or increase": 2,
+  "New strain in a zone or a compartment": 1,
+  "New strain in the country/territory": 1
+ }
+}
