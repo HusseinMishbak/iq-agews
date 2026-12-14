@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape, unescape
 
 from . import alerts as AL
 from . import cropmask, i18n
-from . import outlook, protocols, research
+from . import kpi, outlook, protocols, research
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 HAZ_ORDER = ["drought", "heat", "frost", "livestock_heat", "dust", "flood", "salinity", "pests", "animal_disease", "health"]
@@ -241,6 +241,8 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=froze
                "i18n": {f.stem: json.loads(f.read_text("utf-8")) for f in sorted((ASSETS / "i18n").glob("*.json"))}}
     # النشرة الشهرية غير الرسمية: أعداد يُعدّها إنسان (config/outlook)، والعدد الذي فيه خطأ لا يُنشر ويُذكر سببه
     issues, bad = outlook.load()
+    # مؤشرات أداء المنظومة وسجل التفعيلات (المحور 10): من التشغيلات السابقة ومهام هذا البناء
+    payload["kpi"] = kpi.build(data)
     payload["outlook"] = {"issues": issues, "errors": bad}
     # بصمة فيلم الواجهة: تدخل رابطه (?v=) فيجلب المتصفح النسخة الجديدة متى تغيّر الملف
     film = ASSETS / "media" / "hero-film.mp4"
@@ -252,10 +254,10 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=froze
     (out / "data.json").write_text(json.dumps(payload, ensure_ascii=False, default=str, indent=1), "utf-8")
     # نسخ الواجهة مع رقم إصدار في روابط الملفات حتى لا يعرض المتصفح نسخة قديمة مخزنة
     stamp = data["generated"].replace(":", "").replace("-", "")
-    for name in ("index.html", "bulletin.html", "bulletin.js", "research.html", "research.js", "services.html", "services.js", "protocols.html", "protocols.js", "outlook.html", "outlook.js", "i18n.js", "app.js", "style.css"):
+    for name in ("index.html", "bulletin.html", "bulletin.js", "research.html", "research.js", "services.html", "services.js", "protocols.html", "protocols.js", "outlook.html", "outlook.js", "kpi.html", "kpi.js", "i18n.js", "app.js", "style.css"):
         text = (ASSETS / name).read_text("utf-8")
         if name.endswith(".html"):
-            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "research.js", "services.js", "protocols.js", "outlook.js", "i18n.js"):
+            for ref in ("style.css", "data.js", "boundaries.js", "app.js", "bulletin.js", "research.js", "services.js", "protocols.js", "outlook.js", "kpi.js", "i18n.js"):
                 text = text.replace(f'"{ref}"', f'"{ref}?v={stamp}"')
         (out / name).write_text(text, "utf-8")
     shutil.copytree(ASSETS / "media", out / "media", dirs_exist_ok=True)
