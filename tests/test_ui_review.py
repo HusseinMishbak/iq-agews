@@ -10,7 +10,8 @@ APP = (ASSETS / "app.js").read_text("utf-8")
 BULLETIN = (ASSETS / "bulletin.js").read_text("utf-8")
 CONF = json.loads((ROOT / "config/hazard_confidence.json").read_text("utf-8"))
 HAZARDS = json.loads((ROOT / "config/hazards.json").read_text("utf-8"))["hazards"]
-LANGS = {f.stem: json.loads(f.read_text("utf-8")) for f in (ASSETS / "i18n").glob("*.json")}
+# اللغات المفعَّلة فقط: لغة غير مكتملة (الكردية الآن) تعود مفاتيحها الناقصة إلى العربية
+LANGS = {f.stem: d for f in (ASSETS / "i18n").glob("*.json") if (d := json.loads(f.read_text("utf-8"))).get("_complete")}
 
 
 def today_view():

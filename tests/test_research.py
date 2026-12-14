@@ -113,7 +113,7 @@ class BuildTest(unittest.TestCase):
                 self.assertEqual((Path(d) / f["file"]).stat().st_size, f["bytes"])
             with zipfile.ZipFile(Path(d) / m["archive"]["file"]) as z:
                 self.assertEqual({f"research/{n}" for n in z.namelist()}, names)
-            self.assertIsNone(m["data_licence"])          # قرار المالك، لا يُفترض
+            self.assertEqual(m["data_licence"], "CC BY 4.0")   # أقرّه المالك في 2026-12-14
 
     def test_synthetic_data_is_never_packaged(self):
         for flag in ("sandbox", "demo"):
@@ -158,7 +158,8 @@ class DocumentsTest(unittest.TestCase):
         t = (ROOT / "CITATION.cff").read_text("utf-8")
         for f in ("cff-version: 1.2.0", "message:", "title:", "authors:", "type: dataset", f'repository-code: "{RC["repository"]}"'):
             self.assertIn(f, t)
-        self.assertNotRegex(t, r"(?m)^(doi|license):")          # لا معرّف ولا ترخيص للبيانات قبل قرار المالك
+        self.assertNotRegex(t, r"(?m)^doi:")                    # لا معرّف قبل إصداره
+        self.assertRegex(t, r"(?m)^license: CC-BY-4\.0$")      # قرار المالك في 2026-12-14
         self.assertIn(RC["citation"]["title"], t)
 
     def test_guide_states_the_limits_in_both_languages(self):
