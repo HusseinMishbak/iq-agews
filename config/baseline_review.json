@@ -1,0 +1,26 @@
+{
+ "_note": "تكرار الجفاف (إنذار فأعلى) ومتوسط العظمى لكل عقد، للمحافظات الثماني عشرة. مراجعة لخط الأساس 1991-2020 (ف-35)، لا تغيّر عتبة. يولّده baseline_review.py.",
+ "generated": "2026-12-14",
+ "decades": {
+  "1991-2000": {
+   "seasons": 162,
+   "warning_or_higher_pct": 26.5,
+   "mean_tmax": 29.59
+  },
+  "2001-2010": {
+   "seasons": 180,
+   "warning_or_higher_pct": 28.3,
+   "mean_tmax": 30.42
+  },
+  "2011-2020": {
+   "seasons": 180,
+   "warning_or_higher_pct": 23.9,
+   "mean_tmax": 30.3
+  },
+  "2021-2026": {
+   "seasons": 108,
+   "warning_or_higher_pct": 57.4,
+   "mean_tmax": 31.47
+  }
+ }
+}
