@@ -815,6 +815,12 @@
  "mail.trial": "Automated trial bulletin. Thresholds and actions are preliminary and not officially approved. This is not a government warning.",
  "mail.generated": "Built: {date}",
  "_data": {
+  "EM-DAT – قاعدة بيانات الكوارث الدولية": "EM-DAT – International Disaster Database",
+  "MODIS MCD64A1 – المساحات المحترقة الشهرية": "MODIS MCD64A1 – monthly burned area",
+  "MODIS MOD13A3 – NDVI الشهري (1 كم)": "MODIS MOD13A3 – monthly NDVI (1 km)",
+  "NDVI يتأثر بالري والمساحة المزروعة لا بالمطر وحده. للتحقق فقط (verify_drought_ndvi.py).": "NDVI responds to irrigation and planted area, not to rainfall alone. Verification only (verify_drought_ndvi.py).",
+  "الكوارث الكبيرة فقط، فغياب السجل ليس غياباً للضرر. الملف الأولي لا يُحفظ في المستودع (inputs/impact_events.csv مستثنى في .gitignore). للتحقق فقط (verify_emdat.py).": "Large disasters only, so a missing record does not mean no damage. The raw file is not stored in the repository (inputs/impact_events.csv is in .gitignore). Verification only (verify_emdat.py).",
+  "منتج فضائي لا رصد ميداني؛ يفوته الحرق الأصغر من بكسل ولا يميّز حرق المخلفات. للتحقق فقط (verify_fire_mcd64.py).": "Satellite product, not field observation; misses burns smaller than a pixel and does not separate residue burning. Verification only (verify_fire_mcd64.py).",
   "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد": "Copernicus licence (C3S/CEMS/CAMS): free use with attribution",
   "Copernicus licence (C3S/CEMS/CAMS): استخدام حر مع الإسناد؛ واجهة Open-Meteo: CC BY 4.0": "Copernicus licence (C3S/CEMS/CAMS): free use with attribution; Open-Meteo API: CC BY 4.0",
   "CC BY 4.0 (Open-Meteo)؛ شروط النماذج المصدرية": "CC BY 4.0 (Open-Meteo); terms of the source models apply",

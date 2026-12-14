@@ -8,12 +8,13 @@
 
 تحقّق من الخادم (2026-12-12): الأبعاد [time][lon][lat]، والوحدة mm/hr شهرياً وmm/day يومياً، والإحداثيات مطابقة.
 """
+import base64
 import calendar
 import json
 import os
 import re
 import time
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from . import cropmask, net
@@ -46,6 +47,17 @@ def token(path=None):
     if p.stat().st_mode & 0o077:
         raise ImergError(f"ملف الرمز يقرؤه غيرك. نفّذ: chmod 600 {p}")
     return p.read_text("utf-8").strip() or None
+
+
+def token_expiry(tok=None):
+    """تاريخ انتهاء رمز Earthdata من حقل exp في JWT، أو None إن تعذّرت قراءته. لا يُطبع الرمز."""
+    tok = tok or token()
+    try:
+        part = tok.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        return datetime.fromtimestamp(int(claims["exp"]), timezone.utc).astimezone().date()
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        return None
 
 
 def index(lon, lat):
