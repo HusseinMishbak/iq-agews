@@ -779,7 +779,7 @@
  "why.reservoir": "reservoir storage is low",
  "why.veg": "vegetation is under stress",
  "why.months": "now {n} months in a row",
- "why.seasonal": "No drought now. The seasonal forecast points to rainfall of about {p}% of normal, which is uncertain.",
+ "why.seasonal": "No drought now. The seasonal forecast points to rainfall of about {p}% of normal, which is uncertain: seasonal forecast skill over Iraq is low and has not been verified locally.",
  "why.heat": "Temperatures forecast to reach {t}°C, above normal for this month for up to {n} days in a row.",
  "why.frost_winter": "Locally rare cold is forecast: minimum {t}°C.",
  "why.frost_spring": "A minimum of {t}°C is forecast in the heading and flowering months, a stage sensitive to frost.",
