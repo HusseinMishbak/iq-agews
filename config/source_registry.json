@@ -65,7 +65,8 @@
       "needs_verification": "يحتاج إلى تحقق",
       "pending_agreement": "بانتظار اتفاق",
       "unavailable": "غير متاح",
-      "superseded": "مستبدل بمصدر أحدث"
+      "superseded": "مستبدل بمصدر أحدث",
+      "verification_reference": "مرجع تحقق فقط (لا يدخل التشغيل)"
     }
   },
   "excluded_out_of_scope": [
@@ -1854,6 +1855,161 @@
       "catalog_status": "requires_auth",
       "used_in_pipeline": false,
       "agricultural_relevance_ar": "حرائق الحقول والمراعي، ولا سيما حقول القمح والشعير في أيار وحزيران.",
+      "probe": null
+    },
+    {
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "alert_eligible": false,
+      "used_in_pipeline": false,
+      "operational_status": "verification_reference",
+      "source_id": "nasa_modis_mcd64a1",
+      "source_name": "MODIS MCD64A1 – المساحات المحترقة الشهرية",
+      "provider": "NASA LP DAAC",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops"
+      ],
+      "hazards_supported": [
+        "fire"
+      ],
+      "variables": [
+        "Burn Date"
+      ],
+      "data_format": "HDF4 (Earthdata)",
+      "api_endpoint": "https://cmr.earthdata.nasa.gov/search/granules.json",
+      "documentation_url": "https://lpdaac.usgs.gov/products/mcd64a1v061/",
+      "authentication_required": true,
+      "authentication_method": "رمز NASA Earthdata (~/.earthdata_token)",
+      "license": "بيانات NASA مفتوحة بلا قيود",
+      "attribution": "NASA LP DAAC (Giglio et al., MCD64A1 v061)",
+      "spatial_resolution": "~463 م",
+      "temporal_resolution": "شهري",
+      "coverage": "عالمي، 2000–الآن",
+      "units": {
+        "Burn Date": "يوم السنة"
+      },
+      "scaling_factor": null,
+      "nodata_values": [
+        -1,
+        -2
+      ],
+      "update_frequency": "شهري",
+      "expected_latency": "~2–3 أشهر",
+      "limitations": "منتج فضائي لا رصد ميداني؛ يفوته الحرق الأصغر من بكسل ولا يميّز حرق المخلفات. للتحقق فقط (verify_fire_mcd64.py).",
+      "contact_or_owner": "NASA LP DAAC",
+      "catalog_status": "requires_auth",
+      "agricultural_relevance_ar": "مرجع للتحقق من إنذار حرائق الأراضي الزراعية.",
+      "probe": {
+        "kind": "cmr",
+        "url": "https://cmr.earthdata.nasa.gov/search/collections.json",
+        "params": {
+          "short_name": "MCD64A1",
+          "version": "061"
+        }
+      }
+    },
+    {
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "alert_eligible": false,
+      "used_in_pipeline": false,
+      "operational_status": "verification_reference",
+      "source_id": "nasa_modis_mod13a3",
+      "source_name": "MODIS MOD13A3 – NDVI الشهري (1 كم)",
+      "provider": "NASA LP DAAC",
+      "source_category": "global_remote_sensing",
+      "agricultural_domain": [
+        "crops",
+        "rangeland"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "NDVI"
+      ],
+      "data_format": "HDF4 (Earthdata)",
+      "api_endpoint": "https://cmr.earthdata.nasa.gov/search/granules.json",
+      "documentation_url": "https://lpdaac.usgs.gov/products/mod13a3v061/",
+      "authentication_required": true,
+      "authentication_method": "رمز NASA Earthdata (~/.earthdata_token)",
+      "license": "بيانات NASA مفتوحة بلا قيود",
+      "attribution": "NASA LP DAAC (Didan, MOD13A3 v061)",
+      "spatial_resolution": "1 كم",
+      "temporal_resolution": "شهري",
+      "coverage": "عالمي، 2000–الآن",
+      "units": {
+        "NDVI": "بلا وحدة (scale 0.0001)"
+      },
+      "scaling_factor": "0.0001",
+      "nodata_values": [
+        -3000
+      ],
+      "update_frequency": "شهري",
+      "expected_latency": "~1 شهر",
+      "limitations": "NDVI يتأثر بالري والمساحة المزروعة لا بالمطر وحده. للتحقق فقط (verify_drought_ndvi.py).",
+      "contact_or_owner": "NASA LP DAAC",
+      "catalog_status": "requires_auth",
+      "agricultural_relevance_ar": "مرجع أثر الجفاف على خضرة الأراضي الزراعية.",
+      "probe": {
+        "kind": "cmr",
+        "url": "https://cmr.earthdata.nasa.gov/search/collections.json",
+        "params": {
+          "short_name": "MOD13A3",
+          "version": "061"
+        }
+      }
+    },
+    {
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "alert_eligible": false,
+      "used_in_pipeline": false,
+      "operational_status": "verification_reference",
+      "source_id": "emdat",
+      "source_name": "EM-DAT – قاعدة بيانات الكوارث الدولية",
+      "provider": "CRED / UCLouvain",
+      "source_category": "global_event_context",
+      "agricultural_domain": [
+        "crops",
+        "livestock"
+      ],
+      "hazards_supported": [
+        "flood",
+        "dust",
+        "drought"
+      ],
+      "variables": [
+        "تاريخ الحدث",
+        "المحافظات",
+        "عدد المتضررين"
+      ],
+      "data_format": "XLSX (تنزيل بعد تسجيل الدخول)",
+      "api_endpoint": "https://public.emdat.be/",
+      "documentation_url": "https://doc.emdat.be/",
+      "authentication_required": true,
+      "authentication_method": "حساب EM-DAT يُنشئه صاحب المشروع ويدخل كلمة سره بنفسه",
+      "license": "للاستخدام غير التجاري؛ لا يُعاد نشر البيانات الأولية",
+      "attribution": "EM-DAT, CRED / UCLouvain, Brussels, Belgium – www.emdat.be",
+      "spatial_resolution": "المحافظة أو المنطقة كما وردت",
+      "temporal_resolution": "حدث",
+      "coverage": "عالمي، 1900–الآن (العراق 2000–2026 مستعمل)",
+      "units": {},
+      "scaling_factor": null,
+      "nodata_values": [],
+      "update_frequency": "مستمر",
+      "expected_latency": "أسابيع إلى أشهر",
+      "limitations": "الكوارث الكبيرة فقط، فغياب السجل ليس غياباً للضرر. الملف الأولي لا يُحفظ في المستودع (inputs/impact_events.csv مستثنى في .gitignore). للتحقق فقط (verify_emdat.py).",
+      "contact_or_owner": "CRED / UCLouvain",
+      "catalog_status": "requires_auth",
+      "agricultural_relevance_ar": "سجل أضرار مستقل للتحقق من إنذارات الفيضان والغبار والجفاف.",
       "probe": null
     }
   ]

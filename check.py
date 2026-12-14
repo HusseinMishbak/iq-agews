@@ -9,7 +9,7 @@
 import json
 import subprocess
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -61,7 +61,29 @@ def real_data():
         except imerg.ImergError as e:
             note = str(e)
         rows.append((WARN, "بيانات: IMERG", note))
+    rows += token_rows()
     return rows
+
+
+TOKEN_WARN_DAYS = 30
+
+
+def token_rows(today=None):
+    """تنبيه قبل انتهاء رمز Earthdata (IMERG والتحقق من MODIS). الرمز لا يُطبع."""
+    from agews import imerg
+    try:
+        tok = imerg.token()
+    except imerg.ImergError as e:
+        return [(WARN, "رمز Earthdata", str(e))]
+    if not tok:
+        return []
+    exp = imerg.token_expiry(tok)
+    if exp is None:
+        return [(WARN, "رمز Earthdata", "تعذّرت قراءة تاريخ الانتهاء")]
+    left = (exp - (today or date.today())).days
+    if left < 0:
+        return [(WARN, "رمز Earthdata", f"انتهى في {exp}. يجدّده صاحب الحساب")]
+    return [(WARN if left <= TOKEN_WARN_DAYS else OK, "رمز Earthdata", f"ينتهي في {exp} (بعد {left} يوماً)" + ("؛ جدّده الآن" if left <= TOKEN_WARN_DAYS else ""))]
 
 
 def dashboard():
