@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-REQUIRED = ("index.html", "data.js", "app.js", "style.css", "i18n.js", "research.html", "services.html", "protocols.html", "outlook.html", "kpi.html", "bulletin.html")
+REQUIRED = ("index.html", "data.js", "app.js", "style.css", "i18n.js", "research.html", "services.html", "protocols.html", "outlook.html", "kpi.html", "extension.html", "bulletin.html")
 MAX_BYTES = 95 * 1024 * 1024          # حد GitHub للملف 100 ميغابايت
 TEXT = {".html", ".js", ".json", ".csv", ".md", ".xml", ".txt", ".cff", ".css"}
 LOCAL_PATH = re.compile(r"/Users/[^/\s\"']+|/private/(?:tmp|var)/|/home/[^/\s\"']+/")
