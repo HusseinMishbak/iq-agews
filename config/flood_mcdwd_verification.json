@@ -1,0 +1,89 @@
+{
+ "_note": "سياق الفيضان (GloFAS) مقابل خرائط فيضان MODIS المعاد معالجتها (MCDWD_L3). قياس فقط، لا يغيّر عتبة. يولّده verify_flood_mcdwd.py.",
+ "generated": "2026-12-15",
+ "source": "NASA LANCE/LAADS MCDWD_L3 C61 (Flood_2Day_250m)، 2003–2025",
+ "params": {
+  "box_deg": 0.25,
+  "min_flood_pixels": 25,
+  "min_valid_share": 0.5,
+  "window_days": 30
+ },
+ "sample_days": 292,
+ "observed_governorate_days": 2614,
+ "unusual_flood": {
+  "2": {
+   "n": 2614,
+   "hits": 16,
+   "misses": 69,
+   "false_alarms": 281,
+   "pod": 0.19,
+   "far": 0.95,
+   "pod_ci": [
+    0.11,
+    0.29
+   ],
+   "far_ci": [
+    0.91,
+    0.97
+   ],
+   "alerted_share": 0.114,
+   "observed_flood_share": 0.033
+  },
+  "3": {
+   "n": 2614,
+   "hits": 2,
+   "misses": 83,
+   "false_alarms": 53,
+   "pod": 0.02,
+   "far": 0.96,
+   "pod_ci": [
+    0.0,
+    0.07
+   ],
+   "far_ci": [
+    0.91,
+    1.0
+   ],
+   "alerted_share": 0.021,
+   "observed_flood_share": 0.033
+  }
+ },
+ "recurring_flood_secondary": {
+  "2": {
+   "n": 2614,
+   "hits": 18,
+   "misses": 129,
+   "false_alarms": 279,
+   "pod": 0.12,
+   "far": 0.94,
+   "pod_ci": [
+    0.07,
+    0.18
+   ],
+   "far_ci": [
+    0.91,
+    0.96
+   ],
+   "alerted_share": 0.114,
+   "observed_flood_share": 0.056
+  },
+  "3": {
+   "n": 2614,
+   "hits": 1,
+   "misses": 146,
+   "false_alarms": 54,
+   "pod": 0.01,
+   "far": 0.98,
+   "pod_ci": [
+    0.0,
+    0.02
+   ],
+   "far_ci": [
+    0.94,
+    1.0
+   ],
+   "alerted_share": 0.021,
+   "observed_flood_share": 0.056
+  }
+ }
+}
