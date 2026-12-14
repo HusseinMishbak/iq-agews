@@ -1,0 +1,1374 @@
+{
+ "_note": "تحقق THI على محطات NOAA GSOD. قياس فقط، لا يغيّر عتبة. الرطوبة المرصودة مقدّرة من متوسط نقطة الندى. يولّده verify_thi.py.",
+ "generated": "2026-12-14",
+ "years": [
+  2005,
+  2025
+ ],
+ "stations": 17,
+ "reanalysis": {
+  "errors": {
+   "n": 52657,
+   "bias": -1.19,
+   "mae": 1.51
+  },
+  "era5_limits": {
+   "1": {
+    "n": 52657,
+    "hits": 3703,
+    "misses": 6050,
+    "false_alarms": 140,
+    "pod": 0.38,
+    "far": 0.04,
+    "pod_ci": [
+     0.35,
+     0.41
+    ],
+    "far_ci": [
+     0.03,
+     0.05
+    ]
+   },
+   "2": {
+    "n": 52657,
+    "hits": 1475,
+    "misses": 3801,
+    "false_alarms": 57,
+    "pod": 0.28,
+    "far": 0.04,
+    "pod_ci": [
+     0.24,
+     0.32
+    ],
+    "far_ci": [
+     0.03,
+     0.05
+    ]
+   },
+   "3": {
+    "n": 52657,
+    "hits": 99,
+    "misses": 1249,
+    "false_alarms": 7,
+    "pod": 0.07,
+    "far": 0.07,
+    "pod_ci": [
+     0.03,
+     0.13
+    ],
+    "far_ci": [
+     0.02,
+     0.13
+    ]
+   }
+  },
+  "station_limits": {
+   "1": {
+    "n": 40053,
+    "hits": 1810,
+    "misses": 914,
+    "false_alarms": 1161,
+    "pod": 0.66,
+    "far": 0.39,
+    "pod_ci": [
+     0.62,
+     0.7
+    ],
+    "far_ci": [
+     0.35,
+     0.43
+    ]
+   },
+   "2": {
+    "n": 40053,
+    "hits": 590,
+    "misses": 484,
+    "false_alarms": 538,
+    "pod": 0.55,
+    "far": 0.48,
+    "pod_ci": [
+     0.48,
+     0.61
+    ],
+    "far_ci": [
+     0.42,
+     0.53
+    ]
+   },
+   "3": {
+    "n": 40053,
+    "hits": 31,
+    "misses": 142,
+    "false_alarms": 47,
+    "pod": 0.18,
+    "far": 0.6,
+    "pod_ci": [
+     0.03,
+     0.34
+    ],
+    "far_ci": [
+     0.42,
+     0.88
+    ]
+   }
+  }
+ },
+ "forecast": {
+  "start": "2024-02-01",
+  "end": "2025-08-31",
+  "leads": {
+   "1": {
+    "errors": {
+     "n": 6340,
+     "bias": -0.98,
+     "mae": 1.19
+    },
+    "era5_limits": {
+     "1": {
+      "n": 6340,
+      "hits": 892,
+      "misses": 632,
+      "false_alarms": 46,
+      "pod": 0.59,
+      "far": 0.05,
+      "pod_ci": [
+       0.5,
+       0.65
+      ],
+      "far_ci": [
+       0.04,
+       0.07
+      ]
+     },
+     "2": {
+      "n": 6340,
+      "hits": 385,
+      "misses": 359,
+      "false_alarms": 33,
+      "pod": 0.52,
+      "far": 0.08,
+      "pod_ci": [
+       0.43,
+       0.6
+      ],
+      "far_ci": [
+       0.04,
+       0.14
+      ]
+     },
+     "3": {
+      "n": 6340,
+      "hits": 31,
+      "misses": 97,
+      "false_alarms": 5,
+      "pod": 0.24,
+      "far": 0.14,
+      "pod_ci": [
+       0.14,
+       0.34
+      ],
+      "far_ci": [
+       0.0,
+       0.28
+      ]
+     }
+    },
+    "station_limits": {
+     "1": {
+      "n": 3772,
+      "hits": 317,
+      "misses": 71,
+      "false_alarms": 294,
+      "pod": 0.82,
+      "far": 0.48,
+      "pod_ci": [
+       0.67,
+       0.9
+      ],
+      "far_ci": [
+       0.38,
+       0.57
+      ]
+     },
+     "2": {
+      "n": 3772,
+      "hits": 116,
+      "misses": 27,
+      "false_alarms": 157,
+      "pod": 0.81,
+      "far": 0.58,
+      "pod_ci": [
+       0.69,
+       0.88
+      ],
+      "far_ci": [
+       0.5,
+       0.66
+      ]
+     },
+     "3": {
+      "n": 3772,
+      "hits": 10,
+      "misses": 13,
+      "false_alarms": 19,
+      "pod": 0.43,
+      "far": 0.66,
+      "pod_ci": [
+       0.14,
+       0.71
+      ],
+      "far_ci": [
+       0.17,
+       0.88
+      ]
+     }
+    }
+   },
+   "2": {
+    "errors": {
+     "n": 6340,
+     "bias": -1.02,
+     "mae": 1.27
+    },
+    "era5_limits": {
+     "1": {
+      "n": 6340,
+      "hits": 869,
+      "misses": 655,
+      "false_alarms": 57,
+      "pod": 0.57,
+      "far": 0.06,
+      "pod_ci": [
+       0.47,
+       0.65
+      ],
+      "far_ci": [
+       0.04,
+       0.1
+      ]
+     },
+     "2": {
+      "n": 6340,
+      "hits": 405,
+      "misses": 339,
+      "false_alarms": 33,
+      "pod": 0.54,
+      "far": 0.08,
+      "pod_ci": [
+       0.48,
+       0.61
+      ],
+      "far_ci": [
+       0.04,
+       0.14
+      ]
+     },
+     "3": {
+      "n": 6340,
+      "hits": 28,
+      "misses": 100,
+      "false_alarms": 5,
+      "pod": 0.22,
+      "far": 0.15,
+      "pod_ci": [
+       0.09,
+       0.27
+      ],
+      "far_ci": [
+       0.09,
+       0.29
+      ]
+     }
+    },
+    "station_limits": {
+     "1": {
+      "n": 3772,
+      "hits": 311,
+      "misses": 77,
+      "false_alarms": 297,
+      "pod": 0.8,
+      "far": 0.49,
+      "pod_ci": [
+       0.66,
+       0.9
+      ],
+      "far_ci": [
+       0.39,
+       0.58
+      ]
+     },
+     "2": {
+      "n": 3772,
+      "hits": 119,
+      "misses": 24,
+      "false_alarms": 164,
+      "pod": 0.83,
+      "far": 0.58,
+      "pod_ci": [
+       0.71,
+       0.91
+      ],
+      "far_ci": [
+       0.49,
+       0.68
+      ]
+     },
+     "3": {
+      "n": 3772,
+      "hits": 7,
+      "misses": 16,
+      "false_alarms": 16,
+      "pod": 0.3,
+      "far": 0.7,
+      "pod_ci": [
+       0.12,
+       0.43
+      ],
+      "far_ci": [
+       0.5,
+       0.89
+      ]
+     }
+    }
+   },
+   "3": {
+    "errors": {
+     "n": 6340,
+     "bias": -0.99,
+     "mae": 1.3
+    },
+    "era5_limits": {
+     "1": {
+      "n": 6340,
+      "hits": 872,
+      "misses": 652,
+      "false_alarms": 65,
+      "pod": 0.57,
+      "far": 0.07,
+      "pod_ci": [
+       0.47,
+       0.64
+      ],
+      "far_ci": [
+       0.05,
+       0.09
+      ]
+     },
+     "2": {
+      "n": 6340,
+      "hits": 415,
+      "misses": 329,
+      "false_alarms": 44,
+      "pod": 0.56,
+      "far": 0.1,
+      "pod_ci": [
+       0.47,
+       0.62
+      ],
+      "far_ci": [
+       0.07,
+       0.14
+      ]
+     },
+     "3": {
+      "n": 6340,
+      "hits": 29,
+      "misses": 99,
+      "false_alarms": 16,
+      "pod": 0.23,
+      "far": 0.36,
+      "pod_ci": [
+       0.08,
+       0.31
+      ],
+      "far_ci": [
+       0.13,
+       0.6
+      ]
+     }
+    },
+    "station_limits": {
+     "1": {
+      "n": 3772,
+      "hits": 305,
+      "misses": 83,
+      "false_alarms": 303,
+      "pod": 0.79,
+      "far": 0.5,
+      "pod_ci": [
+       0.64,
+       0.88
+      ],
+      "far_ci": [
+       0.4,
+       0.58
+      ]
+     },
+     "2": {
+      "n": 3772,
+      "hits": 119,
+      "misses": 24,
+      "false_alarms": 171,
+      "pod": 0.83,
+      "far": 0.59,
+      "pod_ci": [
+       0.68,
+       0.92
+      ],
+      "far_ci": [
+       0.52,
+       0.66
+      ]
+     },
+     "3": {
+      "n": 3772,
+      "hits": 8,
+      "misses": 15,
+      "false_alarms": 26,
+      "pod": 0.35,
+      "far": 0.76,
+      "pod_ci": [
+       0.0,
+       0.6
+      ],
+      "far_ci": [
+       0.52,
+       1.0
+      ]
+     }
+    }
+   },
+   "4": {
+    "errors": {
+     "n": 6340,
+     "bias": -0.91,
+     "mae": 1.33
+    },
+    "era5_limits": {
+     "1": {
+      "n": 6340,
+      "hits": 863,
+      "misses": 661,
+      "false_alarms": 121,
+      "pod": 0.57,
+      "far": 0.12,
+      "pod_ci": [
+       0.46,
+       0.64
+      ],
+      "far_ci": [
+       0.09,
+       0.15
+      ]
+     },
+     "2": {
+      "n": 6340,
+      "hits": 403,
+      "misses": 341,
+      "false_alarms": 77,
+      "pod": 0.54,
+      "far": 0.16,
+      "pod_ci": [
+       0.44,
+       0.6
+      ],
+      "far_ci": [
+       0.13,
+       0.19
+      ]
+     },
+     "3": {
+      "n": 6340,
+      "hits": 30,
+      "misses": 98,
+      "false_alarms": 24,
+      "pod": 0.23,
+      "far": 0.44,
+      "pod_ci": [
+       0.1,
+       0.4
+      ],
+      "far_ci": [
+       0.11,
+       0.58
+      ]
+     }
+    },
+    "station_limits": {
+     "1": {
+      "n": 3772,
+      "hits": 289,
+      "misses": 99,
+      "false_alarms": 335,
+      "pod": 0.74,
+      "far": 0.54,
+      "pod_ci": [
+       0.61,
+       0.84
+      ],
+      "far_ci": [
+       0.44,
+       0.61
+      ]
+     },
+     "2": {
+      "n": 3772,
+      "hits": 108,
+      "misses": 35,
+      "false_alarms": 191,
+      "pod": 0.76,
+      "far": 0.64,
+      "pod_ci": [
+       0.62,
+       0.85
+      ],
+      "far_ci": [
+       0.58,
+       0.71
+      ]
+     },
+     "3": {
+      "n": 3772,
+      "hits": 10,
+      "misses": 13,
+      "false_alarms": 29,
+      "pod": 0.43,
+      "far": 0.74,
+      "pod_ci": [
+       0.14,
+       0.7
+      ],
+      "far_ci": [
+       0.45,
+       0.89
+      ]
+     }
+    }
+   },
+   "5": {
+    "errors": {
+     "n": 6340,
+     "bias": -0.76,
+     "mae": 1.37
+    },
+    "era5_limits": {
+     "1": {
+      "n": 6340,
+      "hits": 904,
+      "misses": 620,
+      "false_alarms": 166,
+      "pod": 0.59,
+      "far": 0.16,
+      "pod_ci": [
+       0.47,
+       0.69
+      ],
+      "far_ci": [
+       0.13,
+       0.18
+      ]
+     },
+     "2": {
+      "n": 6340,
+      "hits": 407,
+      "misses": 337,
+      "false_alarms": 127,
+      "pod": 0.55,
+      "far": 0.24,
+      "pod_ci": [
+       0.4,
+       0.65
+      ],
+      "far_ci": [
+       0.16,
+       0.28
+      ]
+     },
+     "3": {
+      "n": 6340,
+      "hits": 36,
+      "misses": 92,
+      "false_alarms": 39,
+      "pod": 0.28,
+      "far": 0.52,
+      "pod_ci": [
+       0.04,
+       0.46
+      ],
+      "far_ci": [
+       0.19,
+       0.65
+      ]
+     }
+    },
+    "station_limits": {
+     "1": {
+      "n": 3772,
+      "hits": 291,
+      "misses": 97,
+      "false_alarms": 396,
+      "pod": 0.75,
+      "far": 0.58,
+      "pod_ci": [
+       0.62,
+       0.84
+      ],
+      "far_ci": [
+       0.48,
+       0.65
+      ]
+     },
+     "2": {
+      "n": 3772,
+      "hits": 102,
+      "misses": 41,
+      "false_alarms": 234,
+      "pod": 0.71,
+      "far": 0.7,
+      "pod_ci": [
+       0.58,
+       0.83
+      ],
+      "far_ci": [
+       0.61,
+       0.76
+      ]
+     },
+     "3": {
+      "n": 3772,
+      "hits": 9,
+      "misses": 14,
+      "false_alarms": 38,
+      "pod": 0.39,
+      "far": 0.81,
+      "pod_ci": [
+       0.12,
+       0.67
+      ],
+      "far_ci": [
+       0.25,
+       0.89
+      ]
+     }
+    }
+   },
+   "6": {
+    "errors": {
+     "n": 6340,
+     "bias": -0.73,
+     "mae": 1.49
+    },
+    "era5_limits": {
+     "1": {
+      "n": 6340,
+      "hits": 874,
+      "misses": 650,
+      "false_alarms": 196,
+      "pod": 0.57,
+      "far": 0.18,
+      "pod_ci": [
+       0.45,
+       0.67
+      ],
+      "far_ci": [
+       0.14,
+       0.23
+      ]
+     },
+     "2": {
+      "n": 6340,
+      "hits": 390,
+      "misses": 354,
+      "false_alarms": 150,
+      "pod": 0.52,
+      "far": 0.28,
+      "pod_ci": [
+       0.38,
+       0.65
+      ],
+      "far_ci": [
+       0.18,
+       0.35
+      ]
+     },
+     "3": {
+      "n": 6340,
+      "hits": 30,
+      "misses": 98,
+      "false_alarms": 39,
+      "pod": 0.23,
+      "far": 0.57,
+      "pod_ci": [
+       0.05,
+       0.37
+      ],
+      "far_ci": [
+       0.0,
+       0.72
+      ]
+     }
+    },
+    "station_limits": {
+     "1": {
+      "n": 3772,
+      "hits": 286,
+      "misses": 102,
+      "false_alarms": 405,
+      "pod": 0.74,
+      "far": 0.59,
+      "pod_ci": [
+       0.6,
+       0.83
+      ],
+      "far_ci": [
+       0.48,
+       0.66
+      ]
+     },
+     "2": {
+      "n": 3772,
+      "hits": 98,
+      "misses": 45,
+      "false_alarms": 246,
+      "pod": 0.69,
+      "far": 0.72,
+      "pod_ci": [
+       0.52,
+       0.82
+      ],
+      "far_ci": [
+       0.64,
+       0.78
+      ]
+     },
+     "3": {
+      "n": 3772,
+      "hits": 5,
+      "misses": 18,
+      "false_alarms": 41,
+      "pod": 0.22,
+      "far": 0.89,
+      "pod_ci": [
+       0.0,
+       0.4
+      ],
+      "far_ci": [
+       0.67,
+       1.0
+      ]
+     }
+    }
+   },
+   "7": {
+    "errors": {
+     "n": 6340,
+     "bias": -0.66,
+     "mae": 1.63
+    },
+    "era5_limits": {
+     "1": {
+      "n": 6340,
+      "hits": 806,
+      "misses": 718,
+      "false_alarms": 238,
+      "pod": 0.53,
+      "far": 0.23,
+      "pod_ci": [
+       0.41,
+       0.61
+      ],
+      "far_ci": [
+       0.19,
+       0.28
+      ]
+     },
+     "2": {
+      "n": 6340,
+      "hits": 317,
+      "misses": 427,
+      "false_alarms": 166,
+      "pod": 0.43,
+      "far": 0.34,
+      "pod_ci": [
+       0.32,
+       0.52
+      ],
+      "far_ci": [
+       0.25,
+       0.43
+      ]
+     },
+     "3": {
+      "n": 6340,
+      "hits": 12,
+      "misses": 116,
+      "false_alarms": 18,
+      "pod": 0.09,
+      "far": 0.6,
+      "pod_ci": [
+       0.03,
+       0.14
+      ],
+      "far_ci": [
+       0.42,
+       0.86
+      ]
+     }
+    },
+    "station_limits": {
+     "1": {
+      "n": 3772,
+      "hits": 249,
+      "misses": 139,
+      "false_alarms": 412,
+      "pod": 0.64,
+      "far": 0.62,
+      "pod_ci": [
+       0.5,
+       0.74
+      ],
+      "far_ci": [
+       0.53,
+       0.7
+      ]
+     },
+     "2": {
+      "n": 3772,
+      "hits": 76,
+      "misses": 67,
+      "false_alarms": 227,
+      "pod": 0.53,
+      "far": 0.75,
+      "pod_ci": [
+       0.34,
+       0.69
+      ],
+      "far_ci": [
+       0.69,
+       0.81
+      ]
+     },
+     "3": {
+      "n": 3772,
+      "hits": 1,
+      "misses": 22,
+      "false_alarms": 18,
+      "pod": 0.04,
+      "far": 0.95,
+      "pod_ci": [
+       0.0,
+       0.12
+      ],
+      "far_ci": [
+       0.86,
+       1.0
+      ]
+     }
+    }
+   }
+  },
+  "windows": {
+   "era5_limits": {
+    "1": {
+     "n": 401,
+     "hits": 57,
+     "misses": 58,
+     "false_alarms": 3,
+     "pod": 0.5,
+     "far": 0.05,
+     "pod_ci": [
+      0.34,
+      0.62
+     ],
+     "far_ci": [
+      0.0,
+      0.11
+     ]
+    },
+    "2": {
+     "n": 401,
+     "hits": 21,
+     "misses": 25,
+     "false_alarms": 3,
+     "pod": 0.46,
+     "far": 0.12,
+     "pod_ci": [
+      0.3,
+      0.6
+     ],
+     "far_ci": [
+      0.0,
+      0.25
+     ]
+    },
+    "3": {
+     "n": 401,
+     "hits": 7,
+     "misses": 14,
+     "false_alarms": 2,
+     "pod": 0.33,
+     "far": null,
+     "pod_ci": [
+      0.23,
+      0.6
+     ],
+     "far_ci": null
+    }
+   },
+   "station_limits": {
+    "1": {
+     "n": 372,
+     "hits": 29,
+     "misses": 10,
+     "false_alarms": 27,
+     "pod": 0.74,
+     "far": 0.48,
+     "pod_ci": [
+      0.47,
+      0.93
+     ],
+     "far_ci": [
+      0.38,
+      0.62
+     ]
+    },
+    "2": {
+     "n": 372,
+     "hits": 9,
+     "misses": 3,
+     "false_alarms": 14,
+     "pod": 0.75,
+     "far": 0.61,
+     "pod_ci": [
+      0.43,
+      1.0
+     ],
+     "far_ci": [
+      0.48,
+      0.75
+     ]
+    },
+    "3": {
+     "n": 372,
+     "hits": 2,
+     "misses": 1,
+     "false_alarms": 6,
+     "pod": null,
+     "far": null,
+     "pod_ci": null,
+     "far_ci": null
+    }
+   }
+  }
+ },
+ "by_governorate": {
+  "ninawa": {
+   "station": "الموصل",
+   "days": 4123,
+   "n": 4123,
+   "bias": -1.26,
+   "mae": 1.52,
+   "station_clim_months": 12,
+   "L1_era5_limits": {
+    "n": 4123,
+    "hits": 227,
+    "misses": 428,
+    "false_alarms": 3,
+    "pod": 0.35,
+    "far": 0.01,
+    "pod_ci": [
+     0.3,
+     0.39
+    ],
+    "far_ci": [
+     0.0,
+     0.03
+    ]
+   }
+  },
+  "erbil": {
+   "station": "مطار أربيل",
+   "days": 5898,
+   "n": 5898,
+   "bias": -0.69,
+   "mae": 1.11,
+   "station_clim_months": 12,
+   "L1_era5_limits": {
+    "n": 5898,
+    "hits": 321,
+    "misses": 248,
+    "false_alarms": 33,
+    "pod": 0.56,
+    "far": 0.09,
+    "pod_ci": [
+     0.5,
+     0.63
+    ],
+    "far_ci": [
+     0.05,
+     0.14
+    ]
+   }
+  },
+  "sulaymaniyah": {
+   "station": "السليمانية",
+   "days": 5155,
+   "n": 5155,
+   "bias": -2.8,
+   "mae": 2.91,
+   "station_clim_months": 12,
+   "L1_era5_limits": {
+    "n": 5155,
+    "hits": 268,
+    "misses": 850,
+    "false_alarms": 0,
+    "pod": 0.24,
+    "far": 0.0,
+    "pod_ci": [
+     0.2,
+     0.28
+    ],
+    "far_ci": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "kirkuk": {
+   "station": "كركوك",
+   "days": 4416,
+   "n": 4416,
+   "bias": -1.62,
+   "mae": 1.81,
+   "station_clim_months": 12,
+   "L1_era5_limits": {
+    "n": 4416,
+    "hits": 232,
+    "misses": 532,
+    "false_alarms": 13,
+    "pod": 0.3,
+    "far": 0.05,
+    "pod_ci": [
+     0.25,
+     0.36
+    ],
+    "far_ci": [
+     0.03,
+     0.08
+    ]
+   }
+  },
+  "salahaddin": {
+   "station": "تكريت",
+   "days": 296,
+   "n": 296,
+   "bias": -0.85,
+   "mae": 1.16,
+   "station_clim_months": 0,
+   "L1_era5_limits": {
+    "n": 296,
+    "hits": 35,
+    "misses": 41,
+    "false_alarms": 0,
+    "pod": 0.46,
+    "far": 0.0,
+    "pod_ci": [
+     0.36,
+     0.59
+    ],
+    "far_ci": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "diyala": {
+   "station": "الخالص",
+   "days": 737,
+   "n": 737,
+   "bias": 0.16,
+   "mae": 1.16,
+   "station_clim_months": 0,
+   "L1_era5_limits": {
+    "n": 737,
+    "hits": 60,
+    "misses": 45,
+    "false_alarms": 10,
+    "pod": 0.57,
+    "far": 0.14,
+    "pod_ci": [
+     0.39,
+     0.74
+    ],
+    "far_ci": [
+     0.06,
+     0.25
+    ]
+   }
+  },
+  "anbar": {
+   "station": "الرمادي",
+   "days": 1472,
+   "n": 1472,
+   "bias": -0.33,
+   "mae": 1.17,
+   "station_clim_months": 0,
+   "L1_era5_limits": {
+    "n": 1472,
+    "hits": 109,
+    "misses": 104,
+    "false_alarms": 7,
+    "pod": 0.51,
+    "far": 0.06,
+    "pod_ci": [
+     0.42,
+     0.6
+    ],
+    "far_ci": [
+     0.01,
+     0.14
+    ]
+   }
+  },
+  "baghdad": {
+   "station": "مطار بغداد",
+   "days": 5645,
+   "n": 5645,
+   "bias": -0.48,
+   "mae": 0.93,
+   "station_clim_months": 12,
+   "L1_era5_limits": {
+    "n": 5645,
+    "hits": 463,
+    "misses": 369,
+    "false_alarms": 18,
+    "pod": 0.56,
+    "far": 0.04,
+    "pod_ci": [
+     0.51,
+     0.6
+    ],
+    "far_ci": [
+     0.02,
+     0.06
+    ]
+   }
+  },
+  "babil": {
+   "station": "الحلة",
+   "days": 1247,
+   "n": 1247,
+   "bias": -1.14,
+   "mae": 1.61,
+   "station_clim_months": 0,
+   "L1_era5_limits": {
+    "n": 1247,
+    "hits": 121,
+    "misses": 169,
+    "false_alarms": 5,
+    "pod": 0.42,
+    "far": 0.04,
+    "pod_ci": [
+     0.35,
+     0.48
+    ],
+    "far_ci": [
+     0.0,
+     0.1
+    ]
+   }
+  },
+  "karbala": {
+   "station": "كربلاء",
+   "days": 1327,
+   "n": 1327,
+   "bias": -2.03,
+   "mae": 2.2,
+   "station_clim_months": 0,
+   "L1_era5_limits": {
+    "n": 1327,
+    "hits": 94,
+    "misses": 295,
+    "false_alarms": 1,
+    "pod": 0.24,
+    "far": 0.01,
+    "pod_ci": [
+     0.2,
+     0.29
+    ],
+    "far_ci": [
+     0.0,
+     0.03
+    ]
+   }
+  },
+  "wasit": {
+   "station": "الكوت",
+   "days": 2287,
+   "n": 2287,
+   "bias": -0.4,
+   "mae": 0.84,
+   "station_clim_months": 5,
+   "L1_era5_limits": {
+    "n": 2287,
+    "hits": 169,
+    "misses": 134,
+    "false_alarms": 24,
+    "pod": 0.56,
+    "far": 0.12,
+    "pod_ci": [
+     0.49,
+     0.62
+    ],
+    "far_ci": [
+     0.07,
+     0.18
+    ]
+   }
+  },
+  "najaf": {
+   "station": "النجف",
+   "days": 4875,
+   "n": 4875,
+   "bias": -1.23,
+   "mae": 1.42,
+   "station_clim_months": 12,
+   "L1_era5_limits": {
+    "n": 4875,
+    "hits": 391,
+    "misses": 565,
+    "false_alarms": 4,
+    "pod": 0.41,
+    "far": 0.01,
+    "pod_ci": [
+     0.36,
+     0.45
+    ],
+    "far_ci": [
+     0.0,
+     0.02
+    ]
+   }
+  },
+  "qadisiyah": {
+   "station": "الديوانية",
+   "days": 2325,
+   "n": 2325,
+   "bias": -1.36,
+   "mae": 1.68,
+   "station_clim_months": 4,
+   "L1_era5_limits": {
+    "n": 2325,
+    "hits": 189,
+    "misses": 407,
+    "false_alarms": 5,
+    "pod": 0.32,
+    "far": 0.03,
+    "pod_ci": [
+     0.25,
+     0.38
+    ],
+    "far_ci": [
+     0.0,
+     0.06
+    ]
+   }
+  },
+  "muthanna": {
+   "station": "السماوة",
+   "days": 1782,
+   "n": 1782,
+   "bias": -0.93,
+   "mae": 1.17,
+   "station_clim_months": 0,
+   "L1_era5_limits": {
+    "n": 1782,
+    "hits": 139,
+    "misses": 204,
+    "false_alarms": 0,
+    "pod": 0.41,
+    "far": 0.0,
+    "pod_ci": [
+     0.32,
+     0.48
+    ],
+    "far_ci": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "dhiqar": {
+   "station": "الناصرية",
+   "days": 2034,
+   "n": 2034,
+   "bias": -1.01,
+   "mae": 1.25,
+   "station_clim_months": 0,
+   "L1_era5_limits": {
+    "n": 2034,
+    "hits": 164,
+    "misses": 246,
+    "false_alarms": 1,
+    "pod": 0.4,
+    "far": 0.01,
+    "pod_ci": [
+     0.34,
+     0.46
+    ],
+    "far_ci": [
+     0.0,
+     0.02
+    ]
+   }
+  },
+  "maysan": {
+   "station": "العمارة",
+   "days": 2496,
+   "n": 2496,
+   "bias": -1.37,
+   "mae": 1.69,
+   "station_clim_months": 6,
+   "L1_era5_limits": {
+    "n": 2496,
+    "hits": 212,
+    "misses": 458,
+    "false_alarms": 3,
+    "pod": 0.32,
+    "far": 0.01,
+    "pod_ci": [
+     0.27,
+     0.36
+    ],
+    "far_ci": [
+     0.0,
+     0.03
+    ]
+   }
+  },
+  "basra": {
+   "station": "مطار البصرة",
+   "days": 6542,
+   "n": 6542,
+   "bias": -1.1,
+   "mae": 1.4,
+   "station_clim_months": 12,
+   "L1_era5_limits": {
+    "n": 6542,
+    "hits": 509,
+    "misses": 955,
+    "false_alarms": 13,
+    "pod": 0.35,
+    "far": 0.02,
+    "pod_ci": [
+     0.31,
+     0.38
+    ],
+    "far_ci": [
+     0.01,
+     0.04
+    ]
+   }
+  }
+ }
+}
