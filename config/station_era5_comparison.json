@@ -1,0 +1,188 @@
+{
+ "_note": "ERA5-Land مقابل محطات NOAA GSOD (2005–2025)، على الأيام المشتركة. ERA5-Land ناقص المحطة: سالب يعني أن إعادة التحليل أبرد. للتحقق فقط. يولّده station_check.py.",
+ "generated": "2026-12-14",
+ "years": [
+  2005,
+  2025
+ ],
+ "source": "NOAA NCEI GSOD",
+ "pooled": {
+  "days": 53058,
+  "tmax_bias": -0.62,
+  "tmax_mae": 1.24,
+  "days45_station": 7333,
+  "days45_era5": 6132
+ },
+ "stations": {
+  "ninawa": {
+   "station": "الموصل",
+   "days": 4163,
+   "years": 16,
+   "completeness_pct": 54.3,
+   "tmax_bias": -0.93,
+   "tmax_mae": 1.21,
+   "days45_station_per_year": 15.2,
+   "days45_era5_per_year": 6.7
+  },
+  "erbil": {
+   "station": "مطار أربيل",
+   "days": 5903,
+   "years": 17,
+   "completeness_pct": 77.0,
+   "tmax_bias": -0.67,
+   "tmax_mae": 1.04,
+   "days45_station_per_year": 13.8,
+   "days45_era5_per_year": 5.1
+  },
+  "sulaymaniyah": {
+   "station": "السليمانية",
+   "days": 5154,
+   "years": 16,
+   "completeness_pct": 67.2,
+   "tmax_bias": -2.63,
+   "tmax_mae": 2.71,
+   "days45_station_per_year": 3.4,
+   "days45_era5_per_year": 0.0
+  },
+  "kirkuk": {
+   "station": "كركوك",
+   "days": 4456,
+   "years": 21,
+   "completeness_pct": 58.1,
+   "tmax_bias": -1.21,
+   "tmax_mae": 1.44,
+   "days45_station_per_year": 15.7,
+   "days45_era5_per_year": 6.3
+  },
+  "salahaddin": {
+   "station": "تكريت",
+   "days": 297,
+   "years": 3,
+   "completeness_pct": 3.9,
+   "tmax_bias": -0.75,
+   "tmax_mae": 1.08,
+   "days45_station_per_year": 16.7,
+   "days45_era5_per_year": 10.0
+  },
+  "diyala": {
+   "station": "الخالص",
+   "days": 741,
+   "years": 10,
+   "completeness_pct": 9.7,
+   "tmax_bias": 0.89,
+   "tmax_mae": 1.38,
+   "days45_station_per_year": 12.5,
+   "days45_era5_per_year": 12.7
+  },
+  "anbar": {
+   "station": "الرمادي",
+   "days": 1476,
+   "years": 8,
+   "completeness_pct": 19.2,
+   "tmax_bias": -0.04,
+   "tmax_mae": 1.19,
+   "days45_station_per_year": 19.9,
+   "days45_era5_per_year": 12.1
+  },
+  "baghdad": {
+   "station": "مطار بغداد",
+   "days": 5645,
+   "years": 17,
+   "completeness_pct": 73.6,
+   "tmax_bias": 0.25,
+   "tmax_mae": 0.87,
+   "days45_station_per_year": 45.3,
+   "days45_era5_per_year": 45.2
+  },
+  "babil": {
+   "station": "الحلة",
+   "days": 1258,
+   "years": 13,
+   "completeness_pct": 16.4,
+   "tmax_bias": 0.18,
+   "tmax_mae": 1.11,
+   "days45_station_per_year": 12.2,
+   "days45_era5_per_year": 15.8
+  },
+  "karbala": {
+   "station": "كربلاء",
+   "days": 1376,
+   "years": 16,
+   "completeness_pct": 17.9,
+   "tmax_bias": -1.25,
+   "tmax_mae": 1.52,
+   "days45_station_per_year": 12.4,
+   "days45_era5_per_year": 6.8
+  },
+  "wasit": {
+   "station": "الكوت",
+   "days": 2314,
+   "years": 18,
+   "completeness_pct": 30.2,
+   "tmax_bias": 0.35,
+   "tmax_mae": 0.91,
+   "days45_station_per_year": 24.2,
+   "days45_era5_per_year": 25.3
+  },
+  "najaf": {
+   "station": "النجف",
+   "days": 4877,
+   "years": 16,
+   "completeness_pct": 63.6,
+   "tmax_bias": -0.84,
+   "tmax_mae": 1.2,
+   "days45_station_per_year": 56.6,
+   "days45_era5_per_year": 36.5
+  },
+  "qadisiyah": {
+   "station": "الديوانية",
+   "days": 2384,
+   "years": 20,
+   "completeness_pct": 31.1,
+   "tmax_bias": 0.01,
+   "tmax_mae": 0.96,
+   "days45_station_per_year": 24.6,
+   "days45_era5_per_year": 24.5
+  },
+  "muthanna": {
+   "station": "السماوة",
+   "days": 1820,
+   "years": 15,
+   "completeness_pct": 23.7,
+   "tmax_bias": -0.19,
+   "tmax_mae": 0.83,
+   "days45_station_per_year": 23.5,
+   "days45_era5_per_year": 22.7
+  },
+  "dhiqar": {
+   "station": "الناصرية",
+   "days": 2070,
+   "years": 16,
+   "completeness_pct": 27.0,
+   "tmax_bias": -0.34,
+   "tmax_mae": 0.88,
+   "days45_station_per_year": 29.1,
+   "days45_era5_per_year": 26.6
+  },
+  "maysan": {
+   "station": "العمارة",
+   "days": 2583,
+   "years": 16,
+   "completeness_pct": 33.7,
+   "tmax_bias": -0.26,
+   "tmax_mae": 0.91,
+   "days45_station_per_year": 38.8,
+   "days45_era5_per_year": 36.2
+  },
+  "basra": {
+   "station": "مطار البصرة",
+   "days": 6541,
+   "years": 20,
+   "completeness_pct": 85.3,
+   "tmax_bias": -0.24,
+   "tmax_mae": 1.01,
+   "days45_station_per_year": 87.0,
+   "days45_era5_per_year": 79.6
+  }
+ }
+}
