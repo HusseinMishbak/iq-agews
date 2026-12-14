@@ -315,3 +315,7 @@ table.proto td, table.proto th { text-align: center; } table.proto td:first-chil
 @media (prefers-reduced-motion: reduce) { .ref-card, .hz-tile { transition: none; } .ref-card:hover { transform: none; } }
 @media print { .panel { box-shadow: none; break-inside: avoid; } .stats li { break-inside: avoid; } }
 svg.wide { display: block; max-width: 900px; margin-inline: auto; }
+/* صفحة البروتوكولات: الجدول العريض يمرَّر أفقياً داخل إطاره على الهاتف بدل أن يُقص */
+.pro-hz .tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pro-hz table.proto { min-width: 640px; }
+.pro-hz { margin-block-end: 2.5rem; }
