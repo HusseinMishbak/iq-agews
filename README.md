@@ -247,6 +247,8 @@ python3 connectors.py fetch
 
 الملف `config/protocols.json` يحدد لكل خطر ومستوى ما يجب فعله. البروتوكولات الحالية مسودة للنقاش مع الوزارات، وليست معتمدة.
 
+**المساعد العربي للمرشدين والتشغيل المحلي:** [docs/ASSISTANT_DESIGN.md](docs/ASSISTANT_DESIGN.md)، وثيقة تصميم وبروتوكول تقييم. لا يُبنى قبل شروطها.
+
 **التغطية ليست قدرة:** [docs/COVERAGE_VS_CAPACITY.md](docs/COVERAGE_VS_CAPACITY.md) يربط كل ما تغطيه المنظومة بما يُقاس فعلاً من قدرتها.
 
 **توثيق النماذج والتراخيص:** [بطاقات نماذج المخاطر](docs/MODEL_CARDS.md) و[سجل تراخيص المصادر](docs/LICENCE_REGISTER.md)، يولّدهما `python3 model_cards.py` من الإعداد نفسه، ويفشل الاختبار إن صارتا قديمتين.
