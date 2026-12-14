@@ -1,0 +1,225 @@
+{
+ "_note": "الجفاف مقابل ذروة NDVI على الزراعة المطرية والمروية منفصلتين (قناع GLC_FCS30D 2022). قياس فقط، لا يغيّر عتبة. يولّده verify_ndvi_irrigation.py.",
+ "generated": "2026-12-15",
+ "mask_source": "GLC_FCS30D 2022 (Zhang et al. 2024, CC BY 4.0) via OpenLandMap",
+ "pixels_1km": {
+  "irrigated": {
+   "duhok": 1116,
+   "erbil": 1426,
+   "ninawa": 593,
+   "sulaymaniyah": 537,
+   "kirkuk": 38,
+   "salahaddin": 13,
+   "diyala": 40,
+   "baghdad": 4,
+   "babil": 1,
+   "qadisiyah": 2
+  },
+  "rainfed": {
+   "duhok": 2573,
+   "ninawa": 10656,
+   "erbil": 7628,
+   "sulaymaniyah": 14621,
+   "kirkuk": 8364,
+   "salahaddin": 9789,
+   "diyala": 13895,
+   "anbar": 2349,
+   "baghdad": 4426,
+   "wasit": 12734,
+   "babil": 6681,
+   "karbala": 538,
+   "maysan": 10651,
+   "najaf": 1214,
+   "qadisiyah": 8527,
+   "dhiqar": 9603,
+   "muthanna": 2465,
+   "basra": 1766
+  }
+ },
+ "results": {
+  "irrigated": {
+   "governorates": 4,
+   "contingency_L2": {
+    "hits": 11,
+    "misses": 9,
+    "false_alarms": 15,
+    "correct_negatives": 69,
+    "pod": 0.55,
+    "far": 0.58
+   },
+   "by_zone": {
+    "north_rainfed": {
+     "governorates": [
+      "duhok",
+      "erbil",
+      "ninawa",
+      "sulaymaniyah"
+     ],
+     "drought_share_vs_ndvi": {
+      "n": 26,
+      "years": [
+       2001,
+       2026
+      ],
+      "rho": -0.31,
+      "ci": [
+       -0.59,
+       0.14
+      ],
+      "widespread_drought": {
+       "years": 6,
+       "mean_anomaly_pct": -7.5,
+       "below_trend": 5
+      },
+      "other": {
+       "years": 20,
+       "mean_anomaly_pct": 1.1,
+       "below_trend": 9
+      }
+     },
+     "contingency_L2": {
+      "hits": 11,
+      "misses": 9,
+      "false_alarms": 15,
+      "correct_negatives": 69,
+      "pod": 0.55,
+      "far": 0.58
+     }
+    }
+   }
+  },
+  "rainfed": {
+   "governorates": 18,
+   "contingency_L2": {
+    "hits": 69,
+    "misses": 21,
+    "false_alarms": 87,
+    "correct_negatives": 291,
+    "pod": 0.77,
+    "far": 0.56
+   },
+   "by_zone": {
+    "central": {
+     "governorates": [
+      "anbar",
+      "babil",
+      "baghdad",
+      "diyala",
+      "karbala",
+      "salahaddin",
+      "wasit"
+     ],
+     "drought_share_vs_ndvi": {
+      "n": 26,
+      "years": [
+       2001,
+       2026
+      ],
+      "rho": -0.66,
+      "ci": [
+       -0.87,
+       -0.38
+      ],
+      "widespread_drought": {
+       "years": 8,
+       "mean_anomaly_pct": -11.4,
+       "below_trend": 8
+      },
+      "other": {
+       "years": 18,
+       "mean_anomaly_pct": 6.2,
+       "below_trend": 5
+      }
+     },
+     "contingency_L2": {
+      "hits": 27,
+      "misses": 8,
+      "false_alarms": 39,
+      "correct_negatives": 108,
+      "pod": 0.77,
+      "far": 0.59
+     }
+    },
+    "north_rainfed": {
+     "governorates": [
+      "duhok",
+      "erbil",
+      "kirkuk",
+      "ninawa",
+      "sulaymaniyah"
+     ],
+     "drought_share_vs_ndvi": {
+      "n": 26,
+      "years": [
+       2001,
+       2026
+      ],
+      "rho": -0.69,
+      "ci": [
+       -0.84,
+       -0.52
+      ],
+      "widespread_drought": {
+       "years": 6,
+       "mean_anomaly_pct": -25.6,
+       "below_trend": 6
+      },
+      "other": {
+       "years": 20,
+       "mean_anomaly_pct": 5.2,
+       "below_trend": 6
+      }
+     },
+     "contingency_L2": {
+      "hits": 19,
+      "misses": 6,
+      "false_alarms": 13,
+      "correct_negatives": 92,
+      "pod": 0.76,
+      "far": 0.41
+     }
+    },
+    "south": {
+     "governorates": [
+      "basra",
+      "dhiqar",
+      "maysan",
+      "muthanna",
+      "najaf",
+      "qadisiyah"
+     ],
+     "drought_share_vs_ndvi": {
+      "n": 26,
+      "years": [
+       2001,
+       2026
+      ],
+      "rho": -0.68,
+      "ci": [
+       -0.87,
+       -0.46
+      ],
+      "widespread_drought": {
+       "years": 8,
+       "mean_anomaly_pct": -10.1,
+       "below_trend": 7
+      },
+      "other": {
+       "years": 18,
+       "mean_anomaly_pct": 5.4,
+       "below_trend": 8
+      }
+     },
+     "contingency_L2": {
+      "hits": 23,
+      "misses": 7,
+      "false_alarms": 35,
+      "correct_negatives": 91,
+      "pod": 0.77,
+      "far": 0.6
+     }
+    }
+   }
+  }
+ }
+}
