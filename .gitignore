@@ -32,3 +32,4 @@ data/daily.lock
 data/*.tmp
 # سجل تجربة الظل (المرحلة E): يُنسخ احتياطياً مع data/، ولا يُرفع
 data/pilot/
+inputs/recipients.csv

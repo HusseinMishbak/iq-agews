@@ -71,6 +71,10 @@ def render(trial, names, res, nobs, seen, fb, comments):
     L += ["", "## تقييم الجهات (1–5)", "", "| السؤال | الردود | المتوسط |", "|---|---|---|"]
     for k, lab in (("useful", "مفيد"), ("timely", "في وقته"), ("clear", "واضح")):
         L.append(f"| {lab} | {fb[k]['n']} | {fb[k]['mean'] if fb[k]['mean'] is not None else '—'} |")
+    g = fb.get("groups") or {}
+    if any(g.values()):
+        L += ["", "**الردود حسب الفئة (اختياري):** " + "، ".join(f"{lab} {g.get(k, 0)}" for k, lab in
+              (("women", "نساء"), ("men", "رجال"), ("mixed", "مختلط"), ("unspecified", "غير محدد")))]
     if comments:
         L += ["", "### تعليقات", ""] + [f"- {c}" for c in comments]
     return "\n".join(L) + "\n"
