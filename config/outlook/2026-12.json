@@ -1,0 +1,137 @@
+{
+ "_note": "عدد شهري من النشرة الزراعية الوطنية غير الرسمية (المحور 11 من خطة التطوير). يُعدّه إنسان يقرأ المنتجات الدولية، ولا يُولَّد آلياً. كل ملخص منسوب إلى مصدره وتاريخه، ولا يرفع أي منها مستوى في المنظومة. حالة المصدر: checked قُرئ وفيه إشارة إلى العراق؛ no_iraq_mention قُرئ ولا يذكر العراق؛ stale آخر إشارة إلى العراق أقدم من الشهر؛ not_checked لم يُقرأ هذا الشهر. cross_check: إشارة كل مصدر لكل منطقة زراعية (favourable مواتية، concern قلق، no_mention لا إشارة)، تُقارن في الصفحة بمستوى الجفاف في المنظومة ولا تدخل في حسابه.",
+ "month": "2026-12",
+ "prepared": "2026-12-14",
+ "prepared_by_ar": "فريق البحث في العالمية للتعليم والتعلّم الرقمي",
+ "prepared_by_en": "Research team, Al-Alamiya for Education and Digital Learning",
+ "status": "unofficial",
+ "editor_note_ar": "تتفق ثلاثة منتجات مستقلة في 2026 على صورة واحدة: تعافت الحبوب الديمية في الشمال بعد أمطار جيدة، وبقي إنتاج الجنوب والجنوب الشرقي مقيداً بقيود الري السطحي. وتبدأ زراعة موسم 2027 الشتوي في ظروف مواتية بعد أمطار تشرين الأول، مع قيود محتملة من كلفة المدخلات وسعة الري. ولم يرد العراق بين أشد بؤر الجوع قلقاً للفترة من كانون الأول 2026 إلى أيار 2027.",
+ "editor_note_en": "Three independent products agree on one picture in 2026: rainfed cereals in the north recovered after good rains, while output in the south and south-east stayed constrained by surface-irrigation restrictions. Planting for the 2027 winter season starts in favourable conditions after October rains, with possible limits from input costs and irrigation capacity. Iraq is not among the highest-concern hunger hotspots for December 2026 to May 2027.",
+ "sources": [
+  {
+   "id": "giews",
+   "name_ar": "FAO GIEWS: الموجز القطري للعراق",
+   "name_en": "FAO GIEWS: Iraq country brief",
+   "issue_date": "2026-12-09",
+   "url": "https://www.fao.org/giews/countrybrief/country.jsp?code=IRQ&lang=en",
+   "licence_ar": "FAO: الترخيص لم يُتحقق منه على الصفحة؛ ملخص ورابط فقط",
+   "licence_en": "FAO: licence not confirmed on the page; summary and link only",
+   "status": "checked",
+   "summary_ar": "إنتاج الحبوب في 2026 نحو 6.5 مليون طن عدا إقليم كوردستان، أي قرابة 30% فوق متوسط السنوات الخمس، والقمح نحو 5.6 مليون طن، بعد حصاد 2025 المتأثر بالجفاف. تحسّن الخزين المائي بعد أمطار وفيرة، وقيّدت قيود الري السطحي إنتاج الجنوب والجنوب الشرقي. تجري زراعة القمح والشعير لموسم 2027 بين تشرين الثاني وكانون الأول في ظروف مواتية، وقد تحدّ كلفة المدخلات وسعة الري من توسيع المساحة. وفي تشرين الثاني 2026 ارتفع طحين القمح نحو 9% والرز نحو 24% على أساس سنوي.",
+   "summary_en": "2026 cereal output is about 6.5 Mt excluding the Kurdistan Region, nearly 30% above the five-year average, with wheat at about 5.6 Mt, after the drought-affected 2025 harvest. Reservoir levels improved after abundant rains, and surface-irrigation restrictions constrained output in the south and south-east. Wheat and barley planting for 2027 runs from November to December in favourable conditions; input costs and irrigation capacity may limit area expansion. In November 2026 wheat flour was about 9% and rice about 24% higher year on year."
+  },
+  {
+   "id": "geoglam",
+   "name_ar": "GEOGLAM: مرصد المحاصيل للإنذار المبكر، العدد 122",
+   "name_en": "GEOGLAM Crop Monitor for Early Warning, No. 122",
+   "issue_date": "2026-12-03",
+   "url": "https://www.cropmonitor.org/crop-monitor-for-early-warning-202612",
+   "licence_ar": "لم يُتحقق منه؛ ملخص ورابط فقط",
+   "licence_en": "Not confirmed; summary and link only",
+   "status": "no_iraq_mention",
+   "summary_ar": "الأوضاع حتى 28 تشرين الثاني: زراعة القمح الشتوي في الشرق الأوسط وشمال أفريقيا جارية، والقلق مركّز في أجزاء من الجزائر وليبيا بسبب الجفاف، ويُرجَّح أن يكون شمال أفريقيا أجف من المعتاد بين كانون الأول وشباط. لا يذكر العدد العراق ولا سوريا.",
+   "summary_en": "Conditions as of 28 November: winter wheat planting in the Middle East and North Africa is underway, with concern in parts of Algeria and Libya because of dryness; North Africa is likely to be drier than normal from December to February. The issue does not mention Iraq or Syria."
+  },
+  {
+   "id": "asap",
+   "name_ar": "JRC ASAP: تقييم بؤر الإنتاج الزراعي",
+   "name_en": "JRC ASAP: agricultural production hotspots",
+   "issue_date": "2026-08-11",
+   "url": "https://agricultural-production-hotspots.ec.europa.eu/country.php?cntry=130",
+   "licence_ar": "لا ترخيص مفتوح صريح على الخرائط؛ يُطلب ذكر المصدر",
+   "licence_en": "No explicit open licence on the maps; citation of the source requested",
+   "status": "stale",
+   "summary_ar": "آخر إشارة إلى العراق وُجدت في أخبار آب 2026: زراعة الحبوب الشتوية جارية في ظروف مطرية مواتية أو قريبة من المتوسط، وتوقعات الرز إيجابية. وفي آذار 2026 أشار إلى تأثر جنوب العراق بخفض الري.",
+   "summary_en": "The latest mention of Iraq found is in August 2026 news: winter cereal sowing underway under favourable or near-average rainfall, with a positive rice outlook. In March 2026 it noted that southern Iraq was affected by irrigation cuts."
+  },
+  {
+   "id": "hunger_hotspots",
+   "name_ar": "FAO–WFP: بؤر الجوع، كانون الأول 2026 – أيار 2027",
+   "name_en": "FAO–WFP Hunger Hotspots, December 2026 – May 2027",
+   "issue_date": "2026-11-27",
+   "url": "https://www.wfp.org/stories/5-hunger-hotspots-world-cannot-afford-ignore-2027",
+   "licence_ar": "لم يُتحقق منه؛ ملخص ورابط فقط",
+   "licence_en": "Not confirmed; summary and link only",
+   "status": "no_iraq_mention",
+   "summary_ar": "16 بؤرة، وأشدها قلقاً السودان وجنوب السودان والصومال وشمال نيجيريا واليمن. لم يرد العراق بين البؤر الأشد قلقاً، ولم تُراجع القائمة الكاملة.",
+   "summary_en": "16 hotspots; highest concern in Sudan, South Sudan, Somalia, northern Nigeria and Yemen. Iraq is not among the highest-concern hotspots; the full list was not reviewed."
+  },
+  {
+   "id": "dlis",
+   "name_ar": "FAO: خدمة معلومات الجراد الصحراوي (DLIS)",
+   "name_en": "FAO Desert Locust Information Service (DLIS)",
+   "issue_date": "2026-11-26",
+   "url": "https://www.fao.org/locust-watch/information/news/en",
+   "licence_ar": "لم يُتحقق منه؛ ملخص ورابط فقط",
+   "licence_en": "Not confirmed; summary and link only",
+   "status": "no_iraq_mention",
+   "summary_ar": "تفشٍّ يتطور في شمال غرب موريتانيا وتكاثر في الصحراء الغربية، ويُتوقع تكاثر شتوي محدود على جانبي البحر الأحمر وخليج عدن. لا يذكر العراق.",
+   "summary_en": "An outbreak developing in north-west Mauritania and breeding in Western Sahara; small-scale winter breeding is expected on both sides of the Red Sea and the Gulf of Aden. Iraq is not mentioned."
+  },
+  {
+   "id": "arabcof",
+   "name_ar": "المنتدى العربي لتوقعات المناخ (ArabCOF): توقع كانون الأول – شباط",
+   "name_en": "Arab Climate Outlook Forum (ArabCOF): December–February outlook",
+   "issue_date": null,
+   "url": "https://riccar.org/riccar",
+   "licence_ar": "لم يُتحقق منه",
+   "licence_en": "Not confirmed",
+   "status": "not_checked",
+   "summary_ar": "",
+   "summary_en": ""
+  }
+ ],
+ "iraqi_data": {
+  "reservoir_pct": null,
+  "approved_plan_pct": null,
+  "note_ar": "لم تصل بيانات الخزين المائي ولا نسبة الخطة الزراعية المقرّة من وزارة الموارد المائية. انظر حزمة مشاركة البيانات.",
+  "note_en": "No reservoir storage data and no share of the approved agricultural plan have arrived from the Ministry of Water Resources. See the data sharing kit."
+ },
+ "cross_check": [
+  {
+   "zone": "north_rainfed",
+   "signals": [
+    {
+     "source": "giews",
+     "signal": "favourable",
+     "note_ar": "تعافي الحبوب الديمية في 2026، وزراعة 2027 في ظروف مواتية بعد أمطار تشرين الأول",
+     "note_en": "Rainfed cereals recovered in 2026; 2027 planting in favourable conditions after October rains"
+    },
+    {
+     "source": "asap",
+     "signal": "favourable",
+     "note_ar": "آب 2026: زراعة الحبوب الشتوية في ظروف مطرية مواتية أو قريبة من المتوسط",
+     "note_en": "August 2026: winter cereal sowing under favourable or near-average rainfall"
+    }
+   ]
+  },
+  {
+   "zone": "central",
+   "signals": [
+    {
+     "source": "giews",
+     "signal": "no_mention",
+     "note_ar": "لا إشارة خاصة بالوسط",
+     "note_en": "No signal specific to the centre"
+    }
+   ]
+  },
+  {
+   "zone": "south",
+   "signals": [
+    {
+     "source": "giews",
+     "signal": "concern",
+     "note_ar": "قيود الري السطحي قيّدت إنتاج الجنوب والجنوب الشرقي",
+     "note_en": "Surface-irrigation restrictions constrained output in the south and south-east"
+    },
+    {
+     "source": "asap",
+     "signal": "concern",
+     "note_ar": "آذار 2026: تأثر جنوب العراق بخفض الري",
+     "note_en": "March 2026: southern Iraq affected by irrigation cuts"
+    }
+   ]
+  }
+ ]
+}
