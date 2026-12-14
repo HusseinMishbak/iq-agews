@@ -1,0 +1,22 @@
+{
+ "_note": "أرقام منقولة يدوياً من تقرير IOM، كما وردت فيه، مع رقم الصفحة في ملف PDF. دليل أثر سياقي: لا يدخل في حساب المستويات ولا في المعايرة. التقرير نفسه في data/external/iom/ (مستثنى من Git).",
+ "source": {
+  "title": "Drivers of Climate-Induced Displacement in Iraq: Climate Vulnerability Assessment",
+  "publisher": "International Organization for Migration (IOM) Iraq",
+  "date": "2023-10",
+  "url": "https://iraq.un.org/en/251774-drivers-climate-induced-displacement-iraq-climate-vulnerability-assessment-october-2023",
+  "data": "IOM DTM Climate Emergency Tracking, central and southern Iraq",
+  "citation_required": "IOM, October 2023"
+ },
+ "coverage": "مواقع مُقيَّمة في وسط العراق وجنوبه، كانون الثاني 2016 – أيلول 2022",
+ "total": {"families": 9215, "individuals": 55290, "share_of_original_population_pct": 15, "page": 10},
+ "families_by_year": {"2016": 1850, "2017": 1048, "2018": 1475, "2019": 251, "2020": 329, "2021": 1251, "2022": 3011,
+                      "_note": "الشكل 5، حتى أيلول 2022، صفحة 13. سنة 2022 ناقصة (كانون الثاني–أيلول)."},
+ "families_by_origin_governorate": {"dhiqar": 2812, "maysan": 2719, "muthanna": 975, "qadisiyah": 950, "_note": "أعلى المحافظات فقط، صفحة 12."},
+ "depopulation_pct_by_governorate": {"qadisiyah": 44, "karbala": 31, "dhiqar": 27, "maysan": 25, "_note": "نسبة السكان الأصليين الذين نزحوا في المواقع المقيَّمة، صفحة 13."},
+ "later_figures": [
+  {"text": "حتى كانون الأول 2022: 4,360 عائلة (26,160 فرداً) نزحت في 2022 أكثر من 2021، بزيادة ثمانية أضعاف", "page": 6},
+  {"text": "حتى حزيران 2023: سجّلت DTM نزوح 83,520 فرداً في وسط العراق وجنوبه", "page": 6}
+ ],
+ "drivers_2022": "في ديالى وبابل وذي قار وواسط: انخفاض الأمطار ومناسيب الأنهار، مع انخفاض المياه الجوفية والملوحة والنزاع على تخصيص المياه وقيود الحكومة على استخدامها (صفحة 6)"
+}

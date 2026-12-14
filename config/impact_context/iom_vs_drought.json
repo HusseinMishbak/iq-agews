@@ -1,0 +1,55 @@
+{
+ "_note": "النزوح المناخي السنوي (IOM 2023) مقابل عدد محافظات الوسط والجنوب التي بلغ فيها الجفاف \"إنذار\" فأعلى في الموسم المنتهي بتلك السنة. سياق فقط. يولّده iom_context.py.",
+ "generated": "2026-12-14",
+ "rows": [
+  {
+   "year": "2016",
+   "season": "2015-16",
+   "families": 1850,
+   "govs_warning_or_higher": 0,
+   "govs": 13
+  },
+  {
+   "year": "2017",
+   "season": "2016-17",
+   "families": 1048,
+   "govs_warning_or_higher": 3,
+   "govs": 13
+  },
+  {
+   "year": "2018",
+   "season": "2017-18",
+   "families": 1475,
+   "govs_warning_or_higher": 13,
+   "govs": 13
+  },
+  {
+   "year": "2019",
+   "season": "2018-19",
+   "families": 251,
+   "govs_warning_or_higher": 0,
+   "govs": 13
+  },
+  {
+   "year": "2020",
+   "season": "2019-20",
+   "families": 329,
+   "govs_warning_or_higher": 0,
+   "govs": 13
+  },
+  {
+   "year": "2021",
+   "season": "2020-21",
+   "families": 1251,
+   "govs_warning_or_higher": 12,
+   "govs": 13
+  },
+  {
+   "year": "2022",
+   "season": "2021-22",
+   "families": 3011,
+   "govs_warning_or_higher": 13,
+   "govs": 13
+  }
+ ]
+}
