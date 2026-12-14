@@ -1,7 +1,7 @@
 {
- "_note": "صفحة الباحثين وحزمة التنزيل (agews/research.py). لا يُنشر هنا إلا ما تسمح به المصادر. ترخيص البيانات المشتقة قرار المالك، ويبقى فارغاً حتى يقرّه.",
- "status": "draft",
- "data_licence": null,
+ "_note": "صفحة الباحثين وحزمة التنزيل (agews/research.py). لا يُنشر هنا إلا ما تسمح به المصادر. ترخيص البيانات المشتقة قرار المالك: أقرّ CC BY 4.0 في 2026-12-14. لا يشمل البيانات المستثناة أدناه ولا تراخيص المصادر الأصلية.",
+ "status": "licensed",
+ "data_licence": "CC BY 4.0",
  "data_licence_proposed": "CC BY 4.0",
  "code_licence": "Apache-2.0",
  "repository": "https://github.com/HusseinMishbak/iq-agews",

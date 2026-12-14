@@ -607,7 +607,7 @@
  "svc.terms": "Pilot terms",
  "svc.t1": "Free, for a limited number of organisations, with no service level or response-time commitment.",
  "svc.t2": "Warnings are not official and thresholds are provisional. Do not use them for field decisions without the competent agencies.",
- "svc.t3": "The licence for derived data is being decided; the original source licences are on the research page.",
+ "svc.t3": "Derived data are under CC BY 4.0 with attribution; the original source licences are on the research page.",
  "svc.t4": "Some sources are free for non-commercial use only, such as Open-Meteo. Any commercial use needs suitable licences first.",
  "svc.t5": "We ask for your feedback on usefulness and errors; that is the purpose of the pilot.",
  "svc.ask": "Request a service",

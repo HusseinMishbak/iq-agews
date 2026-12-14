@@ -4,7 +4,7 @@
 
 حزمة ملفات CSV تُبنى مع كل تشغيل في `site/research/`، وتُعرض في صفحة `research.html`. القيم هي نفسها التي تحسبها اللوحة.
 
-> **الحالة: مسودة.** لم يُقرّ بعد ترخيص البيانات المشتقة. لا تُعد نشرها قبل ذلك.
+> **الترخيص:** البيانات المشتقة التي تنتجها المنظومة منشورة بترخيص [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) منذ 2026-12-14: يجوز استخدامها وإعادة نشرها بشرط ذكر المصدر. ويبقى لكل مصدر أصلي ترخيصه المذكور في `data_dictionary.csv`، ولا يشمل الترخيص البيانات المستثناة أدناه. الشيفرة بترخيص Apache-2.0.
 
 ## الملفات
 | الملف | المحتوى |
@@ -44,7 +44,7 @@
 
 CSV files built on every run into `site/research/` and listed on `research.html`. The values are the ones the dashboard computes.
 
-> **Status: draft.** The licence of the derived data has not been decided. Do not redistribute before then.
+> **Licence:** the derived data produced by the system are published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) from 2026-12-14: you may use and redistribute them with attribution. Each original source keeps its own licence, listed in `data_dictionary.csv`, and the licence does not cover the excluded data below. The code is under Apache-2.0.
 
 ## Files
 | File | Content |
