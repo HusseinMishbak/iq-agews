@@ -36,5 +36,5 @@ def tx(s, lang="en"):
             return re.sub(r"\$(\d)", lambda k: tx(m[int(k[1])] or "", lang), to)
     for sep, out in (("؛ ", "; "), ("، ", ", ")):
         if sep in s:
-            return out.join(tx(x, lang) for x in s.split(sep))
+            return (sep if load(lang).get("_dir") == "rtl" else out).join(tx(x, lang) for x in s.split(sep))   # لغة RTL (الكردية) تبقي الفاصلة العربية
     return s
