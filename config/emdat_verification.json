@@ -1,0 +1,629 @@
+{
+ "_note": "الأضرار المسجلة في EM-DAT (CRED/UCLouvain) مقابل الإنذار في محاكاة التشغيل. قياس فقط، لا يغيّر عتبة. يولّده verify_emdat.py.",
+ "generated": "2026-12-14",
+ "source": "EM-DAT, CRED / UCLouvain, Brussels, Belgium – www.emdat.be (2000–2026، تنزيل 2026-12-14)",
+ "lead_days": 7,
+ "rejected_lines": [],
+ "by_hazard": {
+  "flood": {
+   "1": {
+    "events": 39,
+    "warned": 28,
+    "expected": 11.8,
+    "pod": 0.72,
+    "chance_pod": 0.3
+   },
+   "2": {
+    "events": 39,
+    "warned": 27,
+    "expected": 8.7,
+    "pod": 0.69,
+    "chance_pod": 0.22
+   },
+   "3": {
+    "events": 39,
+    "warned": 14,
+    "expected": 1.4,
+    "pod": 0.36,
+    "chance_pod": 0.04
+   }
+  },
+  "dust": {
+   "1": {
+    "events": 9,
+    "warned": 6,
+    "expected": 4.0,
+    "pod": 0.67,
+    "chance_pod": 0.44
+   },
+   "2": {
+    "events": 9,
+    "warned": 3,
+    "expected": 0.7,
+    "pod": 0.33,
+    "chance_pod": 0.07
+   },
+   "3": {
+    "events": 9,
+    "warned": 2,
+    "expected": 0.3,
+    "pod": 0.22,
+    "chance_pod": 0.04
+   }
+  }
+ },
+ "events": [
+  {
+   "id": "2012-0491-IRQ",
+   "hazard": "flood",
+   "governorate": "baghdad",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.07,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2015-0485-IRQ",
+   "hazard": "flood",
+   "governorate": "baghdad",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.0,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2015-0485-IRQ",
+   "hazard": "flood",
+   "governorate": "wasit",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.0,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2026-0209-IRQ",
+   "hazard": "flood",
+   "governorate": "anbar",
+   "max_level": 3,
+   "other_years": 27,
+   "chance_L1": 0.37,
+   "chance_L2": 0.26,
+   "chance_L3": 0.07
+  },
+  {
+   "id": "2026-0209-IRQ",
+   "hazard": "flood",
+   "governorate": "wasit",
+   "max_level": 3,
+   "other_years": 27,
+   "chance_L1": 0.37,
+   "chance_L2": 0.33,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2026-0209-IRQ",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 2,
+   "other_years": 24,
+   "chance_L1": 0.67,
+   "chance_L2": 0.54,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2026-0209-IRQ",
+   "hazard": "flood",
+   "governorate": "ninawa",
+   "max_level": 3,
+   "other_years": 24,
+   "chance_L1": 0.21,
+   "chance_L2": 0.08,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2026-0209-IRQ",
+   "hazard": "flood",
+   "governorate": "muthanna",
+   "max_level": 2,
+   "other_years": 28,
+   "chance_L1": 0.39,
+   "chance_L2": 0.29,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2026-0209-IRQ",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.38,
+   "chance_L2": 0.31,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2018-0427-IRQ",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 0,
+   "other_years": 24,
+   "chance_L1": 0.0,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2018-0427-IRQ",
+   "hazard": "flood",
+   "governorate": "ninawa",
+   "max_level": 0,
+   "other_years": 24,
+   "chance_L1": 0.0,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2024-0138-IRQ",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 2,
+   "other_years": 24,
+   "chance_L1": 0.67,
+   "chance_L2": 0.5,
+   "chance_L3": 0.08
+  },
+  {
+   "id": "2024-0138-IRQ",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 2,
+   "other_years": 26,
+   "chance_L1": 0.38,
+   "chance_L2": 0.31,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2025-0227-IRQ",
+   "hazard": "flood",
+   "governorate": "anbar",
+   "max_level": 0,
+   "other_years": 20,
+   "chance_L1": 0.5,
+   "chance_L2": 0.4,
+   "chance_L3": 0.05
+  },
+  {
+   "id": "2025-0227-IRQ",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 2,
+   "other_years": 19,
+   "chance_L1": 0.68,
+   "chance_L2": 0.58,
+   "chance_L3": 0.05
+  },
+  {
+   "id": "2025-0227-IRQ",
+   "hazard": "flood",
+   "governorate": "qadisiyah",
+   "max_level": 0,
+   "other_years": 21,
+   "chance_L1": 0.57,
+   "chance_L2": 0.52,
+   "chance_L3": 0.05
+  },
+  {
+   "id": "2025-0227-IRQ",
+   "hazard": "flood",
+   "governorate": "dhiqar",
+   "max_level": 0,
+   "other_years": 21,
+   "chance_L1": 0.57,
+   "chance_L2": 0.52,
+   "chance_L3": 0.14
+  },
+  {
+   "id": "2025-1040-IRQ",
+   "hazard": "flood",
+   "governorate": "ninawa",
+   "max_level": 0,
+   "other_years": 24,
+   "chance_L1": 0.0,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2011-0184-IRQ",
+   "hazard": "flood",
+   "governorate": "ninawa",
+   "max_level": 3,
+   "other_years": 24,
+   "chance_L1": 0.25,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2011-0184-IRQ",
+   "hazard": "flood",
+   "governorate": "karbala",
+   "max_level": 2,
+   "other_years": 29,
+   "chance_L1": 0.14,
+   "chance_L2": 0.1,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2011-0184-IRQ",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 2,
+   "other_years": 25,
+   "chance_L1": 0.16,
+   "chance_L2": 0.08,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2013-0504-IRQ",
+   "hazard": "flood",
+   "governorate": "dhiqar",
+   "max_level": 1,
+   "other_years": 27,
+   "chance_L1": 0.11,
+   "chance_L2": 0.07,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2013-0504-IRQ",
+   "hazard": "flood",
+   "governorate": "qadisiyah",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.11,
+   "chance_L2": 0.11,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2013-0504-IRQ",
+   "hazard": "flood",
+   "governorate": "babil",
+   "max_level": 0,
+   "other_years": 28,
+   "chance_L1": 0.14,
+   "chance_L2": 0.11,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2013-0504-IRQ",
+   "hazard": "flood",
+   "governorate": "baghdad",
+   "max_level": 0,
+   "other_years": 26,
+   "chance_L1": 0.12,
+   "chance_L2": 0.08,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2020-0116-IRQ",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 2,
+   "other_years": 24,
+   "chance_L1": 0.67,
+   "chance_L2": 0.5,
+   "chance_L3": 0.08
+  },
+  {
+   "id": "2020-0116-IRQ",
+   "hazard": "flood",
+   "governorate": "ninawa",
+   "max_level": 3,
+   "other_years": 24,
+   "chance_L1": 0.08,
+   "chance_L2": 0.04,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2020-0116-IRQ",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 2,
+   "other_years": 25,
+   "chance_L1": 0.16,
+   "chance_L2": 0.08,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2006-0065-IRQ",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 0,
+   "other_years": 25,
+   "chance_L1": 0.04,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2006-0065-IRQ",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 3,
+   "other_years": 24,
+   "chance_L1": 0.62,
+   "chance_L2": 0.46,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2006-0065-IRQ",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.35,
+   "chance_L2": 0.19,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "anbar",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.33,
+   "chance_L2": 0.26,
+   "chance_L3": 0.07
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "basra",
+   "max_level": 3,
+   "other_years": 29,
+   "chance_L1": 0.38,
+   "chance_L2": 0.24,
+   "chance_L3": 0.03
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 2,
+   "other_years": 24,
+   "chance_L1": 0.67,
+   "chance_L2": 0.54,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.38,
+   "chance_L2": 0.31,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "muthanna",
+   "max_level": 3,
+   "other_years": 28,
+   "chance_L1": 0.39,
+   "chance_L2": 0.25,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "ninawa",
+   "max_level": 3,
+   "other_years": 24,
+   "chance_L1": 0.25,
+   "chance_L2": 0.08,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 3,
+   "other_years": 25,
+   "chance_L1": 0.2,
+   "chance_L2": 0.12,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2019-0141-IRQ",
+   "hazard": "flood",
+   "governorate": "wasit",
+   "max_level": 3,
+   "other_years": 27,
+   "chance_L1": 0.37,
+   "chance_L2": 0.33,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "2025-0270-IRQ",
+   "hazard": "dust",
+   "governorate": "muthanna",
+   "max_level": 3,
+   "other_years": 3,
+   "chance_L1": 0.67,
+   "chance_L2": 0.33,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2025-0270-IRQ",
+   "hazard": "dust",
+   "governorate": "najaf",
+   "max_level": 1,
+   "other_years": 3,
+   "chance_L1": 0.33,
+   "chance_L2": 0.33,
+   "chance_L3": 0.33
+  },
+  {
+   "id": "2025-0270-IRQ",
+   "hazard": "dust",
+   "governorate": "basra",
+   "max_level": 3,
+   "other_years": 3,
+   "chance_L1": 0.33,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2025-0270-IRQ",
+   "hazard": "dust",
+   "governorate": "dhiqar",
+   "max_level": 2,
+   "other_years": 3,
+   "chance_L1": 0.33,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2025-0270-IRQ",
+   "hazard": "dust",
+   "governorate": "qadisiyah",
+   "max_level": 1,
+   "other_years": 3,
+   "chance_L1": 0.33,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2023-0229-IRQ",
+   "hazard": "dust",
+   "governorate": "babil",
+   "max_level": 0,
+   "other_years": 3,
+   "chance_L1": 0.33,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2023-0229-IRQ",
+   "hazard": "dust",
+   "governorate": "kirkuk",
+   "max_level": 1,
+   "other_years": 3,
+   "chance_L1": 0.67,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2023-0229-IRQ",
+   "hazard": "dust",
+   "governorate": "sulaymaniyah",
+   "max_level": 0,
+   "other_years": 3,
+   "chance_L1": 0.67,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "2023-0229-IRQ",
+   "hazard": "dust",
+   "governorate": "erbil",
+   "max_level": 0,
+   "other_years": 3,
+   "chance_L1": 0.33,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  }
+ ],
+ "drought": [
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "ninawa",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "duhok",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "erbil",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "sulaymaniyah",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "kirkuk",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "salahaddin",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "diyala",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "anbar",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "baghdad",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "babil",
+   "max_level": 2
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "karbala",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "wasit",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "najaf",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "qadisiyah",
+   "max_level": 2
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "muthanna",
+   "max_level": 2
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "dhiqar",
+   "max_level": 2
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "maysan",
+   "max_level": 3
+  },
+  {
+   "id": "2021-9548-IRQ",
+   "governorate": "basra",
+   "max_level": 3
+  }
+ ]
+}
