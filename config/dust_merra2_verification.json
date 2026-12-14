@@ -1,0 +1,420 @@
+{
+ "_note": "مستويات الغبار من CAMS مقابل القاعدة نفسها على MERRA-2. قياس فقط، لا يغيّر عتبة. يولّده verify_dust_merra2.py.",
+ "generated": "2026-12-14",
+ "period": [
+  "2022-08-04",
+  "2026-11-24"
+ ],
+ "source": "NASA GMAO MERRA-2 M2T1NXAER v5.12.4 (DUSMASS)، عبر GES DISC",
+ "all": {
+  "1": {
+   "n": 27900,
+   "hits": 1072,
+   "misses": 2354,
+   "false_alarms": 1866,
+   "pod": 0.31,
+   "far": 0.64,
+   "pod_ci": [
+    0.23,
+    0.4
+   ],
+   "far_ci": [
+    0.55,
+    0.71
+   ]
+  },
+  "2": {
+   "n": 27900,
+   "hits": 70,
+   "misses": 447,
+   "false_alarms": 463,
+   "pod": 0.14,
+   "far": 0.87,
+   "pod_ci": [
+    0.05,
+    0.24
+   ],
+   "far_ci": [
+    0.78,
+    0.94
+   ]
+  },
+  "3": {
+   "n": 27900,
+   "hits": 16,
+   "misses": 182,
+   "false_alarms": 175,
+   "pod": 0.08,
+   "far": 0.92,
+   "pod_ci": [
+    0.0,
+    0.16
+   ],
+   "far_ci": [
+    0.81,
+    1.0
+   ]
+  }
+ },
+ "by_governorate": {
+  "ninawa": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 51,
+   "false_alarms": 36,
+   "pod": 0.07,
+   "far": 0.9,
+   "pod_ci": [
+    0.0,
+    0.26
+   ],
+   "far_ci": [
+    0.64,
+    1.0
+   ]
+  },
+  "duhok": {
+   "n": 1550,
+   "hits": 0,
+   "misses": 57,
+   "false_alarms": 35,
+   "pod": 0.0,
+   "far": 1.0,
+   "pod_ci": [
+    0.0,
+    0.0
+   ],
+   "far_ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "erbil": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 42,
+   "false_alarms": 25,
+   "pod": 0.09,
+   "far": 0.86,
+   "pod_ci": [
+    0.0,
+    0.32
+   ],
+   "far_ci": [
+    0.57,
+    1.0
+   ]
+  },
+  "sulaymaniyah": {
+   "n": 1550,
+   "hits": 7,
+   "misses": 34,
+   "false_alarms": 45,
+   "pod": 0.17,
+   "far": 0.87,
+   "pod_ci": [
+    0.0,
+    0.48
+   ],
+   "far_ci": [
+    0.61,
+    1.0
+   ]
+  },
+  "kirkuk": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 35,
+   "false_alarms": 33,
+   "pod": 0.1,
+   "far": 0.89,
+   "pod_ci": [
+    0.0,
+    0.33
+   ],
+   "far_ci": [
+    0.69,
+    1.0
+   ]
+  },
+  "salahaddin": {
+   "n": 1550,
+   "hits": 11,
+   "misses": 15,
+   "false_alarms": 19,
+   "pod": 0.42,
+   "far": 0.63,
+   "pod_ci": [
+    0.0,
+    0.75
+   ],
+   "far_ci": [
+    0.28,
+    1.0
+   ]
+  },
+  "diyala": {
+   "n": 1550,
+   "hits": 7,
+   "misses": 16,
+   "false_alarms": 17,
+   "pod": 0.3,
+   "far": 0.71,
+   "pod_ci": [
+    0.0,
+    0.82
+   ],
+   "far_ci": [
+    0.42,
+    1.0
+   ]
+  },
+  "anbar": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 8,
+   "false_alarms": 13,
+   "pod": 0.33,
+   "far": 0.76,
+   "pod_ci": [
+    0.0,
+    1.0
+   ],
+   "far_ci": [
+    0.0,
+    1.0
+   ]
+  },
+  "baghdad": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 13,
+   "false_alarms": 8,
+   "pod": 0.24,
+   "far": 0.67,
+   "pod_ci": [
+    0.0,
+    0.57
+   ],
+   "far_ci": null
+  },
+  "babil": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 8,
+   "false_alarms": 26,
+   "pod": 0.33,
+   "far": 0.87,
+   "pod_ci": [
+    0.0,
+    1.0
+   ],
+   "far_ci": [
+    0.5,
+    1.0
+   ]
+  },
+  "karbala": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 29,
+   "false_alarms": 16,
+   "pod": 0.12,
+   "far": 0.8,
+   "pod_ci": [
+    0.0,
+    0.39
+   ],
+   "far_ci": [
+    0.33,
+    1.0
+   ]
+  },
+  "wasit": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 9,
+   "false_alarms": 25,
+   "pod": 0.31,
+   "far": 0.86,
+   "pod_ci": [
+    0.0,
+    1.0
+   ],
+   "far_ci": [
+    0.67,
+    1.0
+   ]
+  },
+  "najaf": {
+   "n": 1550,
+   "hits": 0,
+   "misses": 20,
+   "false_alarms": 16,
+   "pod": 0.0,
+   "far": 1.0,
+   "pod_ci": [
+    0.0,
+    0.0
+   ],
+   "far_ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "qadisiyah": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 20,
+   "false_alarms": 24,
+   "pod": 0.17,
+   "far": 0.86,
+   "pod_ci": [
+    0.0,
+    0.56
+   ],
+   "far_ci": [
+    0.5,
+    1.0
+   ]
+  },
+  "muthanna": {
+   "n": 1550,
+   "hits": 3,
+   "misses": 21,
+   "false_alarms": 46,
+   "pod": 0.12,
+   "far": 0.94,
+   "pod_ci": [
+    0.0,
+    0.38
+   ],
+   "far_ci": [
+    0.84,
+    1.0
+   ]
+  },
+  "dhiqar": {
+   "n": 1550,
+   "hits": 2,
+   "misses": 29,
+   "false_alarms": 28,
+   "pod": 0.06,
+   "far": 0.93,
+   "pod_ci": [
+    0.0,
+    0.24
+   ],
+   "far_ci": [
+    0.76,
+    1.0
+   ]
+  },
+  "maysan": {
+   "n": 1550,
+   "hits": 0,
+   "misses": 15,
+   "false_alarms": 17,
+   "pod": 0.0,
+   "far": 1.0,
+   "pod_ci": [
+    0.0,
+    0.0
+   ],
+   "far_ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "basra": {
+   "n": 1550,
+   "hits": 4,
+   "misses": 25,
+   "false_alarms": 34,
+   "pod": 0.14,
+   "far": 0.89,
+   "pod_ci": [
+    0.0,
+    0.33
+   ],
+   "far_ci": [
+    0.59,
+    1.0
+   ]
+  }
+ },
+ "daily_rank": {
+  "ninawa": {
+   "days": 1561,
+   "spearman": 0.61
+  },
+  "duhok": {
+   "days": 1561,
+   "spearman": 0.57
+  },
+  "erbil": {
+   "days": 1561,
+   "spearman": 0.63
+  },
+  "sulaymaniyah": {
+   "days": 1561,
+   "spearman": 0.62
+  },
+  "kirkuk": {
+   "days": 1561,
+   "spearman": 0.62
+  },
+  "salahaddin": {
+   "days": 1561,
+   "spearman": 0.74
+  },
+  "diyala": {
+   "days": 1561,
+   "spearman": 0.68
+  },
+  "anbar": {
+   "days": 1561,
+   "spearman": 0.69
+  },
+  "baghdad": {
+   "days": 1561,
+   "spearman": 0.63
+  },
+  "babil": {
+   "days": 1561,
+   "spearman": 0.63
+  },
+  "karbala": {
+   "days": 1561,
+   "spearman": 0.63
+  },
+  "wasit": {
+   "days": 1561,
+   "spearman": 0.66
+  },
+  "najaf": {
+   "days": 1561,
+   "spearman": 0.62
+  },
+  "qadisiyah": {
+   "days": 1561,
+   "spearman": 0.59
+  },
+  "muthanna": {
+   "days": 1561,
+   "spearman": 0.69
+  },
+  "dhiqar": {
+   "days": 1561,
+   "spearman": 0.56
+  },
+  "maysan": {
+   "days": 1561,
+   "spearman": 0.7
+  },
+  "basra": {
+   "days": 1561,
+   "spearman": 0.58
+  }
+ }
+}

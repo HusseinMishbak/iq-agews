@@ -1,0 +1,173 @@
+{
+ "_note": "جفاف المنظومة مقابل مرصد الجفاف العالمي (GDO). قياس فقط، لا يغيّر عتبة. يولّده verify_gdo.py.",
+ "generated": "2026-12-14",
+ "source": "Copernicus Emergency Management Service – Global Drought Observatory (JRC): GPCC SPI-3 (spg03)، Risk of Drought Impact for Agriculture (rdria)",
+ "spi3_vs_gpcc": {
+  "wet_season_nov_apr": {
+   "note": "استكشافي، أُضيف بعد رؤية النتيجة الأولى: الصيف بلا مطر يجعل SPI غير مستقر",
+   "months": 3814,
+   "spearman_pooled": 0.75,
+   "class_agreement": {
+    "-1.0": {
+     "n": 3814,
+     "hits": 458,
+     "misses": 277,
+     "false_alarms": 235,
+     "pod": 0.62,
+     "far": 0.34,
+     "pod_ci": [
+      0.55,
+      0.69
+     ],
+     "far_ci": [
+      0.28,
+      0.4
+     ]
+    },
+    "-1.5": {
+     "n": 3814,
+     "hits": 152,
+     "misses": 188,
+     "false_alarms": 129,
+     "pod": 0.45,
+     "far": 0.46,
+     "pod_ci": [
+      0.35,
+      0.54
+     ],
+     "far_ci": [
+      0.37,
+      0.56
+     ]
+    }
+   }
+  },
+  "months": 5599,
+  "spearman_pooled": 0.74,
+  "spearman_median_governorate": 0.74,
+  "by_governorate": {
+   "ninawa": {
+    "months": 356,
+    "spearman": 0.8
+   },
+   "duhok": {
+    "months": 356,
+    "spearman": 0.83
+   },
+   "erbil": {
+    "months": 356,
+    "spearman": 0.81
+   },
+   "sulaymaniyah": {
+    "months": 356,
+    "spearman": 0.77
+   },
+   "kirkuk": {
+    "months": 356,
+    "spearman": 0.74
+   },
+   "salahaddin": {
+    "months": 314,
+    "spearman": 0.66
+   },
+   "diyala": {
+    "months": 318,
+    "spearman": 0.73
+   },
+   "anbar": {
+    "months": 284,
+    "spearman": 0.7
+   },
+   "baghdad": {
+    "months": 318,
+    "spearman": 0.69
+   },
+   "babil": {
+    "months": 283,
+    "spearman": 0.65
+   },
+   "karbala": {
+    "months": 283,
+    "spearman": 0.62
+   },
+   "wasit": {
+    "months": 284,
+    "spearman": 0.75
+   },
+   "najaf": {
+    "months": 283,
+    "spearman": 0.7
+   },
+   "qadisiyah": {
+    "months": 283,
+    "spearman": 0.74
+   },
+   "muthanna": {
+    "months": 284,
+    "spearman": 0.67
+   },
+   "dhiqar": {
+    "months": 283,
+    "spearman": 0.76
+   },
+   "maysan": {
+    "months": 318,
+    "spearman": 0.83
+   },
+   "basra": {
+    "months": 284,
+    "spearman": 0.82
+   }
+  },
+  "class_agreement": {
+   "-1.0": {
+    "n": 5599,
+    "hits": 628,
+    "misses": 372,
+    "false_alarms": 381,
+    "pod": 0.63,
+    "far": 0.38,
+    "pod_ci": [
+     0.57,
+     0.69
+    ],
+    "far_ci": [
+     0.32,
+     0.44
+    ]
+   },
+   "-1.5": {
+    "n": 5599,
+    "hits": 213,
+    "misses": 260,
+    "false_alarms": 202,
+    "pod": 0.45,
+    "far": 0.49,
+    "pod_ci": [
+     0.37,
+     0.52
+    ],
+    "far_ci": [
+     0.42,
+     0.57
+    ]
+   }
+  }
+ },
+ "level2_vs_rdria": {
+  "n": 2138,
+  "hits": 32,
+  "misses": 39,
+  "false_alarms": 226,
+  "pod": 0.45,
+  "far": 0.88,
+  "pod_ci": [
+   0.28,
+   0.62
+  ],
+  "far_ci": [
+   0.82,
+   0.93
+  ]
+ }
+}
