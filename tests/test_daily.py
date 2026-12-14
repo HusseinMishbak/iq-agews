@@ -88,6 +88,27 @@ class DailyTest(Tmp):
         self.assertTrue(r["ok"])
         self.assertIn("النسخ الاحتياطي فشل", daily.describe(r))
 
+    def test_second_copy_goes_to_the_mirror_when_set(self):
+        (self.d / "forecast_log.json").write_text('{"x": 1}')
+        with mock.patch.dict("os.environ", {"AGEWS_BACKUP_MIRROR": str(self.d / "mirror")}):
+            r, _ = self.run_daily(self.NOW)
+        self.assertEqual((self.d / "mirror" / "2027-01-01" / "forecast_log.json").read_text(), '{"x": 1}')
+        self.assertEqual(r["backup_mirror"], str(self.d / "mirror" / "2027-01-01"))
+
+    def test_no_mirror_by_default(self):
+        (self.d / "forecast_log.json").write_text("{}")
+        with mock.patch.dict("os.environ", {}, clear=True):
+            r, _ = self.run_daily(self.NOW)
+        self.assertNotIn("backup_mirror", r)
+
+    def test_mirror_failure_is_reported_but_does_not_fail_the_run(self):
+        (self.d / "forecast_log.json").write_text("{}")
+        (self.d / "mirror").write_text("ملف لا مجلد")
+        with mock.patch.dict("os.environ", {"AGEWS_BACKUP_MIRROR": str(self.d / "mirror")}):
+            r, _ = self.run_daily(self.NOW)
+        self.assertTrue(r["ok"])
+        self.assertIn("النسخة الثانية فشل", daily.describe(r))
+
     def run_daily(self, when, ok=True, fail=()):
         seen = []
 

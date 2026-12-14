@@ -8,7 +8,7 @@
 |---|---|---|
 | `daily.py`: جلب البيانات، وبناء اللوحة، وسجل تجربة الظل، والنسخة الاحتياطية | يومياً 06:00 (launchd `iq.agews.daily`) من نسخة العمل نفسها؛ تبقى على `main` خارج أوقات التطوير | `data/last_run.json`، و`data/logs/` لآخر 30 يوماً |
 | ASIS وWaPOR وCHIRPS وIMERG | كل 7 أيام ضمن `daily.py` | فشلها لا يوقف اللوحة |
-| النسخة الاحتياطية | مع كل تشغيل يومي | `~/IQ-AgEWS-backup/<التاريخ>/`، لآخر 30 يوماً |
+| النسخة الاحتياطية | مع كل تشغيل يومي | `~/IQ-AgEWS-backup/<التاريخ>/`، لآخر 30 يوماً. ونسخة ثانية بالبنية نفسها في المجلد الذي يحدده المتغير `AGEWS_BACKUP_MIRROR` (في `EnvironmentVariables` بملف launchd)، إن حُدد |
 | النشرة البريدية | فقط إن كان `enabled: true` في `~/.iq-agews-mail.json` | فشلها يُذكر ولا يُفشل التشغيل |
 | الموقع المنشور https://husseinmishbak.github.io/iq-agews/ | بعد نجاح البناء فقط، إن كان `{"pages": true}` في `data/publish.json` (`publish_pages.py` إلى فرع `gh-pages`) | فشله يُذكر في `--status` ولا يُفشل التشغيل، ويبقى المنشور على آخر نسخة سليمة |
 
