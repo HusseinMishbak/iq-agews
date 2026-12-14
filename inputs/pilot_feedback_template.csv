@@ -1,2 +1,3 @@
-﻿date,governorate_id,agency,role,useful,timely,clear,comment
-# مثال (احذف #): 2027-02-01,wasit,moa_ext,مرشد,4,3,5,وصلت النشرة متأخرة يومين
+﻿date,governorate_id,agency,role,useful,timely,clear,comment,respondent_group
+# مثال (احذف #): 2027-02-01,wasit,moa_ext,مرشد,4,3,5,وصلت النشرة متأخرة يومين,women
+# respondent_group اختياري ومجمّع بلا أسماء: women أو men أو mixed أو unspecified,,,,,,,,
