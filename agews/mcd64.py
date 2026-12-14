@@ -105,8 +105,13 @@ def _sd_ref(f, d, name):
 
 def burn_date(data):
     """bytes ملف MCD64A1 → array('h') بطول 2400×2400 صفاً بعد صف."""
+    return sds(data, b"Burn Date")
+
+
+def sds(data, name):
+    """طبقة int16 مقطّعة ومضغوطة deflate من ملف MODIS HDF4 → array('h') صفاً بعد صف."""
     d = _dds(data)
-    ref = _sd_ref(data, d, b"Burn Date")
+    ref = _sd_ref(data, d, name)
     o, ln = d[(DFTAG_SD | 0x4000, ref)]
     sp, _hl, _ver, _flag, _tot, _csz, nts, _ttag, tref, _st, _sr, ndims = struct.unpack(">HiBiiiiHHHHi", data[o:o + 35])
     if sp != SPECIAL_CHUNKED or nts != 2 or ndims != 2:
@@ -139,12 +144,12 @@ def burned_pixels(grid, n=N):
 
 
 # ------------------------------------------------------------------ الجلب
-def catalog(start, end, get=None):
+def catalog(start, end, get=None, product="MCD64A1"):
     """{(YYYY-MM, بلاطة): رابط} من فهرس CMR العام (بلا رمز)."""
     get = get or (lambda url, params: net.with_retry(lambda: net.request(url, params=params, ua=UA)).json())
     out, page = {}, 1
     while True:
-        doc = get(CMR, {"short_name": "MCD64A1", "version": "061", "bounding_box": BBOX,
+        doc = get(CMR, {"short_name": product, "version": "061", "bounding_box": BBOX,
                         "temporal": f"{start}T00:00:00Z,{end}T23:59:59Z", "page_size": 2000, "page_num": page})
         entries = doc["feed"]["entry"]
         for e in entries:

@@ -1,6 +1,6 @@
 {
  "_note": "ارتباط رتب بين نسبة المحافظات التي بلغ موسمها \"إنذار\" جفاف وانحراف الغلة الوطنية عن اتجاهها. دليل جزئي لا تحقق من الأثر. تُولَّد بـ verify_impact.py.",
- "generated": "2026-12-12",
+ "generated": "2026-12-14",
  "yield_source": "FAO (2025) عبر Our World in Data، CC BY 4.0",
  "national": {
   "wheat": {
@@ -453,6 +453,21 @@
      0.0,
      -38.8
     ]
+   }
+  }
+ },
+ "recorded_damage": {
+  "rejected_lines": [],
+  "results": {
+   "flood": {
+    "events": 39,
+    "warned": 27,
+    "no_data": 27
+   },
+   "dust": {
+    "events": 9,
+    "warned": 3,
+    "no_data": 2
    }
   }
  }
