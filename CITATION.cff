@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software or its derived data, please cite it as below, and credit the original data sources listed in docs/RESEARCH_DATA.md."
+message: "If you use this software or its derived data, please cite it as below, and credit the original data sources listed in docs/RESEARCH_DATA.md. Derived data: CC BY 4.0; code: Apache-2.0."
 type: dataset
 title: "IQ-AgEWS: Iraq Agricultural Early Warning System (research prototype)"
 abstract: "Derived monthly drought and water indicators for the 18 governorates of Iraq from 1991, with a data dictionary and verification results. Research prototype: one point per governorate, provisional thresholds, not official data."
@@ -7,6 +7,7 @@ authors:
   - family-names: "Mishbak"
     given-names: "Hussein"
 repository-code: "https://github.com/HusseinMishbak/iq-agews"
+license: CC-BY-4.0
 keywords:
   - Iraq
   - agriculture
