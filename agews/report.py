@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import shutil
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape, unescape
@@ -265,6 +266,13 @@ def build(data, cfg, gcfg, out, status_paths=(), store_dir=None, approvers=froze
     shutil.copytree(ASSETS / "media", out / "media", dirs_exist_ok=True)
     # خط الواجهة العربي (IBM Plex Sans Arabic، رخصة OFL) يُخدم من الموقع نفسه: لا خدمة خطوط خارجية
     shutil.copytree(ASSETS / "fonts", out / "fonts", dirs_exist_ok=True)
+    shutil.copytree(ASSETS / "knowledge", out / "knowledge", dirs_exist_ok=True)  # مركز المعرفة والأدلة والأدوات
+    # حزمة تنزيل موحدة لقوالب الـToolkit تُبنى من ملفات CSV الحالية.
+    template_files = sorted((out / "knowledge").glob("*.csv"))
+    if template_files:
+        with zipfile.ZipFile(out / "knowledge" / "toolkit-templates.zip", "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            for template in template_files:
+                bundle.write(template, arcname=template.name)
     root = Path(__file__).resolve().parent.parent
     bnd = root / "data" / "external" / "boundaries.geojson"  # حدود رسمية محلية إن وُجدت
     if not bnd.exists():

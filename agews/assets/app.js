@@ -80,7 +80,7 @@
   activeAlerts.sort((a, b) => b.z.level - a.z.level);
 
   // أربع صفحات رئيسة، والصفحات الفنية السابقة تحت "المرجع" بروابطها نفسها
-  const MAIN = ['today', 'governorate', 'tasks', 'reference'].map((id) => [id, t('nav.' + id)]);
+  const MAIN = ['today', 'governorate', 'tasks', 'reference', 'knowledge'].map((id) => [id, t('nav.' + id)]);
   const REF = [
     'overview', 'drought', 'climate', 'water', ...(ORDER.includes('health') ? ['health'] : []), 'environment', 'sources',
     'indicators', 'alerts', 'performance', 'reports',
@@ -1211,6 +1211,22 @@
   // المرجع: أرقام موجزة، وبطاقات مجمّعة حسب الغرض، وبحث فوري، ومسرد يشرح ما يُساء فهمه (الثقة مقابل التحقق، وسياق فقط، ولا بيانات)
   const GLOSSARY = ['levels', 'no_data', 'context', 'partial', 'confidence', 'verification', 'recovery', 'committee', 'cap', 'spi'];
   const REF_GROUPS = [['maps', ['overview', 'drought', 'climate', 'water', 'environment', 'health']], ['method', ['indicators', 'sources', 'reports']], ['record', ['alerts', 'performance']]];
+
+  V.knowledge = () => {
+    $('view').innerHTML = `<section class="lead"><h2>${t('knowledge.title')}</h2><p>${t('knowledge.intro')}</p></section>
+      <div class="alert-grid">
+        <a class="ref" href="knowledge/index.html"><h2>${t('knowledge.portal')}</h2><p>${t('knowledge.portal_desc')}</p></a>
+        <a class="ref" href="knowledge/user-guide.html"><h2>${t('knowledge.user')}</h2><p>${t('knowledge.user_desc')}</p></a>
+        <a class="ref" href="knowledge/toolkit.html"><h2>${t('knowledge.toolkit')}</h2><p>${t('knowledge.toolkit_desc')}</p></a>
+        <a class="ref" href="knowledge/brochures.html"><h2>${t('knowledge.brochures')}</h2><p>${t('knowledge.brochures_desc')}</p></a>
+        <a class="ref" href="knowledge/training-pack.html"><h2>${t('knowledge.training')}</h2><p>${t('knowledge.training_desc')}</p></a>
+        <a class="ref" href="knowledge/glossary.html"><h2>${t('knowledge.glossary')}</h2><p>${t('knowledge.glossary_desc')}</p></a>
+        <a class="ref" href="knowledge/changelog.html"><h2>${t('knowledge.changelog')}</h2><p>${t('knowledge.changelog_desc')}</p></a>
+        <a class="ref" href="knowledge/references.html"><h2>${t('knowledge.refs')}</h2><p>${t('knowledge.refs_desc')}</p></a>
+      </div>
+      <p class="muted">${t('knowledge.status')}</p>`;
+  };
+
   V.reference = () => {
     const names = Object.fromEntries(REF), nInd = Object.keys(IR.indicators || {}).length, nSrc = ((A.source_registry || {}).sources || []).length;
     const meta = { indicators: t('ref.m_ind', { n: nInd }), sources: nSrc ? t('ref.m_src', { n: nSrc }) : '', alerts: t('ref.m_alerts', { n: activeAlerts.length }), overview: t('ref.m_govs', { n: active.length }) };
@@ -1248,7 +1264,7 @@
     const [v, anchor] = (location.hash || '#today').slice(1).split(':');  // #reference:levels يفتح الصفحة على مدخل المسرد
     const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'today';
     tabs(view);
-    $('toolbar').hidden = ['today', 'tasks', 'reference', 'alerts', 'sources', 'performance'].includes(view);
+    $('toolbar').hidden = ['today', 'tasks', 'reference', 'knowledge', 'alerts', 'sources', 'performance'].includes(view);
     $('toolbar-note').textContent = ['overview', 'governorate'].includes(view) ? '' : t('txt.ui.112');
     V[view]();
     const target = anchor && document.getElementById('glo-' + anchor);
