@@ -220,9 +220,13 @@ def load_observations(path, trial):
     return obs, issues, seen
 
 
+GROUPS = ("women", "men", "mixed", "unspecified")   # فئة المجيب، اختيارية ومجمّعة بلا أسماء (قرار المالك 2026-12-14)
+
+
 def load_feedback(path, trial):
-    """متوسط تقييم الجهات (1–5) لكل سؤال، مع عدد الردود والتعليقات."""
+    """متوسط تقييم الجهات (1–5) لكل سؤال، مع عدد الردود والتعليقات، وعدد الردود حسب الفئة (اختياري ومجمّع)."""
     out, comments = {"useful": [], "timely": [], "clear": []}, []
+    groups = dict.fromkeys(GROUPS, 0)
     for _, r in _rows(path):
         if (r.get("governorate_id") or "").strip() not in trial["governorates"]:
             continue
@@ -232,7 +236,11 @@ def load_feedback(path, trial):
                 out[k].append(int(v))
         if (r.get("comment") or "").strip():
             comments.append(r["comment"].strip())
-    return {k: {"n": len(v), "mean": round(statistics.mean(v), 2) if v else None} for k, v in out.items()}, comments
+        g = (r.get("respondent_group") or "").strip().lower()
+        groups[g if g in GROUPS else "unspecified"] += 1
+    res = {k: {"n": len(v), "mean": round(statistics.mean(v), 2) if v else None} for k, v in out.items()}
+    res["groups"] = groups
+    return res, comments
 
 
 # ------------------------------------------------------------------ التقييم

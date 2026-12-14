@@ -1,0 +1,3 @@
+recipient_id,role,organization,channel,address,lang,governorates,hazards,min_level,consent_date,active,reach_women,reach_men
+# رمز وظيفي لا اسم شخص. role: decision صانع قرار، technical فني، extension مرشد زراعي، association جمعية فلاحية. channel: email أو telegram أو whatsapp أو sms. address: بريد، أو @قناة أو رقم محادثة Telegram، أو رقم بصيغة +964. governorates وhazards: معرّفات مفصولة بـ ; وفارغ يعني الكل. min_level: 1 مراقبة، 2 إنذار، 3 تنبيه. consent_date: تاريخ موافقة المستلم على الاستلام، وبدونه يُرفض السطر. reach_women وreach_men: أعداد مجمّعة اختيارية لمن تصلهم القناة، بلا أسماء.,,,,,,,,,,,,
+# مثال (احذف #): wasit-ext-01,extension,moa_ext,telegram,@example_wasit_ext,ar,wasit,drought;heat;dust,1,2027-01-10,yes,40,120,,,,,,,,,,,,
