@@ -1,0 +1,2160 @@
+{
+ "_note": "قياس فقط (IS-008). توقعات Open-Meteo كما صدرت (best_match، previous-runs) مقابل محطات NOAA وERA5-Land على الأيام المشتركة 2024–2026. المئين 95 من مناخ المحرك (ERA5-Land 1991–2020). لا يغيّر عتبة ولا خوارزمية. يولّده verify_forecast_world.py.",
+ "generated": "2026-12-15",
+ "leads": [
+  "1",
+  "3",
+  "5",
+  "7"
+ ],
+ "summary": {
+  "governorates": 17,
+  "lead1_tmax_closer_to_station": 4,
+  "lead1_tmin_closer_to_station": 8,
+  "lead1_governorates": 17
+ },
+ "governorates": {
+  "ninawa": {
+   "1": {
+    "days": 325,
+    "tmax_vs_station": {
+     "bias": -0.58,
+     "mae": 0.96
+    },
+    "tmax_vs_era5": {
+     "bias": 0.28,
+     "mae": 0.78
+    },
+    "tmin_vs_station": {
+     "bias": 1.05,
+     "mae": 1.31
+    },
+    "tmin_vs_era5": {
+     "bias": 0.48,
+     "mae": 1.56
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.178,
+     "station": 0.2,
+     "era5": 0.145
+    },
+    "share_frost_days": {
+     "forecast": 0.018,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 325,
+    "tmax_vs_station": {
+     "bias": -0.6,
+     "mae": 1.18
+    },
+    "tmax_vs_era5": {
+     "bias": 0.26,
+     "mae": 0.91
+    },
+    "tmin_vs_station": {
+     "bias": 1.08,
+     "mae": 1.46
+    },
+    "tmin_vs_era5": {
+     "bias": 0.51,
+     "mae": 1.59
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.175,
+     "station": 0.2,
+     "era5": 0.145
+    },
+    "share_frost_days": {
+     "forecast": 0.018,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 325,
+    "tmax_vs_station": {
+     "bias": -0.3,
+     "mae": 1.38
+    },
+    "tmax_vs_era5": {
+     "bias": 0.55,
+     "mae": 1.18
+    },
+    "tmin_vs_station": {
+     "bias": 0.23,
+     "mae": 1.47
+    },
+    "tmin_vs_era5": {
+     "bias": -0.34,
+     "mae": 1.71
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.182,
+     "station": 0.2,
+     "era5": 0.145
+    },
+    "share_frost_days": {
+     "forecast": 0.025,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 325,
+    "tmax_vs_station": {
+     "bias": -0.28,
+     "mae": 1.62
+    },
+    "tmax_vs_era5": {
+     "bias": 0.57,
+     "mae": 1.51
+    },
+    "tmin_vs_station": {
+     "bias": 4.63,
+     "mae": 4.81
+    },
+    "tmin_vs_era5": {
+     "bias": 4.06,
+     "mae": 4.13
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.188,
+     "station": 0.2,
+     "era5": 0.145
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "erbil": {
+   "1": {
+    "days": 963,
+    "tmax_vs_station": {
+     "bias": -0.6,
+     "mae": 0.96
+    },
+    "tmax_vs_era5": {
+     "bias": -0.13,
+     "mae": 0.78
+    },
+    "tmin_vs_station": {
+     "bias": 2.43,
+     "mae": 2.54
+    },
+    "tmin_vs_era5": {
+     "bias": 1.84,
+     "mae": 2.05
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.117,
+     "station": 0.148,
+     "era5": 0.117
+    },
+    "share_frost_days": {
+     "forecast": 0.015,
+     "station": 0.056,
+     "era5": 0.045
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 963,
+    "tmax_vs_station": {
+     "bias": -0.62,
+     "mae": 1.16
+    },
+    "tmax_vs_era5": {
+     "bias": -0.15,
+     "mae": 0.99
+    },
+    "tmin_vs_station": {
+     "bias": 2.46,
+     "mae": 2.61
+    },
+    "tmin_vs_era5": {
+     "bias": 1.86,
+     "mae": 2.09
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.12,
+     "station": 0.148,
+     "era5": 0.117
+    },
+    "share_frost_days": {
+     "forecast": 0.015,
+     "station": 0.056,
+     "era5": 0.045
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 963,
+    "tmax_vs_station": {
+     "bias": -0.34,
+     "mae": 1.38
+    },
+    "tmax_vs_era5": {
+     "bias": 0.13,
+     "mae": 1.24
+    },
+    "tmin_vs_station": {
+     "bias": 1.48,
+     "mae": 2.0
+    },
+    "tmin_vs_era5": {
+     "bias": 0.88,
+     "mae": 1.69
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.124,
+     "station": 0.148,
+     "era5": 0.117
+    },
+    "share_frost_days": {
+     "forecast": 0.027,
+     "station": 0.056,
+     "era5": 0.045
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 963,
+    "tmax_vs_station": {
+     "bias": -0.09,
+     "mae": 1.65
+    },
+    "tmax_vs_era5": {
+     "bias": 0.38,
+     "mae": 1.6
+    },
+    "tmin_vs_station": {
+     "bias": 3.95,
+     "mae": 4.29
+    },
+    "tmin_vs_era5": {
+     "bias": 3.35,
+     "mae": 3.58
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.127,
+     "station": 0.148,
+     "era5": 0.117
+    },
+    "share_frost_days": {
+     "forecast": 0.012,
+     "station": 0.056,
+     "era5": 0.045
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "sulaymaniyah": {
+   "1": {
+    "days": 757,
+    "tmax_vs_station": {
+     "bias": -1.43,
+     "mae": 1.61
+    },
+    "tmax_vs_era5": {
+     "bias": 0.94,
+     "mae": 1.07
+    },
+    "tmin_vs_station": {
+     "bias": 4.07,
+     "mae": 4.37
+    },
+    "tmin_vs_era5": {
+     "bias": 4.5,
+     "mae": 4.55
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.209,
+     "station": 0.361,
+     "era5": 0.112
+    },
+    "share_frost_days": {
+     "forecast": 0.018,
+     "station": 0.14,
+     "era5": 0.162
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 757,
+    "tmax_vs_station": {
+     "bias": -1.44,
+     "mae": 1.74
+    },
+    "tmax_vs_era5": {
+     "bias": 0.92,
+     "mae": 1.16
+    },
+    "tmin_vs_station": {
+     "bias": 4.05,
+     "mae": 4.35
+    },
+    "tmin_vs_era5": {
+     "bias": 4.47,
+     "mae": 4.52
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.215,
+     "station": 0.361,
+     "era5": 0.112
+    },
+    "share_frost_days": {
+     "forecast": 0.017,
+     "station": 0.14,
+     "era5": 0.162
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 757,
+    "tmax_vs_station": {
+     "bias": -1.26,
+     "mae": 1.87
+    },
+    "tmax_vs_era5": {
+     "bias": 1.11,
+     "mae": 1.56
+    },
+    "tmin_vs_station": {
+     "bias": 1.47,
+     "mae": 2.65
+    },
+    "tmin_vs_era5": {
+     "bias": 1.89,
+     "mae": 2.45
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.211,
+     "station": 0.361,
+     "era5": 0.112
+    },
+    "share_frost_days": {
+     "forecast": 0.067,
+     "station": 0.14,
+     "era5": 0.162
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 757,
+    "tmax_vs_station": {
+     "bias": -0.86,
+     "mae": 1.88
+    },
+    "tmax_vs_era5": {
+     "bias": 1.5,
+     "mae": 2.09
+    },
+    "tmin_vs_station": {
+     "bias": 2.69,
+     "mae": 4.13
+    },
+    "tmin_vs_era5": {
+     "bias": 3.12,
+     "mae": 3.73
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.28,
+     "station": 0.361,
+     "era5": 0.112
+    },
+    "share_frost_days": {
+     "forecast": 0.081,
+     "station": 0.14,
+     "era5": 0.162
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "kirkuk": {
+   "1": {
+    "days": 335,
+    "tmax_vs_station": {
+     "bias": -1.33,
+     "mae": 1.43
+    },
+    "tmax_vs_era5": {
+     "bias": 0.31,
+     "mae": 0.63
+    },
+    "tmin_vs_station": {
+     "bias": 0.76,
+     "mae": 1.51
+    },
+    "tmin_vs_era5": {
+     "bias": 2.44,
+     "mae": 2.46
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.104,
+     "station": 0.203,
+     "era5": 0.081
+    },
+    "share_frost_days": {
+     "forecast": 0.009,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 335,
+    "tmax_vs_station": {
+     "bias": -1.36,
+     "mae": 1.57
+    },
+    "tmax_vs_era5": {
+     "bias": 0.29,
+     "mae": 0.8
+    },
+    "tmin_vs_station": {
+     "bias": 0.7,
+     "mae": 1.61
+    },
+    "tmin_vs_era5": {
+     "bias": 2.38,
+     "mae": 2.42
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.101,
+     "station": 0.203,
+     "era5": 0.081
+    },
+    "share_frost_days": {
+     "forecast": 0.012,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 335,
+    "tmax_vs_station": {
+     "bias": -1.24,
+     "mae": 1.74
+    },
+    "tmax_vs_era5": {
+     "bias": 0.4,
+     "mae": 1.13
+    },
+    "tmin_vs_station": {
+     "bias": -0.3,
+     "mae": 1.75
+    },
+    "tmin_vs_era5": {
+     "bias": 1.38,
+     "mae": 1.83
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.107,
+     "station": 0.203,
+     "era5": 0.081
+    },
+    "share_frost_days": {
+     "forecast": 0.009,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 335,
+    "tmax_vs_station": {
+     "bias": -0.91,
+     "mae": 1.9
+    },
+    "tmax_vs_era5": {
+     "bias": 0.73,
+     "mae": 1.62
+    },
+    "tmin_vs_station": {
+     "bias": 1.8,
+     "mae": 2.52
+    },
+    "tmin_vs_era5": {
+     "bias": 3.49,
+     "mae": 3.6
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.116,
+     "station": 0.203,
+     "era5": 0.081
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.015,
+     "era5": 0.012
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   }
+  },
+  "salahaddin": {
+   "1": {
+    "days": 293,
+    "tmax_vs_station": {
+     "bias": -0.77,
+     "mae": 0.96
+    },
+    "tmax_vs_era5": {
+     "bias": -0.01,
+     "mae": 0.7
+    },
+    "tmin_vs_station": {
+     "bias": 0.76,
+     "mae": 1.27
+    },
+    "tmin_vs_era5": {
+     "bias": 1.03,
+     "mae": 1.24
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.085,
+     "station": 0.174,
+     "era5": 0.099
+    },
+    "share_frost_days": {
+     "forecast": 0.007,
+     "station": 0.007,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 293,
+    "tmax_vs_station": {
+     "bias": -0.76,
+     "mae": 1.13
+    },
+    "tmax_vs_era5": {
+     "bias": 0.0,
+     "mae": 0.9
+    },
+    "tmin_vs_station": {
+     "bias": 0.83,
+     "mae": 1.44
+    },
+    "tmin_vs_era5": {
+     "bias": 1.09,
+     "mae": 1.35
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.099,
+     "station": 0.174,
+     "era5": 0.099
+    },
+    "share_frost_days": {
+     "forecast": 0.003,
+     "station": 0.007,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 293,
+    "tmax_vs_station": {
+     "bias": -0.78,
+     "mae": 1.42
+    },
+    "tmax_vs_era5": {
+     "bias": -0.02,
+     "mae": 1.18
+    },
+    "tmin_vs_station": {
+     "bias": 0.92,
+     "mae": 1.5
+    },
+    "tmin_vs_era5": {
+     "bias": 1.19,
+     "mae": 1.52
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.085,
+     "station": 0.174,
+     "era5": 0.099
+    },
+    "share_frost_days": {
+     "forecast": 0.007,
+     "station": 0.007,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 293,
+    "tmax_vs_station": {
+     "bias": 0.12,
+     "mae": 1.6
+    },
+    "tmax_vs_era5": {
+     "bias": 0.89,
+     "mae": 1.73
+    },
+    "tmin_vs_station": {
+     "bias": 2.72,
+     "mae": 2.97
+    },
+    "tmin_vs_era5": {
+     "bias": 2.99,
+     "mae": 3.16
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.15,
+     "station": 0.174,
+     "era5": 0.099
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.007,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "station"
+   }
+  },
+  "diyala": {
+   "1": {
+    "days": 266,
+    "tmax_vs_station": {
+     "bias": -0.14,
+     "mae": 0.84
+    },
+    "tmax_vs_era5": {
+     "bias": -0.42,
+     "mae": 0.91
+    },
+    "tmin_vs_station": {
+     "bias": 2.78,
+     "mae": 2.88
+    },
+    "tmin_vs_era5": {
+     "bias": -1.06,
+     "mae": 1.63
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.056,
+     "station": 0.053,
+     "era5": 0.071
+    },
+    "share_frost_days": {
+     "forecast": 0.011,
+     "station": 0.023,
+     "era5": 0.008
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 266,
+    "tmax_vs_station": {
+     "bias": -0.12,
+     "mae": 1.1
+    },
+    "tmax_vs_era5": {
+     "bias": -0.4,
+     "mae": 1.12
+    },
+    "tmin_vs_station": {
+     "bias": 2.96,
+     "mae": 3.09
+    },
+    "tmin_vs_era5": {
+     "bias": -0.88,
+     "mae": 1.56
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.064,
+     "station": 0.053,
+     "era5": 0.071
+    },
+    "share_frost_days": {
+     "forecast": 0.004,
+     "station": 0.023,
+     "era5": 0.008
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 266,
+    "tmax_vs_station": {
+     "bias": 0.17,
+     "mae": 1.35
+    },
+    "tmax_vs_era5": {
+     "bias": -0.11,
+     "mae": 1.33
+    },
+    "tmin_vs_station": {
+     "bias": 2.49,
+     "mae": 2.86
+    },
+    "tmin_vs_era5": {
+     "bias": -1.34,
+     "mae": 1.93
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.075,
+     "station": 0.053,
+     "era5": 0.071
+    },
+    "share_frost_days": {
+     "forecast": 0.008,
+     "station": 0.023,
+     "era5": 0.008
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 266,
+    "tmax_vs_station": {
+     "bias": 1.2,
+     "mae": 1.76
+    },
+    "tmax_vs_era5": {
+     "bias": 0.92,
+     "mae": 1.64
+    },
+    "tmin_vs_station": {
+     "bias": 5.91,
+     "mae": 6.0
+    },
+    "tmin_vs_era5": {
+     "bias": 2.07,
+     "mae": 2.55
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.124,
+     "station": 0.053,
+     "era5": 0.071
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.023,
+     "era5": 0.008
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "anbar": {
+   "1": {
+    "days": 302,
+    "tmax_vs_station": {
+     "bias": -0.14,
+     "mae": 0.69
+    },
+    "tmax_vs_era5": {
+     "bias": 0.3,
+     "mae": 0.75
+    },
+    "tmin_vs_station": {
+     "bias": 0.51,
+     "mae": 1.0
+    },
+    "tmin_vs_era5": {
+     "bias": 0.92,
+     "mae": 1.15
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.096,
+     "station": 0.093,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.007
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 302,
+    "tmax_vs_station": {
+     "bias": -0.19,
+     "mae": 0.86
+    },
+    "tmax_vs_era5": {
+     "bias": 0.24,
+     "mae": 0.89
+    },
+    "tmin_vs_station": {
+     "bias": 0.62,
+     "mae": 1.12
+    },
+    "tmin_vs_era5": {
+     "bias": 1.03,
+     "mae": 1.3
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.089,
+     "station": 0.093,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.007
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 302,
+    "tmax_vs_station": {
+     "bias": -0.39,
+     "mae": 1.21
+    },
+    "tmax_vs_era5": {
+     "bias": 0.05,
+     "mae": 1.14
+    },
+    "tmin_vs_station": {
+     "bias": 0.57,
+     "mae": 1.26
+    },
+    "tmin_vs_era5": {
+     "bias": 0.98,
+     "mae": 1.45
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.073,
+     "station": 0.093,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.007
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 302,
+    "tmax_vs_station": {
+     "bias": 0.52,
+     "mae": 1.55
+    },
+    "tmax_vs_era5": {
+     "bias": 0.96,
+     "mae": 1.6
+    },
+    "tmin_vs_station": {
+     "bias": 2.7,
+     "mae": 2.81
+    },
+    "tmin_vs_era5": {
+     "bias": 3.11,
+     "mae": 3.2
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.136,
+     "station": 0.093,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.007
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "station"
+   }
+  },
+  "baghdad": {
+   "1": {
+    "days": 1009,
+    "tmax_vs_station": {
+     "bias": -0.03,
+     "mae": 0.7
+    },
+    "tmax_vs_era5": {
+     "bias": -0.56,
+     "mae": 0.79
+    },
+    "tmin_vs_station": {
+     "bias": 2.47,
+     "mae": 2.59
+    },
+    "tmin_vs_era5": {
+     "bias": -0.1,
+     "mae": 0.99
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.05,
+     "station": 0.049,
+     "era5": 0.08
+    },
+    "share_frost_days": {
+     "forecast": 0.001,
+     "station": 0.015,
+     "era5": 0.002
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 1009,
+    "tmax_vs_station": {
+     "bias": 0.02,
+     "mae": 0.95
+    },
+    "tmax_vs_era5": {
+     "bias": -0.51,
+     "mae": 0.97
+    },
+    "tmin_vs_station": {
+     "bias": 2.57,
+     "mae": 2.71
+    },
+    "tmin_vs_era5": {
+     "bias": -0.0,
+     "mae": 1.07
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.056,
+     "station": 0.049,
+     "era5": 0.08
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.015,
+     "era5": 0.002
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 1009,
+    "tmax_vs_station": {
+     "bias": 0.53,
+     "mae": 1.31
+    },
+    "tmax_vs_era5": {
+     "bias": 0.0,
+     "mae": 1.18
+    },
+    "tmin_vs_station": {
+     "bias": 2.65,
+     "mae": 2.9
+    },
+    "tmin_vs_era5": {
+     "bias": 0.08,
+     "mae": 1.23
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.075,
+     "station": 0.049,
+     "era5": 0.08
+    },
+    "share_frost_days": {
+     "forecast": 0.001,
+     "station": 0.015,
+     "era5": 0.002
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 1009,
+    "tmax_vs_station": {
+     "bias": 0.74,
+     "mae": 1.65
+    },
+    "tmax_vs_era5": {
+     "bias": 0.21,
+     "mae": 1.58
+    },
+    "tmin_vs_station": {
+     "bias": 5.78,
+     "mae": 5.95
+    },
+    "tmin_vs_era5": {
+     "bias": 3.2,
+     "mae": 3.43
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.073,
+     "station": 0.049,
+     "era5": 0.08
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.015,
+     "era5": 0.002
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "babil": {
+   "1": {
+    "days": 309,
+    "tmax_vs_station": {
+     "bias": -0.03,
+     "mae": 0.95
+    },
+    "tmax_vs_era5": {
+     "bias": -0.19,
+     "mae": 0.7
+    },
+    "tmin_vs_station": {
+     "bias": 0.78,
+     "mae": 1.08
+    },
+    "tmin_vs_era5": {
+     "bias": -1.07,
+     "mae": 1.4
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.058,
+     "station": 0.045,
+     "era5": 0.052
+    },
+    "share_frost_days": {
+     "forecast": 0.003,
+     "station": 0.006,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 309,
+    "tmax_vs_station": {
+     "bias": 0.03,
+     "mae": 1.17
+    },
+    "tmax_vs_era5": {
+     "bias": -0.13,
+     "mae": 0.9
+    },
+    "tmin_vs_station": {
+     "bias": 0.88,
+     "mae": 1.27
+    },
+    "tmin_vs_era5": {
+     "bias": -0.97,
+     "mae": 1.4
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.074,
+     "station": 0.045,
+     "era5": 0.052
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.006,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 309,
+    "tmax_vs_station": {
+     "bias": 0.17,
+     "mae": 1.43
+    },
+    "tmax_vs_era5": {
+     "bias": 0.01,
+     "mae": 1.13
+    },
+    "tmin_vs_station": {
+     "bias": -0.03,
+     "mae": 1.16
+    },
+    "tmin_vs_era5": {
+     "bias": -1.88,
+     "mae": 2.12
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.078,
+     "station": 0.045,
+     "era5": 0.052
+    },
+    "share_frost_days": {
+     "forecast": 0.006,
+     "station": 0.006,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 309,
+    "tmax_vs_station": {
+     "bias": 1.09,
+     "mae": 1.82
+    },
+    "tmax_vs_era5": {
+     "bias": 0.93,
+     "mae": 1.61
+    },
+    "tmin_vs_station": {
+     "bias": 5.61,
+     "mae": 5.63
+    },
+    "tmin_vs_era5": {
+     "bias": 3.77,
+     "mae": 3.86
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.117,
+     "station": 0.045,
+     "era5": 0.052
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.006,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "karbala": {
+   "1": {
+    "days": 279,
+    "tmax_vs_station": {
+     "bias": -1.66,
+     "mae": 1.74
+    },
+    "tmax_vs_era5": {
+     "bias": -0.28,
+     "mae": 0.63
+    },
+    "tmin_vs_station": {
+     "bias": 0.94,
+     "mae": 1.48
+    },
+    "tmin_vs_era5": {
+     "bias": 1.83,
+     "mae": 1.94
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.05,
+     "station": 0.147,
+     "era5": 0.054
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.004
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 279,
+    "tmax_vs_station": {
+     "bias": -1.62,
+     "mae": 1.82
+    },
+    "tmax_vs_era5": {
+     "bias": -0.24,
+     "mae": 0.84
+    },
+    "tmin_vs_station": {
+     "bias": 1.04,
+     "mae": 1.54
+    },
+    "tmin_vs_era5": {
+     "bias": 1.93,
+     "mae": 2.08
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.047,
+     "station": 0.147,
+     "era5": 0.054
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.004
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 279,
+    "tmax_vs_station": {
+     "bias": -1.1,
+     "mae": 1.65
+    },
+    "tmax_vs_era5": {
+     "bias": 0.28,
+     "mae": 1.26
+    },
+    "tmin_vs_station": {
+     "bias": 0.6,
+     "mae": 1.61
+    },
+    "tmin_vs_era5": {
+     "bias": 1.49,
+     "mae": 1.83
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.072,
+     "station": 0.147,
+     "era5": 0.054
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.004
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 279,
+    "tmax_vs_station": {
+     "bias": -0.4,
+     "mae": 1.65
+    },
+    "tmax_vs_era5": {
+     "bias": 0.98,
+     "mae": 1.74
+    },
+    "tmin_vs_station": {
+     "bias": 4.38,
+     "mae": 4.47
+    },
+    "tmin_vs_era5": {
+     "bias": 5.27,
+     "mae": 5.29
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.115,
+     "station": 0.147,
+     "era5": 0.054
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.004
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "station"
+   }
+  },
+  "wasit": {
+   "1": {
+    "days": 295,
+    "tmax_vs_station": {
+     "bias": 0.15,
+     "mae": 0.79
+    },
+    "tmax_vs_era5": {
+     "bias": -0.18,
+     "mae": 0.67
+    },
+    "tmin_vs_station": {
+     "bias": 2.18,
+     "mae": 2.28
+    },
+    "tmin_vs_era5": {
+     "bias": 0.24,
+     "mae": 0.97
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.078,
+     "station": 0.071,
+     "era5": 0.078
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 295,
+    "tmax_vs_station": {
+     "bias": 0.19,
+     "mae": 0.93
+    },
+    "tmax_vs_era5": {
+     "bias": -0.14,
+     "mae": 0.82
+    },
+    "tmin_vs_station": {
+     "bias": 2.35,
+     "mae": 2.5
+    },
+    "tmin_vs_era5": {
+     "bias": 0.41,
+     "mae": 1.08
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.081,
+     "station": 0.071,
+     "era5": 0.078
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 295,
+    "tmax_vs_station": {
+     "bias": 0.59,
+     "mae": 1.37
+    },
+    "tmax_vs_era5": {
+     "bias": 0.26,
+     "mae": 1.11
+    },
+    "tmin_vs_station": {
+     "bias": 2.52,
+     "mae": 2.75
+    },
+    "tmin_vs_era5": {
+     "bias": 0.57,
+     "mae": 1.29
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.095,
+     "station": 0.071,
+     "era5": 0.078
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 295,
+    "tmax_vs_station": {
+     "bias": 1.19,
+     "mae": 1.8
+    },
+    "tmax_vs_era5": {
+     "bias": 0.86,
+     "mae": 1.53
+    },
+    "tmin_vs_station": {
+     "bias": 6.0,
+     "mae": 6.05
+    },
+    "tmin_vs_era5": {
+     "bias": 4.06,
+     "mae": 4.12
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.139,
+     "station": 0.071,
+     "era5": 0.078
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "najaf": {
+   "1": {
+    "days": 752,
+    "tmax_vs_station": {
+     "bias": -1.35,
+     "mae": 1.47
+    },
+    "tmax_vs_era5": {
+     "bias": -0.44,
+     "mae": 0.68
+    },
+    "tmin_vs_station": {
+     "bias": 1.83,
+     "mae": 2.04
+    },
+    "tmin_vs_era5": {
+     "bias": 2.55,
+     "mae": 2.61
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.065,
+     "station": 0.134,
+     "era5": 0.084
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.007,
+     "era5": 0.009
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 752,
+    "tmax_vs_station": {
+     "bias": -1.37,
+     "mae": 1.58
+    },
+    "tmax_vs_era5": {
+     "bias": -0.46,
+     "mae": 0.85
+    },
+    "tmin_vs_station": {
+     "bias": 1.9,
+     "mae": 2.15
+    },
+    "tmin_vs_era5": {
+     "bias": 2.62,
+     "mae": 2.71
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.069,
+     "station": 0.134,
+     "era5": 0.084
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.007,
+     "era5": 0.009
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 752,
+    "tmax_vs_station": {
+     "bias": -1.29,
+     "mae": 1.73
+    },
+    "tmax_vs_era5": {
+     "bias": -0.39,
+     "mae": 1.21
+    },
+    "tmin_vs_station": {
+     "bias": 1.83,
+     "mae": 2.18
+    },
+    "tmin_vs_era5": {
+     "bias": 2.55,
+     "mae": 2.71
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.062,
+     "station": 0.134,
+     "era5": 0.084
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.007,
+     "era5": 0.009
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 752,
+    "tmax_vs_station": {
+     "bias": -0.55,
+     "mae": 1.7
+    },
+    "tmax_vs_era5": {
+     "bias": 0.35,
+     "mae": 1.63
+    },
+    "tmin_vs_station": {
+     "bias": 4.0,
+     "mae": 4.26
+    },
+    "tmin_vs_era5": {
+     "bias": 4.72,
+     "mae": 4.87
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.101,
+     "station": 0.134,
+     "era5": 0.084
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.007,
+     "era5": 0.009
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   }
+  },
+  "qadisiyah": {
+   "1": {
+    "days": 300,
+    "tmax_vs_station": {
+     "bias": -0.08,
+     "mae": 0.66
+    },
+    "tmax_vs_era5": {
+     "bias": -0.4,
+     "mae": 0.67
+    },
+    "tmin_vs_station": {
+     "bias": 0.21,
+     "mae": 0.99
+    },
+    "tmin_vs_era5": {
+     "bias": 0.19,
+     "mae": 0.97
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.057,
+     "station": 0.043,
+     "era5": 0.063
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 300,
+    "tmax_vs_station": {
+     "bias": -0.02,
+     "mae": 0.84
+    },
+    "tmax_vs_era5": {
+     "bias": -0.35,
+     "mae": 0.81
+    },
+    "tmin_vs_station": {
+     "bias": 0.31,
+     "mae": 1.16
+    },
+    "tmin_vs_era5": {
+     "bias": 0.28,
+     "mae": 1.1
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.06,
+     "station": 0.043,
+     "era5": 0.063
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 300,
+    "tmax_vs_station": {
+     "bias": 0.37,
+     "mae": 1.22
+    },
+    "tmax_vs_era5": {
+     "bias": 0.05,
+     "mae": 1.03
+    },
+    "tmin_vs_station": {
+     "bias": -0.05,
+     "mae": 1.32
+    },
+    "tmin_vs_era5": {
+     "bias": -0.08,
+     "mae": 1.29
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.067,
+     "station": 0.043,
+     "era5": 0.063
+    },
+    "share_frost_days": {
+     "forecast": 0.003,
+     "station": 0.0,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 300,
+    "tmax_vs_station": {
+     "bias": 1.29,
+     "mae": 1.81
+    },
+    "tmax_vs_era5": {
+     "bias": 0.96,
+     "mae": 1.6
+    },
+    "tmin_vs_station": {
+     "bias": 3.07,
+     "mae": 3.24
+    },
+    "tmin_vs_era5": {
+     "bias": 3.04,
+     "mae": 3.22
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.137,
+     "station": 0.043,
+     "era5": 0.063
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.01
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "muthanna": {
+   "1": {
+    "days": 304,
+    "tmax_vs_station": {
+     "bias": -0.67,
+     "mae": 1.0
+    },
+    "tmax_vs_era5": {
+     "bias": -0.34,
+     "mae": 0.65
+    },
+    "tmin_vs_station": {
+     "bias": 0.94,
+     "mae": 1.3
+    },
+    "tmin_vs_era5": {
+     "bias": 0.93,
+     "mae": 1.19
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.056,
+     "station": 0.092,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 304,
+    "tmax_vs_station": {
+     "bias": -0.76,
+     "mae": 1.17
+    },
+    "tmax_vs_era5": {
+     "bias": -0.43,
+     "mae": 0.83
+    },
+    "tmin_vs_station": {
+     "bias": 1.0,
+     "mae": 1.45
+    },
+    "tmin_vs_era5": {
+     "bias": 0.98,
+     "mae": 1.33
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.056,
+     "station": 0.092,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 304,
+    "tmax_vs_station": {
+     "bias": -0.42,
+     "mae": 1.29
+    },
+    "tmax_vs_era5": {
+     "bias": -0.09,
+     "mae": 1.06
+    },
+    "tmin_vs_station": {
+     "bias": 1.12,
+     "mae": 1.76
+    },
+    "tmin_vs_era5": {
+     "bias": 1.11,
+     "mae": 1.54
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.062,
+     "station": 0.092,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 304,
+    "tmax_vs_station": {
+     "bias": -0.54,
+     "mae": 1.63
+    },
+    "tmax_vs_era5": {
+     "bias": -0.21,
+     "mae": 1.4
+    },
+    "tmin_vs_station": {
+     "bias": 4.85,
+     "mae": 4.88
+    },
+    "tmin_vs_era5": {
+     "bias": 4.84,
+     "mae": 4.89
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.039,
+     "station": 0.092,
+     "era5": 0.066
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.003,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   }
+  },
+  "dhiqar": {
+   "1": {
+    "days": 308,
+    "tmax_vs_station": {
+     "bias": -0.71,
+     "mae": 1.03
+    },
+    "tmax_vs_era5": {
+     "bias": -0.13,
+     "mae": 0.64
+    },
+    "tmin_vs_station": {
+     "bias": 0.84,
+     "mae": 1.21
+    },
+    "tmin_vs_era5": {
+     "bias": 0.57,
+     "mae": 1.03
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.075,
+     "station": 0.107,
+     "era5": 0.065
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 308,
+    "tmax_vs_station": {
+     "bias": -0.73,
+     "mae": 1.14
+    },
+    "tmax_vs_era5": {
+     "bias": -0.14,
+     "mae": 0.88
+    },
+    "tmin_vs_station": {
+     "bias": 0.88,
+     "mae": 1.37
+    },
+    "tmin_vs_era5": {
+     "bias": 0.61,
+     "mae": 1.14
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.071,
+     "station": 0.107,
+     "era5": 0.065
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 308,
+    "tmax_vs_station": {
+     "bias": -0.51,
+     "mae": 1.25
+    },
+    "tmax_vs_era5": {
+     "bias": 0.08,
+     "mae": 1.07
+    },
+    "tmin_vs_station": {
+     "bias": 0.95,
+     "mae": 1.57
+    },
+    "tmin_vs_era5": {
+     "bias": 0.69,
+     "mae": 1.4
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.097,
+     "station": 0.107,
+     "era5": 0.065
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 308,
+    "tmax_vs_station": {
+     "bias": 0.51,
+     "mae": 1.54
+    },
+    "tmax_vs_era5": {
+     "bias": 1.09,
+     "mae": 1.68
+    },
+    "tmin_vs_station": {
+     "bias": 3.43,
+     "mae": 3.54
+    },
+    "tmin_vs_era5": {
+     "bias": 3.16,
+     "mae": 3.33
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.14,
+     "station": 0.107,
+     "era5": 0.065
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.003
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "era5"
+   }
+  },
+  "maysan": {
+   "1": {
+    "days": 299,
+    "tmax_vs_station": {
+     "bias": -0.36,
+     "mae": 0.96
+    },
+    "tmax_vs_era5": {
+     "bias": -0.12,
+     "mae": 0.68
+    },
+    "tmin_vs_station": {
+     "bias": -0.21,
+     "mae": 0.95
+    },
+    "tmin_vs_era5": {
+     "bias": -0.09,
+     "mae": 1.05
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.06,
+     "station": 0.07,
+     "era5": 0.05
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "3": {
+    "days": 299,
+    "tmax_vs_station": {
+     "bias": -0.28,
+     "mae": 1.12
+    },
+    "tmax_vs_era5": {
+     "bias": -0.04,
+     "mae": 0.92
+    },
+    "tmin_vs_station": {
+     "bias": -0.2,
+     "mae": 1.03
+    },
+    "tmin_vs_era5": {
+     "bias": -0.08,
+     "mae": 1.11
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.067,
+     "station": 0.07,
+     "era5": 0.05
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "5": {
+    "days": 299,
+    "tmax_vs_station": {
+     "bias": -0.2,
+     "mae": 1.23
+    },
+    "tmax_vs_era5": {
+     "bias": 0.04,
+     "mae": 1.09
+    },
+    "tmin_vs_station": {
+     "bias": -0.35,
+     "mae": 1.22
+    },
+    "tmin_vs_era5": {
+     "bias": -0.23,
+     "mae": 1.28
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.077,
+     "station": 0.07,
+     "era5": 0.05
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "station"
+   },
+   "7": {
+    "days": 299,
+    "tmax_vs_station": {
+     "bias": 1.15,
+     "mae": 1.71
+    },
+    "tmax_vs_era5": {
+     "bias": 1.39,
+     "mae": 1.85
+    },
+    "tmin_vs_station": {
+     "bias": 2.65,
+     "mae": 2.78
+    },
+    "tmin_vs_era5": {
+     "bias": 2.78,
+     "mae": 2.96
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.154,
+     "station": 0.07,
+     "era5": 0.05
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.0,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "station",
+    "tmin_closer_to": "station"
+   }
+  },
+  "basra": {
+   "1": {
+    "days": 997,
+    "tmax_vs_station": {
+     "bias": -0.12,
+     "mae": 0.88
+    },
+    "tmax_vs_era5": {
+     "bias": 0.01,
+     "mae": 0.64
+    },
+    "tmin_vs_station": {
+     "bias": 3.57,
+     "mae": 3.68
+    },
+    "tmin_vs_era5": {
+     "bias": 0.55,
+     "mae": 0.99
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.092,
+     "station": 0.111,
+     "era5": 0.087
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.017,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "3": {
+    "days": 997,
+    "tmax_vs_station": {
+     "bias": -0.12,
+     "mae": 1.04
+    },
+    "tmax_vs_era5": {
+     "bias": 0.0,
+     "mae": 0.84
+    },
+    "tmin_vs_station": {
+     "bias": 3.62,
+     "mae": 3.75
+    },
+    "tmin_vs_era5": {
+     "bias": 0.59,
+     "mae": 1.14
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.101,
+     "station": 0.111,
+     "era5": 0.087
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.017,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "5": {
+    "days": 997,
+    "tmax_vs_station": {
+     "bias": -0.01,
+     "mae": 1.28
+    },
+    "tmax_vs_era5": {
+     "bias": 0.12,
+     "mae": 1.12
+    },
+    "tmin_vs_station": {
+     "bias": 3.47,
+     "mae": 3.68
+    },
+    "tmin_vs_era5": {
+     "bias": 0.44,
+     "mae": 1.33
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.117,
+     "station": 0.111,
+     "era5": 0.087
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.017,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   },
+   "7": {
+    "days": 997,
+    "tmax_vs_station": {
+     "bias": 0.5,
+     "mae": 1.69
+    },
+    "tmax_vs_era5": {
+     "bias": 0.63,
+     "mae": 1.6
+    },
+    "tmin_vs_station": {
+     "bias": 6.57,
+     "mae": 6.74
+    },
+    "tmin_vs_era5": {
+     "bias": 3.54,
+     "mae": 3.73
+    },
+    "share_above_era5_p95": {
+     "forecast": 0.15,
+     "station": 0.111,
+     "era5": 0.087
+    },
+    "share_frost_days": {
+     "forecast": 0.0,
+     "station": 0.017,
+     "era5": 0.0
+    },
+    "tmax_closer_to": "era5",
+    "tmin_closer_to": "era5"
+   }
+  }
+ }
+}
