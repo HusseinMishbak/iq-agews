@@ -132,6 +132,8 @@ def main():
            "generated": date.today().isoformat(), "archive_years": [ys[0], ys[-1]] if ys else None,
            "detection": detection(lv, wins), "rank": rank(lv, wins, VM.spearman),
            "national": national(lv, wins, set(ref["reference"]["kurdistan_region"]))}
+    if "posthoc" in ref:                                # أُضيف بعد الحساب: وصفي فقط، منفصل عن الاختبارات المثبتة
+        out["posthoc_national"] = national(lv, ref["posthoc"]["windows"], set(ref["reference"]["kurdistan_region"]))
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")
     d = out["detection"]
     print(f"وحدات {d['units']}، غير مغطاة {d['not_covered']}")
@@ -142,6 +144,9 @@ def main():
     for k, v in out["national"].items():
         if k != "governorates":
             print(f"{k}: رسمي {v['official_count']}، أيام-محافظة {v['alert_gov_days']}، وسيط السنوات الأخرى {v['other_years_median']}، سنوات ≥ {v['years_at_or_above']}/{v['other_years']}")
+    for k, v in out.get("posthoc_national", {}).items():
+        if k != "governorates":
+            print(f"لاحق {k}: رسمي {v['official_count']}، أيام-محافظة {v['alert_gov_days']}، وسيط {v['other_years_median']}، سنوات ≥ {v['years_at_or_above']}/{v['other_years']}")
     return 0
 
 

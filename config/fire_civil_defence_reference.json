@@ -3,26 +3,76 @@
  "fixed": "2026-12-16",
  "reference": {
   "kind": "إحصاءات رسمية للدفاع المدني منقولة في الصحافة وتقارير الأمن الغذائي. كل الأسباب (متعمد، حوادث، حرق مخلفات). غير فضائية.",
-  "kurdistan_region": ["duhok", "erbil", "sulaymaniyah"],
+  "kurdistan_region": [
+   "duhok",
+   "erbil",
+   "sulaymaniyah"
+  ],
   "windows": {
-   "2019a": {"start": "2019-05-08", "end": "2019-06-29", "national_count": 329,
-             "scope": "12 محافظة خارج إقليم كردستان",
-             "governorates_with_fires": ["ninawa", "salahaddin", "kirkuk", "diyala", "baghdad", "babil", "maysan", "wasit", "qadisiyah", "muthanna", "anbar", "najaf"],
-             "counts": {"ninawa": 77, "salahaddin": 103, "kirkuk": 69, "diyala": 35},
-             "source": "https://www.kurdistan24.net/en/story/380031 (الدفاع المدني)"},
-   "2019b": {"start": "2019-05-08", "end": "2019-05-27", "national_count": 149,
-             "scope": "كل العراق؛ مئات الدونمات في صلاح الدين ونينوى وديالى وكركوك (مساحات، لا أعداد)",
-             "governorates_with_fires": [], "counts": {},
-             "source": "https://newsabah.com/newspaper/185906"},
-   "2020": {"start": "2020-04-21", "end": "2020-05-18", "national_count": 121,
-            "scope": "16 محافظة بلا توزيع",
-            "governorates_with_fires": [], "counts": {},
-            "source": "Iraq COVID-19 Food Security Monitor, Issue 6, 19 May 2020: https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-6-19-may-2020-enar"},
-   "2024": {"start": "2024-04-22", "end": "2024-05-22", "national_count": 101,
-            "scope": "كل العراق؛ أربع محافظات مسمّاة بأعدادها والباقي غير محدد",
-            "governorates_with_fires": ["ninawa", "salahaddin", "kirkuk", "babil"],
-            "counts": {"ninawa": 20, "salahaddin": 15, "kirkuk": 15, "babil": 11},
-            "source": "https://www.rudawarabia.net/arabic/categories/iraq/802368"}
+   "2019a": {
+    "start": "2019-05-08",
+    "end": "2019-06-29",
+    "national_count": 329,
+    "scope": "12 محافظة خارج إقليم كردستان",
+    "governorates_with_fires": [
+     "ninawa",
+     "salahaddin",
+     "kirkuk",
+     "diyala",
+     "baghdad",
+     "babil",
+     "maysan",
+     "wasit",
+     "qadisiyah",
+     "muthanna",
+     "anbar",
+     "najaf"
+    ],
+    "counts": {
+     "ninawa": 77,
+     "salahaddin": 103,
+     "kirkuk": 69,
+     "diyala": 35
+    },
+    "source": "https://www.kurdistan24.net/en/story/380031 (الدفاع المدني)"
+   },
+   "2019b": {
+    "start": "2019-05-08",
+    "end": "2019-05-27",
+    "national_count": 149,
+    "scope": "كل العراق؛ مئات الدونمات في صلاح الدين ونينوى وديالى وكركوك (مساحات، لا أعداد)",
+    "governorates_with_fires": [],
+    "counts": {},
+    "source": "https://newsabah.com/newspaper/185906"
+   },
+   "2020": {
+    "start": "2020-04-21",
+    "end": "2020-05-18",
+    "national_count": 121,
+    "scope": "16 محافظة بلا توزيع",
+    "governorates_with_fires": [],
+    "counts": {},
+    "source": "Iraq COVID-19 Food Security Monitor, Issue 6, 19 May 2020: https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-6-19-may-2020-enar"
+   },
+   "2024": {
+    "start": "2024-04-22",
+    "end": "2024-05-22",
+    "national_count": 101,
+    "scope": "كل العراق؛ أربع محافظات مسمّاة بأعدادها والباقي غير محدد",
+    "governorates_with_fires": [
+     "ninawa",
+     "salahaddin",
+     "kirkuk",
+     "babil"
+    ],
+    "counts": {
+     "ninawa": 20,
+     "salahaddin": 15,
+     "kirkuk": 15,
+     "babil": 11
+    },
+    "source": "https://www.rudawarabia.net/arabic/categories/iraq/802368"
+   }
   }
  },
  "method": {
@@ -37,5 +87,31 @@
   "b_rank": "داخل 2019a وداخل 2024 منفصلتين: معامل Spearman بين عدد الحرائق الرسمي وعدد أيام الإنذار (مستوى 1 فأعلى) في النافذة، للمحافظات ذات الأعداد فقط (n = 4 في كل منهما؛ صغير جداً ولا يُستنتج منه).",
   "c_national": "وصفي فقط. لكل نافذة (2019a، 2019b، 2020، 2024): مجموع أيام-المحافظة بإنذار مستوى 1 فأعلى في محافظات خارج إقليم كردستان الخمس عشرة، مقابل العدد الرسمي، ومقارنته بالنافذة نفسها في سنوات الأرشيف الأخرى (الوسيط، والترتيب). 2019b جزء من 2019a وليست مستقلة.",
   "not_computed": "FAR لا يُحسب: المرجع لا يعطي أيام اللاحريق ولا توزيعاً كاملاً. المساحات لا تُستعمل."
+ },
+ "posthoc": {
+  "_note": "أُضيف بعد commit الطريقة (cfae473) وبعد الحساب. وصفي فقط بطريقة (ج)، وليس جزءاً من الاختبارات المثبتة مسبقاً. أعداد تراكمية متداخلة من نشرة الأمن الغذائي لـ FAO وWFP وIFAD، بلا توزيع على المحافظات.",
+  "added": "2026-12-16",
+  "windows": {
+   "2020-i5": {
+    "start": "2020-04-22",
+    "end": "2020-05-11",
+    "national_count": 62,
+    "scope": "13 محافظة؛ 'آخر 20 يوماً' قبل 12 أيار، فالبداية تقريبية",
+    "source": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-5-12-may-2020-enar"
+   },
+   "2020-i7": {
+    "start": "2020-04-21",
+    "end": "2020-05-29",
+    "national_count": 207,
+    "scope": "وطني بلا توزيع",
+    "source": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-7-2-june-2020-enar"
+   }
+  },
+  "facts": [
+   {
+    "text": "العدد 4 (5 أيار 2020): حرائق مبلّغ عنها في صلاح الدين والنجف وديالى، بلا أعداد.",
+    "source": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-4-5-may-2020-enar"
+   }
+  ]
  }
 }
