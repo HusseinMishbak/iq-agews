@@ -2385,6 +2385,51 @@
       "contact_or_owner": "FAO Statistics Division",
       "catalog_status": "available_tested",
       "agricultural_relevance_ar": "مقارنة مواسم الجفاف بالغلة الوطنية."
+    },
+    {
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "alert_eligible": false,
+      "used_in_pipeline": false,
+      "scaling_factor": null,
+      "probe": null,
+      "nodata_values": [],
+      "source_id": "dfo_global_flood_records",
+      "source_name": "DFO – سجل الفيضانات العالمي (Global Flood Records 0.9.0)",
+      "provider": "DFO – Flood Observatory، جامعة كولورادو",
+      "source_category": "global_event_context",
+      "agricultural_domain": [
+        "crops"
+      ],
+      "hazards_supported": [
+        "flood"
+      ],
+      "variables": [
+        "flood_event",
+        "affected_area_polygon"
+      ],
+      "data_format": "GeoPackage",
+      "api_endpoint": "https://zenodo.org/records/19288171",
+      "documentation_url": "https://floodobservatory.colorado.edu/wiki/FloodRecords",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CC0 1.0 (ملف LICENSE في حزمة Zenodo)",
+      "attribution": "DFO – Flood Observatory, Global Flood Records 0.9.0, doi:10.5281/zenodo.19288171",
+      "spatial_resolution": "مضلع منطقة التأثر لكل حدث",
+      "temporal_resolution": "حدث (تاريخ البداية والنهاية)",
+      "coverage": "عالمي، 1985–2023؛ 9 أحداث في العراق",
+      "units": {
+        "area": "km²"
+      },
+      "update_frequency": "غير منتظم (إصدارات)",
+      "expected_latency": "غير محدد",
+      "operational_status": "verification_reference",
+      "limitations": "الفيضانات الكبيرة فقط، ومضلعات تقريبية لا خرائط غمر؛ 6 من 9 أحداث في العراق موجودة في EM-DAT أيضاً. للتحقق فقط (verify_flood_dfo.py).",
+      "contact_or_owner": "DFO – Flood Observatory (Albert Kettner)",
+      "catalog_status": "available_tested",
+      "agricultural_relevance_ar": "قائمة أحداث فيضان مستقلة نسبياً لقياس التقاط الإنذار."
     }
   ]
 }
