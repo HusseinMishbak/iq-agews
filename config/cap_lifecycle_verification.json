@@ -1,0 +1,375 @@
+{
+ "_note": "قياس فقط. دورة CAP مُعادة على لقطة حقيقية بمستويات مفروضة للاختبار في مجلد مؤقت، وفاحص مستقل مكتوب من نص OASIS CAP 1.2 (ليس مخطط XSD الرسمي). لا يغيّر عتبة ولا خوارزمية ولا حالة التشغيل. يولّده verify_cap_lifecycle.py.",
+ "generated": "2026-12-15",
+ "snapshot_generated": "2026-12-15T09:25",
+ "standard": "OASIS Common Alerting Protocol 1.2 (2010)",
+ "governorates": 18,
+ "messages": 492,
+ "messages_with_violations": 0,
+ "checker_selftest_detected": {
+  "missing_sender": true,
+  "bad_urgency": true,
+  "utc_Z_time": true,
+  "space_in_identifier": true,
+  "unclosed_polygon": true,
+  "lon_lat_swapped": true,
+  "update_without_references": true,
+  "expires_before_effective": true,
+  "info_out_of_order": true
+ },
+ "violations_by_rule": {},
+ "hazards": {
+  "drought": {
+   "messages": 72,
+   "with_violations": 0,
+   "unique_identifiers": true,
+   "gate_as_designed": true,
+   "steps": {
+    "signal_no_approval": {
+     "files": 0,
+     "new": 0,
+     "new_types": []
+    },
+    "approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Alert"
+     ]
+    },
+    "raised_to_3": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "raised_approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "unchanged": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    },
+    "ended": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Cancel"
+     ]
+    },
+    "new_signal": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    },
+    "rejected": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    }
+   },
+   "violation_examples": []
+  },
+  "heat": {
+   "messages": 85,
+   "with_violations": 0,
+   "unique_identifiers": true,
+   "gate_as_designed": true,
+   "steps": {
+    "signal_no_approval": {
+     "files": 0,
+     "new": 0,
+     "new_types": []
+    },
+    "approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Alert"
+     ]
+    },
+    "raised_to_3": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "raised_approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "unchanged": {
+     "files": 18,
+     "new": 13,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "ended": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Cancel"
+     ]
+    },
+    "new_signal": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    },
+    "rejected": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    }
+   },
+   "violation_examples": []
+  },
+  "frost": {
+   "messages": 85,
+   "with_violations": 0,
+   "unique_identifiers": true,
+   "gate_as_designed": true,
+   "steps": {
+    "signal_no_approval": {
+     "files": 0,
+     "new": 0,
+     "new_types": []
+    },
+    "approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Alert"
+     ]
+    },
+    "raised_to_3": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "raised_approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "unchanged": {
+     "files": 18,
+     "new": 13,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "ended": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Cancel"
+     ]
+    },
+    "new_signal": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    },
+    "rejected": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    }
+   },
+   "violation_examples": []
+  },
+  "livestock_heat": {
+   "messages": 85,
+   "with_violations": 0,
+   "unique_identifiers": true,
+   "gate_as_designed": true,
+   "steps": {
+    "signal_no_approval": {
+     "files": 0,
+     "new": 0,
+     "new_types": []
+    },
+    "approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Alert"
+     ]
+    },
+    "raised_to_3": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "raised_approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "unchanged": {
+     "files": 18,
+     "new": 13,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "ended": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Cancel"
+     ]
+    },
+    "new_signal": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    },
+    "rejected": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    }
+   },
+   "violation_examples": []
+  },
+  "dust": {
+   "messages": 80,
+   "with_violations": 0,
+   "unique_identifiers": true,
+   "gate_as_designed": true,
+   "steps": {
+    "signal_no_approval": {
+     "files": 0,
+     "new": 0,
+     "new_types": []
+    },
+    "approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Alert"
+     ]
+    },
+    "raised_to_3": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "raised_approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "unchanged": {
+     "files": 13,
+     "new": 13,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "ended": {
+     "files": 13,
+     "new": 13,
+     "new_types": [
+      "Cancel"
+     ]
+    },
+    "new_signal": {
+     "files": 13,
+     "new": 0,
+     "new_types": []
+    },
+    "rejected": {
+     "files": 13,
+     "new": 0,
+     "new_types": []
+    }
+   },
+   "violation_examples": []
+  },
+  "flood": {
+   "messages": 85,
+   "with_violations": 0,
+   "unique_identifiers": true,
+   "gate_as_designed": true,
+   "steps": {
+    "signal_no_approval": {
+     "files": 0,
+     "new": 0,
+     "new_types": []
+    },
+    "approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Alert"
+     ]
+    },
+    "raised_to_3": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "raised_approved": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "unchanged": {
+     "files": 18,
+     "new": 13,
+     "new_types": [
+      "Update"
+     ]
+    },
+    "ended": {
+     "files": 18,
+     "new": 18,
+     "new_types": [
+      "Cancel"
+     ]
+    },
+    "new_signal": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    },
+    "rejected": {
+     "files": 18,
+     "new": 0,
+     "new_types": []
+    }
+   },
+   "violation_examples": []
+  }
+ }
+}
