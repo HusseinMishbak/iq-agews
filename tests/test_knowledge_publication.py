@@ -55,7 +55,8 @@ class KnowledgePublicationTests(unittest.TestCase):
         self.assertGreaterEqual(len(templates), 27)
         for path in templates:
             with self.subTest(template=path.name):
-                rows = list(csv.reader(path.open(encoding="utf-8-sig", newline="")))
+                with path.open(encoding="utf-8-sig", newline="") as handle:
+                    rows = list(csv.reader(handle))
                 self.assertTrue(rows, path.name)
                 self.assertGreaterEqual(len(rows[0]), 5, path.name)
                 self.assertTrue(all(cell.strip() for cell in rows[0]), path.name)
