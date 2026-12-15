@@ -1,0 +1,44 @@
+{
+ "_note": "قياس فقط. اكتمال الإنجليزية وأمانة الأرقام في الترجمة، وحمل كل إنذار لدرجة يقينه وحدوده، على لقطة حقيقية ودورة مُعادة بمستويات مفروضة في مجلد مؤقت. لا يقيس فهم المستخدم. لا يغيّر عتبة ولا خوارزمية. يولّده verify_bulletin.py.",
+ "generated": "2026-12-15",
+ "snapshot_generated": "2026-12-15T09:25",
+ "ui": {
+  "keys_ar": 1031,
+  "keys_en": 1031,
+  "missing_in_en": [],
+  "n_missing_in_en": 0,
+  "n_extra_in_en": 0,
+  "en_values_still_arabic": [
+   "txt.ui.110"
+  ],
+  "n_en_values_still_arabic": 1,
+  "n_number_mismatch": 0,
+  "number_mismatch_keys": [],
+  "en_complete_flag": true
+ },
+ "data_text": {
+  "distinct_strings": 46,
+  "occurrences": 3329,
+  "fully_translated": 3329,
+  "partly_arabic": 0,
+  "untranslated": 0,
+  "fully_translated_rate": 1.0,
+  "number_changed_by_translation": 0,
+  "top_untranslated": []
+ },
+ "message_honesty": {
+  "alerts": 324,
+  "has_confidence": "324/324",
+  "has_confidence_reasons": "324/324",
+  "has_data_nature": "324/324",
+  "valid_until_after_since": "324/324",
+  "recommendation_marked_unapproved": "324/324",
+  "no_high_confidence_before_approval": "324/324",
+  "level2plus_shows_review_state": "324/324",
+  "confidence_distribution": {
+   "منخفضة": 324
+  },
+  "thresholds_officially_approved": [],
+  "protocol_status": "مسودة للنقاش – غير معتمدة"
+ }
+}

@@ -1,0 +1,393 @@
+{
+ "_note": "قياس فقط. أخطاء محقونة في سلاسل ERA5-Land المخزنة لقياس كشف agews/qc.py، وصغرى ERA5-Land مقابل محطات NOAA (مرجع مستقل للتحقق فقط). لا يغيّر عتبة ولا خوارزمية. يولّده verify_ingest_qc.py.",
+ "generated": "2026-12-15",
+ "seed": 20261215,
+ "governorates": 18,
+ "qc_ranges": {
+  "precipitation_sum": [
+   0,
+   500
+  ],
+  "et0_fao_evapotranspiration": [
+   0,
+   25
+  ],
+  "temperature_2m_max": [
+   -30,
+   60
+  ],
+  "temperature_2m_min": [
+   -40,
+   50
+  ],
+  "relative_humidity_2m_min": [
+   0,
+   100
+  ],
+  "soil_moisture_0_to_7cm_mean": [
+   0,
+   0.8
+  ],
+  "river_discharge": [
+   0,
+   50000
+  ],
+  "dust": [
+   0,
+   50000
+  ],
+  "precipitation_mean": [
+   0,
+   2000
+  ]
+ },
+ "fault_detection": {
+  "nodata_sentinel": {
+   "description": "قيمة nodata (-9999) بدل القيمة",
+   "injected": 21600,
+   "detected": 21600,
+   "detection_rate": 1.0,
+   "by_variable": {
+    "precipitation_sum": 1.0,
+    "temperature_2m_max": 1.0,
+    "temperature_2m_min": 1.0,
+    "et0_fao_evapotranspiration": 1.0,
+    "relative_humidity_2m_min": 1.0,
+    "soil_moisture_0_to_7cm_mean": 1.0
+   }
+  },
+  "kelvin": {
+   "description": "حرارة بالكلفن بدل المئوية",
+   "injected": 7200,
+   "detected": 7200,
+   "detection_rate": 1.0,
+   "by_variable": {
+    "temperature_2m_max": 1.0,
+    "temperature_2m_min": 1.0
+   }
+  },
+  "fahrenheit": {
+   "description": "حرارة بالفهرنهايت بدل المئوية",
+   "injected": 7200,
+   "detected": 5810,
+   "detection_rate": 0.807,
+   "by_variable": {
+    "temperature_2m_max": 0.89,
+    "temperature_2m_min": 0.724
+   }
+  },
+  "spike_plus15C": {
+   "description": "قفزة +15 °م في يوم واحد",
+   "injected": 7200,
+   "detected": 381,
+   "detection_rate": 0.053,
+   "by_variable": {
+    "temperature_2m_max": 0.102,
+    "temperature_2m_min": 0.004
+   }
+  },
+  "precip_x10": {
+   "description": "هطول بأعشار المليمتر (×10)",
+   "injected": 3600,
+   "detected": 2,
+   "detection_rate": 0.001,
+   "by_variable": {
+    "precipitation_sum": 0.001
+   }
+  },
+  "precip_x100": {
+   "description": "هطول ×100 (خطأ وحدة جسيم)",
+   "injected": 3600,
+   "detected": 489,
+   "detection_rate": 0.136,
+   "by_variable": {
+    "precipitation_sum": 0.136
+   }
+  },
+  "negative_sign": {
+   "description": "قيمة سالبة لمتغير لا يكون سالباً",
+   "injected": 7200,
+   "detected": 7200,
+   "detection_rate": 1.0,
+   "by_variable": {
+    "precipitation_sum": 1.0,
+    "et0_fao_evapotranspiration": 1.0
+   }
+  },
+  "fraction_humidity": {
+   "description": "رطوبة كسراً (0–1) بدل نسبة مئوية",
+   "injected": 3600,
+   "detected": 0,
+   "detection_rate": 0.0,
+   "by_variable": {
+    "relative_humidity_2m_min": 0.0
+   }
+  },
+  "percent_soil": {
+   "description": "رطوبة تربة نسبةً مئوية بدل m³/m³",
+   "injected": 3600,
+   "detected": 2920,
+   "detection_rate": 0.811,
+   "by_variable": {
+    "soil_moisture_0_to_7cm_mean": 0.811
+   }
+  },
+  "time_duplicate_or_swap": {
+   "description": "طابع زمني مكرر أو يومان متبادلان",
+   "injected": 720,
+   "detected": 720,
+   "detection_rate": 1.0
+  }
+ },
+ "false_flags_on_real_data": {
+  "values_checked": 1417068,
+  "flagged": 0,
+  "false_flag_rate": 0.0,
+  "examples": []
+ },
+ "tmin_vs_stations": {
+  "years": [
+   2005,
+   2025
+  ],
+  "source": "NOAA NCEI GSOD وGHCNh",
+  "pooled": {
+   "days": 53446,
+   "tmin_bias": 0.7,
+   "tmin_mae": 2.0,
+   "rho": 0.967,
+   "frost_hits": 938,
+   "frost_false": 369,
+   "frost_misses": 493,
+   "frost_pod": 0.655,
+   "frost_far": 0.282
+  },
+  "stations": {
+   "ninawa": {
+    "station": "الموصل",
+    "days": 4163,
+    "years": 16,
+    "tmin_bias": 0.2,
+    "tmin_mae": 1.62,
+    "frost_days_station_per_year": 11.1,
+    "frost_days_era5_per_year": 6.6,
+    "frost_hits": 86,
+    "frost_false": 19,
+    "frost_misses": 91,
+    "frost_pod": 0.486,
+    "frost_far": 0.181
+   },
+   "erbil": {
+    "station": "مطار أربيل",
+    "days": 6038,
+    "years": 17,
+    "tmin_bias": -0.08,
+    "tmin_mae": 1.44,
+    "frost_days_station_per_year": 16.1,
+    "frost_days_era5_per_year": 18.6,
+    "frost_hits": 225,
+    "frost_false": 91,
+    "frost_misses": 49,
+    "frost_pod": 0.821,
+    "frost_far": 0.288
+   },
+   "sulaymaniyah": {
+    "station": "السليمانية",
+    "days": 5292,
+    "years": 16,
+    "tmin_bias": 0.27,
+    "tmin_mae": 2.5,
+    "frost_days_station_per_year": 45.1,
+    "frost_days_era5_per_year": 44.1,
+    "frost_hits": 525,
+    "frost_false": 180,
+    "frost_misses": 197,
+    "frost_pod": 0.727,
+    "frost_far": 0.255
+   },
+   "kirkuk": {
+    "station": "كركوك",
+    "days": 4456,
+    "years": 21,
+    "tmin_bias": -1.63,
+    "tmin_mae": 2.03,
+    "frost_days_station_per_year": 2.6,
+    "frost_days_era5_per_year": 5.2,
+    "frost_hits": 48,
+    "frost_false": 62,
+    "frost_misses": 6,
+    "frost_pod": 0.889,
+    "frost_far": 0.564
+   },
+   "diyala": {
+    "station": "الخالص",
+    "days": 741,
+    "years": 10,
+    "tmin_bias": 2.8,
+    "tmin_mae": 3.03,
+    "frost_days_station_per_year": 1.2,
+    "frost_days_era5_per_year": 0.3,
+    "frost_hits": 3,
+    "frost_false": 0,
+    "frost_misses": 9,
+    "frost_pod": 0.25,
+    "frost_far": 0.0
+   },
+   "anbar": {
+    "station": "الرمادي",
+    "days": 1476,
+    "years": 8,
+    "tmin_bias": 0.59,
+    "tmin_mae": 1.5,
+    "frost_days_station_per_year": 2.2,
+    "frost_days_era5_per_year": 1.9,
+    "frost_hits": 10,
+    "frost_false": 5,
+    "frost_misses": 8,
+    "frost_pod": 0.556,
+    "frost_far": 0.333
+   },
+   "baghdad": {
+    "station": "مطار بغداد",
+    "days": 5786,
+    "years": 17,
+    "tmin_bias": 2.85,
+    "tmin_mae": 2.98,
+    "frost_days_station_per_year": 4.6,
+    "frost_days_era5_per_year": 0.8,
+    "frost_hits": 13,
+    "frost_false": 0,
+    "frost_misses": 65,
+    "frost_pod": 0.167,
+    "frost_far": 0.0
+   },
+   "babil": {
+    "station": "الحلة",
+    "days": 1258,
+    "years": 13,
+    "tmin_bias": 2.51,
+    "tmin_mae": 2.6,
+    "frost_days_station_per_year": 0.8,
+    "frost_days_era5_per_year": 0.2,
+    "frost_hits": 2,
+    "frost_false": 0,
+    "frost_misses": 9,
+    "frost_pod": 0.182,
+    "frost_far": 0.0
+   },
+   "karbala": {
+    "station": "كربلاء",
+    "days": 1376,
+    "years": 16,
+    "tmin_bias": -0.39,
+    "tmin_mae": 1.23,
+    "frost_days_station_per_year": 0.0,
+    "frost_days_era5_per_year": 0.1,
+    "frost_hits": 0,
+    "frost_false": 1,
+    "frost_misses": 0,
+    "frost_pod": null,
+    "frost_far": 1.0
+   },
+   "wasit": {
+    "station": "الكوت",
+    "days": 2314,
+    "years": 18,
+    "tmin_bias": 1.64,
+    "tmin_mae": 2.09,
+    "frost_days_station_per_year": 0.2,
+    "frost_days_era5_per_year": 0.1,
+    "frost_hits": 1,
+    "frost_false": 0,
+    "frost_misses": 2,
+    "frost_pod": 0.333,
+    "frost_far": 0.0
+   },
+   "najaf": {
+    "station": "النجف",
+    "days": 5006,
+    "years": 16,
+    "tmin_bias": -0.57,
+    "tmin_mae": 1.32,
+    "frost_days_station_per_year": 1.6,
+    "frost_days_era5_per_year": 1.6,
+    "frost_hits": 20,
+    "frost_false": 5,
+    "frost_misses": 5,
+    "frost_pod": 0.8,
+    "frost_far": 0.2
+   },
+   "qadisiyah": {
+    "station": "الديوانية",
+    "days": 2384,
+    "years": 20,
+    "tmin_bias": 0.67,
+    "tmin_mae": 1.51,
+    "frost_days_station_per_year": 0.1,
+    "frost_days_era5_per_year": 0.2,
+    "frost_hits": 1,
+    "frost_false": 4,
+    "frost_misses": 2,
+    "frost_pod": 0.333,
+    "frost_far": 0.8
+   },
+   "muthanna": {
+    "station": "السماوة",
+    "days": 1820,
+    "years": 15,
+    "tmin_bias": 0.47,
+    "tmin_mae": 1.42,
+    "frost_days_station_per_year": 0.3,
+    "frost_days_era5_per_year": 0.1,
+    "frost_hits": 1,
+    "frost_false": 1,
+    "frost_misses": 3,
+    "frost_pod": 0.25,
+    "frost_far": 0.5
+   },
+   "dhiqar": {
+    "station": "الناصرية",
+    "days": 2070,
+    "years": 16,
+    "tmin_bias": 0.55,
+    "tmin_mae": 1.34,
+    "frost_days_station_per_year": 0.1,
+    "frost_days_era5_per_year": 0.1,
+    "frost_hits": 0,
+    "frost_false": 1,
+    "frost_misses": 2,
+    "frost_pod": 0.0,
+    "frost_far": 1.0
+   },
+   "maysan": {
+    "station": "العمارة",
+    "days": 2583,
+    "years": 16,
+    "tmin_bias": 0.59,
+    "tmin_mae": 1.44,
+    "frost_days_station_per_year": 0.2,
+    "frost_days_era5_per_year": 0.1,
+    "frost_hits": 1,
+    "frost_false": 0,
+    "frost_misses": 3,
+    "frost_pod": 0.25,
+    "frost_far": 0.0
+   },
+   "basra": {
+    "station": "مطار البصرة",
+    "days": 6683,
+    "years": 20,
+    "tmin_bias": 2.2,
+    "tmin_mae": 2.72,
+    "frost_days_station_per_year": 2.2,
+    "frost_days_era5_per_year": 0.1,
+    "frost_hits": 2,
+    "frost_false": 0,
+    "frost_misses": 42,
+    "frost_pod": 0.045,
+    "frost_far": 0.0
+   }
+  }
+ },
+ "tmax_vs_stations": "config/station_era5_comparison.json (station_check.py)"
+}
