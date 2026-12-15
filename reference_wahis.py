@@ -3,8 +3,9 @@
 
   python3 reference_wahis.py     # يكتب config/animal_disease_reference.json
 
-المصدر: واجهة WAHIS العامة (wahis.woah.org)، الإخطارات الفورية وتقارير المتابعة. تسمح WOAH باستعمال بياناتها الرسمية
-  دون قيد للتحليل واتخاذ القرار. الواجهة غير موثّقة رسمياً، فقد تتغير دون إشعار.
+المصدر: واجهة WAHIS العامة (wahis.woah.org)، الإخطارات الفورية وتقارير المتابعة. شروط استخدام WAHIS تسمح بالاستعمال
+  مع ذكر WOAH مصدراً، وبيان أي تعديل، وإخلاء مسؤولية WOAH عن دقة البيانات (الحقل "terms" في الناتج). الواجهة غير موثّقة
+  رسمياً، فقد تتغير دون إشعار.
 لا يغيّر هذا أي قاعدة: مستوى الأمراض الحيوانية في المنظومة درجة يضعها المبلِّغ (agews/manual.py). السجل مرجع لمراجعة
   البلاغات لاحقاً، ولقياس هل تُبلَّغ المنظومة بالأحداث التي أبلغ بها العراق دولياً.
 """
@@ -72,6 +73,7 @@ def main():
     s = summarise(events(area))
     out = {"_note": "أحداث الأمراض الحيوانية في العراق كما أبلغ بها العراق WOAH (WAHIS). مرجع لا يغيّر قاعدة. يولّده reference_wahis.py.",
            "generated": date.today().isoformat(), "source": "WOAH WAHIS public interface (wahis.woah.org)، immediate notifications and follow-up reports",
+           "terms": "WOAH bears no responsibility for the integrity or accuracy of the data contained herein. Source: WOAH WAHIS (https://wahis.woah.org); events grouped and summarised by IQ-AgEWS.",
            **s}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")
     print("أحداث", len(s["events"]))

@@ -2,6 +2,7 @@
  "_note": "أحداث الأمراض الحيوانية في العراق كما أبلغ بها العراق WOAH (WAHIS). مرجع لا يغيّر قاعدة. يولّده reference_wahis.py.",
  "generated": "2026-12-15",
  "source": "WOAH WAHIS public interface (wahis.woah.org)، immediate notifications and follow-up reports",
+ "terms": "WOAH bears no responsibility for the integrity or accuracy of the data contained herein. Source: WOAH WAHIS (https://wahis.woah.org); events grouped and summarised by IQ-AgEWS.",
  "events": [
   {
    "event_id": 105,
