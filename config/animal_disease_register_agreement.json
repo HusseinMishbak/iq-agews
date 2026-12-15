@@ -1,0 +1,361 @@
+{
+ "_note": "مطابقة تحضيرية لـ MAT-09: WAHIS مقابل السجل الثاني. جدول الدرجات مقترح غير معتمد. لا تغيير في أي قاعدة أو مستوى. المحافظة TBD: قائمة WAHIS العامة بلا محافظة. يولّده verify_animal_register.py.",
+ "generated": "2026-12-16",
+ "period": [
+  "2006-01",
+  "2026-12"
+ ],
+ "governorate_match": "TBD",
+ "same_month": {
+  "tolerance_months": 0,
+  "wahis_events": 17,
+  "wahis_found": 3,
+  "wahis_found_ids": [
+   3196,
+   4856,
+   6448
+  ],
+  "wahis_missed": [
+   [
+    "HPAI",
+    "2006-01",
+    105
+   ],
+   [
+    "LSD",
+    "2013-08",
+    1470
+   ],
+   [
+    "HPAI",
+    "2015-12",
+    1938
+   ],
+   [
+    "HPAI",
+    "2016-06",
+    1988
+   ],
+   [
+    "HPAI",
+    "2017-12",
+    2441
+   ],
+   [
+    "HPAI",
+    "2019-03",
+    2845
+   ],
+   [
+    "HPAI",
+    "2021-01",
+    3502
+   ],
+   [
+    "HPAI",
+    "2022-05",
+    4477
+   ],
+   [
+    "PPR",
+    "2025-01",
+    7076
+   ],
+   [
+    "FMD",
+    "2025-01",
+    6290
+   ],
+   [
+    "FMD",
+    "2025-01",
+    6449
+   ],
+   [
+    "HPAI",
+    "2025-10",
+    6887
+   ],
+   [
+    "HPAI",
+    "2025-11",
+    7067
+   ],
+   [
+    "HPAI",
+    "2026-01",
+    7181
+   ]
+  ],
+  "register_episodes": 15,
+  "register_found": 3,
+  "register_missed": [
+   [
+    "FMD",
+    "2009-01"
+   ],
+   [
+    "FMD",
+    "2009-02"
+   ],
+   [
+    "FMD",
+    "2011-04"
+   ],
+   [
+    "FMD",
+    "2013-11"
+   ],
+   [
+    "FMD",
+    "2020-06"
+   ],
+   [
+    "FMD",
+    "2021-06"
+   ],
+   [
+    "FMD",
+    "2023-02"
+   ],
+   [
+    "FMD",
+    "2023-03"
+   ],
+   [
+    "FMD",
+    "2023-04"
+   ],
+   [
+    "FMD",
+    "2023-05"
+   ],
+   [
+    "FMD",
+    "2025-03"
+   ],
+   [
+    "FMD",
+    "2025-06"
+   ]
+  ],
+  "scored_pairs": 3,
+  "score_equal": 1,
+  "pairs": [
+   {
+    "event_id": 3196,
+    "disease": "HPAI",
+    "month": "2020-05",
+    "wahis_score": 3,
+    "register_score": 2
+   },
+   {
+    "event_id": 4856,
+    "disease": "FMD",
+    "month": "2023-01",
+    "wahis_score": 2,
+    "register_score": 2
+   },
+   {
+    "event_id": 6448,
+    "disease": "FMD",
+    "month": "2025-02",
+    "wahis_score": 3,
+    "register_score": 2
+   }
+  ],
+  "by_disease": {
+   "FMD": [
+    4,
+    2
+   ],
+   "HPAI": [
+    11,
+    1
+   ],
+   "PPR": [
+    1,
+    0
+   ],
+   "LSD": [
+    1,
+    0
+   ]
+  }
+ },
+ "plus_minus_1_month": {
+  "tolerance_months": 1,
+  "wahis_events": 17,
+  "wahis_found": 5,
+  "wahis_found_ids": [
+   3196,
+   4856,
+   6290,
+   6449,
+   6448
+  ],
+  "wahis_missed": [
+   [
+    "HPAI",
+    "2006-01",
+    105
+   ],
+   [
+    "LSD",
+    "2013-08",
+    1470
+   ],
+   [
+    "HPAI",
+    "2015-12",
+    1938
+   ],
+   [
+    "HPAI",
+    "2016-06",
+    1988
+   ],
+   [
+    "HPAI",
+    "2017-12",
+    2441
+   ],
+   [
+    "HPAI",
+    "2019-03",
+    2845
+   ],
+   [
+    "HPAI",
+    "2021-01",
+    3502
+   ],
+   [
+    "HPAI",
+    "2022-05",
+    4477
+   ],
+   [
+    "PPR",
+    "2025-01",
+    7076
+   ],
+   [
+    "HPAI",
+    "2025-10",
+    6887
+   ],
+   [
+    "HPAI",
+    "2025-11",
+    7067
+   ],
+   [
+    "HPAI",
+    "2026-01",
+    7181
+   ]
+  ],
+  "register_episodes": 15,
+  "register_found": 5,
+  "register_missed": [
+   [
+    "FMD",
+    "2009-01"
+   ],
+   [
+    "FMD",
+    "2009-02"
+   ],
+   [
+    "FMD",
+    "2011-04"
+   ],
+   [
+    "FMD",
+    "2013-11"
+   ],
+   [
+    "FMD",
+    "2020-06"
+   ],
+   [
+    "FMD",
+    "2021-06"
+   ],
+   [
+    "FMD",
+    "2023-03"
+   ],
+   [
+    "FMD",
+    "2023-04"
+   ],
+   [
+    "FMD",
+    "2023-05"
+   ],
+   [
+    "FMD",
+    "2025-06"
+   ]
+  ],
+  "scored_pairs": 5,
+  "score_equal": 3,
+  "pairs": [
+   {
+    "event_id": 3196,
+    "disease": "HPAI",
+    "month": "2020-05",
+    "wahis_score": 3,
+    "register_score": 2
+   },
+   {
+    "event_id": 4856,
+    "disease": "FMD",
+    "month": "2023-01",
+    "wahis_score": 2,
+    "register_score": 2
+   },
+   {
+    "event_id": 6290,
+    "disease": "FMD",
+    "month": "2025-01",
+    "wahis_score": 2,
+    "register_score": 2
+   },
+   {
+    "event_id": 6449,
+    "disease": "FMD",
+    "month": "2025-01",
+    "wahis_score": 2,
+    "register_score": 2
+   },
+   {
+    "event_id": 6448,
+    "disease": "FMD",
+    "month": "2025-02",
+    "wahis_score": 3,
+    "register_score": 2
+   }
+  ],
+  "by_disease": {
+   "FMD": [
+    4,
+    4
+   ],
+   "HPAI": [
+    11,
+    1
+   ],
+   "PPR": [
+    1,
+    0
+   ],
+   "LSD": [
+    1,
+    0
+   ]
+  }
+ }
+}
