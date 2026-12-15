@@ -109,15 +109,18 @@ def burn_date(data):
 
 
 def sds(data, name):
-    """طبقة int16 مقطّعة ومضغوطة deflate من ملف MODIS HDF4 → array('h') صفاً بعد صف."""
+    """طبقة int16 أو uint8 مقطّعة ومضغوطة deflate من ملف MODIS HDF4 → array('h' أو 'B') صفاً بعد صف."""
     d = _dds(data)
     ref = _sd_ref(data, d, name)
     o, ln = d[(DFTAG_SD | 0x4000, ref)]
+    if struct.unpack(">H", data[o:o + 2])[0] == SPECIAL_COMP:              # كتلة واحدة مضغوطة (منتج الفيضان MCDWD)
+        return _whole(data, d, ref, o)
     sp, _hl, _ver, _flag, _tot, _csz, nts, _ttag, tref, _st, _sr, ndims = struct.unpack(">HiBiiiiHHHHi", data[o:o + 35])
-    if sp != SPECIAL_CHUNKED or nts != 2 or ndims != 2:
+    if sp != SPECIAL_CHUNKED or nts not in (1, 2) or ndims != 2:
         raise Mcd64Error(f"بنية غير متوقعة: special={sp} nt={nts} ndims={ndims}")
+    code = "h" if nts == 2 else "B"
     (_, ny, cy), (_, nx, cx) = (struct.unpack(">iii", data[o + 35 + 12 * i:o + 47 + 12 * i]) for i in range(2))
-    out = array.array("h", bytes(2 * ny * nx))
+    out = array.array(code, bytes(nts * ny * nx))
     tbl = _element(data, d, DFTAG_VS, tref)
     for i in range(len(tbl) // 12):
         oy, ox, ctag, cref = struct.unpack(">iiHH", tbl[12 * i:12 * i + 12])
@@ -127,15 +130,44 @@ def sds(data, name):
             raise Mcd64Error(f"ضغط غير مدعوم: special={csp} coder={ctype}")
         zo, zl = d[(DFTAG_COMPRESSED, zref)]
         raw = zlib.decompress(data[zo:zo + zl])
-        if len(raw) != clen or clen != 2 * cy * cx:
+        if len(raw) != clen or clen != nts * cy * cx:
             raise Mcd64Error("طول مقطع غير متوقع")
-        a = array.array("h", raw)
-        if sys.byteorder == "little":
+        a = array.array(code, raw)
+        if nts == 2 and sys.byteorder == "little":
             a.byteswap()
         for yy in range(cy):
             s = (oy * cy + yy) * nx + ox * cx
             out[s:s + cx] = a[yy * cx:(yy + 1) * cx]
     return out
+
+
+def _whole(data, d, ref, o):
+    """SD مضغوط deflate دون تقطيع؛ الأبعاد من SDD (الوسم 701) بالمرجع نفسه، ونوع البيانات من الطول."""
+    csp, _cv, clen, zref, _model, ctype = struct.unpack(">HHiHHH", data[o:o + 14])
+    if ctype != COMP_DEFLATE:
+        raise Mcd64Error(f"ضغط غير مدعوم: coder={ctype}")
+    sdd = None
+    for (tag, _r), (go, gl) in d.items():                 # NDG (720): أزواج (وسم، مرجع) تربط SD بـ SDD
+        if tag == 720:
+            pairs = struct.unpack(f">{gl // 2}H", data[go:go + gl])
+            pairs = list(zip(pairs[::2], pairs[1::2]))
+            if (DFTAG_SD, ref) in pairs:
+                sdd = next(r for t, r in pairs if t == 701)
+                break
+    so, _ = d[(701, sdd if sdd is not None else ref)]
+    rank = struct.unpack(">H", data[so:so + 2])[0]
+    dims = struct.unpack(f">{rank}i", data[so + 2:so + 2 + 4 * rank])
+    raw = zlib.decompress(_element(data, d, DFTAG_COMPRESSED, zref))       # عادي أو كتل مرتبطة (MCDWD)
+    n = 1
+    for x in dims:
+        n *= x
+    if len(raw) != clen or clen % n:
+        raise Mcd64Error("طول غير متوقع")
+    width = clen // n
+    a = array.array({1: "B", 2: "h"}[width], raw)
+    if width == 2 and sys.byteorder == "little":
+        a.byteswap()
+    return a
 
 
 def burned_pixels(grid, n=N):
