@@ -1,12 +1,12 @@
 # IQ-AgEWS – Publication Readiness
 
-**Branch:** `feature/knowledge-publications-toolkit`  
-**Pull request:** [#29 – Draft](https://github.com/HusseinMishbak/iq-agews/pull/29)  
+**Branch:** merged into `main` (originally `feature/knowledge-publications-toolkit`)  
+**Pull request:** [#29 – Merged](https://github.com/HusseinMishbak/iq-agews/pull/29), merge commit `cc965d4`  
 **Baseline:** `main` at commit `3733e80e12f6298b986c1a184d76308fdabbdc16`  
 **Draft release:** 0.3 · 12 December 2026  
-**Status:** Content and site integration implemented on a review branch; not merged or publicly deployed.
+**Status:** Merged into `main` on 14 December 2026 and published with the site on GitHub Pages (`/knowledge/`). Content is still draft and awaits specialist review; the release gates below still apply.
 
-## Verified implementation in this branch
+## Verified implementation
 
 - Adds a fifth top-level navigation entry, Knowledge, to the current IQ-AgEWS application shell while preserving the latest self-hosted Hero film and current Content Security Policy.
 - Adds shortcuts from the Knowledge view to the portal, user guide, Toolkit, brochures, training pack, glossary, changelog and references.
@@ -37,25 +37,13 @@ Each external item is marked as a publisher reference, not as a partnership or e
 
 ## Local preview and build
 
-The new Knowledge tab is available only on the review branch until PR #29 is merged. To preview it locally from the project root:
-
-First time:
+The Knowledge tab is part of `main`. To preview it locally from the project root:
 
 ```bash
-git fetch origin
-git switch --track origin/feature/knowledge-publications-toolkit
 python3 run.py --serve
 ```
 
-Later runs:
-
-```bash
-git switch feature/knowledge-publications-toolkit
-git pull --ff-only
-python3 run.py --serve
-```
-
-Open `http://localhost:8000`, then select **المعرفة / Knowledge**. The portal itself is at `http://localhost:8000/knowledge/`. This is a local preview, not a public deployment. The same commands are documented in the project README.
+Open `http://localhost:8000`, then select **المعرفة / Knowledge**. The portal itself is at `http://localhost:8000/knowledge/`. The published copy is at <https://husseinmishbak.github.io/iq-agews/knowledge/>. The same commands are documented in the project README.
 
 ## Build and verification
 
@@ -87,12 +75,12 @@ The GitHub Actions run for the code/content head `ea1affffa285d0ab9238fda37a6bd8
 - The 27 CSV templates download locally and retain Arabic-first headers. They do not submit data to a central database or provide authentication, workflow approval, e-signatures or automated notifications.
 - A separate A4 handoff package has been generated for the project owner: a 10-page Arabic user/operations guide (DOCX and PDF), an 8-page Arabic awareness/fact-sheet pack (DOCX and PDF), and an editable 28-sheet Excel workbook (one start/index sheet plus 27 template sheets). The DOCX/PDF files were rendered page-by-page for visual QA; PDF preflight reported no warnings; the workbook was re-imported and confirmed to contain 28 sheets with no formula errors. The files are available in the current ChatGPT conversation but are **not committed as binary repository assets or linked as website downloads**. The repository site's current downloadable formats are HTML and CSV/ZIP.
 - Authentic screenshots from the actual Knowledge Centre have not yet been embedded. No mock screenshots were substituted.
-- The connected browser previously showed the pre-PR baseline with four navigation tabs. It has not yet been rebuilt from this feature branch. Desktop Commander devices were offline during this pass, so live browser QA and screenshot capture from the project owner's machine remain outstanding. Use the local preview instructions above to build this branch before checking the new tab.
+- The connected browser previously showed the pre-PR baseline with four navigation tabs. Live browser QA and screenshot capture from the project owner's machine remain outstanding. Use the local preview instructions above to build `main` before checking the tab.
 - The baseline `docs/STATUS.md` identifies an older generation commit. Regenerate it with `python3 status_report.py` from the exact release commit before quoting status numbers in published materials.
 
 ## Required review before release
 
-1. Build the site from this branch and verify the Knowledge navigation and all 37 catalogue records in the generated `site/knowledge/` folder.
+1. Build the site from `main` and verify the Knowledge navigation and all 37 catalogue records in the generated `site/knowledge/` folder.
 2. CI passed on the code/content head documented above. Repeat it after any further source-code or catalogue change; keep all Python versions and frontend syntax green.
 3. Test the portal in Arabic and English on desktop and mobile; confirm horizontal navigation, filters, cards and internal links.
 4. Open all 27 CSV templates in Excel/LibreOffice and confirm Arabic encoding, usable column widths and field instructions.
@@ -102,7 +90,7 @@ The GitHub Actions run for the code/content head `ea1affffa285d0ab9238fda37a6bd8
 8. Obtain written review/approval from the designated system owner and relevant competent authorities for any material intended to be official.
 9. Confirm reuse licences and attribution for every third-party document, graphic, map and training resource.
 10. Upload and link the separately generated DOCX/PDF/XLSX handoff files in the website after binary asset upload is arranged and the files are approved; keep the HTML/CSV versions as accessible web alternatives.
-11. Merge to `main` and publish only after the above review and approval steps are complete.
+11. Merge to `main` and publish only after the above review and approval steps are complete. *(Note, 15 December 2026: PR #29 was merged and the site published on 14–15 December before steps 1–10 were recorded as done. Whether to keep the Knowledge pages public while the review runs is an owner decision.)*
 
 ## Main files
 

@@ -47,6 +47,6 @@ jobs:
         with:
           node-version: "20"
       - name: Check dashboard JavaScript
-        run: node --check agews/assets/app.js && node --check agews/assets/bulletin.js && node --check agews/assets/research.js && node --check agews/assets/i18n.js && node --check agews/assets/knowledge/knowledge.js && node --check agews/assets/knowledge/document.js
+        run: node --check agews/assets/app.js && node --check agews/assets/bulletin.js && node --check agews/assets/research.js && node --check agews/assets/i18n.js && node --check agews/assets/knowledge/knowledge.js && node --check agews/assets/knowledge/document.js && node --check agews/assets/extension.js && node --check agews/assets/kpi.js && node --check agews/assets/outlook.js && node --check agews/assets/protocols.js && node --check agews/assets/services.js
       - name: Check concept-note build script syntax
         run: node --check docs/concept-note/make.js
