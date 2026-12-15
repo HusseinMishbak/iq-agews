@@ -1,0 +1,826 @@
+{
+ "_note": "فيضانات سجلّ DFO المستقل مقابل الإنذار في محاكاة التشغيل. قياس فقط، لا يغيّر عتبة. يولّده verify_flood_dfo.py.",
+ "generated": "2026-12-15",
+ "source": "DFO – Flood Observatory, Global Flood Records 0.9.0 (1985–2023), doi:10.5281/zenodo.19288171, CC0",
+ "definition": {
+  "area_share": 0.25,
+  "sensitivity": [
+   0.1,
+   0.5
+  ],
+  "grid_deg": 0.05,
+  "lead_days": 7,
+  "level": 2,
+  "emdat_match_days": 7,
+  "fixed_before_run": "2026-12-15"
+ },
+ "flood_series_governorates": [
+  "anbar",
+  "babil",
+  "baghdad",
+  "basra",
+  "dhiqar",
+  "diyala",
+  "karbala",
+  "maysan",
+  "muthanna",
+  "najaf",
+  "ninawa",
+  "qadisiyah",
+  "salahaddin",
+  "wasit"
+ ],
+ "dfo_events": 9,
+ "dfo_events_not_in_emdat": [
+  "DFO 2432",
+  "DFO 2637",
+  "DFO 5404"
+ ],
+ "result": {
+  "governorate_events_defined": 44,
+  "L1": {
+   "level": 1,
+   "governorate_events": 35,
+   "caught": 28,
+   "share": 0.8,
+   "ci95": [
+    0.64,
+    0.9
+   ],
+   "chance_expected": 12.8,
+   "chance_share": 0.37,
+   "p_chance_at_least": 0.0,
+   "events_with_any_catch": 4,
+   "events_scored": 4
+  },
+  "L2": {
+   "level": 2,
+   "governorate_events": 35,
+   "caught": 24,
+   "share": 0.69,
+   "ci95": [
+    0.52,
+    0.81
+   ],
+   "chance_expected": 9.6,
+   "chance_share": 0.28,
+   "p_chance_at_least": 0.0,
+   "events_with_any_catch": 4,
+   "events_scored": 4
+  },
+  "L3": {
+   "level": 3,
+   "governorate_events": 35,
+   "caught": 9,
+   "share": 0.26,
+   "ci95": [
+    0.14,
+    0.42
+   ],
+   "chance_expected": 1.3,
+   "chance_share": 0.04,
+   "p_chance_at_least": 0.0,
+   "events_with_any_catch": 3,
+   "events_scored": 4
+  }
+ },
+ "sensitivity": {
+  "0.1": {
+   "governorate_events_defined": 52,
+   "L1": {
+    "level": 1,
+    "governorate_events": 39,
+    "caught": 29,
+    "share": 0.74,
+    "ci95": [
+     0.59,
+     0.85
+    ],
+    "chance_expected": 14.4,
+    "chance_share": 0.37,
+    "p_chance_at_least": 0.0,
+    "events_with_any_catch": 4,
+    "events_scored": 4
+   },
+   "L2": {
+    "level": 2,
+    "governorate_events": 39,
+    "caught": 25,
+    "share": 0.64,
+    "ci95": [
+     0.48,
+     0.77
+    ],
+    "chance_expected": 10.8,
+    "chance_share": 0.28,
+    "p_chance_at_least": 0.0,
+    "events_with_any_catch": 4,
+    "events_scored": 4
+   },
+   "L3": {
+    "level": 3,
+    "governorate_events": 39,
+    "caught": 10,
+    "share": 0.26,
+    "ci95": [
+     0.15,
+     0.41
+    ],
+    "chance_expected": 1.5,
+    "chance_share": 0.04,
+    "p_chance_at_least": 0.0,
+    "events_with_any_catch": 3,
+    "events_scored": 4
+   }
+  },
+  "0.5": {
+   "governorate_events_defined": 36,
+   "L1": {
+    "level": 1,
+    "governorate_events": 30,
+    "caught": 23,
+    "share": 0.77,
+    "ci95": [
+     0.59,
+     0.88
+    ],
+    "chance_expected": 10.8,
+    "chance_share": 0.36,
+    "p_chance_at_least": 0.0,
+    "events_with_any_catch": 4,
+    "events_scored": 4
+   },
+   "L2": {
+    "level": 2,
+    "governorate_events": 30,
+    "caught": 19,
+    "share": 0.63,
+    "ci95": [
+     0.46,
+     0.78
+    ],
+    "chance_expected": 7.8,
+    "chance_share": 0.26,
+    "p_chance_at_least": 0.0,
+    "events_with_any_catch": 4,
+    "events_scored": 4
+   },
+   "L3": {
+    "level": 3,
+    "governorate_events": 30,
+    "caught": 7,
+    "share": 0.23,
+    "ci95": [
+     0.12,
+     0.41
+    ],
+    "chance_expected": 1.2,
+    "chance_share": 0.04,
+    "p_chance_at_least": 0.0001,
+    "events_with_any_catch": 3,
+    "events_scored": 4
+   }
+  }
+ },
+ "by_event": {
+  "DFO 2432": {
+   "governorate_events": 10,
+   "caught": 6,
+   "chance_expected": 4.4
+  },
+  "DFO 2637": {
+   "governorate_events": 10,
+   "caught": 5,
+   "chance_expected": 4.0
+  },
+  "DFO 2797": {
+   "governorate_events": 3,
+   "caught": 2,
+   "chance_expected": 0.7
+  },
+  "DFO 4705": {
+   "governorate_events": 12,
+   "caught": 11,
+   "chance_expected": 0.5
+  }
+ },
+ "not_in_emdat_only": {
+  "level": 2,
+  "governorate_events": 20,
+  "caught": 11,
+  "share": 0.55,
+  "ci95": [
+   0.34,
+   0.74
+  ],
+  "chance_expected": 8.4,
+  "chance_share": 0.42,
+  "p_chance_at_least": 0.1635,
+  "events_with_any_catch": 2,
+  "events_scored": 2
+ },
+ "leave_one_event_out": {
+  "DFO 2432": {
+   "caught": 18,
+   "governorate_events": 25,
+   "share": 0.72,
+   "ci95": [
+    0.52,
+    0.86
+   ],
+   "chance_share": 0.21,
+   "p_chance_at_least": 0.0
+  },
+  "DFO 2637": {
+   "caught": 19,
+   "governorate_events": 25,
+   "share": 0.76,
+   "ci95": [
+    0.57,
+    0.89
+   ],
+   "chance_share": 0.23,
+   "p_chance_at_least": 0.0
+  },
+  "DFO 2797": {
+   "caught": 22,
+   "governorate_events": 32,
+   "share": 0.69,
+   "ci95": [
+    0.51,
+    0.82
+   ],
+   "chance_share": 0.28,
+   "p_chance_at_least": 0.0
+  },
+  "DFO 4705": {
+   "caught": 13,
+   "governorate_events": 23,
+   "share": 0.57,
+   "ci95": [
+    0.37,
+    0.74
+   ],
+   "chance_share": 0.4,
+   "p_chance_at_least": 0.0679
+  }
+ },
+ "events": [
+  {
+   "id": "DFO 2432",
+   "glide": null,
+   "country": "Iraq",
+   "regions": null,
+   "start": "2004-01-16",
+   "end": "2004-02-25",
+   "area_km2": 150237,
+   "severity": "1",
+   "centroid": [
+    46.76,
+    31.72
+   ],
+   "governorates": {
+    "babil": 1.0,
+    "dhiqar": 1.0,
+    "maysan": 1.0,
+    "qadisiyah": 0.988,
+    "wasit": 0.963,
+    "baghdad": 0.942,
+    "basra": 0.9,
+    "karbala": 0.407,
+    "muthanna": 0.276,
+    "diyala": 0.261
+   },
+   "in_emdat": null
+  },
+  {
+   "id": "DFO 2637",
+   "glide": null,
+   "country": "Iraq",
+   "regions": null,
+   "start": "2005-03-13",
+   "end": "2005-03-25",
+   "area_km2": 260716,
+   "severity": "1",
+   "centroid": [
+    46.29,
+    32.96
+   ],
+   "governorates": {
+    "karbala": 1.0,
+    "babil": 1.0,
+    "baghdad": 1.0,
+    "qadisiyah": 1.0,
+    "maysan": 1.0,
+    "wasit": 1.0,
+    "dhiqar": 0.996,
+    "diyala": 0.996,
+    "salahaddin": 0.992,
+    "kirkuk": 0.988,
+    "basra": 0.622,
+    "sulaymaniyah": 0.389,
+    "najaf": 0.204,
+    "anbar": 0.152,
+    "muthanna": 0.137,
+    "erbil": 0.104
+   },
+   "in_emdat": null
+  },
+  {
+   "id": "DFO 2797",
+   "glide": "FL-2006-000018-IRQ",
+   "country": "Iraq",
+   "regions": null,
+   "start": "2006-02-04",
+   "end": "2006-02-12",
+   "area_km2": 77638,
+   "severity": "1",
+   "centroid": [
+    45.49,
+    34.23
+   ],
+   "governorates": {
+    "erbil": 0.938,
+    "maysan": 0.932,
+    "diyala": 0.914,
+    "kirkuk": 0.908,
+    "salahaddin": 0.665,
+    "sulaymaniyah": 0.12
+   },
+   "in_emdat": "2006-0065-IRQ"
+  },
+  {
+   "id": "DFO 2989",
+   "glide": null,
+   "country": "Iraq",
+   "regions": null,
+   "start": "2006-11-05",
+   "end": "2006-11-07",
+   "area_km2": 19956,
+   "severity": "1",
+   "centroid": [
+    44.93,
+    36.07
+   ],
+   "governorates": {
+    "sulaymaniyah": 0.606,
+    "erbil": 0.582
+   },
+   "in_emdat": "2006-0599-IRQ"
+  },
+  {
+   "id": "DFO 3378",
+   "glide": null,
+   "country": "Iraq",
+   "regions": null,
+   "start": "2008-09-10",
+   "end": "2008-09-11",
+   "area_km2": 8574,
+   "severity": "1.5",
+   "centroid": [
+    45.11,
+    36.16
+   ],
+   "governorates": {
+    "sulaymaniyah": 0.358,
+    "erbil": 0.148
+   },
+   "in_emdat": "2008-0523-IRQ"
+  },
+  {
+   "id": "DFO 4705",
+   "glide": null,
+   "country": "Iraq,Iran (Islamic Republic of)",
+   "regions": null,
+   "start": "2018-11-22",
+   "end": "2018-11-27",
+   "area_km2": 256783,
+   "severity": "1.5",
+   "centroid": [
+    45.82,
+    33.04
+   ],
+   "governorates": {
+    "karbala": 1.0,
+    "babil": 1.0,
+    "baghdad": 1.0,
+    "qadisiyah": 1.0,
+    "dhiqar": 1.0,
+    "maysan": 1.0,
+    "wasit": 1.0,
+    "diyala": 1.0,
+    "kirkuk": 0.82,
+    "salahaddin": 0.819,
+    "basra": 0.629,
+    "muthanna": 0.385,
+    "sulaymaniyah": 0.373,
+    "najaf": 0.345,
+    "anbar": 0.117
+   },
+   "in_emdat": "2018-0427-IRQ"
+  },
+  {
+   "id": "DFO 5140",
+   "glide": null,
+   "country": "Iraq",
+   "regions": null,
+   "start": "2021-10-30",
+   "end": "2021-10-30",
+   "area_km2": 2780,
+   "severity": "1",
+   "centroid": [
+    43.87,
+    36.28
+   ],
+   "governorates": {
+    "erbil": 0.179
+   },
+   "in_emdat": "2021-0705-IRQ"
+  },
+  {
+   "id": "DFO 5167",
+   "glide": null,
+   "country": "Iraq",
+   "regions": null,
+   "start": "2021-12-16",
+   "end": "2021-12-17",
+   "area_km2": 300,
+   "severity": "1",
+   "centroid": [
+    44.04,
+    36.19
+   ],
+   "governorates": {},
+   "in_emdat": "2021-0818-IRQ"
+  },
+  {
+   "id": "DFO 5404",
+   "glide": null,
+   "country": "Iran (Islamic Republic of),Iraq",
+   "regions": null,
+   "start": "2023-04-12",
+   "end": "2023-04-13",
+   "area_km2": 184315,
+   "severity": "1",
+   "centroid": [
+    46.71,
+    35.38
+   ],
+   "governorates": {},
+   "in_emdat": null
+  }
+ ],
+ "governorate_rows": [
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "karbala",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.59,
+   "chance_L2": 0.52,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "babil",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.59,
+   "chance_L2": 0.52,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "baghdad",
+   "max_level": 1,
+   "other_years": 27,
+   "chance_L1": 0.63,
+   "chance_L2": 0.33,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "qadisiyah",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.59,
+   "chance_L2": 0.52,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "muthanna",
+   "max_level": 2,
+   "other_years": 28,
+   "chance_L1": 0.57,
+   "chance_L2": 0.5,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "dhiqar",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.56,
+   "chance_L2": 0.44,
+   "chance_L3": 0.07
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "basra",
+   "max_level": 1,
+   "other_years": 27,
+   "chance_L1": 0.41,
+   "chance_L2": 0.3,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 1,
+   "other_years": 26,
+   "chance_L1": 0.54,
+   "chance_L2": 0.31,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "wasit",
+   "max_level": 1,
+   "other_years": 27,
+   "chance_L1": 0.52,
+   "chance_L2": 0.37,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2432",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 2,
+   "other_years": 26,
+   "chance_L1": 0.73,
+   "chance_L2": 0.62,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "karbala",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.52,
+   "chance_L2": 0.41,
+   "chance_L3": 0.11
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "babil",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.48,
+   "chance_L2": 0.37,
+   "chance_L3": 0.07
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "baghdad",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.59,
+   "chance_L2": 0.41,
+   "chance_L3": 0.11
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "qadisiyah",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.52,
+   "chance_L2": 0.37,
+   "chance_L3": 0.07
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "dhiqar",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.48,
+   "chance_L2": 0.37,
+   "chance_L3": 0.15
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "basra",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.48,
+   "chance_L2": 0.33,
+   "chance_L3": 0.07
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 2,
+   "other_years": 26,
+   "chance_L1": 0.5,
+   "chance_L2": 0.42,
+   "chance_L3": 0.12
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "wasit",
+   "max_level": 2,
+   "other_years": 27,
+   "chance_L1": 0.44,
+   "chance_L2": 0.41,
+   "chance_L3": 0.11
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.26,
+   "chance_L2": 0.22,
+   "chance_L3": 0.07
+  },
+  {
+   "id": "DFO 2637",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.73,
+   "chance_L2": 0.65,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2797",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.35,
+   "chance_L2": 0.19,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 2797",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 0,
+   "other_years": 27,
+   "chance_L1": 0.07,
+   "chance_L2": 0.04,
+   "chance_L3": 0.04
+  },
+  {
+   "id": "DFO 2797",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.62,
+   "chance_L2": 0.5,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "karbala",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.08,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "najaf",
+   "max_level": 3,
+   "other_years": 28,
+   "chance_L1": 0.07,
+   "chance_L2": 0.07,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "babil",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.08,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "baghdad",
+   "max_level": 2,
+   "other_years": 26,
+   "chance_L1": 0.12,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "qadisiyah",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.04,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "muthanna",
+   "max_level": 3,
+   "other_years": 27,
+   "chance_L1": 0.04,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "dhiqar",
+   "max_level": 3,
+   "other_years": 26,
+   "chance_L1": 0.08,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "basra",
+   "max_level": 2,
+   "other_years": 26,
+   "chance_L1": 0.0,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "maysan",
+   "max_level": 2,
+   "other_years": 25,
+   "chance_L1": 0.08,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "wasit",
+   "max_level": 2,
+   "other_years": 26,
+   "chance_L1": 0.12,
+   "chance_L2": 0.04,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "salahaddin",
+   "max_level": 0,
+   "other_years": 26,
+   "chance_L1": 0.0,
+   "chance_L2": 0.0,
+   "chance_L3": 0.0
+  },
+  {
+   "id": "DFO 4705",
+   "hazard": "flood",
+   "governorate": "diyala",
+   "max_level": 2,
+   "other_years": 25,
+   "chance_L1": 0.32,
+   "chance_L2": 0.12,
+   "chance_L3": 0.0
+  }
+ ],
+ "gfd": "TBD: جدول أحداث Global Flood Database (Tellman 2021) المتاح دون Earth Engine يذكر حدثين للعراق (DFO 2432 و2637) بمضلعات DFO نفسها، فهو ليس قائمة مستقلة؛ امتداد الغمر لكل محافظة يحتاج Earth Engine."
+}

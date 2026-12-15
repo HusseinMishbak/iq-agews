@@ -89,6 +89,7 @@ python3 run.py --serve
 | `python3 verify_drought_ndvi.py` | مقارنة مواسم الجفاف بالغطاء النباتي في الأراضي الزراعية لكل محافظة (MODIS MOD13A3 NDVI). قياس فقط. |
 | `python3 verify_dust_merra2.py` | مقارنة مستويات الغبار من CAMS (محاكاة التشغيل) بالقاعدة نفسها مطبقة على إعادة تحليل MERRA-2. قياس فقط. |
 | `python3 verify_emdat.py` | هل سبقت الإنذاراتُ الأضرارَ المسجلة في EM-DAT؟ مقارنة بفرصة الصدفة في الأيام نفسها من السنوات الأخرى. قياس فقط. |
+| `python3 verify_flood_dfo.py` | هل سبقت الإنذاراتُ فيضاناتِ سجلّ DFO المستقل (Global Flood Records 0.9.0)؟ بقاعدة verify_emdat نفسها، مقارنة بالصدفة. قياس فقط. |
 | `python3 verify_fire_mcd64.py` | مقارنة إنذار الحرائق بالمساحات المحترقة MODIS MCD64A1. قياس فقط: لا يغيّر عتبة ولا قاعدة. |
 | `python3 verify_flood_mcdwd.py` | مقارنة سياق الفيضان (GloFAS) بخرائط الفيضان الفضائية من NASA (MCDWD_L3، 2003–2025). قياس فقط، لا يغيّر عتبة. |
 | `python3 verify_flood_gfm.py` | مقارنة سياق الفيضان (GloFAS) بخرائط الفيضان الرادارية Copernicus GFM (Sentinel-1، 2015–2025). قياس فقط، لا يغيّر عتبة؛ يحتاج حزمة zstandard. |

@@ -14,6 +14,20 @@ class ImpactTest(unittest.TestCase):
         self.assertAlmostEqual(a[2010], -47.4, delta=0.1)      # الوسيط 1.9 لأن السنة الشاذة نفسها في النافذة
         self.assertAlmostEqual(a[2008], 0, delta=6)
 
+    def test_zero_median_year_is_left_out(self):
+        # سلسلة فيها أصفار كثيرة (كشعير البصرة): الوسيط صفر فلا انحراف بالمئة
+        y = {2000 + i: 0.0 for i in range(12)}
+        y[2011] = 1.0
+        a = IM.anomalies(y)
+        self.assertEqual(a, {})
+        r = IM.compare({2000 + i: 0.5 for i in range(12)}, a)     # المقارنة لا تتوقف
+        self.assertEqual(r["n"], 0)
+        self.assertIsNone(r["rho"])
+        # سنة صفرية وسط سلسلة غير صفرية: الوسيط ليس صفراً، فتبقى بانحراف -100%
+        z = {2000 + i: 2.0 for i in range(11)}
+        z[2005] = 0.0
+        self.assertEqual(IM.anomalies(z)[2005], -100.0)
+
     def test_rank_correlation(self):
         self.assertEqual(IM.spearman([1, 2, 3, 4], [40, 30, 20, 10]), -1.0)
         self.assertIsNone(IM.spearman([1, 1, 1], [1, 2, 3]))
