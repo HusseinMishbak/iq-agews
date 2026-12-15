@@ -1,5 +1,5 @@
 {
- "_note": "قياس فقط. دورة CAP مُعادة على لقطة حقيقية بمستويات مفروضة للاختبار في مجلد مؤقت، وفاحص مستقل مكتوب من نص OASIS CAP 1.2 (ليس مخطط XSD الرسمي). لا يغيّر عتبة ولا خوارزمية ولا حالة التشغيل. يولّده verify_cap_lifecycle.py.",
+ "_note": "قياس فقط. دورة CAP مُعادة على لقطة حقيقية بمستويات مفروضة للاختبار في مجلد مؤقت، وفاحص مستقل مكتوب من نص OASIS CAP 1.2، ومخطط XSD الرسمي عبر xmllint إن أُعطي. لا يغيّر عتبة ولا خوارزمية ولا حالة التشغيل. يولّده verify_cap_lifecycle.py.",
  "generated": "2026-12-15",
  "snapshot_generated": "2026-12-15T09:25",
  "standard": "OASIS Common Alerting Protocol 1.2 (2010)",
@@ -18,6 +18,14 @@
   "info_out_of_order": true
  },
  "violations_by_rule": {},
+ "official_xsd": {
+  "source": "https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2.xsd",
+  "sha256": "b7798ef25868b068c97b268bda02d067c7d4ba9373adc5638bf37105804ee723",
+  "validator": "xmllint (libxml2)",
+  "valid": 492,
+  "checked": 492,
+  "error_examples": []
+ },
  "hazards": {
   "drought": {
    "messages": 72,
