@@ -8,13 +8,17 @@
    والقيم المعدودة، وصيغة الوقت، والمعرّفات، والمراجع، والمضلعات (مغلقة، 4 نقاط فأكثر، العرض أولاً، داخل العراق).
 3. البوابة: لا رسالة قبل موافقة اللجنة، ولا رسالة لمستوى رفضته.
 
-الفاحص ليس مخطط XSD الرسمي؛ التحقق بالمخطط الرسمي خطوة لاحقة تحتاج تنزيل ملف المخطط من OASIS.
-  python3 verify_cap_lifecycle.py [--snapshot site/data.json]
+4. اختياري: كل رسالة تُتحقق أيضاً بمخطط XSD الرسمي من OASIS عبر xmllint، إن أُعطي مسار المخطط. المخطط لا يُحفظ في
+   المستودع (حقوقه لـOASIS): يُنزَّل من https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2.xsd وتُسجَّل بصمته.
+  python3 verify_cap_lifecycle.py [--snapshot site/data.json] [--xsd CAP-v1.2.xsd]
 """
 import argparse
 import copy
 import json
+import hashlib
 import re
+import shutil
+import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
@@ -220,10 +224,31 @@ def lifecycle(snapshot, cfg, registry, hz):
     return msgs, gate
 
 
+def xsd_check(msgs, xsd):
+    """(صالحة، كل الرسائل، أمثلة الأخطاء) بمخطط XSD الرسمي عبر xmllint."""
+    if not shutil.which("xmllint"):
+        return None
+    ok, errs = 0, []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, m in enumerate(msgs):
+            p = Path(tmp) / f"m{i}.xml"
+            ET.ElementTree(m).write(p, encoding="UTF-8", xml_declaration=True)
+            r = subprocess.run(["xmllint", "--noout", "--schema", str(xsd), str(p)], capture_output=True, text=True)
+            if r.returncode == 0:
+                ok += 1
+            elif len(errs) < 5:
+                errs.append(r.stderr.strip().splitlines()[0][:200])
+    return ok, len(msgs), errs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--snapshot", default=str(ROOT / "site" / "data.json"))
+    ap.add_argument("--xsd", help="مسار CAP-v1.2.xsd الرسمي (اختياري)")
     a = ap.parse_args()
+    ET.register_namespace("", NS.strip("{}"))
+    xsd_ok = xsd_all = 0
+    xsd_errs = []
     snap = json.loads(Path(a.snapshot).read_text("utf-8"))
     cfg = PR.attach(json.loads((ROOT / "config/hazards.json").read_text("utf-8")))
     registry = json.loads((ROOT / "config/indicator_registry.json").read_text("utf-8"))
@@ -246,6 +271,10 @@ def main():
             for x in e:
                 rules[x.split(":")[0]] = rules.get(x.split(":")[0], 0) + 1
         total += len(msgs)
+        if a.xsd:
+            x = xsd_check(msgs, a.xsd)
+            if x:
+                xsd_ok, xsd_all, xsd_errs = xsd_ok + x[0], xsd_all + x[1], xsd_errs + x[2]
         ok_gate = (gate["signal_no_approval"]["files"] == 0 and set(gate["approved"]["new_types"]) == {"Alert"}
                    and set(gate["unchanged"]["new_types"]) <= {"Update"} and set(gate["ended"]["new_types"]) <= {"Cancel"}
                    and gate["new_signal"]["new"] == 0 and gate["rejected"]["new"] == 0)
@@ -254,12 +283,16 @@ def main():
                    "gate_as_designed": ok_gate, "steps": gate, "violation_examples": sorted(set(errs_h))[:5]}
         print(hz, len(msgs), "msgs", "violations", sum(1 for _ in errs_h), "gate ok" if ok_gate else "GATE?", gate)
     out = {"_note": "قياس فقط. دورة CAP مُعادة على لقطة حقيقية بمستويات مفروضة للاختبار في مجلد مؤقت، وفاحص مستقل مكتوب من نص "
-                    "OASIS CAP 1.2 (ليس مخطط XSD الرسمي). لا يغيّر عتبة ولا خوارزمية ولا حالة التشغيل. يولّده verify_cap_lifecycle.py.",
+                    "OASIS CAP 1.2، ومخطط XSD الرسمي عبر xmllint إن أُعطي. لا يغيّر عتبة ولا خوارزمية ولا حالة التشغيل. يولّده verify_cap_lifecycle.py.",
            "generated": date.today().isoformat(), "snapshot_generated": snap["data"]["generated"],
            "standard": "OASIS Common Alerting Protocol 1.2 (2010)", "governorates": len(snap["data"]["results"]),
-           "messages": total, "messages_with_violations": bad, "checker_selftest_detected": selftest, "violations_by_rule": rules, "hazards": res}
+           "messages": total, "messages_with_violations": bad, "checker_selftest_detected": selftest, "violations_by_rule": rules,
+           "official_xsd": ({"source": "https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2.xsd",
+                             "sha256": hashlib.sha256(Path(a.xsd).read_bytes()).hexdigest(), "validator": "xmllint (libxml2)",
+                             "valid": xsd_ok, "checked": xsd_all, "error_examples": xsd_errs[:5]} if a.xsd else None),
+           "hazards": res}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), "utf-8")
-    print("total", total, "with violations", bad, rules)
+    print("total", total, "with violations", bad, rules, "xsd valid", xsd_ok, "/", xsd_all, xsd_errs[:2])
 
 
 if __name__ == "__main__":
