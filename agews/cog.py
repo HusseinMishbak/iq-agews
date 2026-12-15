@@ -2,6 +2,7 @@
 
 يكفي لملفات WaPOR v3 وCHIRPS v3: GeoTIFF أو BigTIFF، مبلّط أو بشرائط، EPSG:4326، نطاق واحد، Int16/UInt16/Int32/Float32،
 ضغط LZW (5) أو Deflate (8) أو بلا ضغط (1)، مع Predictor 1 أو 2.
+ضغط ZSTD (50000، أرشيف GFM) اختياري: يحتاج حزمة zstandard، ولا يُستعمل في التشغيل اليومي.
 يقرأ الترويسة والبلاطات اللازمة فقط، ويستطيع القراءة من مستوى Overview أخشن (متوسطات) لتقليل التنزيل.
 """
 import struct
@@ -68,6 +69,15 @@ def lzw_decode(data):
         if n >= 511 and width == 9 or n >= 1023 and width == 10 or n >= 2047 and width == 11:
             width += 1
     return bytes(out)
+
+
+def zstd_decode(data):
+    """ZSTD (رمز TIFF 50000). اعتماد اختياري للتحقق فقط؛ المنظومة نفسها لا تحتاجه."""
+    try:
+        import zstandard
+    except ImportError:
+        raise COGError("ضغط ZSTD يحتاج حزمة zstandard (pip install zstandard)؛ للتحقق فقط") from None
+    return zstandard.ZstdDecompressor().decompressobj().decompress(data)
 
 
 def _undo_predictor(raw, w, h, bytes_per_sample, fmt):
@@ -214,6 +224,8 @@ class COG:
             raw = lzw_decode(raw)
         elif comp in (8, 32946):
             raw = zlib.decompress(raw)
+        elif comp == 50000:
+            raw = zstd_decode(raw)
         elif comp != 1:
             raise COGError(f"ضغط غير مدعوم {comp}")
         bits = ifd.get("bits", 16)
