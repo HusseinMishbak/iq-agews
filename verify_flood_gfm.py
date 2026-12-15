@@ -28,6 +28,8 @@ import json
 import math
 import re
 import sys
+import threading
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -165,21 +167,37 @@ class Reader:
 
     @staticmethod
     def values(url, cells):
-        """قيم البكسلات (عمود، صف) من ملف COG؛ يُجلب نطاق البلاطات اللازمة بطلب واحد."""
+        """قيم البكسلات (عمود، صف) من ملف COG بايت واحد للبكسل؛ يُجلب نطاق البلاطات اللازمة بطلب واحد.
+        البلاطة تبقى bytes بعد فك الضغط (لا قوائم Python)، فالذاكرة محدودة."""
         c = cog.COG(url)
         ifd = c.ifds[0]
+        bits = ifd.get("bits", 8)
+        if (bits[0] if isinstance(bits, list) else bits) != 8 or ifd.get("predictor", 1) != 1:
+            raise cog.COGError("يُتوقع ملف GFM بايت واحد للبكسل بلا Predictor")
         tw, th = ifd["tile_w"], ifd["tile_h"]
-        need = sorted({(col // tw, row // th) for col, row in cells})
         across = -(-ifd["width"] // tw)
         off, cnt = c._array(ifd, "tile_offsets"), c._array(ifd, "tile_counts")
+        need = sorted({(col // tw, row // th) for col, row in cells})
         spans = [(off[ty * across + tx], cnt[ty * across + tx]) for tx, ty in need if cnt[ty * across + tx]]
         if spans:
             a, b = min(o for o, _ in spans), max(o + n for o, n in spans)
             if b - a <= cog.MAX_GROUP:
                 c._blocks.append((a, cog.http_range(url, a, b - a)))
+        comp = ifd.get("compression", 1)
+        tiles = {}
+        for tx, ty in need:
+            i = ty * across + tx
+            if not cnt[i]:
+                tiles[(tx, ty)] = None
+                continue
+            raw = c._bytes(off[i], cnt[i])
+            raw = cog.zstd_decode(raw) if comp == 50000 else zlib.decompress(raw) if comp in (8, 32946) else cog.lzw_decode(raw) if comp == 5 else raw
+            if len(raw) != tw * th:
+                raise cog.COGError(f"حجم بلاطة غير متوقع: {len(raw)}")
+            tiles[(tx, ty)] = raw
         out = []
         for col, row in cells:
-            t = c._tile(0, col // tw, row // th)
+            t = tiles[(col // tw, row // th)]
             out.append(255 if t is None else t[(row % th) * tw + col % tw])
         return out
 
@@ -219,14 +237,16 @@ def targets(events=None):
     return out
 
 
-def sample_gov(gid, point, tg, log=print):
-    """{مفتاح العينة: {"pass": مفتاح، "day": تاريخ، "c": العدّ}} لمحافظة واحدة."""
+def sample_gov(gid, point, tg, log=print, done=None, save=None):
+    """{مفتاح العينة: {"pass": مفتاح، "day": تاريخ، "c": العدّ}} لمحافظة واحدة. done: عينات محفوظة تُستكمل."""
     lat0, lon0 = point
     items = search([lon0 - M.BOX, lat0 - M.BOX, lon0 + M.BOX, lat0 + M.BOX], f"{FIRST}-01-01", f"{LAST}-12-31")
     by_pass = passes(items)
     rd = Reader(box_points(lat0, lon0))
-    out = {}
+    out = dict(done or {})
     for key, target, lo, hi in tg:
+        if key in out:
+            continue
         rec = {"pass": None, "day": None, "c": None, "tried": 0}
         for pk in candidates(by_pass, target, lo, hi):
             c = rd.read_pass(by_pass[pk])
@@ -235,6 +255,8 @@ def sample_gov(gid, point, tg, log=print):
                 rec.update({"pass": pk, "day": pass_day(pk).isoformat(), "c": c})
                 break
         out[key] = rec
+        if save:
+            save(gid, out)
     log(f"  {gid}: {len(items)} عنصراً، {len(by_pass)} مروراً، أشهر مرصودة {sum(r['c'] is not None for r in out.values())}/{len(out)}", flush=True)
     return out
 
@@ -242,11 +264,21 @@ def sample_gov(gid, point, tg, log=print):
 def fetch(store, govs, tg, log=print):
     todo = [g for g in govs if g.get("river_point") and set(k for k, *_ in tg) - set(store["govs"].get(g["id"], {}))]
     log(f"GFM: محافظات ناقصة {len(todo)}", flush=True)
+    lock, n = threading.Lock(), [0]
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+
+    def save(gid, recs, force=False):
+        with lock:
+            store["govs"][gid] = dict(recs)
+            n[0] += 1
+            if force or n[0] % 20 == 0:
+                tmp = CACHE.with_suffix(".tmp")
+                tmp.write_text(json.dumps(store, ensure_ascii=False), "utf-8")
+                tmp.replace(CACHE)
+                log(f"  حُفظت {sum(len(v) for v in store['govs'].values())} عينة", flush=True)
     with ThreadPoolExecutor(7) as pool:
-        for g, res in zip(todo, pool.map(lambda g: sample_gov(g["id"], g["river_point"], tg, log), todo)):
-            store["govs"][g["id"]] = res
-            CACHE.parent.mkdir(parents=True, exist_ok=True)
-            CACHE.write_text(json.dumps(store, ensure_ascii=False), "utf-8")
+        for g, res in zip(todo, pool.map(lambda g: sample_gov(g["id"], g["river_point"], tg, log, store["govs"].get(g["id"]), save), todo)):
+            save(g["id"], res, force=True)
     return store
 
 
