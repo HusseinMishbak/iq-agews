@@ -67,6 +67,14 @@ class QcFaults(unittest.TestCase):
         self.assertEqual((c["frost_hits"], c["frost_false"], c["frost_misses"]), (1, 1, 1))
 
 
+class QcWithoutStations(unittest.TestCase):
+    def test_station_part_is_skipped_not_fatal(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            pooled, rows = VQ.tmin_vs_stations(Path(d), [{"id": "basra"}], {})
+        self.assertEqual((pooled["days"], rows), (0, {}))
+
+
 class BulletinNumbers(unittest.TestCase):
     def test_arabic_and_latin_digits_compare_equal(self):
         self.assertEqual(VB.nums("العظمى ٤٥٫٥ °م"), VB.nums("Tmax 45.5 °C"))
