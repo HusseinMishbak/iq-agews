@@ -122,6 +122,8 @@ def tmin_vs_stations(cache, govs, names):
                          "frost_days_era5_per_year": round(sum(x <= 0 for _, x in pairs) / yrs, 1),
                          **_cont(pairs)}
         allp += pairs
+    if not allp:          # لا ملفات محطات في المخزن: يُتخطى هذا الجزء، ويبقى قياس كشف الأخطاء
+        return {"days": 0, "note": "لا ملفات محطات NOAA في المخزن؛ يجلبها verify_horizon.py دون --offline"}, rows
     d = [x - s for s, x in allp]
     pooled = {"days": len(allp), "tmin_bias": round(statistics.mean(d), 2), "tmin_mae": round(statistics.mean(map(abs, d)), 2),
               "rho": round(_pearson([s for s, _ in allp], [x for _, x in allp]), 3), **_cont(allp)}
