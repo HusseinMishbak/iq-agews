@@ -1,0 +1,38 @@
+{
+ "_note": "إنذار الحرائق مقابل أحداث حرق المحاصيل في ACLED. قياس فقط، لا يغيّر عتبة. POD فقط: ACLED لا يسجّل كل الحرائق. يولّده verify_fire_acled.py.",
+ "generated": "2026-12-15",
+ "source": "ACLED (Armed Conflict Location & Event Data)، العراق 2016–2025، استخراج بالكلمات",
+ "tolerance_days": 3,
+ "skill": {
+  "events_total": 119,
+  "events_scored": 119,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "1": {
+   "hits": 44,
+   "pod": 0.37,
+   "chance": 0.17
+  },
+  "2": {
+   "hits": 22,
+   "pod": 0.18,
+   "chance": 0.06
+  },
+  "3": {
+   "hits": 8,
+   "pod": 0.07,
+   "chance": 0.02
+  }
+ }
+}
