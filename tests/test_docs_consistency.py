@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 URL = re.compile(r"https://[^\s\"'){}]+")
 
 # مضيفون تستعملهم أدوات مرجعية أو سياقية ولم يُسجَّلوا بعد: تُسجَّل بعد تأكيد ترخيصها (TK-A013).
-NOT_YET_REGISTERED = {"wahis.woah.org", "ourworldindata.org"}
+NOT_YET_REGISTERED = set()
 # ليست بيانات: مخطط معيار CAP الرسمي.
 NOT_DATA = {"docs.oasis-open.org"}
 

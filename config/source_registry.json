@@ -678,7 +678,7 @@
       "documentation_url": "https://data.apps.fao.org/wapor/",
       "authentication_required": false,
       "authentication_method": "none",
-      "license": "شروط FAO لبيانات WaPOR (يحتاج تحقق)",
+      "license": "CC BY 4.0 (شروط قواعد بيانات FAO الإحصائية، وWaPOR مذكورة فيها)",
       "attribution": "FAO WaPOR v3",
       "spatial_resolution": "L2: 100 م؛ يُقرأ مستوى ~870 م على 1379 نقطة زراعية",
       "temporal_resolution": "عشري وشهري",
@@ -2097,7 +2097,7 @@
       },
       "nodata_values": [],
       "update_frequency": "عشرة أيام",
-      "expected_latency": "أيام",
+      "expected_latency": "غير محدد",
       "limitations": "منتج جفاف مستقل جزئياً (يعتمد على مدخلات مناخية مماثلة)، ليس رصداً للأثر. للتحقق فقط (verify_gdo.py).",
       "contact_or_owner": "JRC (European Commission)",
       "catalog_status": "available_tested",
@@ -2143,7 +2143,7 @@
         0
       ],
       "update_frequency": "غير منتظم",
-      "expected_latency": "سنوات",
+      "expected_latency": "غير محدد",
       "limitations": "تصنيف فضائي بأخطاء محلية؛ سنة واحدة (2022) تُستخدم قناعاً. للتحقق فقط (verify_ndvi_irrigation.py).",
       "contact_or_owner": "AIRCAS",
       "catalog_status": "available_tested",
@@ -2189,7 +2189,7 @@
         255
       ],
       "update_frequency": "يومي",
-      "expected_latency": "ساعات (NRT)",
+      "expected_latency": "غير محدد",
       "limitations": "يفوته الفيضان تحت الغيم والفيضان الأصغر من بكسل. للتحقق فقط (verify_flood_mcdwd.py).",
       "contact_or_owner": "NASA LAADS DAAC",
       "catalog_status": "requires_auth",
@@ -2243,11 +2243,148 @@
         9999.9
       ],
       "update_frequency": "يومي",
-      "expected_latency": "أيام",
+      "expected_latency": "غير محدد",
       "limitations": "محطات مطارات قليلة وغير زراعية، وفيها فجوات. ليست محطات الهيئة العامة للأنواء الجوية. للتحقق فقط (station_check.py وverify_thi.py).",
       "contact_or_owner": "NOAA NCEI",
       "catalog_status": "available_tested",
       "agricultural_relevance_ar": "مرجع ميداني مستقل عن ERA5-Land للحر والصقيع وTHI."
+    },
+    {
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "alert_eligible": false,
+      "used_in_pipeline": false,
+      "scaling_factor": null,
+      "probe": null,
+      "nodata_values": [],
+      "source_id": "woah_wahis",
+      "source_name": "WOAH WAHIS – إخطارات الأمراض الحيوانية للعراق",
+      "provider": "المنظمة العالمية لصحة الحيوان (WOAH)",
+      "source_category": "global_event_context",
+      "agricultural_domain": [
+        "livestock"
+      ],
+      "hazards_supported": [
+        "animal_disease"
+      ],
+      "variables": [
+        "event",
+        "disease",
+        "start",
+        "status"
+      ],
+      "data_format": "JSON (واجهة غير موثّقة رسمياً)",
+      "api_endpoint": "https://wahis.woah.org/api/v1/pi",
+      "documentation_url": "https://wahis-support.woah.org/support/solutions/articles/51000016929",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "شروط استخدام WAHIS: الاستخدام مسموح مع ذكر WOAH مصدراً، وبيان أي تعديل، وإخلاء مسؤولية WOAH عن دقة البيانات؛ الملكية لـWOAH وأعضائها",
+      "attribution": "WOAH (السنة), WAHIS data, تاريخ الاسترجاع، https://wahis.woah.org",
+      "spatial_resolution": "وطني / بؤرة",
+      "temporal_resolution": "حسب الحدث",
+      "coverage": "العراق، حسب سجل WAHIS",
+      "units": {
+        "event": "حدث"
+      },
+      "update_frequency": "عند كل إخطار",
+      "expected_latency": "غير محدد",
+      "operational_status": "verification_reference",
+      "limitations": "ما أبلغ به العراق دولياً فقط، لا ترصد وطني. الواجهة غير موثّقة وقد تتغير. مرجع فقط (reference_wahis.py).",
+      "contact_or_owner": "WOAH",
+      "catalog_status": "available_tested",
+      "agricultural_relevance_ar": "مرجع لمراجعة بلاغات الأمراض الحيوانية."
+    },
+    {
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "alert_eligible": false,
+      "used_in_pipeline": false,
+      "scaling_factor": null,
+      "probe": null,
+      "nodata_values": [],
+      "source_id": "wfp_hdx_prices",
+      "source_name": "WFP – أسعار الغذاء في العراق (HDX)",
+      "provider": "برنامج الأغذية العالمي عبر HDX",
+      "source_category": "global_event_context",
+      "agricultural_domain": [
+        "crops"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "price"
+      ],
+      "data_format": "CSV",
+      "api_endpoint": "https://data.humdata.org/dataset/wfp-food-prices-for-iraq",
+      "documentation_url": "https://data.humdata.org/dataset/wfp-food-prices-for-iraq",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CC BY-IGO",
+      "attribution": "WFP via HDX (Humanitarian Data Exchange)",
+      "spatial_resolution": "سوق",
+      "temporal_resolution": "شهري",
+      "coverage": "العراق، أسواق متعددة",
+      "units": {
+        "price": "IQD"
+      },
+      "update_frequency": "شهري",
+      "expected_latency": "غير محدد",
+      "operational_status": "context",
+      "limitations": "أسعار تجزئة في أسواق مختارة، سياق للأمن الغذائي فقط ولا تدخل الحساب (wfp_prices.py).",
+      "contact_or_owner": "WFP",
+      "catalog_status": "available_tested",
+      "agricultural_relevance_ar": "سياق لأثر الجفاف على الأمن الغذائي."
+    },
+    {
+      "last_successful_fetch": null,
+      "last_data_timestamp": null,
+      "quality_status": null,
+      "availability_status": null,
+      "alert_eligible": false,
+      "used_in_pipeline": false,
+      "scaling_factor": null,
+      "probe": null,
+      "nodata_values": [],
+      "source_id": "owid_faostat_yields",
+      "source_name": "FAOSTAT – غلة وإنتاج الحنطة والشعير الوطنية (عبر Our World in Data)",
+      "provider": "FAO عبر Our World in Data",
+      "source_category": "global_event_context",
+      "agricultural_domain": [
+        "crops"
+      ],
+      "hazards_supported": [
+        "drought"
+      ],
+      "variables": [
+        "yield",
+        "production"
+      ],
+      "data_format": "CSV",
+      "api_endpoint": "https://ourworldindata.org/grapher/wheat-yields.csv",
+      "documentation_url": "https://www.fao.org/contact-us/terms/db-terms-of-use",
+      "authentication_required": false,
+      "authentication_method": "none",
+      "license": "CC BY 4.0 (شروط قواعد بيانات FAO الإحصائية؛ ومعالجة Our World in Data بترخيص CC BY)",
+      "attribution": "FAO (FAOSTAT), processed by Our World in Data; Licence: CC-BY-4.0",
+      "spatial_resolution": "وطني",
+      "temporal_resolution": "سنوي",
+      "coverage": "العراق، سلسلة FAOSTAT السنوية",
+      "units": {
+        "yield": "t/ha",
+        "production": "t"
+      },
+      "update_frequency": "سنوي",
+      "expected_latency": "غير محدد",
+      "operational_status": "verification_reference",
+      "limitations": "غلة وطنية سنوية تخلط المروي بالمطري، فلا تميّز أثر الجفاف المحلي. للتحقق فقط (verify_impact.py).",
+      "contact_or_owner": "FAO Statistics Division",
+      "catalog_status": "available_tested",
+      "agricultural_relevance_ar": "مقارنة مواسم الجفاف بالغلة الوطنية."
     }
   ]
 }
