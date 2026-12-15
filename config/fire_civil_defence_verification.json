@@ -1,0 +1,471 @@
+{
+ "_note": "إنذار الحرائق مقابل إحصاءات الدفاع المدني لحرائق المحاصيل. قياس فقط، لا يغيّر عتبة. لا FAR. يولّده verify_fire_civil_defence.py من config/fire_civil_defence_reference.json.",
+ "generated": "2026-12-16",
+ "archive_years": [
+  2012,
+  2026
+ ],
+ "detection": {
+  "units": 16,
+  "not_covered": [],
+  "per_unit": [
+   {
+    "window": "2019a",
+    "governorate": "ninawa",
+    "alert_days": {
+     "1": 9,
+     "2": 8,
+     "3": 4
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.29,
+     "2": 0.21,
+     "3": 0.07
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "salahaddin",
+    "alert_days": {
+     "1": 35,
+     "2": 20,
+     "3": 5
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.29,
+     "2": 0.14,
+     "3": 0.0
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "kirkuk",
+    "alert_days": {
+     "1": 26,
+     "2": 12,
+     "3": 6
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.36,
+     "2": 0.21,
+     "3": 0.0
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "diyala",
+    "alert_days": {
+     "1": 32,
+     "2": 13,
+     "3": 3
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.29,
+     "2": 0.14,
+     "3": 0.07
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "baghdad",
+    "alert_days": {
+     "1": 2,
+     "2": 0,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.5,
+     "2": 0.29,
+     "3": 0.21
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "babil",
+    "alert_days": {
+     "1": 17,
+     "2": 9,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.36,
+     "2": 0.14,
+     "3": 0.07
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "maysan",
+    "alert_days": {
+     "1": 10,
+     "2": 6,
+     "3": 1
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.64,
+     "2": 0.36,
+     "3": 0.21
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "wasit",
+    "alert_days": {
+     "1": 18,
+     "2": 3,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.29,
+     "2": 0.07,
+     "3": 0.07
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "qadisiyah",
+    "alert_days": {
+     "1": 4,
+     "2": 0,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.71,
+     "2": 0.36,
+     "3": 0.14
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "muthanna",
+    "alert_days": {
+     "1": 22,
+     "2": 2,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.5,
+     "2": 0.21,
+     "3": 0.14
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "anbar",
+    "alert_days": {
+     "1": 4,
+     "2": 3,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.43,
+     "2": 0.21,
+     "3": 0.07
+    }
+   },
+   {
+    "window": "2019a",
+    "governorate": "najaf",
+    "alert_days": {
+     "1": 10,
+     "2": 2,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.64,
+     "2": 0.21,
+     "3": 0.14
+    }
+   },
+   {
+    "window": "2024",
+    "governorate": "ninawa",
+    "alert_days": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.36,
+     "2": 0.07,
+     "3": 0.07
+    }
+   },
+   {
+    "window": "2024",
+    "governorate": "salahaddin",
+    "alert_days": {
+     "1": 3,
+     "2": 0,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.29,
+     "2": 0.14,
+     "3": 0.07
+    }
+   },
+   {
+    "window": "2024",
+    "governorate": "kirkuk",
+    "alert_days": {
+     "1": 3,
+     "2": 2,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.36,
+     "2": 0.07,
+     "3": 0.0
+    }
+   },
+   {
+    "window": "2024",
+    "governorate": "babil",
+    "alert_days": {
+     "1": 8,
+     "2": 2,
+     "3": 0
+    },
+    "chance_years": 14,
+    "chance": {
+     "1": 0.29,
+     "2": 0.0,
+     "3": 0.0
+    }
+   }
+  ],
+  "1": {
+   "hits": 15,
+   "rate": 0.94,
+   "wilson95": [
+    0.72,
+    0.99
+   ],
+   "chance": 0.41
+  },
+  "2": {
+   "hits": 12,
+   "rate": 0.75,
+   "wilson95": [
+    0.51,
+    0.9
+   ],
+   "chance": 0.18
+  },
+  "3": {
+   "hits": 5,
+   "rate": 0.31,
+   "wilson95": [
+    0.14,
+    0.56
+   ],
+   "chance": 0.08
+  }
+ },
+ "rank": {
+  "2019a": {
+   "n": 4,
+   "counts": [
+    35,
+    69,
+    77,
+    103
+   ],
+   "alert_days": [
+    32,
+    26,
+    9,
+    35
+   ],
+   "governorates": [
+    "diyala",
+    "kirkuk",
+    "ninawa",
+    "salahaddin"
+   ],
+   "spearman": 0.2
+  },
+  "2024": {
+   "n": 4,
+   "counts": [
+    11,
+    15,
+    20,
+    15
+   ],
+   "alert_days": [
+    8,
+    3,
+    0,
+    3
+   ],
+   "governorates": [
+    "babil",
+    "kirkuk",
+    "ninawa",
+    "salahaddin"
+   ],
+   "spearman": -1.0
+  }
+ },
+ "national": {
+  "governorates": 15,
+  "2019a": {
+   "official_count": 329,
+   "alert_gov_days": 201,
+   "other_years_median": 26.0,
+   "other_years": 14,
+   "years_at_or_above": 0,
+   "by_year": {
+    "2012": 9,
+    "2013": 11,
+    "2014": 48,
+    "2015": 54,
+    "2016": 99,
+    "2017": 29,
+    "2018": 12,
+    "2020": 133,
+    "2021": 47,
+    "2022": 20,
+    "2023": 23,
+    "2024": 120,
+    "2025": 22,
+    "2026": 11
+   }
+  },
+  "2019b": {
+   "official_count": 149,
+   "alert_gov_days": 62,
+   "other_years_median": 15.0,
+   "other_years": 14,
+   "years_at_or_above": 1,
+   "by_year": {
+    "2012": 1,
+    "2013": 3,
+    "2014": 19,
+    "2015": 30,
+    "2016": 54,
+    "2017": 12,
+    "2018": 12,
+    "2020": 50,
+    "2021": 30,
+    "2022": 9,
+    "2023": 6,
+    "2024": 71,
+    "2025": 18,
+    "2026": 3
+   }
+  },
+  "2020": {
+   "official_count": 121,
+   "alert_gov_days": 25,
+   "other_years_median": 10.5,
+   "other_years": 14,
+   "years_at_or_above": 4,
+   "by_year": {
+    "2012": 4,
+    "2013": 10,
+    "2014": 30,
+    "2015": 36,
+    "2016": 24,
+    "2017": 9,
+    "2018": 6,
+    "2019": 25,
+    "2021": 12,
+    "2022": 11,
+    "2023": 9,
+    "2024": 42,
+    "2025": 3,
+    "2026": 0
+   }
+  },
+  "2024": {
+   "official_count": 101,
+   "alert_gov_days": 63,
+   "other_years_median": 11.0,
+   "other_years": 14,
+   "years_at_or_above": 0,
+   "by_year": {
+    "2012": 3,
+    "2013": 10,
+    "2014": 33,
+    "2015": 47,
+    "2016": 39,
+    "2017": 10,
+    "2018": 11,
+    "2019": 42,
+    "2020": 41,
+    "2021": 22,
+    "2022": 11,
+    "2023": 10,
+    "2025": 11,
+    "2026": 0
+   }
+  }
+ },
+ "posthoc_national": {
+  "governorates": 15,
+  "2020-i5": {
+   "official_count": 62,
+   "alert_gov_days": 7,
+   "other_years_median": 5.5,
+   "other_years": 14,
+   "years_at_or_above": 6,
+   "by_year": {
+    "2012": 3,
+    "2013": 10,
+    "2014": 19,
+    "2015": 28,
+    "2016": 7,
+    "2017": 6,
+    "2018": 0,
+    "2019": 1,
+    "2021": 1,
+    "2022": 7,
+    "2023": 5,
+    "2024": 17,
+    "2025": 0,
+    "2026": 0
+   }
+  },
+  "2020-i7": {
+   "official_count": 207,
+   "alert_gov_days": 59,
+   "other_years_median": 19.0,
+   "other_years": 14,
+   "years_at_or_above": 3,
+   "by_year": {
+    "2012": 5,
+    "2013": 14,
+    "2014": 38,
+    "2015": 56,
+    "2016": 68,
+    "2017": 18,
+    "2018": 12,
+    "2019": 74,
+    "2021": 31,
+    "2022": 14,
+    "2023": 10,
+    "2024": 95,
+    "2025": 20,
+    "2026": 3
+   }
+  }
+ }
+}

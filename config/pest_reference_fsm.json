@@ -1,0 +1,85 @@
+{
+ "_note": "سجل مرجعي للآفات من نشرة الأمن الغذائي في العراق 2020 (FAO وWFP وIFAD). وقائع ومصادر فقط، بلا قياس: مستوى الآفات (MAT-08) بلاغ يدوي.",
+ "fixed": "2026-12-16",
+ "events": [
+  {
+   "issue": 3,
+   "date": "2020-04-28",
+   "pest": "الجراد الصحراوي (حوريات)",
+   "governorates": [
+    "muthanna",
+    "najaf",
+    "dhiqar"
+   ],
+   "fact": "رش الحوريات؛ نحو 5,000 هكتار متأثرة في المثنى",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-3-28-april-2020-enar"
+  },
+  {
+   "issue": 4,
+   "date": "2020-05-05",
+   "pest": "الجراد الصحراوي",
+   "governorates": [
+    "muthanna",
+    "najaf",
+    "qadisiyah"
+   ],
+   "fact": "حملات مكافحة",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-4-5-may-2020-enar"
+  },
+  {
+   "issue": 4,
+   "date": "2020-05-05",
+   "pest": "السونة",
+   "governorates": [
+    "kurdistan_region",
+    "kirkuk",
+    "ninawa"
+   ],
+   "fact": "تفشٍّ أُعلن حرجاً في إقليم كردستان؛ دون العتبة في كركوك والموصل",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-4-5-may-2020-enar"
+  },
+  {
+   "issue": 4,
+   "date": "2020-05-05",
+   "pest": "القوارض",
+   "governorates": [
+    "qadisiyah"
+   ],
+   "fact": "المهناوية (الديوانية)",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-4-5-may-2020-enar"
+  },
+  {
+   "issue": 6,
+   "date": "2020-05-19",
+   "pest": "الدوباس",
+   "governorates": [
+    "karbala",
+    "diyala",
+    "wasit",
+    "babil",
+    "baghdad",
+    "najaf"
+   ],
+   "fact": "هكتارات مصابة: كربلاء 3,500، ديالى 2,250، واسط 1,750، بابل 750، بغداد 750، النجف 500",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-6-19-may-2020-enar"
+  },
+  {
+   "issue": 10,
+   "date": "2020-06-23",
+   "pest": "ذبابة الخوخ، الذبابة البيضاء على الياسمين، حافرة أوراق الطماطم",
+   "governorates": [
+    "national"
+   ],
+   "fact": "على مستوى البلد",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-10-23-june-2020-enar"
+  },
+  {
+   "issue": 16,
+   "date": "2020-08-25",
+   "pest": "حفار ساق الذرة",
+   "governorates": [],
+   "fact": "مكافحة",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-16-25-august-2020-enar"
+  }
+ ]
+}

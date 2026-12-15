@@ -1,0 +1,546 @@
+{
+ "_note": "سجل مرجعي ثانٍ للأمراض الحيوانية في العراق (تحضيري، MAT-09). وقائع ومصادر فقط. مثبت مع الطريقة في commit قبل المطابقة. لا يغيّر أي قاعدة ولا مستوى. جدول الدرجات المقترح غير معتمد.",
+ "fixed": "2026-12-16",
+ "sources": {
+  "wrlfmd_lab": "WRLFMD (Pirbright)، صفحة العراق: الدفعات المختبرية الموجبة وتاريخ الاستلام والنمط المصلي، https://wrlfmd.org/node/204. لا محافظة.",
+  "promed_repost": "عناوين ProMED المعاد نشرها في أخبار WRLFMD (التاريخ = تاريخ نشر ProMED). المحافظات من رموز العنوان.",
+  "woah_repost": "إعادة نشر WRLFMD لإخطارات WOAH. تُسجَّل ولا تدخل المطابقة لأنها ليست مستقلة عن WAHIS.",
+  "fsm": "نشرة الأمن الغذائي في العراق (FAO وWFP وIFAD) 2020."
+ },
+ "wrlfmd_serotype_history": {
+  "O": "1957–2001، 2010، 2025",
+  "A": "1952–2002، 2009–2010، 2012–2013",
+  "Asia 1": "1975، 1985، 2011–2012",
+  "SAT 1": "1962، 2025",
+  "SAT 2": "2022–2023",
+  "note": "من جدول WRLFMD ('غير شامل')."
+ },
+ "method": {
+  "comparison_period": "2006-01 إلى 2026-12 (أول حدث في سجل WAHIS). ما قبله يُسجَّل ولا يُطابق.",
+  "unit": "(مرض، شهر). المحافظة غير ممكنة: قائمة WAHIS العامة بلا محافظة، فتُكتب TBD.",
+  "diseases": "FMD وHPAI (دواجن) وPPR وLSD. woah_repost مستبعد.",
+  "match": "حدث WAHIS يطابق عنصر السجل الثاني إن اتفق المرض وكان شهر بداية حدث WAHIS هو شهر العنصر (أساسي)، أو ±1 شهر (ثانوي).",
+  "measures": {
+   "wahis_found": "أحداث WAHIS للأمراض الأربعة في الفترة التي لها عنصر مطابق في السجل الثاني.",
+   "register_found": "حلقات السجل الثاني المستقلة (مرض، شهر) في الفترة التي لها حدث WAHIS مطابق."
+  },
+  "proposed_scores": {
+   "wahis": "من سبب الإخطار: أول ظهور في البلد، أو عودة مرض/سلالة مستأصلة، أو سلالة جديدة في البلد = 3؛ زيادة غير متوقعة، أو سلالة جديدة في منطقة، أو أول ظهور في منطقة = 2؛ غير ذلك = 1. ثم حد أدنى 2 للأمراض العابرة (FMD وPPR وLSD وHPAI).",
+   "register": "العناصر المؤكدة فقط (confirmed): 3 إن ذكرت نمطاً مصلياً لم يظهر في العراق في سنة سابقة حسب تاريخ WRLFMD؛ وإلا 2 (حد الأمراض العابرة). غير المؤكد بلا درجة.",
+   "agreement": "على الأزواج المطابقة (الشهر نفسه): عدد الأزواج التي تتساوى فيها الدرجتان. الجدول غير معتمد، فالقياس تحضيري."
+  }
+ },
+ "register": [
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2000-02-22",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2000/00069 to WRLFMD/2000/00089: 2 عينة موجبة، 19 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2000-04-27",
+   "disease": "FMD",
+   "serotypes": [
+    "O"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2000/00094 to WRLFMD/2000/00102: 8 عينة موجبة، 1 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2000-05-26",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2000/00103 to WRLFMD/2000/00124: 5 عينة موجبة، 17 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2000-07-13",
+   "disease": "PPR",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2000/00125 to WRLFMD/2000/00128: 4 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2001-02-28",
+   "disease": "FMD",
+   "serotypes": [
+    "O"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2001/00428 to WRLFMD/2001/00432: 4 عينة موجبة، 1 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2002-02-11",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2002/00110 to WRLFMD/2002/00116: 2 عينة موجبة، 5 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2002-03-11",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2002/00117 to WRLFMD/2002/00143: 2 عينة موجبة، 25 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2002-07-04",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2002/00168 to WRLFMD/2002/00181: 2 عينة موجبة، 12 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2002-08-14",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2002/00182 to WRLFMD/2002/00207: 5 عينة موجبة، 21 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2002-09-30",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2002/00208 to WRLFMD/2002/00211: 3 عينة موجبة، 1 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2002-11-01",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2002/00212 to WRLFMD/2002/00221: 6 عينة موجبة، 4 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2009-01-28",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2009/00003: 11 عينة موجبة، 9 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2009-02-15",
+   "disease": "FMD",
+   "serotypes": [
+    "A"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2009/00006: 5 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2011-04-06",
+   "disease": "FMD",
+   "serotypes": [
+    "A",
+    "O"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2011/00019: 14 عينة موجبة، 3 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2013-11-10",
+   "disease": "FMD",
+   "serotypes": [
+    "A",
+    "Asia 1"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLMEG/2013/00030: 2 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "fsm",
+   "date": "2020-05-19",
+   "disease": "HPAI",
+   "serotypes": [],
+   "governorates": [
+    "ninawa"
+   ],
+   "confirmed": true,
+   "note": "تشخيص إنفلونزا الطيور في 59,700 دجاجة بيّاضة في نينوى",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-6-19-may-2020-enar"
+  },
+  {
+   "source_type": "fsm",
+   "date": "2020-06-30",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "ninawa",
+    "wasit",
+    "diyala"
+   ],
+   "confirmed": false,
+   "note": "تلقيح مجاني ضد الحمى القلاعية وجدري الأغنام والجلد العقدي في محافظات أُبلغ فيها عن إصابات حديثة، بدأ في نينوى وواسط وديالى (تلقيح، لا تأكيد مختبري)",
+   "url": "https://reliefweb.int/report/iraq/iraq-covid-19-food-security-monitor-weekly-update-issue-11-30-june-2020-enar"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2021-06-12",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "diyala"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-diyala-livestock-spread-request-information"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-01-16",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "ninawa"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-nineveh-livestock-spread-request-information"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-01-24",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "ninawa",
+    "diyala"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-02-nineveh-diyala-livestock-spread-request-information"
+  },
+  {
+   "source_type": "woah_repost",
+   "date": "2023-01-27",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": true,
+   "note": "إعادة نشر إخطار WOAH (ليست مستقلة عن WAHIS)؛ التاريخ من عنوان الصفحة",
+   "url": "https://wrlfmd.org/news/irq-270123-foot-and-mouth-disease-virus-fievre-aphteuse-fiebre-aftosa"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-01-28",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "ninawa",
+    "diyala"
+   ],
+   "confirmed": true,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-03-nineveh-diyala-livestock-confirmed-woah"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2023-02-02",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 2"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLMEG/2023/00004: 1 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2023-02-04",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 2"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLMEG/2023/00006: 4 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-02-04",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 2"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-04-livestock-serotype-sat-2-woah"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2023-02-15",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 2"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2023/000008: 12 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-02-15",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 2"
+   ],
+   "governorates": [
+    "diyala"
+   ],
+   "confirmed": true,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-05-diyala-livestock-st-sat-2-spread-control"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-03-04",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 2"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-06-livestock-serotype-sat-2-spread-woah"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-04-14",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 2"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-07-livestock-serotype-sat-2-topotype-xiv-spread-woah"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2023-05-09",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "dhiqar"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD؛ يذكر حمى الأبقار الثلاثية المشتبه بها",
+   "url": "https://wrlfmd.org/news/iraq-08-dhi-qar-livestock-spread-bovine-ephemeral-fever-suspected-request-information"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-02-19",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "baghdad"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-bg-buffalo-spread-request-information"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-02-19",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "baghdad",
+    "ninawa"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-02-baghdad-nineveh-buffalo-fatal-request-information"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-02-19",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-03-livestock-spread-fatal-request-information"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-02-23",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-04-spread-international-livestock-trade-blamed-request-information"
+  },
+  {
+   "source_type": "woah_repost",
+   "date": "2025-02-24",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": true,
+   "note": "إعادة نشر إخطار WOAH (ليست مستقلة عن WAHIS)؛ التاريخ من عنوان الصفحة",
+   "url": "https://wrlfmd.org/news/irq-240225-foot-and-mouth-disease-virus-inf-fievre-aphteuse-inf-par-fiebre-aftosa-inf-por"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-02-27",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "baghdad",
+    "erbil"
+   ],
+   "confirmed": true,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-05-baghdad-erbil-livestock-spread-woah-serotype-pending"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-03-05",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "diyala"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-06-diyala-buffalo-cattle-sheep-spread"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2025-03-10",
+   "disease": "FMD",
+   "serotypes": [
+    "O",
+    "SAT 1"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLFMD/2025/000006: 24 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-03-14",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "dhiqar"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-07-dhi-qar-livestock"
+  },
+  {
+   "source_type": "promed_repost",
+   "date": "2025-03-17",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [
+    "ninawa"
+   ],
+   "confirmed": false,
+   "note": "ProMED منشور في أخبار WRLFMD",
+   "url": "https://wrlfmd.org/news/iraq-08-nineveh-livestock"
+  },
+  {
+   "source_type": "woah_repost",
+   "date": "2025-05-05",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": true,
+   "note": "إعادة نشر إخطار WOAH (ليست مستقلة عن WAHIS)؛ التاريخ من عنوان الصفحة",
+   "url": "https://wrlfmd.org/news/irq-050525-foot-and-mouth-disease-virus-inf-fievre-aphteuse-inf-par-fiebre-aftosa-inf-por"
+  },
+  {
+   "source_type": "woah_repost",
+   "date": "2025-05-05",
+   "disease": "FMD",
+   "serotypes": [],
+   "governorates": [],
+   "confirmed": true,
+   "note": "إعادة نشر إخطار WOAH (ليست مستقلة عن WAHIS)؛ التاريخ من عنوان الصفحة",
+   "url": "https://wrlfmd.org/news/irq-050525-foot-and-mouth-disease-virus-inf-fievre-aphteuse-inf-par-fiebre-aftosa-inf-por-0"
+  },
+  {
+   "source_type": "wrlfmd_lab",
+   "date": "2025-06-25",
+   "disease": "FMD",
+   "serotypes": [
+    "SAT 1"
+   ],
+   "governorates": [],
+   "confirmed": true,
+   "note": "دفعة WRLMEG/2025/000021: 1 عينة موجبة، 0 سالبة",
+   "url": "https://wrlfmd.org/node/204"
+  }
+ ]
+}

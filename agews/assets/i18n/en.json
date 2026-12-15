@@ -826,6 +826,8 @@
   "DFO – سجل الفيضانات العالمي (Global Flood Records 0.9.0)": "DFO – Global Flood Records 0.9.0",
   "DFO – Flood Observatory، جامعة كولورادو": "DFO – Flood Observatory, University of Colorado",
   "الفيضانات الكبيرة فقط، ومضلعات تقريبية لا خرائط غمر؛ 6 من 9 أحداث في العراق موجودة في EM-DAT أيضاً. للتحقق فقط (verify_flood_dfo.py).": "Large floods only, with approximate polygons rather than inundation maps; 6 of 9 Iraq events are also in EM-DAT. Verification only (verify_flood_dfo.py).",
+  "سلاسل سد حديثة الهيدرولوجية اليومية (الأصلية والمعوّضة) 1989–2024": "Haditha Dam daily hydrological series (original and imputed) 1989–2024",
+  "مخرج سد منظَّم؛ يختبر مدخل GloFAS لا ضرر الفيضان. يُستعمل التصريف الأصلي وحده بلا قيم معوّضة. التنزيل الآلي محجوب (Cloudflare)؛ يُنزَّل يدوياً. للتحقق فقط (verify_flood_haditha.py).": "Regulated dam outlet: tests the GloFAS input, not flood damage. Raw discharge only, no imputed values. Automated download is blocked (Cloudflare); download by hand. Verification only (verify_flood_haditha.py).",
   "غلة وطنية سنوية تخلط المروي بالمطري، فلا تميّز أثر الجفاف المحلي. للتحقق فقط (verify_impact.py).": "Annual national yield mixing irrigated and rainfed, so it does not isolate local drought impact. Verification only (verify_impact.py).",
   "CC BY 4.0 (شروط قواعد بيانات FAO الإحصائية، وWaPOR مذكورة فيها)": "CC BY 4.0 (FAO Statistical Database Terms of Use, which name WaPOR)",
   "NASA MERRA-2 – تركيز الغبار السطحي (M2T1NXAER)": "NASA MERRA-2 – surface dust concentration (M2T1NXAER)",
