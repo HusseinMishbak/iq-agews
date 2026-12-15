@@ -17,7 +17,7 @@ window.AGEWS_I18N = function (A) {
     if (!AR.test(s)) return s;
     if (Object.hasOwn(dict, s)) return dict[s];
     for (const [re, to] of pats) { const m = s.match(re); if (m) return to.replace(/\$(\d)/g, (_, i) => look(m[i] ?? '')); }
-    for (const [sep, out] of [['؛ ', '; '], ['، ', ', ']]) if (s.includes(sep)) return s.split(sep).map(look).join(out);
+    for (const [sep, out] of [['؛ ', '; '], ['، ', ', ']]) if (s.includes(sep)) return s.split(sep).map(look).join(D._dir === 'rtl' ? sep : out);   // لغة RTL (الكردية) تبقي الفاصلة العربية
     return s;
   };
   // العربية تُعرض بلا تشكيل إلا للضرورة (قرار المستخدم 2026-12-13): نصوص الواجهة كُتبت بلا حركات، ونصوص البيانات

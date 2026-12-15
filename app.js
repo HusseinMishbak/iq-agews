@@ -58,6 +58,15 @@
     <span>${t('txt.ui.009')} <b>${active.length}</b></span>
     <span><a href="bulletin.html">${t('txt.ui.010')}</a></span>`;
   if (D.sandbox) { const b = $('banner'); b.classList.add('demo'); b.textContent = t('page.sandbox'); }
+  // حداثة التشغيل: إن مضى على آخر تشغيل أكثر من 36 ساعة بساعة جهاز القارئ، يظهر تنبيه أعلى الصفحة،
+  // فلا تُقرأ مستويات قديمة على أنها حالية. التشغيل اليومي يتم 06:00، فـ36 ساعة تعني تخلّف تشغيل واحد على الأقل.
+  const runAgeH = (g, now) => { const t0 = Date.parse(g); return Number.isFinite(t0) ? (now - t0) / 36e5 : null; };
+  const ageH = runAgeH(D.generated, Date.now());
+  if (!D.sandbox && ageH != null && ageH > 36) {
+    const b = $('banner'); b.classList.add('demo', 'stale-run');
+    const ago = ageH >= 48 ? `${Math.floor(ageH / 24)} ${t('txt.ui.002')}` : `${Math.floor(ageH)} ${t('txt.ui.003')}`;
+    b.textContent = [b.textContent, t('page.stale_run', { ago, when: D.generated.replace('T', ' ') })].filter(Boolean).join(' ');
+  }
   if (D.demo) {
     const b = $('banner'); b.classList.add('demo');
     b.textContent = t('txt.ui.011');
@@ -71,7 +80,7 @@
   activeAlerts.sort((a, b) => b.z.level - a.z.level);
 
   // أربع صفحات رئيسة، والصفحات الفنية السابقة تحت "المرجع" بروابطها نفسها
-  const MAIN = ['today', 'governorate', 'tasks', 'reference'].map((id) => [id, t('nav.' + id)]);
+  const MAIN = ['today', 'governorate', 'tasks', 'reference', 'knowledge'].map((id) => [id, t('nav.' + id)]);
   const REF = [
     'overview', 'drought', 'climate', 'water', ...(ORDER.includes('health') ? ['health'] : []), 'environment', 'sources',
     'indicators', 'alerts', 'performance', 'reports',
@@ -1202,6 +1211,22 @@
   // المرجع: أرقام موجزة، وبطاقات مجمّعة حسب الغرض، وبحث فوري، ومسرد يشرح ما يُساء فهمه (الثقة مقابل التحقق، وسياق فقط، ولا بيانات)
   const GLOSSARY = ['levels', 'no_data', 'context', 'partial', 'confidence', 'verification', 'recovery', 'committee', 'cap', 'spi'];
   const REF_GROUPS = [['maps', ['overview', 'drought', 'climate', 'water', 'environment', 'health']], ['method', ['indicators', 'sources', 'reports']], ['record', ['alerts', 'performance']]];
+
+  V.knowledge = () => {
+    $('view').innerHTML = `<section class="lead"><h2>${t('knowledge.title')}</h2><p>${t('knowledge.intro')}</p></section>
+      <div class="alert-grid">
+        <a class="ref" href="knowledge/index.html"><h2>${t('knowledge.portal')}</h2><p>${t('knowledge.portal_desc')}</p></a>
+        <a class="ref" href="knowledge/user-guide.html"><h2>${t('knowledge.user')}</h2><p>${t('knowledge.user_desc')}</p></a>
+        <a class="ref" href="knowledge/toolkit.html"><h2>${t('knowledge.toolkit')}</h2><p>${t('knowledge.toolkit_desc')}</p></a>
+        <a class="ref" href="knowledge/brochures.html"><h2>${t('knowledge.brochures')}</h2><p>${t('knowledge.brochures_desc')}</p></a>
+        <a class="ref" href="knowledge/training-pack.html"><h2>${t('knowledge.training')}</h2><p>${t('knowledge.training_desc')}</p></a>
+        <a class="ref" href="knowledge/glossary.html"><h2>${t('knowledge.glossary')}</h2><p>${t('knowledge.glossary_desc')}</p></a>
+        <a class="ref" href="knowledge/changelog.html"><h2>${t('knowledge.changelog')}</h2><p>${t('knowledge.changelog_desc')}</p></a>
+        <a class="ref" href="knowledge/references.html"><h2>${t('knowledge.refs')}</h2><p>${t('knowledge.refs_desc')}</p></a>
+      </div>
+      <p class="muted">${t('knowledge.status')}</p>`;
+  };
+
   V.reference = () => {
     const names = Object.fromEntries(REF), nInd = Object.keys(IR.indicators || {}).length, nSrc = ((A.source_registry || {}).sources || []).length;
     const meta = { indicators: t('ref.m_ind', { n: nInd }), sources: nSrc ? t('ref.m_src', { n: nSrc }) : '', alerts: t('ref.m_alerts', { n: activeAlerts.length }), overview: t('ref.m_govs', { n: active.length }) };
@@ -1210,7 +1235,7 @@
     const groups = REF_GROUPS.map(([g, ids]) => {
       const cs = ids.filter((id) => names[id]).map((id) => card('#' + id, names[id], t('ref.' + id), meta[id])).join('');
       return cs ? `<section class="ref-group" data-group><h2 class="ph">${GROUP_NAME[g]}</h2><div class="ref-grid">${cs}</div></section>` : '';
-    }).join('') + `<section class="ref-group" data-group><h2 class="ph">${t('ref.g_outside')}</h2><div class="ref-grid">${card('research.html', t('ref.research_title'), t('ref.research'))}<a class="ref-card" href="services.html" data-q="${esc(t('ref.services_title') + ' ' + t('ref.services'))}"><h3>${t('ref.services_title')}</h3><p>${t('ref.services')}</p></a></div></section>`;
+    }).join('') + `<section class="ref-group" data-group><h2 class="ph">${t('ref.g_outside')}</h2><div class="ref-grid">${card('research.html', t('ref.research_title'), t('ref.research'))}${card('protocols.html', t('ref.protocols_title'), t('ref.protocols'))}${card('outlook.html', t('ref.outlook_title'), t('ref.outlook'))}${card('extension.html', t('ref.ext_title'), t('ref.ext'))}${card('kpi.html', t('ref.kpi_title'), t('ref.kpi'))}<a class="ref-card" href="services.html" data-q="${esc(t('ref.services_title') + ' ' + t('ref.services'))}"><h3>${t('ref.services_title')}</h3><p>${t('ref.services')}</p></a></div></section>`;
     const glo = GLOSSARY.map((k) => [t('glo.' + k + '.t'), t('glo.' + k + '.d')]);
     $('view').innerHTML = `<section class="page-head"><p class="eyebrow">${t('ref.eyebrow')}</p><h2>${t('ref.title')}</h2><p>${t('ref.intro')}</p>
         <label class="search">${t('ref.search')} <input id="refq" type="search" autocomplete="off"></label></section>
@@ -1239,7 +1264,7 @@
     const [v, anchor] = (location.hash || '#today').slice(1).split(':');  // #reference:levels يفتح الصفحة على مدخل المسرد
     const view = V[v] && VIEWS.some(([id]) => id === v) ? v : 'today';
     tabs(view);
-    $('toolbar').hidden = ['today', 'tasks', 'reference', 'alerts', 'sources', 'performance'].includes(view);
+    $('toolbar').hidden = ['today', 'tasks', 'reference', 'knowledge', 'alerts', 'sources', 'performance'].includes(view);
     $('toolbar-note').textContent = ['overview', 'governorate'].includes(view) ? '' : t('txt.ui.112');
     V[view]();
     const target = anchor && document.getElementById('glo-' + anchor);
