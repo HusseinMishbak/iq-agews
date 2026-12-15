@@ -95,6 +95,7 @@ python3 run.py --serve
 | `python3 verify_flood_gfm.py` | مقارنة سياق الفيضان (GloFAS) بخرائط الفيضان الرادارية Copernicus GFM (Sentinel-1، 2015–2025). قياس فقط، لا يغيّر عتبة؛ يحتاج حزمة zstandard. |
 | `python3 verify_fire_acled.py` | مقارنة إنذار الحرائق بأحداث حرق المحاصيل في سجل ACLED (2016–2025، ملف محلي مستثنى من Git). قياس فقط، لا يغيّر عتبة. |
 | `python3 verify_fire_civil_defence.py` | مقارنة إنذار الحرائق بإحصاءات الدفاع المدني لحرائق المحاصيل (2019، 2020، 2024؛ أعداد منشورة). قياس فقط، لا يغيّر عتبة. |
+| `python3 verify_flood_haditha.py` | مدخل الفيضان (تصريف GloFAS) مقابل التصريف المقيس عند سد حديثة (Mendeley، CC BY 4.0، ملف محلي مستثنى من Git). قياس فقط، لا يغيّر عتبة. |
 | `python3 verify_forecast_world.py` | في أي «عالم» تعيش توقعات الحرارة التي تشغّل المنظومة: عالم المحطة أم عالم ERA5-Land؟ (قياس فقط، تكملة IS-008) |
 | `python3 verify_frost_dust.py` | مهارة الصقيع والغبار على مراجع مستقلة. لا يغيّر أي عتبة. |
 | `python3 verify_gdo.py` | مقارنة جفاف المنظومة بمرصد الجفاف العالمي (GDO، Copernicus EMS / JRC). قياس فقط، لا يغيّر عتبة. |
