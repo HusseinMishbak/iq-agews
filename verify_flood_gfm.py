@@ -109,13 +109,25 @@ def box_points(lat0, lon0, box=M.BOX, step=STEP):
 
 # ------------------------------------------------------------------ الفهرس (STAC)
 
+_WKT = {}
+
+
+def slim(f):
+    """يبقي من العنصر ما تحتاجه القراءة فقط (الوقت، الإسقاط، رابطا الطبقتين)، فذاكرة البحث تبقى صغيرة."""
+    pr = f["properties"]
+    wkt = _WKT.setdefault(pr["proj:wkt2"], pr["proj:wkt2"])
+    return {"properties": {"datetime": pr["datetime"], "proj:wkt2": wkt,
+                           "proj:transform": pr["proj:transform"], "proj:shape": pr["proj:shape"]},
+            "assets": {a: {"href": f["assets"][a]["href"]} for a in (FLOOD, EXCL) if a in f["assets"]}}
+
+
 def search(bbox, start, end, log=print):
     """كل عناصر GFM التي تقاطع المربع، بالصفحات."""
     body = {"collections": ["GFM"], "bbox": bbox, "datetime": f"{start}T00:00:00Z/{end}T23:59:59Z", "limit": 500}
     out, url = [], STAC
     while url:
         r = net.with_retry(lambda: net.request(url, json_body=body, ua=UA, timeout=180)).json()
-        out += r.get("features", [])
+        out += [slim(f) for f in r.get("features", [])]
         nxt = next((l for l in r.get("links", []) if l.get("rel") == "next"), None)
         url, body = (nxt["href"], nxt.get("body", body)) if nxt else (None, None)
     return out

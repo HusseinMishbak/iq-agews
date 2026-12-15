@@ -835,6 +835,8 @@
   "تصنيف فضائي بأخطاء محلية؛ سنة واحدة (2022) تُستخدم قناعاً. للتحقق فقط (verify_ndvi_irrigation.py).": "Satellite classification with local errors; one year (2022) used as a mask. Verification only (verify_ndvi_irrigation.py).",
   "MODIS MCDWD_L3 – خرائط الفيضان اليومية (250 م)": "MODIS MCDWD_L3 – daily flood maps (250 m)",
   "يفوته الفيضان تحت الغيم والفيضان الأصغر من بكسل. للتحقق فقط (verify_flood_mcdwd.py).": "Misses flooding under cloud and smaller than a pixel. Verification only (verify_flood_mcdwd.py).",
+  "Copernicus GFM – خرائط الفيضان الرادارية (Sentinel-1، 20 م)": "Copernicus GFM – radar flood maps (Sentinel-1, 20 m)",
+  "لا يرى الماء تحت النبات الكثيف، ويستبعد المناطق العمرانية والرملية وظل الرادار. للتحقق فقط (verify_flood_gfm.py).": "Cannot see water under dense vegetation; excludes urban and sandy areas and radar shadow. Verification only (verify_flood_gfm.py).",
   "NOAA GSOD وGHCNh – محطات المطارات العراقية": "NOAA GSOD and GHCNh – Iraqi airport stations",
   "محطات مطارات قليلة وغير زراعية، وفيها فجوات. ليست محطات الهيئة العامة للأنواء الجوية. للتحقق فقط (station_check.py وverify_thi.py).": "Few airport stations, not agricultural, with gaps. Not the Iraqi Meteorological Organization network. Verification only (station_check.py and verify_thi.py).",
   "EM-DAT – قاعدة بيانات الكوارث الدولية": "EM-DAT – International Disaster Database",
