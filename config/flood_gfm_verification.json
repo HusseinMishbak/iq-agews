@@ -1,0 +1,54 @@
+{
+ "_note": "سياق الفيضان (GloFAS) مقابل خرائط الفيضان الرادارية Copernicus GFM (Sentinel-1). قياس فقط، لا يغيّر عتبة. يولّده verify_flood_gfm.py.",
+ "generated": "2026-12-15",
+ "source": "Copernicus EMS GFM (ensemble_flood_extent، exclusion_mask)، 2015–2025",
+ "params": {
+  "box_deg": 0.25,
+  "grid_step_deg": 0.0025,
+  "min_flood_points": 25,
+  "min_valid_share": 0.5,
+  "window_days": 30,
+  "max_passes_tried": 6
+ },
+ "emdat_event_samples": 18,
+ "sample_slots": 1974,
+ "observed_governorate_days": 1059,
+ "flood": {
+  "2": {
+   "n": 1059,
+   "hits": 45,
+   "misses": 374,
+   "false_alarms": 104,
+   "pod": 0.11,
+   "far": 0.7,
+   "pod_ci": [
+    0.06,
+    0.16
+   ],
+   "far_ci": [
+    0.62,
+    0.78
+   ],
+   "alerted_share": 0.141,
+   "observed_flood_share": 0.396
+  },
+  "3": {
+   "n": 1059,
+   "hits": 12,
+   "misses": 407,
+   "false_alarms": 27,
+   "pod": 0.03,
+   "far": 0.69,
+   "pod_ci": [
+    0.01,
+    0.06
+   ],
+   "far_ci": [
+    0.44,
+    0.91
+   ],
+   "alerted_share": 0.037,
+   "observed_flood_share": 0.396
+  }
+ }
+}

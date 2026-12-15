@@ -29,6 +29,7 @@ import math
 import re
 import sys
 import threading
+import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
@@ -47,6 +48,7 @@ FIRST, LAST = 2015, 2025
 STEP = 0.0025
 MAX_TRIES = 6
 EVENT_DAYS = 6
+SLOT_THREADS = 4
 FLOOD, EXCL = "ensemble_flood_extent", "exclusion_mask"
 A_WGS, F_WGS = 6378137.0, 1 / 298.257223563
 
@@ -154,6 +156,17 @@ def candidates(keys, target, lo, hi, n=MAX_TRIES):
 
 # ------------------------------------------------------------------ القراءة
 
+def retry_reset(fn, tries=5, sleep=time.sleep):
+    """net.with_retry، ومعه إعادة عند انقطاع الاتصال (Connection reset)، خاماً أو داخل COGError."""
+    for k in range(tries):
+        try:
+            return net.with_retry(fn)
+        except (cog.COGError, OSError) as e:
+            if (isinstance(e, cog.COGError) and "تعذر الاتصال" not in str(e)) or k == tries - 1:
+                raise
+            sleep(10 * (k + 1))
+
+
 class Reader:
     """يقرأ قيم البكسلات عند نقاط المربع من ملفات GFM، ويخزّن مواقع النقاط لكل بلاطة."""
 
@@ -217,14 +230,16 @@ class Reader:
         """[فيضان، 0، مرصود، المجموع] لمرور: النقطة مرصودة إن رصدها أي مقطع ولم تُستبعد، وفيضان إن قال ذلك أي مقطع."""
         state = [0] * len(self.points)          # 0 غير مرصود، 1 مرصود بلا فيضان، 2 فيضان
         for it in items:
+            if FLOOD not in it["assets"] or EXCL not in it["assets"]:
+                continue                        # مقطع بلا قناع استبعاد (بعض مقاطع 2025): يُعدّ غير مرصود
             idx = self.indices(it)
             if not idx:
                 continue
             cells = [(c, r) for _, c, r in idx]
-            fl = net.with_retry(lambda: self.values(it["assets"][FLOOD]["href"], cells))
+            fl = retry_reset(lambda: self.values(it["assets"][FLOOD]["href"], cells))
             if all(f == 255 for f in fl):       # المقطع لا يغطي المربع: لا حاجة إلى قناع الاستبعاد
                 continue
-            ex = net.with_retry(lambda: self.values(it["assets"][EXCL]["href"], cells))
+            ex = retry_reset(lambda: self.values(it["assets"][EXCL]["href"], cells))
             for (k, _, _), f, e in zip(idx, fl, ex):
                 if f == 255 or e == 1:
                     continue
@@ -255,10 +270,9 @@ def sample_gov(gid, point, tg, log=print, done=None, save=None):
     items = search([lon0 - M.BOX, lat0 - M.BOX, lon0 + M.BOX, lat0 + M.BOX], f"{FIRST}-01-01", f"{LAST}-12-31")
     by_pass = passes(items)
     rd = Reader(box_points(lat0, lon0))
-    out = dict(done or {})
-    for key, target, lo, hi in tg:
-        if key in out:
-            continue
+    out, lock = dict(done or {}), threading.Lock()
+
+    def slot(key, target, lo, hi):
         rec = {"pass": None, "day": None, "c": None, "tried": 0}
         for pk in candidates(by_pass, target, lo, hi):
             c = rd.read_pass(by_pass[pk])
@@ -266,9 +280,13 @@ def sample_gov(gid, point, tg, log=print, done=None, save=None):
             if M.observed(c) is not None:
                 rec.update({"pass": pk, "day": pass_day(pk).isoformat(), "c": c})
                 break
-        out[key] = rec
-        if save:
-            save(gid, out)
+        with lock:
+            out[key] = rec
+            if save:
+                save(gid, out)
+
+    with ThreadPoolExecutor(SLOT_THREADS) as pool:     # أشهر المحافظة الواحدة بالتوازي؛ النتيجة لا تتغير
+        list(pool.map(lambda a: slot(*a), [x for x in tg if x[0] not in out]))
     log(f"  {gid}: {len(items)} عنصراً، {len(by_pass)} مروراً، أشهر مرصودة {sum(r['c'] is not None for r in out.values())}/{len(out)}", flush=True)
     return out
 
@@ -283,7 +301,7 @@ def fetch(store, govs, tg, log=print):
         with lock:
             store["govs"][gid] = dict(recs)
             n[0] += 1
-            if force or n[0] % 20 == 0:
+            if force or n[0] % 5 == 0:
                 tmp = CACHE.with_suffix(".tmp")
                 tmp.write_text(json.dumps(store, ensure_ascii=False), "utf-8")
                 tmp.replace(CACHE)
