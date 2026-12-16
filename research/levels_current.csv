@@ -67,7 +67,7 @@ babil,flood,,,False,False,True
 babil,pests,,,False,True,False
 karbala,drought,0,2026-11,False,False,False
 karbala,heat,0,,False,False,False
-karbala,frost,1,,False,False,False
+karbala,frost,0,,False,False,False
 karbala,livestock_heat,0,,False,False,False
 karbala,dust,0,,False,False,False
 karbala,flood,,,False,False,True
