@@ -2,5 +2,119 @@
  "_note": "مدخل الفيضان (GloFAS) مقابل التصريف المقيس عند سد حديثة. قياس فقط، لا يغيّر عتبة. حديثة مخرج سد منظَّم: يختبر المدخل لا ضرر الفيضان. يولّده verify_flood_haditha.py.",
  "generated": "2026-12-16",
  "reference": "https://data.mendeley.com/datasets/f4p4t6v2dh/1",
- "status": "TBD: ملف المقيس غير موجود في data/external/haditha/ (موقع Mendeley يحجب التنزيل الآلي)."
+ "obs_days_raw": 11000,
+ "haditha_cell": {
+  "lat": 34.307,
+  "lon": 42.255,
+  "days": 8281,
+  "first": "1997-01-01",
+  "last": "2024-09-30",
+  "years": 27,
+  "pearson_daily": -0.054,
+  "spearman_daily": -0.151,
+  "months": 271,
+  "pearson_monthly": -0.069,
+  "spearman_monthly": -0.16,
+  "mean_obs": 447.6,
+  "mean_glofas": 779.3,
+  "bias": 331.7,
+  "bias_pct": 74.1,
+  "thresholds_obs": {
+   "p95": 988.0,
+   "p99": 1300.0,
+   "rp5": null,
+   "years_350": 19,
+   "base_days": 9096
+  },
+  "thresholds_glofas": {
+   "p95": 2263.6,
+   "p99": 4104.4,
+   "rp5": 7308.2,
+   "years_350": 24,
+   "base_days": 8766
+  },
+  "exceedance": {
+   "1": {
+    "obs_days": 23,
+    "glofas_days": 193,
+    "hits_same_day": 0,
+    "hits_tol": 0,
+    "pod_same_day": 0.0,
+    "pod_tol": 0.0,
+    "far_same_day": 1.0,
+    "csi_same_day": 0.0,
+    "chance_same_day": 0.023,
+    "chance_tol": 0.063
+   },
+   "2": {
+    "obs_days": 59,
+    "glofas_days": 86,
+    "hits_same_day": 0,
+    "hits_tol": 0,
+    "pod_same_day": 0.0,
+    "pod_tol": 0.0,
+    "far_same_day": 1.0,
+    "csi_same_day": 0.0,
+    "chance_same_day": 0.01,
+    "chance_tol": 0.036
+   },
+   "3": "TBD"
+  }
+ },
+ "operating_point_anbar": {
+  "days": 8281,
+  "first": "1997-01-01",
+  "last": "2024-09-30",
+  "years": 27,
+  "pearson_daily": -0.056,
+  "spearman_daily": -0.152,
+  "months": 271,
+  "pearson_monthly": -0.071,
+  "spearman_monthly": -0.16,
+  "mean_obs": 447.6,
+  "mean_glofas": 783.4,
+  "bias": 335.9,
+  "bias_pct": 75.0,
+  "thresholds_obs": {
+   "p95": 988.0,
+   "p99": 1300.0,
+   "rp5": null,
+   "years_350": 19,
+   "base_days": 9096
+  },
+  "thresholds_glofas": {
+   "p95": 2336.5,
+   "p99": 4158.6,
+   "rp5": 7137.4,
+   "years_350": 24,
+   "base_days": 8766
+  },
+  "exceedance": {
+   "1": {
+    "obs_days": 23,
+    "glofas_days": 191,
+    "hits_same_day": 0,
+    "hits_tol": 0,
+    "pod_same_day": 0.0,
+    "pod_tol": 0.0,
+    "far_same_day": 1.0,
+    "csi_same_day": 0.0,
+    "chance_same_day": 0.023,
+    "chance_tol": 0.06
+   },
+   "2": {
+    "obs_days": 59,
+    "glofas_days": 85,
+    "hits_same_day": 0,
+    "hits_tol": 0,
+    "pod_same_day": 0.0,
+    "pod_tol": 0.0,
+    "far_same_day": 1.0,
+    "csi_same_day": 0.0,
+    "chance_same_day": 0.01,
+    "chance_tol": 0.031
+   },
+   "3": "TBD"
+  }
+ }
 }
